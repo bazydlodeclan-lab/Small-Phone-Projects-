@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR Shooter</title>
+<script>if (/OculusBrowser/i.test(navigator.userAgent)) location.replace('game/index.html'); // already on the headset: straight to the game</script>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #1d2420; color: #f1efe6; font: 18px/1.5 system-ui, sans-serif; }
+  main { box-sizing: border-box; width: min(440px, 100%); margin: 0 auto; padding: 32px 20px; }
+  h1 { margin: 0 0 20px; font-size: 32px; line-height: 1.1; }
+  a { color: #f5bd72; }
+  #send { display: block; padding: 20px; border-radius: 8px; background: #f0a23a; color: #191d1a; font-size: 22px; font-weight: 600; text-align: center; text-decoration: none; }
+  ol { padding-left: 24px; } li { margin: 8px 0; }
+  h2 { margin: 32px 0 8px; font-size: 20px; } code { font-size: 17px; overflow-wrap: anywhere; color: #f5bd72; } code span { display: inline-block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>VR Shooter</h1>
+  <a id="send" href="game/index.html">Send to my headset</a>
+  <ol>
+    <li>Turn your Quest on and connect it to Wi-Fi.</li>
+    <li>Press the button. Sign in with the same Meta account your headset uses.</li>
+    <li>Pick your headset and press Open.</li>
+    <li>Put the headset on. The game page is there.</li>
+  </ol>
+  <h2>If the button doesn't work</h2>
+  <p>In the headset, open Browser and type this, with the same capital letters:</p>
+  <p><code id="address"></code></p>
+  <p><a href="game/index.html">Already on the headset? Open the game</a></p>
+</main>
+<script>
+  // Meta's own link for sending a web page to a Quest
+  document.getElementById('send').href = 'https://www.oculus.com/open_url/?url=' + encodeURIComponent(new URL('game/index.html', location.href).href);
+  // each part of the address stays in one piece so it is easy to copy by eye
+  const parts = (location.host + location.pathname).replace(/index\.html$/, '').replace(/\/$/, '').split('/');
+  document.getElementById('address').append(...parts.map((t, i) => { const e = document.createElement('span'); e.textContent = t + (i < parts.length - 1 ? '/' : ''); return e; }));
+</script>
+</body>
+</html>
