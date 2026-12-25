@@ -4,10 +4,12 @@ A single-player VR shooter for the Quest 3 browser. No build step: open `index.h
 
 | File | What it does |
 |---|---|
-| `data.js` | Guns, calibers, sights, default loadout and map names |
+| `data.js` | Guns, bullets, magazines, sights, clothes, armor, weights, default loadout and map names |
 | `world.js` | The three maps, sky, ground, collision and enemy walking routes |
 | `guns.js` | Firing, recoil, magazines, bolts, attachments and scopes |
-| `player.js` | Hands, holsters, reloading, walking and health |
+| `player.js` | Hands, holsters, reloading, walking, spare magazines and first aid controls |
+| `body.js` | Injuries, armor, blood, fitness and treatments, for you and the enemies |
+| `bodyview.js` | The turning 3D view of your body and its wounds |
 | `enemies.js` | What enemies see, hear and do |
 | `fx.js` | Bullet flight, tracers, smoke, bullet holes and blood |
 | `ui.js` | Menu board, wrist display and messages |

@@ -1,7 +1,8 @@
 // Starts the game, runs the missions and draws every frame
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
-import { DEFAULT, GUNS, MAPS } from './data.js';
+import { DEFAULT, GUNS, MAPS, WEAR, GEAR } from './data.js';
+import { strike } from './body.js';
 import { World } from './world.js';
 import { Effects } from './fx.js';
 import { Gun, scopePicture, SCOPE_VIEW } from './guns.js';
@@ -24,12 +25,12 @@ const copy = o => JSON.parse(JSON.stringify(o));
 
 const game = {
   renderer, scene, camera, time: 0, frame: 0, stats: { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }, fps: { now: 0, low: 0 }, targets: [], mission: null, over: null,
-  kit: copy(DEFAULT),
-  resetKit() { this.kit = copy(DEFAULT); this.saveKit(); for (const s in this.kit) this.equip(s); },
-  saveKit() { localStorage.setItem('shooter-kit', JSON.stringify(this.kit)); },
+  kit: copy(DEFAULT), wear: copy(WEAR),
+  resetKit() { this.kit = copy(DEFAULT); this.wear = copy(WEAR); this.saveKit(); for (const s in this.kit) this.equip(s); },
+  saveKit() { localStorage.setItem('shooter-kit', JSON.stringify(this.kit)); localStorage.setItem('shooter-gear', JSON.stringify(this.wear)); },
   async equip(slot) {
-    const gun = await new Gun(this.kit[slot].id, this.kit[slot], slot).build();
-    this.player.guns[slot]?.remove(); this.player.guns[slot] = gun; this.player.lastLong = null; gun.group.visible = !this.ui.flat; scene.add(gun.group);
+    const turn = (this.order ??= {})[slot] = (this.order[slot] ?? 0) + 1, kit = this.kit[slot], gun = kit && await new Gun(kit.id, kit, slot).build(), p = this.player; if (this.order[slot] !== turn) return; // a newer choice came in while loading
+    p.guns[slot]?.remove(); delete p.guns[slot]; p.lastLong = null; if (gun) { p.guns[slot] = gun; gun.group.visible = !this.ui.flat; scene.add(gun.group); } p.fill(slot);
   },
   clock() { const t = this.stats.time; return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; },
 
@@ -41,7 +42,7 @@ const game = {
     await this.world.build(id); await this.squad.ready();
     this.mapId = id; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.fps.low = 0; this.warm = 3;
     this.player.spawnAt(this.world.spawn); this.objective = null;
-    for (const s in this.kit) await this.equip(s);
+    for (const s in this.kit) await this.equip(s); this.player.renew();
     this[id](); this.ui.hide(); this.loading = false;
     if (!this.ui.flat) this.ui.say(MAPS[id].name, MAPS[id].text, 6);
   },
@@ -51,14 +52,14 @@ const game = {
       if (used.length >= count) break;
       const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60)) continue;
       if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < 7)) continue;
-      used.push(p); this.squad.add('fsb', p);
+      used.push(p); this.squad.add(rand() < (this.mapId === 'compound' ? 0.6 : 0.4) ? 'militia' : 'fsb', p);
     }
   },
   guards() { for (const [x, z] of this.world.map.posts) { const y = this.world.floor(x, 60, z); if (y !== null) this.squad.add('swat', a.set(x, y, z), { post: true }); } },
   compound() {
     this.crew(20, 30); this.guards();
     const [x, z] = pick(this.world.map.targetSpots), k = this.world.cell(a.set(x, 0, z));
-    this.boss = this.squad.add('swat', this.world.spot(k), { boss: true, hp: 130 });
+    this.boss = this.squad.add('swat', this.world.spot(k), { boss: true });
     for (let i = 0; i < 2; i++) { const c = this.world.cell(a.copy(this.boss.pos).add(b.set(rand(-4, 4), 0, rand(-4, 4)))); this.squad.add('swat', this.world.spot(c)); }
     this.objective = () => this.leaving ? `Truck: ${Math.round(this.player.feet.distanceTo(this.exit))} m` : `Target: ${Math.round(this.player.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
     const [ex, ez] = this.world.map.exit; this.exit = new THREE.Vector3(ex, this.world.floor(ex, 60, ez) ?? 0, ez);
@@ -81,7 +82,7 @@ const game = {
   },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
   won() { if (this.over) return; this.over = 'won'; this.ui.say('Mission complete', '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
-  lost() { this.over = 'lost'; setTimeout(() => this.ui.show('missions'), 2600); },
+  lost() { if (this.over) return; this.over = 'lost'; this.ui.say(this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
 
   // ---------- Hits and noise ----------
   noise(pos, radius) { this.squad.hear(pos, radius); },
@@ -93,19 +94,17 @@ const game = {
       if (p.dead || this.over) return false;
       a.set(p.head.x, clamp(from.y + dir.y * p.head.distanceTo(from), p.feet.y, p.head.y + 0.1), p.head.z);
       const t = b.subVectors(a, from).dot(dir); if (t < -1 || t > max + 1) return false;
-      const gap = b.copy(from).addScaledVector(dir, clamp(t, 0, max)).distanceTo(a), high = a.y > p.head.y - 0.13;
-      if (gap < (high ? 0.12 : 0.21) && t >= 0 && t <= max) { p.hurt(high ? 42 : rand(12, 20)); return true; }
+      const gap = b.copy(from).addScaledVector(dir, clamp(t, 0, max)).distanceTo(a);
+      if (gap < 1.3) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { p.shot(h, bullet.cal, bullet.v.length(), dir, f); return true; } }
       if (!bullet.passed && gap < 2.5 && t >= 0 && t <= max) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); }
       return false;
     }
     let best = null, who = null;
     for (const x of this.squad.list) { const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
     if (who) {
-      const at = b.copy(from).addScaledVector(dir, best.at).clone(), c = bullet.cal, power = clamp(bullet.v.length() / c.v, 0.2, 1) ** 1.2;
-      const amount = c.dmg * power * (best.part === 'leg' || best.part === 'arm' ? 0.5 : c.pen < 0.5 ? 0.75 : 1), first = !who.dead;
-      this.fx.bleed(at, dir.clone()); play('flesh', { at, volume: 1, far: 6 });
-      if (first) this.stats.hits++;
-      if (who.hurt(best.part, amount, dir)) this.killed(who, best.part);
+      const at = best.point, r = who.dead ? {} : who.hit(best, bullet.cal, bullet.v.length(), dir);
+      if (r.stopped) { this.fx.spark(at, dir); play('armor', { at, volume: 1, far: 7 }); } else { this.fx.bleed(at, dir.clone()); play('flesh', { at, volume: 1, far: 6 }); }
+      if (r.push) this.stats.hits++; if (r.killed) this.killed(who, r.part);
       this.squad.hear(at, 5);
       return true;
     }
@@ -120,7 +119,10 @@ const game = {
     return false;
   },
   stab(tip, dir) {
-    for (const x of this.squad.list) { if (x.dead) continue; const h = x.test(tip, dir, 0.12); if (!h && !(Math.hypot(tip.x - x.pos.x, tip.z - x.pos.z) < 0.26 && tip.y > x.pos.y + 0.5 && tip.y < x.pos.y + 1.85)) continue; play('flesh', { at: tip, volume: 1 }); play('knife', { volume: 0.7 }); this.fx.bleed(tip, dir); if (x.hurt('body', 200, dir)) this.killed(x, 'knife'); return true; }
+    for (const x of this.squad.list) { if (x.dead) continue; const h = x.test(tip, dir, 0.12); if (!h && !(Math.hypot(tip.x - x.pos.x, tip.z - x.pos.z) < 0.26 && tip.y > x.pos.y + 0.5 && tip.y < x.pos.y + 1.85)) continue; play('flesh', { at: tip, volume: 1 }); play('knife', { volume: 0.7 }); this.fx.bleed(tip, dir);
+      if (x.state !== 'combat') { x.body.dead = true; x.die(dir, 'knife'); this.killed(x, 'knife'); } // from behind, before they know
+      else if (x.hit(h ?? { part: 'torso', side: '', gap: 0.05, from: tip, point: tip.clone() }, null, 0, dir).killed) this.killed(x, 'knife');
+      return true; }
     return false;
   },
   killed(who, part) {
@@ -135,12 +137,13 @@ const game = {
   },
 };
 game.kit = { ...copy(DEFAULT), ...JSON.parse(localStorage.getItem('shooter-kit') ?? '{}') };
-for (const s in game.kit) if (!GUNS[game.kit[s].id]) game.kit[s] = copy(DEFAULT[s]);
+const saved = JSON.parse(localStorage.getItem('shooter-gear') ?? '{}'); game.wear = { ...copy(WEAR), ...saved, mags: { ...WEAR.mags, ...saved.mags } }; for (const k in GEAR) if (!GEAR[k][game.wear[k]]) game.wear[k] = WEAR[k];
+for (const s in game.kit) if (game.kit[s] && !GUNS[game.kit[s].id]) game.kit[s] = copy(DEFAULT[s]);
 game.world = new World(renderer, scene); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ui = new UI(game);
 window.game = game;
 
-// red edges when hurt, white when flashed, black when dead
-const veil = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide, uniforms: { red: { value: 0 }, white: { value: 0 }, dark: { value: 0 } }, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float red,white,dark; varying vec3 vP; void main(){ float e=smoothstep(.95,.62,-normalize(vP).z); gl_FragColor=vec4(mix(mix(vec3(.35,0.,0.),vec3(0.),dark),vec3(1.),white),max(max(e*red,white),dark)); }' }));
+// red edges when hit, vision closing in as blood runs out, white when flashed, black when dead
+const veil = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide, uniforms: { red: { value: 0 }, white: { value: 0 }, dark: { value: 0 }, tunnel: { value: 0 } }, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float red,white,dark,tunnel; varying vec3 vP; void main(){ float z=-normalize(vP).z, e=smoothstep(.95,.62,z)*red, k=smoothstep(mix(.6,1.02,tunnel),mix(.3,.86,tunnel),z)*min(1.,tunnel*2.5); gl_FragColor=vec4(mix(mix(vec3(.35,0.,0.),vec3(0.),max(dark,k)),vec3(1.),white),max(max(max(e,k),white),dark)); }' }));
 veil.renderOrder = 15; veil.frustumCulled = false; veil.visible = false; scene.add(veil);
 
 // weapon light: one real light that jumps to whichever gun has its lamp on
@@ -180,8 +183,8 @@ game.tick = (dt, frame) => {
   }
   game.ui.update(dt);
   game.blind = Math.max(0, (game.blind ?? 0) - dt * 0.6);
-  const U = veil.material.uniforms; U.red.value = p.dead ? 1 : clamp((100 - p.health) / 75, 0, 1); U.white.value = Math.min(1, game.blind); U.dark.value = p.dead && !game.ui.open ? 0.85 : 0;
-  veil.visible = !game.ui.flat && (U.red.value > 0.02 || U.white.value > 0 || U.dark.value > 0); veil.position.copy(p.head); p.eyes.getWorldQuaternion(veil.quaternion);
+  const U = veil.material.uniforms; p.jolt = Math.max(0, p.jolt - dt * 0.7); U.red.value = p.dead ? 1 : clamp(p.jolt + p.life.pain * 0.25, 0, 1); U.tunnel.value = p.dead ? 0 : clamp(Math.max(p.life.weak * 0.75, 1 - p.life.air / 0.8, p.life.sleep > 0 ? 1 : 0, p.life.daze * 0.12), 0, 1); U.white.value = Math.min(1, game.blind); U.dark.value = p.dead && !game.ui.open ? 0.85 : 0;
+  veil.visible = !game.ui.flat && (U.red.value > 0.02 || U.tunnel.value > 0.02 || U.white.value > 0 || U.dark.value > 0); veil.position.copy(p.head); p.eyes.getWorldQuaternion(veil.quaternion);
   const lit = Object.values(p.guns).find(g => g.held && (g.lamp & 2)); torch.intensity = lit ? 90 : 0;
   if (lit) { lit.world(lit.emitter, torch.position); torch.target.position.copy(a.set(0, 0, -5).applyQuaternion(lit.group.quaternion)).add(torch.position); }
   setEars(game.ui.flat ? pageCam : p.eyes);
@@ -200,7 +203,7 @@ const button = document.getElementById('enter'), status = document.getElementByI
 const picks = document.querySelectorAll('input[name=map]');
 status.textContent = 'Loading...';
 const vr = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
-await game.player.ready();
+await game.player.ready(); await game.ui.ready();
 await game.start([...picks].find(i => i.checked).value);
 renderer.setAnimationLoop(loop);
 status.textContent = '';

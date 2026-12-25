@@ -73,6 +73,10 @@ export function startAudio() {
   sounds.step = make(0.22, (t, w, l) => (l * 1.5 + w * 0.12) * e(-t * 24) * (1 - e(-t * 220)));
   sounds.shell = make(0.4, (t) => (click(t, 0, 27000, 40) + click(t, 0.11, 25000, 45) * 0.6 + click(t, 0.17, 28000, 50) * 0.4) * 0.25);
   sounds.knife = make(0.25, (t, w, l) => (w - l) * e(-t * 26) * 0.45 * (1 - e(-t * 90)));
+  sounds.heart = make(0.5, (t, w, l) => sin(6.28 * 52 * t) * e(-t * 22) + (t > 0.17 ? sin(6.28 * 44 * (t - 0.17)) * e(-(t - 0.17) * 24) * 0.8 : 0));
+  sounds.breath = make(1.1, (t, w, l) => (w * 0.10 + l * 0.5) * (sin(Math.PI * Math.min(t / 0.45, 1)) ** 2 + (t > 0.5 ? sin(Math.PI * (t - 0.5) / 0.6) ** 2 * 0.75 : 0)) * 0.6);
+  sounds.armor = make(0.4, (t, w, l) => w * e(-t * 130) * 1.1 + l * 3 * e(-t * 24) + sin(t * 4100) * e(-t * 32) * 0.25);
+  sounds.velcro = make(0.5, (t, w) => w * (0.3 + 0.7 * Math.abs(sin(t * 190))) * sin(Math.PI * t / 0.5) * 0.4);
   sounds.body = make(0.5, (t, w, l, l2) => l2 * 9 * e(-t * 11) + l * e(-t * 26));
   sounds.wind = make(6, (t, w, l, l2) => l2 * 1.2 * (0.6 + 0.4 * sin(t * 1.047)) * Math.min(1, t * 2, (6 - t) * 2));
   sounds.boom = make(2, (t, w, l, l2) => w * e(-t * 26) * 1.6 + l * 5 * e(-t * 8) + l2 * 9 * e(-t * 2.6));

@@ -57,24 +57,24 @@ class Decals {
     this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.renderOrder = 2; this.max = max; this.clear(); scene.add(this.mesh);
   }
   clear() { this.i = 0; this.mesh.count = 0; }
-  add(point, normal, size) {
+  add(point, normal, size, slot = this.i++) {
     q.setFromUnitVectors(Z, normal).multiply(new THREE.Quaternion().setFromAxisAngle(Z, rand(6.28)));
-    this.mesh.setMatrixAt(this.i % this.max, m.compose(a.copy(point).addScaledVector(normal, 0.004), q, s.setScalar(size)));
-    this.mesh.count = Math.min(++this.i, this.max); this.mesh.instanceMatrix.needsUpdate = true;
+    this.mesh.setMatrixAt(slot % this.max, m.compose(a.copy(point).addScaledVector(normal, 0.004), q, s.setScalar(size)));
+    this.mesh.count = Math.min(this.i, this.max); this.mesh.instanceMatrix.needsUpdate = true; return slot;
   }
 }
 
 export class Effects {
   constructor(scene, game) {
-    this.game = game; this.bullets = []; this.shells = [];
+    this.game = game; this.pools = []; this.bullets = []; this.shells = [];
     this.smoke = new Particles(scene, softDot(), false); this.glow = new Particles(scene, flashShape(), true, 60);
     this.holes = new Decals(scene, paint(64, (g, n) => { const k = g.createRadialGradient(32, 32, 2, 32, 32, 30); k.addColorStop(0, 'rgba(5,5,5,1)'); k.addColorStop(0.25, 'rgba(20,18,16,.95)'); k.addColorStop(0.4, 'rgba(120,112,100,.6)'); k.addColorStop(1, 'rgba(120,112,100,0)'); g.fillStyle = k; g.fillRect(0, 0, n, n); }), 90);
-    this.blood = new Decals(scene, paint(128, (g, n) => { for (let i = 0; i < 46; i++) { const r = rand() ** 2 * 50, t = rand(6.28); g.fillStyle = `rgba(${70 + rand(30)},4,4,${rand(0.5, 0.95)})`; g.beginPath(); g.arc(64 + Math.cos(t) * r, 64 + Math.sin(t) * r, rand(1.5, 15 * (1 - r / 58)), 0, 7); g.fill(); } }), 40);
+    this.blood = new Decals(scene, paint(128, (g, n) => { for (let i = 0; i < 46; i++) { const r = rand() ** 2 * 50, t = rand(6.28); g.fillStyle = `rgba(${70 + rand(30)},4,4,${rand(0.5, 0.95)})`; g.beginPath(); g.arc(64 + Math.cos(t) * r, 64 + Math.sin(t) * r, rand(1.5, 15 * (1 - r / 58)), 0, 7); g.fill(); } }), 160);
     this.streaks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3, 1.2), transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }), 80);
     this.brass = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.04, 7), new THREE.MeshStandardMaterial({ color: 0xc9963c, metalness: 1, roughness: 0.28 }), 40);
     for (const e of [this.streaks, this.brass]) { e.frustumCulled = false; e.count = 0; scene.add(e); }
   }
-  clear() { this.bullets = []; this.shells = []; this.holes.clear(); this.blood.clear(); }
+  clear() { this.pools = []; this.bullets = []; this.shells = []; this.holes.clear(); this.blood.clear(); }
 
   // from = the enemy who fired, or null for you
   shoot(pos, dir, cal, from, tracer = 1) { this.bullets.push({ p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, passed: false }); }
@@ -111,6 +111,16 @@ export class Effects {
       return e.age < 12;
     });
     this.brass.count = n; this.brass.instanceMatrix.needsUpdate = true;
+  }
+  drip(pos) { this.blood.add(pos, new THREE.Vector3(0, 1, 0), rand(0.05, 0.13)); }
+  pool(pos, normalUp = new THREE.Vector3(0, 1, 0)) { const o = { p: pos.clone(), n: normalUp, turn: new THREE.Quaternion().setFromAxisAngle(Z, rand(6.28)), size: 0.15, slot: this.blood.i }; this.blood.add(pos, normalUp, 0.1); this.pools.push(o); return o; }
+  spread(o, ml) { // a pool of blood grows with what was lost
+    const size = Math.min(1.7, 0.2 + Math.sqrt(ml) * 0.032); if (size < o.size + 0.02 || this.blood.i - o.slot >= this.blood.max) return; o.size = size;
+    this.blood.mesh.setMatrixAt(o.slot % this.blood.max, m.compose(a.copy(o.p).addScaledVector(o.n, 0.006), q.setFromUnitVectors(Z, o.n).multiply(o.turn), s.setScalar(size))); this.blood.mesh.instanceMatrix.needsUpdate = true;
+  }
+  spark(pos, dir) { // a bullet stopped by armor
+    for (let i = 0; i < 3; i++) this.smoke.add(pos, { life: rand(0.3, 0.6), size: 0.04, grow: 0.35, color: [0.5, 0.47, 0.4], alpha: 0.6, v: dir.clone().multiplyScalar(-rand(0.5, 2)).add(new THREE.Vector3(rand(-0.8, 0.8), rand(0.8), rand(-0.8, 0.8))) });
+    this.glow.add(pos, { life: 0.06, size: 0.2, color: [2, 1.6, 0.9] });
   }
   impact(wall, dir, bullet) {
     const normal = wall.face.normal.clone(); if (normal.dot(dir) > 0) normal.negate();

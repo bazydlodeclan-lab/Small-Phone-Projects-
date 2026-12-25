@@ -1,6 +1,7 @@
 // Weapon data. Positions are [forward from the butt, height, side] in centimetres.
 // s iron sight height, g grip, m muzzle, r optic rail, u under-rail, l laser spot, f support hand, c charging handle, lens [d, y, radius], dot [d, y]
 export const CAL = {
+  '.22':    { v: 330, k: .0022, dmg: 12, pen: .1,  noise: 65,  quiet: 6,  kick: .2,  pitch: 1.6 },
   '9mm':    { v: 370, k: .0016, dmg: 34, pen: .25, noise: 90,  quiet: 14, kick: .55, pitch: 1.25 },
   '.45':    { v: 260, k: .0013, dmg: 42, pen: .22, noise: 90,  quiet: 11, kick: .75, pitch: 1.05 },
   '.44':    { v: 450, k: .0015, dmg: 62, pen: .4,  noise: 120, quiet: 35, kick: 1.7, pitch: .85 },
@@ -14,6 +15,27 @@ export const CAL = {
   '.50':    { v: 860, k: .0004, dmg: 220, pen: 1,  noise: 260, quiet: 95, kick: 3.2, pitch: .55 },
   '12ga':   { v: 400, k: .004,  dmg: 24, pen: .2,  noise: 150, quiet: 60, kick: 2.4, pitch: .7, pellets: 9 },
 };
+// Real cartridge facts: g bullet grams, pw powder grams, rd whole cartridge grams, th how much armor it takes to stop it
+const FACTS = {
+  '.22': [2.6, .1, 3.4, 1], '9mm': [8, .4, 12, 2], '.45': [14.9, .4, 21, 1.8], '.44': [15.6, 1.5, 24, 3], '4.6': [2.6, .45, 6.5, 3.6], '5.7': [2, .4, 6, 3.6],
+  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6],
+};
+for (const k in FACTS) { const [g, pw, rd, th] = FACTS[k]; Object.assign(CAL[k], { g, pw, rd, th, exp: 1, hole: 1, crack: CAL[k].v > 343, small: k === '.22' }); }
+
+// Bullet types. exp = how hard it hits a body, hole = how much it bleeds
+export const AMMO = {
+  fmj: { name: 'FMJ', text: 'Standard' },
+  hp: { name: 'Hollow point', text: 'Big wounds, bad on armor', on: c => ({ th: c.th * .6, exp: 1.45, hole: 1.7 }) },
+  ap: { name: 'Armor piercing', text: 'Small wounds', on: c => ({ th: c.th * 1.1 + .9, exp: .8, hole: .7, v: c.v * 1.02 }) },
+  sub: { name: 'Subsonic', text: 'Very quiet, slow, drops fast', on: c => ({ v: Math.min(c.v, 315), g: c.g * (c.v > 600 ? 1.4 : 1.1), k: c.k * .75, th: c.v > 600 ? 2.4 : c.th * .9, pw: c.pw * .4, quiet: c.quiet * .4, noise: c.noise * .7, crack: false }) },
+  tracer: { name: 'Tracer', text: 'See every shot fly', on: () => ({ tracer: 3 }) },
+  buck: { name: 'Buckshot', text: '9 pellets' },
+  slug: { name: 'Slug', text: 'One heavy bullet', on: () => ({ pellets: undefined, g: 28, v: 475, k: .0022, th: 3.4, dmg: 110, pen: .5 }) },
+};
+const TYPES = { '.22': 'fmj hp sub', '9mm': 'fmj hp ap sub', '.45': 'fmj hp ap', '.44': 'fmj hp', '4.6': 'fmj hp ap', '5.7': 'fmj hp ap', '5.56': 'fmj hp ap tracer', '5.45': 'fmj hp ap tracer', '7.62x39': 'fmj hp ap tracer sub', '7.62': 'fmj hp ap tracer sub', '.338': 'fmj ap sub', '.50': 'fmj ap tracer', '12ga': 'buck slug' };
+export const ammoFor = cal => TYPES[cal].split(' ');
+for (const c in TYPES) for (const t of ammoFor(c)) CAL[`${c}/${t}`] = { ...CAL[c], ...AMMO[t].on?.(CAL[c]) };
+
 const G = (name, cat, cal, rpm, cap, modes, o) => ({ name, cat, cal, rpm, cap, modes, ...o });
 const SA = ['safe', 'semi', 'auto'], S1 = ['safe', 'semi'], B3 = ['safe', 'semi', 'burst'];
 export const GUNS = {
@@ -41,13 +63,25 @@ export const GUNS = {
   r870:  G('Remington 870', 'shotgun', '12ga', 80, 7, S1, { s:17.6, g:[29,10.5], m:[102,16], r:[44,17], f:[74,12.5], c:[74,12.5], pump:1 }),
   m249:  G('M249 SAW', 'lmg', '5.56', 800, 200, ['safe', 'auto'], { s:30.5, g:[31,9], m:[104,21.6], r:[43,28.3], f:[62,14.5], c:[40,20,3], lens:[24.4,32.3,1.5], zoom:[3.4,3.4], builtin:'ELCAN 3.4x', belt:1 }),
   m1911: G('Colt M1911', 'pistol', '.45', 450, 7, S1, { g:[4.4,7.6], m:[22,12.4], r:[4.2,13.5], l:[15.5,9.6], s:14, c:[3.6,12.4] }),
-  glock: G('Glock 17', 'pistol', '9mm', 500, 17, ['semi'], { g:[4.6,10.4], m:[19.9,15], r:[4.4,16.7], l:[15.5,13], s:17.2, c:[3.5,15.7] }),
+  glock: G('Glock 17', 'pistol', '9mm', 500, 17, ['semi'], { g:[4.6,10.4], m:[19.9,15], r:[4.4,16.7], l:[15.5,13], s:17.2, c:[3.5,15.7], full:33, flush:5.2 }), // the model came with the long 33 round magazine
   m9:    G('Beretta M9', 'pistol', '9mm', 500, 15, S1, { g:[3.8,7], m:[21.8,12.7], r:[5,13.6], l:[16,9.8], s:14, c:[4,12.6] }),
   usp:   G('H&K USP Compact', 'pistol', '9mm', 500, 13, S1, { g:[4.6,7.4], m:[19.4,12.7], r:[4.5,14.4], l:[15.5,10], s:14.7, c:[3,12.8] }),
   mk23:  G('H&K Mk 23', 'pistol', '.45', 450, 12, S1, { g:[4.4,7.2], m:[24.6,12.4], r:[4.5,13.8], s:14.2, c:[3,12.5], dbal:1 }),
   cz75:  G('CZ 75 Czechmate', 'pistol', '9mm', 550, 20, S1, { g:[4.4,7.5], m:[26,12.7], r:[5,14.4], l:[17,10.3], s:14.6, c:[4,12.8] }),
+  fn502: G('FN 502 .22', 'pistol', '.22', 600, 15, S1, { g:[4,7.6], m:[19.2,12.9], r:[2.8,14.1], l:[14.8,10.7], s:15, c:[2.5,12.8] }),
   deagle:G('Desert Eagle', 'pistol', '.44', 350, 8, S1, { g:[5.6,7.3], m:[27,13], r:[7,14.6], l:[19,9.9], s:15.2, c:[5,12.8] }),
 };
+// Real weights in kilograms with no magazine. brake = share of the kick left by a muzzle brake
+for (const [k, kg, brake = 1] of [['hk416', 3.5], ['ar15', 3.2], ['m4a1', 3.1], ['m16', 3.4], ['scarl', 3.5], ['scarh', 3.9, .85], ['akm', 3.3], ['ak74m', 3.4, .6], ['aug', 3.6], ['mp5', 2.9], ['mp5sd', 3.1], ['mp7', 1.9], ['mpx', 2.7], ['p90', 2.6], ['vector', 2.7, .7], ['uzi', 3.5], ['awm', 6.9, .7], ['m24', 5.5], ['m82', 14, .45], ['svd', 4.3, .85], ['mk14', 5.1, .85], ['r870', 3.2], ['m249', 7.5], ['m1911', 1.1], ['glock', .63], ['m9', .95], ['usp', .67], ['mk23', 1.2], ['cz75', 1.3, .7], ['deagle', 2], ['fn502', .68]]) Object.assign(GUNS[k], { kg, brake });
+
+// Magazines you can pick, by rounds. A 'd' means a drum
+const M = (list, ...ids) => { for (const i of ids) GUNS[i].mags = list.split(' ').map(x => ({ cap: parseInt(x), drum: x.endsWith('d') })); };
+M('10 20 30 40 60d 100d', 'hk416', 'ar15', 'm4a1', 'm16', 'scarl'); M('10 30 42', 'aug'); M('10 20 25 50d', 'scarh', 'mk14'); M('10 30 40 75d', 'akm'); M('10 30 45 95d', 'ak74m');
+M('15 30 40 50d', 'mp5', 'mp5sd', 'mpx'); M('20 40', 'mp7'); M('30 50', 'p90'); M('13 25 30 40', 'vector'); M('20 25 32 40', 'uzi'); M('5 10', 'awm'); M('5', 'm24'); M('5 10', 'm82'); M('10 20', 'svd'); M('7', 'r870'); M('100 200', 'm249');
+M('7 8 10 15', 'm1911'); M('10 17 24 33 50d', 'glock'); M('10 15 20 30', 'm9'); M('10 13', 'usp'); M('10 12', 'mk23'); M('10 20 26', 'cz75'); M('8 10', 'deagle'); M('10 15 20', 'fn502');
+export const magKg = (g, cap) => CAL[g.cal].rd * cap * (g.pump || g.bolt ? 1.05 : 1.35) / 1000;
+export const gunKg = kit => { if (!kit) return 0; const g = GUNS[kit.id]; return g.kg + (kit.optic && kit.optic !== 'irons' ? 0.35 : 0) + (kit.supp ? g.cat === 'pistol' ? 0.25 : 0.45 : 0) + (kit.grip ? 0.1 : 0) + (kit.laser ? 0.2 : 0) + magKg(g, kit.mag ?? g.cap); };
+
 export const OPTICS = {
   irons:  { name: 'Iron sights' },
   dot:    { name: 'Micro red dot', dot: [4.2, 2.5, 1.0] },
@@ -61,6 +95,20 @@ export const DEFAULT = { // Delta Force style carry
   back: { id: 'm24', optic: 'builtin' },
   side: { id: 'm1911', optic: 'irons', laser: true },
 };
+// What you wear. stop = the toughest bullet it can stop (see th above)
+export const GEAR = {
+  clothes: { tshirt: { name: 'T-shirt and shorts', kg: 0.5 }, uniform: { name: 'Combat uniform', kg: 1.9 } },
+  shoes: { tennis: { name: 'Tennis shoes', kg: 0.7, quick: 1, loud: 0.75 }, boots: { name: 'Combat boots', kg: 1.8, quick: 0.96, loud: 1 } },
+  helmet: { none: { name: 'None', kg: 0 }, light: { name: 'Combat helmet', kg: 1.4, stop: 3.05, text: 'Stops pistols' }, heavy: { name: 'Rifle helmet', kg: 2.1, stop: 4.65, text: 'Stops AK rounds' } },
+  vest: { none: { name: 'None', kg: 0 }, soft: { name: 'Soft vest', kg: 2.6, soft: 3.05, text: 'Stops pistols' }, iii: { name: 'Plates level 3', kg: 8, plate: 5.5, text: 'Stops most rifles' }, iv: { name: 'Plates level 4', kg: 10.5, plate: 6.9, text: 'Stops AP rifles' }, full: { name: 'Full armor', kg: 17.5, plate: 6.9, soft: 3.05, all: true, text: 'Also neck, arms, hips' } },
+  pack: { none: { name: 'None', kg: 0 }, day: { name: 'Small pack', kg: 10 }, ruck: { name: 'Full rucksack', kg: 30 }, giant: { name: 'Overloaded', kg: 45 } },
+  med: { none: { name: 'None', kg: 0, n: 0 }, basic: { name: 'First aid pouch', kg: 1, n: 1 }, medic: { name: 'Medic bag', kg: 3.5, n: 3 } },
+};
+export const WEAR = { clothes: 'uniform', shoes: 'boots', helmet: 'light', vest: 'iv', pack: 'none', med: 'basic', mags: { primary: 6, back: 2, side: 3 } };
+export const LIGHT = { clothes: 'tshirt', shoes: 'tennis', helmet: 'none', vest: 'none', pack: 'none', med: 'none', mags: { primary: 0, back: 0, side: 3 } };
+export const wearKg = w => Object.keys(GEAR).reduce((s, k) => s + GEAR[k][w[k]].kg, 0);
+export const pace = kg => Math.max(0.18, 1 - 0.0104 * kg); // measured: 21.6 kg of fighting gear made male soldiers' sprints take 29% longer. how fast you are with this much weight, 1 = empty handed
+
 export const MAPS = {
   range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
   compound: { name: 'Desert Compound', text: 'Eliminate the commander, then reach the truck' },
