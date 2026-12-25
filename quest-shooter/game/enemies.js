@@ -25,9 +25,10 @@ function reach(top, mid, end, target, pole) {
   setTurn(mid, q.setFromUnitVectors(C.sub(B).normalize(), a.subVectors(b, B).normalize()).multiply(turnOf(mid, q2)));
 }
 
+const LOOKS = { militia: ['gunman1', 'gunman2', 'gunman3', 'gunman4'], fsb: ['fsb'], swat: ['swat'] };
 const GUN = { militia: 'akm', fsb: 'akm', swat: 'scarh' };
 const WEAR = { // what each kind wears, the same gear you can pick
-  militia: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'none', vest: 'none', pack: 'none', med: rand() < 0.5 ? 'basic' : 'none' }),
+  militia: look => ({ clothes: 'uniform', shoes: 'boots', helmet: look === 'gunman3' ? 'light' : 'none', vest: look === 'gunman3' ? 'soft' : 'none', pack: 'none', med: rand() < 0.5 ? 'basic' : 'none' }),
   fsb: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'light', vest: rand() < 0.75 ? 'iii' : 'soft', pack: 'none', med: 'basic' }),
   swat: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'heavy', vest: 'iv', pack: 'none', med: 'basic' }),
 };
@@ -39,10 +40,11 @@ export class Squad {
   async ready() {
     if (this.kinds) return;
     this.kinds = {};
-    for (const k of ['militia', 'fsb', 'swat']) (this.kinds[k] = await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) Object.assign(o.material, { roughnessMap: null, metalnessMap: null, metalness: 0, roughness: 0.82 }); }); // cloth, not plastic
-    const M = this.kinds.militia; M.animations.forEach(c => { c.tracks = c.tracks.filter(t => !/Hand(Index|Middle|Ring|Pinky)/.test(t.name)); }); // his hands come open flat: close the fingers
-    const F = {}; M.scene.traverse(o => { if (o.isBone) F[o.name] = o; });
-    if (!M.gripped) for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const o = F[`${s}Hand${f}${i}`], n = F[`${s}Hand${f}${i + 1}`]; if (!n) continue; posOf(n, a).sub(posOf(o, b)).normalize(); c.crossVectors(a, d.set(0, -1, 0)); if (i > 1) c.copy(M.curl); else (M.curl = V()).copy(c); setTurn(o, q.setFromAxisAngle(c.normalize(), i === 1 ? 0.75 : 0.95).multiply(turnOf(o, q2))); } M.gripped = true;
+    for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'fsb', 'swat']) (this.kinds[k] = await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) Object.assign(o.material, { roughnessMap: null, metalnessMap: null, metalness: 0, roughness: 0.82 }); }); // cloth, not plastic
+    for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4']) { // their hands come open flat: close the fingers
+      const M = this.kinds[k], F = {}, curl = V(); if (M.gripped) continue; M.gripped = true; M.scene.traverse(o => { if (o.isBone) F[o.name] = o; }); M.ankle = posOf(F.LeftFoot, a).y;
+      for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const o = F[`${s}Hand${f}${i}`], n = F[`${s}Hand${f}${i + 1}`]; if (!n) continue; posOf(n, a).sub(posOf(o, b)).normalize(); if (i === 1) curl.crossVectors(a, d.set(0, -1, 0)).normalize(); setTurn(o, q.setFromAxisAngle(curl, i === 1 ? 0.75 : 0.95).multiply(turnOf(o, q2))); }
+    }
     this.guns = {};
     for (const k of ['akm', 'scarh']) {
       let mesh; (await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) mesh = o; });
@@ -84,10 +86,10 @@ class Enemy {
   constructor(squad, kind, pos, { post, boss, drill } = {}) {
     this.drill = drill; this.calm = drill === 'standing' || drill === 'walking';
     this.squad = squad; this.game = squad.game; this.kind = kind; this.pos = pos.clone(); this.home = pos.clone(); this.post = post || boss; this.boss = boss;
-    const wear = WEAR[kind](); this.body = new Body(wear, rand(0.75, 1.35), { militia: 0.78, fsb: 0.9, swat: 1 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: GUN[kind] }) + 3.5; this.ammo = kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
+    const look = pick(LOOKS[kind]), wear = WEAR[kind](look); this.body = new Body(wear, rand(0.75, 1.35), { militia: 0.78, fsb: 0.9, swat: 1 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: GUN[kind] }) + 3.5; this.ammo = kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
     this.up = this.vUp = this.back = this.vBack = 0; this.tilt = this.vTilt = 0; this.tiltAxis = V().set(1, 0, 0); this.slide = V(); this.sit = 0; this.lost = 0;
-    const src = squad.kinds[kind];
-    this.root = SkeletonUtils.clone(src.scene);
+    const src = squad.kinds[look];
+    this.ankle = src.ankle; this.root = SkeletonUtils.clone(src.scene);
     this.bones = {}; this.root.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isSkinnedMesh) { o.receiveShadow = true; o.frustumCulled = true; this[o.name] = o; } });
     squad.scene.add(this.root);
     this.mixer = new THREE.AnimationMixer(this.root);
@@ -96,7 +98,7 @@ class Enemy {
     this.path = []; this.speed = 0; this.aim = 0; this.wait = rand(1, 5); this.notice = 0; this.look = rand(0.2); this.shots = 0; this.burst = 0; this.cool = 1; this.crouch = 0; this.crouchTo = 0; this.skip = 0; this.fallen = 0;
     this.gunMatrix = new THREE.Matrix4(); this.gunTurn = Q(); this.gunPos = V(); this.lastSeen = V(); this.unseen = 99; this.target = V(); this.exposed = 0; this.age = rand(10); this.first = true;
     const h = side => { // which way the hand points and where its thumb side is, in the wrist bone's own space
-      const w = this.bones[side + 'Hand'], fw = this.bones[side + 'HandMiddle1'].position.clone().normalize(), up = this.bones[side + 'HandIndex1'].position.clone().sub((this.bones[side + 'HandPinky1'] ?? this.bones[side + 'HandRing1']).position);
+      const w = this.bones[side + 'Hand'], fw = this.bones[side + 'HandMiddle1'].position.clone().normalize(), up = this.bones[side + 'HandIndex1'].position.clone().sub((this.bones[side + 'HandPinky1'] ?? this.bones[side + 'HandRing1'] ?? this.bones[side + 'HandMiddle1']).position);
       up.addScaledVector(fw, -up.dot(fw)).normalize();
       return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(fw, up), up, fw.clone().negate())).invert();
     };
@@ -331,12 +333,14 @@ class Enemy {
     if (Math.abs(lean) > 0.003) { a.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); setTurn(B.Spine, q.setFromAxisAngle(a, lean).multiply(turnOf(B.Spine, q2))); }
     r.updateMatrixWorld(true);
     if (Math.abs(this.twist) > 0.004) setTurn(B.Spine1 ?? B.Spine, q.setFromAxisAngle(UP, clamp(this.twist, -0.8, 0.8)).multiply(turnOf(B.Spine1 ?? B.Spine, q2)));
+    const still = this.ankle ? clamp(1 - (walk + run) * 1.7, 0, 1) * (1 - sit) : 0; // standing: both soles flat on the ground, feet closer together until they shoulder the rifle
+    if (still > 0.02) for (const s of ['Left', 'Right']) { const F = B[s + 'Foot'], at = posOf(F, V()), turn = turnOf(F, Q()), k = 1 - (0.42 - 0.3 * this.aim) * still; at.set(this.pos.x + (at.x - this.pos.x) * k, at.y + (this.pos.y + this.ankle - at.y) * still, this.pos.z + (at.z - this.pos.z) * k); reach(B[s + 'UpLeg'], B[s + 'Leg'], F, at, V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw))); setTurn(F, turn); }
     const knee = Math.sin(Math.min(1, (1 - this.buckle) * 3.2) * Math.PI / 2) * Math.min(1, this.buckle * 2.4) * (1 - sit), low = Math.max(this.crouch, knee * 0.8); // a shot leg folds under them
     if (low > 0.02) { // crouch: drop the hips and bend the knees
       const L = posOf(B.LeftFoot, V()), R = posOf(B.RightFoot, V()), f = a.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)).clone(), side = V().set(f.z, 0, -f.x);
-      L.addScaledVector(f, 0.24 * low); R.addScaledVector(f, -0.26 * low); R.y += 0.06 * low;
+      L.lerp(b.set(this.pos.x, L.y, this.pos.z).addScaledVector(f, 0.36).addScaledVector(side, 0.1), low); R.lerp(b.set(this.pos.x, R.y + 0.06, this.pos.z).addScaledVector(f, -0.42).addScaledVector(side, -0.12), low); const flat = turnOf(B.LeftFoot, Q()), back = turnOf(B.RightFoot, Q()).premultiply(q.setFromAxisAngle(side, 0.95 * low)); // front foot flat, back foot up on its toes
       r.position.y -= 0.55 * low; if (knee > 0.02) r.rotateZ(0.2 * knee * this.weak); r.updateMatrixWorld(true);
-      reach(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, L, V().copy(f).addScaledVector(side, 0.25)); reach(B.RightUpLeg, B.RightLeg, B.RightFoot, R, V().copy(f).addScaledVector(side, -0.25));
+      reach(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, L, V().copy(f).addScaledVector(side, 0.25)); reach(B.RightUpLeg, B.RightLeg, B.RightFoot, R, V().copy(f).addScaledVector(side, -0.25)); setTurn(B.LeftFoot, flat); setTurn(B.RightFoot, back);
     }
     // where the rifle sits: against the shoulder, pointed at you or lowered
     const shoulder = posOf(B.RightArm, V()), F = V().set(0, 0, 1).applyQuaternion(r.quaternion), S = V().set(-1, 0, 0).applyQuaternion(r.quaternion), U = V().set(0, 1, 0).applyQuaternion(r.quaternion);
@@ -346,12 +350,12 @@ class Enemy {
     dir.lerpVectors(lowDir, dir, ease).normalize();
     dir.addScaledVector(U, this.up * 1.6);
     m.lookAt(junk.set(0, 0, 0), dir, U); this.gunTurn.setFromRotationMatrix(m);
-    this.gunPos.copy(shoulder).addScaledVector(S, -0.06).addScaledVector(F, 0.09 - Math.min(this.back, 0.07)).addScaledVector(U, -0.05 - (1 - ease) * 0.1).sub(a.set(0, 0.15, 0).applyQuaternion(this.gunTurn));
+    this.gunPos.copy(shoulder).addScaledVector(S, -0.06).addScaledVector(F, 0.09 - Math.min(this.back, 0.07)).addScaledVector(U, 0.005 - (1 - ease) * 0.155).sub(a.set(0, 0.15, 0).applyQuaternion(this.gunTurn));
     if (!this.gunFall) this.gunMatrix.compose(this.gunPos, this.gunTurn, g.set(1, 1, 1));
     // hands
     const grip = V().fromArray(hold.grip).applyMatrix4(this.gunMatrix), front = V().fromArray(hold.front).applyMatrix4(this.gunMatrix);
     const side = V().set(1, 0, 0).applyQuaternion(this.gunTurn), gu = V().set(0, 1, 0).applyQuaternion(this.gunTurn);
-    const wr = V().copy(grip).addScaledVector(dir, -0.085).addScaledVector(side, 0.025), wl = V().copy(front).addScaledVector(side, -0.085).addScaledVector(gu, -0.045);
+    const wr = V().copy(grip).addScaledVector(dir, -0.085).addScaledVector(side, 0.025), wl = V().copy(front).addScaledVector(side, -0.055).addScaledVector(gu, -0.055);
     // a broken arm just hangs and swings. The free hand holds the wound
     const loose = {}; for (const [n, k, w] of [['Right', 1, wr], ['Left', -1, wl]]) {
       const top = posOf(B[n + 'Arm'], V()), want = V().copy(top).addScaledVector(UP, -0.53).addScaledVector(S, 0.1 * k).addScaledVector(F, 0.05), was = this.hang[n]; if (!was.x) was.copy(want); was.lerp(want, 1 - Math.exp(-dt * 7));
@@ -364,7 +368,9 @@ class Enemy {
     if (!loose.Right) setTurn(B.RightHand, q.copy(this.gunTurn).multiply(this.handFix.Right));
     if (!loose.Left && this.clutch < 0.4) { m.makeBasis(V().crossVectors(side, dir), dir, V().copy(side).negate()); setTurn(B.LeftHand, q.setFromRotationMatrix(m).multiply(this.handFix.Left)); }
     if (this.clutch >= 0.4 && this.palm && !loose.Left) { m.makeBasis(V().crossVectors(this.fing, this.palm), this.palm, V().copy(this.fing).negate()); setTurn(B.LeftHand, q.setFromRotationMatrix(m).multiply(this.handFix.Left)); }
-    if (ease > 0.02) { posOf(B.Head, a); a.y += 0.05; b.subVectors(this.sees ? this.game.player.head : this.lastSeen, a).normalize(); if (this.sees && b.dot(F) > 0.4) { q2.setFromUnitVectors(F, b); q.identity().slerp(q2, ease * 0.8); setTurn(B.Head, q.multiply(turnOf(B.Head, q2))); } }
+    if (ease > 0.02) { // cheek down on the stock, eye behind the sights
+      const level = turnOf(B.Head, Q()); setTurn(B.Neck, q.setFromAxisAngle(V().crossVectors(UP, F).normalize(), 0.42 * ease).premultiply(q2.setFromAxisAngle(F, 0.26 * ease)).multiply(turnOf(B.Neck, Q()))); setTurn(B.Head, q.setFromAxisAngle(F, 0.2 * ease).multiply(level));
+      posOf(B.Head, a); a.y += 0.05; b.subVectors(this.sees ? this.game.player.head : this.lastSeen, a).normalize(); if (this.sees && b.dot(F) > 0.4) { q2.setFromUnitVectors(F, b); q.identity().slerp(q2, ease * 0.8); setTurn(B.Head, q.multiply(turnOf(B.Head, q2))); } }
     if (this.held) { a.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); setTurn(B.Head, q.setFromAxisAngle(a, -0.45 * Math.min(1, this.held * 4)).multiply(turnOf(B.Head, q2))); } // head pulled back
   }
 }

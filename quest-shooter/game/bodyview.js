@@ -11,7 +11,7 @@ const SPOT = { head: ['Head', 'HeadTop_End', 0.4], ear: ['Head', 'HeadTop_End', 
 export class BodyView {
   constructor(game) { this.game = game; this.group = new THREE.Group(); this.group.visible = false; game.scene.add(this.group); this.marks = []; this.turn = 0; }
   async ready() {
-    this.root = SkeletonUtils.clone((await load('enemy/militia')).scene); this.bones = {};
+    this.root = SkeletonUtils.clone((await load('enemy/you')).scene); this.bones = {};
     this.root.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isMesh) { o.frustumCulled = false; if (o.name === 'lod1') o.visible = false; } });
     this.root.updateMatrixWorld(true); const B = this.bones;
     for (const [s, k] of [['Left', 1], ['Right', -1]]) { B[s + 'Arm'].matrixWorld.decompose(junk, q2, b); setTurn(B[s + 'Arm'], q.setFromAxisAngle(a.set(0, 0, 1), -1.05 * k).multiply(q2)); }

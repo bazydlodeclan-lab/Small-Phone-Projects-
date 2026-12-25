@@ -172,7 +172,7 @@ export class Gun {
     this.magShape = new THREE.Group(); this.magShape.add(copy);
     if (!this.tube || this.id === 'rpg') copy.position.sub(this.home);
     this.group.updateMatrixWorld(true);
-    if (!this.tube && !this.belt && this.id !== 'p90') this.topOff(shape);
+    if (!this.tube && !this.belt && this.id !== 'p90') { let full = false; shape.traverse(o => { full ||= o.material?.name === 'bullets'; }); if (!full) this.topOff(shape); }
     const low = new THREE.Box3().setFromObject(this.tube ? this.magShape : shape); if (!this.tube) low.translate(v.copy(this.home).negate()); this.low = new THREE.Vector3((low.min.x + low.max.x) / 2, low.min.y + (this.id === 'akm' ? 0.055 : 0), (low.min.z + low.max.z) / 2); // where a hand holds the magazine
     this.group.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     return this;
@@ -216,7 +216,11 @@ export class Gun {
     for (const i of [0, 1]) { const c = cartridge(this.cal); c.position.set((box.min.x + box.max.x) / 2 + (this.cat === 'pistol' ? 0 : (i ? -1 : 1) * w * 0.28), hi - w * (i ? 0.95 : 0.22), mid + deep * 0); c.rotation.x = this.cat === 'pistol' ? 0.12 : 0.04; g.add(c); }
     g.position.sub(this.home); this.magShape.add(g);
   }
-  roundsOn(shape, n) { const r = shape.getObjectByName('rounds'); if (r) r.children.forEach((o, i) => { o.visible = n > i; }); return shape; } // show the top rounds only when there are any
+  roundsOn(shape, n) { // show the top rounds only when there are any. In see-through magazines every round is there and they go down one by one
+    const r = shape.getObjectByName('rounds'); if (r) r.children.forEach((o, i) => { o.visible = n > i; });
+    shape.traverse(o => { if (o.material?.name !== 'bullets') return; if (o.userData.own !== o.uuid) { const g = o.geometry, G = new THREE.BufferGeometry(); G.index = g.index; for (const k in g.attributes) G.setAttribute(k, g.attributes[k]); G.boundingSphere = g.boundingSphere; o.geometry = G; o.userData = { ...o.userData, own: o.uuid }; } o.geometry.setDrawRange(0, Math.round(o.geometry.index.count * Math.min(1, n / this.cap) / 3) * 3); });
+    return shape;
+  }
   get modeName() { return this.modes[this.mode]; }
   point(name) { return at(this[name]).applyMatrix4(this.group.matrixWorld); }
   world(local, out = new THREE.Vector3()) { return out.copy(local).applyMatrix4(this.group.matrixWorld); }
@@ -262,7 +266,7 @@ export class Gun {
     game.fx.eject(p, new THREE.Vector3(1, 0, 0).transformDirection(this.group.matrixWorld), this.cat === 'pistol' || this.cat === 'smg' ? 0.55 : this.cal === '.50' ? 2.2 : this.cal === '.22' ? 0.35 : 1.1, game.player.feet.y);
     this.chamber = null;
   }
-  feed() { if (this.mag > 0) { this.mag--; this.chamber = 'live'; } else this.chamber = null; }
+  feed() { if (this.mag > 0) { this.mag--; if (this.parts.mag) this.roundsOn(this.parts.mag, this.mag); this.chamber = 'live'; } else this.chamber = null; }
 
   // working the action by hand. travel = how far back it is pulled, in metres
   pull(travel, game) {
@@ -287,7 +291,7 @@ export class Gun {
   insertMag(rounds = this.cap) {
     if (this.still && !this.chamber) { this.chamber = 'live'; play('magIn', { volume: 0.8 }); return true; }
     if (this.tube) { if (this.mag >= this.cap) return false; this.mag++; play('magIn', { volume: 0.5, rate: 1.5 }); return true; }
-    this.mag = rounds; if (this.parts.mag) this.parts.mag.visible = true;
+    this.mag = rounds; if (this.parts.mag) this.roundsOn(this.parts.mag, rounds).visible = true;
     play('magIn', { volume: 0.8 });
     return true;
   }

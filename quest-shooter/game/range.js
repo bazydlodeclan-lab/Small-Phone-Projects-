@@ -5,7 +5,7 @@ import { load, play, rand, clamp, pick } from './core.js';
 import { GUNS, BOMBS } from './data.js';
 import { hold, rod } from './hands.js';
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), ONE = V(1, 1, 1), HID = new THREE.Matrix4().makeScale(0, 0, 0);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), ONE = V(1, 1, 1), glow = new THREE.Color(), HID = new THREE.Matrix4().makeScale(0, 0, 0);
 const box = (w, h, d, x, y, z, turn = 0) => new THREE.BoxGeometry(w, h, d).rotateY(turn).translate(x, y, z).toNonIndexed(), FONT = 'system-ui, sans-serif';
 const WALL = { x: -4.3, z0: -1.75, z1: 8.45 }; // it stands on your left, facing you
 const SECTIONS = [ // from left to right as you look at it: heading, width, guns in each column
@@ -59,11 +59,11 @@ export class Range {
 
   // ---------- The wall of weapons ----------
   async buildWall(root) {
-    const all = (await load('wall')).scene, y0 = this.h(WALL.x, 3), mid = (WALL.z0 + WALL.z1) / 2, long = WALL.z1 - WALL.z0; all.updateMatrixWorld(true); this.wallY = y0; this.wall = {}; this.shelf = [];
+    const all = (await load('wall')).scene, y0 = this.h(WALL.x, 3), mid = (WALL.z0 + WALL.z1) / 2, long = WALL.z1 - WALL.z0; all.updateMatrixWorld(true); this.wallY = y0; this.wall = {}; this.shelf = []; this.flying = [];
     const board = new THREE.Mesh(mergeGeometries([box(0.05, 2.2, long, WALL.x, y0 + 1.32, mid), ...[0, 1, 2, 3, 4].map(i => box(0.09, 2.45, 0.09, WALL.x - 0.07, y0 + 1.2, WALL.z0 + 0.05 + i * (long - 0.1) / 4))]), new THREE.MeshStandardMaterial({ color: 0x5c6166, roughness: 0.75, metalness: 0.1 })); board.castShadow = board.receiveShadow = true; root.add(board);
     const slats = []; for (let i = 0; i < 21; i++) slats.push(box(0.012, 0.012, long, WALL.x + 0.027, y0 + 0.3 + i * 0.1, mid)); const grooves = new THREE.Mesh(mergeGeometries(slats), new THREE.MeshStandardMaterial({ color: 0x24272a, roughness: 0.9 })); root.add(grooves);
     const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; const g = cv.getContext('2d'), quads = []; g.textAlign = 'center'; g.textBaseline = 'middle'; let n = 0; // every label shares one picture
-    const label = (text, z, y, big, wide = big ? 1.15 : 0.46) => { const k = n++, u = (k % 4) * 512, v = Math.floor(k / 4) * 85, w = wide, h = w * 85 / 512; g.fillStyle = big ? '#f0a23a' : '#15181a'; g.fillRect(u, v, 512, 85); g.fillStyle = big ? '#14170f' : '#f1efe6'; g.font = `${big ? 800 : 600} ${big ? 46 : 52}px ${FONT}`; g.fillText(text, u + 256, v + 45, 490); const geo = new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(WALL.x + 0.036, y, z), t = geo.attributes.uv; for (let i = 0; i < 4; i++) t.setXY(i, (u + 2 + t.getX(i) * 508) / 2048, 1 - (v + 2 + (1 - t.getY(i)) * 81) / 1024); quads.push(geo); };
+    const label = (text, z, y, big, wide = big ? 1.15 : 0.46) => { const k = n++, u = (k % 4) * 512, v = Math.floor(k / 4) * 85, w = wide, h = w * 85 / 512; g.fillStyle = big ? '#f0a23a' : '#15181a'; g.fillRect(u, v, 512, 85); g.fillStyle = big ? '#14170f' : '#f1efe6'; g.font = `${big ? 800 : 600} ${big ? 46 : 52}px ${FONT}`; g.fillText(text, u + 256, v + 45, 490); const geo = new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(WALL.x + (big ? 0.036 : 0.116), y, z), t = geo.attributes.uv; for (let i = 0; i < 4; i++) t.setXY(i, (u + 2 + t.getX(i) * 508) / 2048, 1 - (v + 2 + (1 - t.getY(i)) * 81) / 1024); quads.push(geo); };
     let verts = 0, index = 0, count = 0; for (const o of all.children) { verts += o.geometry.attributes.position.count; index += o.geometry.index.count; count++; }
     let mesh = null, z = WALL.z1 - 0.15; const pegs = [];
     for (const [title, wide, cols, extra] of SECTIONS) {
@@ -72,10 +72,10 @@ export class Range {
         const o = all.getObjectByName(id), cz = z - wide / cols.length * (ci + 0.5), y = y0 + 1.86 - row * 0.345; o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld), M = new THREE.Matrix4().makeTranslation(WALL.x + 0.075 - Math.min(bb.min.x, -0.03) - 0.03, y - bb.max.y + 0.12, cz - (bb.min.z + bb.max.z) / 2);
         if (!mesh) { mesh = this.wallMesh = new THREE.BatchedMesh(count, verts, index, o.material); mesh.perObjectFrustumCulled = false; mesh.sortObjects = false; mesh.receiveShadow = true; root.add(mesh); }
         const slot = mesh.addInstance(mesh.addGeometry(o.geometry)); mesh.setMatrixAt(slot, m.multiplyMatrices(M, o.matrixWorld)); const grip = V(0, GUNS[id].g[1] / 100, -GUNS[id].g[0] / 100).applyMatrix4(M);
-        this.wall[id] = { slot, on: true, grip, from: V(0, grip.y, bb.max.z + M.elements[14] - 0.05).setX(grip.x), to: V(grip.x, grip.y, bb.min.z + M.elements[14] + 0.05), src: o }; let low = 99; const P = o.geometry.attributes.position, front = bb.min.z; for (let i = 0; i < P.count; i += 2) { c.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (c.z < front + 0.28) low = Math.min(low, c.y); } label(GUNS[id].name, front + M.elements[14] + 0.14, low + M.elements[13] - 0.035, false, 0.29); // the name goes under the front of the barrel, where nothing hides it
-        for (const s of [-0.3, 0.3]) pegs.push(box(0.09, 0.012, 0.012, WALL.x + 0.06, y - (bb.max.y - bb.min.y) * 0.5 + 0.1, cz + s * (bb.max.z - bb.min.z)));
+        this.wall[id] = { slot, on: true, rest: new THREE.Matrix4().multiplyMatrices(M, o.matrixWorld), out: 0, spot: V().setFromMatrixPosition(M), grip, from: V(0, grip.y, bb.max.z + M.elements[14] - 0.05).setX(grip.x), to: V(grip.x, grip.y, bb.min.z + M.elements[14] + 0.05), src: o }; let low = 99, back = 99; const P = o.geometry.attributes.position, front = bb.min.z; for (let i = 0; i < P.count; i += 2) { c.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (c.z < front + 0.28) low = Math.min(low, c.y); if (c.z > bb.max.z - 0.12) back = Math.min(back, c.y); } label(GUNS[id].name, front + M.elements[14] + 0.14, low + M.elements[13] - 0.035, false, 0.29); // the name goes under the front of the barrel, where nothing hides it
+        for (const [h, at] of [[low, front + 0.1], [back, bb.max.z - 0.05]]) pegs.push(box(0.1, 0.012, 0.012, WALL.x + 0.065, h + M.elements[13] - 0.004, at + M.elements[14]));
       }));
-      for (const [i, k] of (extra ?? []).entries()) { const y = y0 + (cols.length ? 1.0 : 1.72 - i * 0.36), cz = z - wide / 2; pegs.push(box(0.24, 0.02, wide - 0.1, WALL.x + 0.14, y, cz)); label(BOMBS[k].name, cz, y - 0.055, false); for (let j = 0; j < 4; j++) { const o = this.game.player.bombModels[k].clone(true), bb = new THREE.Box3().setFromObject(o); o.position.set(WALL.x + 0.15, y + 0.011 - bb.min.y, cz + (j - 1.5) * (wide - 0.2) / 4.2); o.rotation.y = 1.3 + j * 0.3; root.add(o); this.shelf.push({ kind: k, at: o.position.clone().add(a.set(0, (bb.max.y - bb.min.y) / 2, 0)) }); } }
+      for (const [i, k] of (extra ?? []).entries()) { const y = y0 + (cols.length ? 1.0 : 1.72 - i * 0.36), cz = z - wide / 2; pegs.push(box(0.24, 0.02, wide - 0.1, WALL.x + 0.14, y, cz)); label(BOMBS[k].name, cz, y - 0.055, false); for (let j = 0; j < 4; j++) { const o = this.game.player.bombModels[k].clone(true), bb = new THREE.Box3().setFromObject(o); o.position.set(WALL.x + 0.15, y + 0.011 - bb.min.y, cz + (j - 1.5) * (wide - 0.2) / 4.2); o.rotation.y = 1.3 + j * 0.3; root.add(o); this.shelf.push({ kind: k, o, x: o.position.x, out: 0, at: o.position.clone().add(a.set(0, (bb.max.y - bb.min.y) / 2, 0)) }); } }
       z -= wide + 0.05;
     }
     mesh.computeBoundingSphere(); root.add(new THREE.Mesh(mergeGeometries(pegs), new THREE.MeshStandardMaterial({ color: 0x2a2d30, roughness: 0.5, metalness: 0.7 }))); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; root.add(new THREE.Mesh(mergeGeometries(quads), new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 })));
@@ -85,14 +85,39 @@ export class Range {
   }
   reach(h, near) {
     if (!this.root) return; const p = h.pos;
+    if (h.eyed) near(0.55, 1, () => this.call(h, h.eyed)); // pointed at: it comes flying
     if (Math.abs(p.x - WALL.x) > 0.6) return;
     for (const id in this.wall) { const w = this.wall[id]; if (!w.on || this.busy) continue; a.subVectors(w.to, w.from); const t = clamp(b.subVectors(p, w.from).dot(a) / a.lengthSq(), 0, 1); near(p.distanceTo(a.multiplyScalar(t).add(w.from)), 0.19, () => this.take(h, id)); }
-    for (const s of this.shelf) near(p.distanceTo(s.at), 0.13, () => { const shape = this.game.player.bombModels[s.kind].clone(true); this.game.scene.add(shape); h.item = { type: 'bomb', kind: s.kind, slot: 'bomb1', shape }; play('click', { volume: 0.4 }); if (s.kind === 'c4') this.game.player.wear.bombs.bomb1Kind = 'c4'; this.game.ui.say(BOMBS[s.kind].name, BOMBS[s.kind].text, 3); });
+    for (const s of this.shelf) near(p.distanceTo(s.at), 0.13, () => { const shape = this.game.player.bombModels[s.kind].clone(true); this.game.scene.add(shape); this.gotBomb(h, s.kind, shape); });
   }
-  async take(h, id) { // a light copy comes off the wall at once, the full gun replaces it as soon as it has loaded
+  gotBomb(h, kind, shape) { h.item = { type: 'bomb', kind, slot: 'bomb1', shape }; play('click', { volume: 0.4 }); if (kind === 'c4') this.game.player.wear.bombs.bomb1Kind = 'c4'; this.game.ui.say(BOMBS[kind].name, BOMBS[kind].text, 3); }
+
+  // Point an empty hand at something on the wall and it slides out a little. Squeeze and it flies into your hand
+  look(h) {
+    if (!h.live || h.item || this.busy || this.game.ui.open || h.pos.x - WALL.x < 0.45) return null; const d = b.set(0, 0, -1).applyQuaternion(h.aimQ), t = (WALL.x + 0.08 - h.pos.x) / d.x; if (!(d.x < -0.15 && t < 9)) return null;
+    const y = h.pos.y + d.y * t, z = h.pos.z + d.z * t; let best = 1, what = null;
+    for (const id in this.wall) { const w = this.wall[id]; if (!w.on) continue; const k = Math.max(0, w.to.z - z, z - w.from.z), s = Math.hypot(k, y - w.grip.y - 0.04) / (h.eyed === w ? 0.2 : 0.16); if (s < best) { best = s; what = w; w.id = id; } }
+    for (const s of this.shelf) { const k = Math.hypot(s.at.z - z, s.at.y - y) / (h.eyed === s ? 0.13 : 0.1); if (k < best) { best = k; what = s; } }
+    return what;
+  }
+  call(h, w) {
+    h.buzz(0.5, 40); if (w.id) return this.take(h, w.id, w.spot);
+    const shape = this.game.player.bombModels[w.kind].clone(true); this.game.scene.add(shape); play('switch', { at: w.at, volume: 0.5, rate: 0.8 }); this.flying.push({ h, shape, kind: w.kind, from: w.at.clone(), t: 0, time: 0.16 + w.at.distanceTo(h.pos) * 0.07 });
+  }
+  fetch(dt) {
+    const hands = Object.values(this.game.player.hands), C = this.coming; if (C && !hands.some(h => h.item === C)) { C.fly?.done(); this.coming = null; } // let go halfway
+    for (const h of hands) { const e = this.look(h); if (e && e !== h.eyed) h.buzz(0.15, 12); h.eyed = e; }
+    const eyed = hands.map(h => h.eyed);
+    for (const w of [...Object.values(this.wall), ...this.shelf]) { const to = eyed.includes(w) ? 1 : 0; if (w.out === to) continue; w.out = to > w.out ? Math.min(1, w.out + dt * 9) : Math.max(0, w.out - dt * 6); if (w.o) w.o.position.x = w.x + w.out * 0.05; else { this.wallMesh.setMatrixAt(w.slot, m.copy(w.rest).premultiply(m2.makeTranslation(w.out * 0.08, 0, 0))); this.wallMesh.setColorAt(w.slot, glow.setRGB(1 + w.out * 0.9, 1 + w.out * 0.55, 1 + w.out * 0.1)); } }
+    this.flying = this.flying.filter(f => {
+      f.t += dt; const k = Math.min(1, f.t / f.time); f.shape.position.lerpVectors(f.from, f.h.pos, k * k * (3 - 2 * k)); f.shape.position.y += Math.sin(k * Math.PI) * 0.08; f.shape.rotation.x += dt * 4; if (k < 1 && f.h.buttons[1] && !f.h.item) return true;
+      if (k === 1 && f.h.buttons[1] && !f.h.item) { this.gotBomb(f.h, f.kind, f.shape); f.h.buzz(0.7, 40); } else f.shape.removeFromParent(); return false;
+    });
+  }
+  async take(h, id, from) { // a light copy comes off the wall at once, the full gun replaces it as soon as it has loaded
     const g = this.game, P = g.player, G = GUNS[id], slot = G.cat === 'pistol' ? 'side' : P.guns.primary?.held ? 'back' : 'primary', w = this.wall[id], o = new THREE.Group(), copy = w.src.clone(); o.add(copy); g.scene.add(o); if (P.guns[slot]?.held) return void o.removeFromParent();
-    const it = h.item = { type: 'carry', id, shape: o }; this.busy = true; play('switch', { volume: 0.6, rate: 0.7 }); g.kit[slot] = { id, optic: G.builtin ? 'builtin' : 'irons' }; g.wear.mags[slot] ||= { primary: 6, back: 2, side: 3 }[slot]; g.saveKit(); this.sync();
-    try { await g.equip(slot); } finally { o.removeFromParent(); this.busy = false; }
+    const it = h.item = { type: 'carry', id, shape: o }; if (from) { it.fly = { from: from.clone(), t: 0, time: 0.18 + from.distanceTo(h.pos) * 0.07 }; it.landed = new Promise(r => { it.fly.done = r; }); this.coming = it; } this.busy = true; play('switch', { volume: 0.6, rate: 0.7 }); g.kit[slot] = { id, optic: G.builtin ? 'builtin' : 'irons' }; g.wear.mags[slot] ||= { primary: 6, back: 2, side: 3 }[slot]; g.saveKit(); this.sync();
+    try { await g.equip(slot); if (h.item === it) await it.landed; } finally { o.removeFromParent(); this.busy = false; }
     const gun = P.guns[slot]; if (h.item === it) { h.item = null; if (gun) { gun.held = true; h.item = { type: 'grip', gun }; h.smooth = null; P.lastLong = G.cat === 'pistol' ? P.lastLong : gun; } }
   }
   letGoGun(gun, h) { // let go close to the wall and it hangs itself back up
@@ -162,7 +187,9 @@ export class Range {
   // ---------- Every frame ----------
   update(dt) {
     if (!this.root) return; const g = this.game; this.sync(); this.press(dt);
-    for (const h of Object.values(g.player.hands)) if (h.item?.type === 'carry') { const o = h.item.shape; o.quaternion.copy(h.turn); o.position.copy(h.pos).sub(a.copy(rod(hold(`${h.item.id}.grip`, h.side), h.side)).applyQuaternion(o.quaternion)); }
+    for (const h of Object.values(g.player.hands)) if (h.item?.type === 'carry') { const o = h.item.shape; o.quaternion.copy(h.turn); o.position.copy(h.pos).sub(a.copy(rod(hold(`${h.item.id}.grip`, h.side), h.side)).applyQuaternion(o.quaternion));
+      const f = h.item.fly; if (f) { f.t += dt; const k = Math.min(1, f.t / f.time), s = k * k * (3 - 2 * k); o.position.lerp(f.from, 1 - s); o.position.y += Math.sin(k * Math.PI) * 0.1; o.quaternion.slerp(q.identity(), 1 - s); if (k === 1) { h.item.fly = null; h.buzz(0.7, 40); play('magIn', { volume: 0.5, rate: 0.8 }); f.done(); } } }
+    this.fetch(dt);
     if (this.auto && (this.nextClay -= dt) < 0) { this.throwClay(); this.nextClay = rand(3.2, 4.6); }
     for (const t of this.flats) {
       if (t.back > 0 && t.back < 1e9 && (t.back -= dt) <= 0) t.want = 1;

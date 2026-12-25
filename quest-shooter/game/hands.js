@@ -29,7 +29,7 @@ export class Arm {
       const s = (await load(`acc/${f}${this.side === 'left' ? 'L' : 'R'}`)).scene, B = {}; s.traverse(o => { o.frustumCulled = false; if (o.isBone) B[o.name] = o; }); this.group.add(s); s.visible = k === 'glove';
       B.wrist.position.set(0, 0, 0); B.wrist.quaternion.identity(); s.updateMatrixWorld(true);
       const elbow = V().setFromMatrixPosition(B.upper.matrixWorld); this.long = elbow.length(); this.back = elbow.clone().normalize();
-      this.rigs[k] = { s, B, fore: B.fore.getWorldQuaternion(Q()), upper: B.upper.getWorldQuaternion(Q()) };
+      this.rigs[k] = { s, B, fore: B.fore.getWorldQuaternion(Q()), upper: B.upper.getWorldQuaternion(Q()) }; const along = elbow.clone().normalize().applyQuaternion(this.rigs[k].upper.clone().invert()).toArray().map(Math.abs); this.rigs[k].axis = 'xyz'[along.indexOf(Math.max(...along))]; this.rigs[k].along = Math.max(...along);
     }
     this.wear('glove');
   }
@@ -49,7 +49,8 @@ export class Arm {
     const out = V().copy(hint).addScaledVector(n, -hint.dot(n)).normalize(), dir = V().copy(n).multiplyScalar(Math.max(-long, Math.min(long, x))).addScaledVector(out, h).normalize().applyQuaternion(inv);
     const bend = dir.angleTo(this.back); if (bend > 1.05) dir.lerpVectors(this.back, dir, 1.05 / bend).normalize(); // a wrist only bends so far
     const turn = Q().setFromUnitVectors(this.back, dir); R.B.fore.quaternion.copy(turn).multiply(R.fore);
-    const elbow = V().copy(dir).multiplyScalar(long), up2 = V().copy(shoulder).sub(w.position).applyQuaternion(inv).sub(elbow).normalize();
+    const elbow = V().copy(dir).multiplyScalar(long), up2 = V().copy(shoulder).sub(w.position).applyQuaternion(inv).sub(elbow), rest = up2.length(); up2.normalize();
     R.B.upper.quaternion.copy(q.copy(turn).multiply(R.fore)).invert().multiply(Q().setFromUnitVectors(this.back, up2)).multiply(R.upper);
+    R.B.upper.scale[R.axis] = Math.max(1, rest / up); // reaching further than the sleeve is long: your shoulder comes along, so the sleeve does too
   }
 }
