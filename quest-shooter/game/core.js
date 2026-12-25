@@ -1,10 +1,13 @@
 // Shared helpers: loading files, random numbers and all sounds
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { lit } from './light.js';
 
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const textures = new THREE.TextureLoader();
+const textures = new KTX2Loader().setTranscoderPath('../vendor/addons/libs/basis/');
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(textures);
+export const setup = renderer => textures.detectSupport(renderer);
 const cache = new Map();
 
 // The headset has far less graphics memory than a PC, so there everything except guns and hands gets half-size pictures
@@ -12,7 +15,7 @@ const HEADSET = /OculusBrowser/.test(navigator.userAgent), LIMIT = 512;
 async function shrink(textures) {
   if (!HEADSET) return;
   await Promise.all([...new Set([...textures].map(t => t.source))].map(async s => {
-    const p = s.data, k = LIMIT / Math.max(p?.width ?? 0, p?.height ?? 0); if (!(k < 1)) return;
+    const p = s.data; if (p?.width && !(p instanceof ImageBitmap)) return; const k = LIMIT / Math.max(p?.width ?? 0, p?.height ?? 0); if (!(k < 1)) return;
     s.data = await createImageBitmap(p, { resizeWidth: Math.round(p.width * k), resizeHeight: Math.round(p.height * k), resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); p.close?.(); s.needsUpdate = true;
   }));
 }
@@ -23,9 +26,9 @@ export function load(path) {
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
       const m = o.material;
-if (m.transmission) { // real glass would draw the whole scene twice, so windows become plain see-through holes
+      if (m.transmission) { // real glass would draw the whole scene twice, so windows become plain see-through holes
         const glass = m.transmissionMap; m.transmission = 0; m.transmissionMap = null;
-        if (glass) m.onBeforeCompile = x => { x.uniforms.tGlass = { value: glass }; x.fragmentShader = x.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tGlass;').replace('#include <map_fragment>', '#include <map_fragment>\nif (texture2D(tGlass, vMapUv).r > 0.5) discard;'); };
+        if (glass) m.onBeforeCompile = x => { lit(x); x.uniforms.tGlass = { value: glass }; x.fragmentShader = x.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tGlass;').replace('#include <map_fragment>', '#include <map_fragment>\nif (texture2D(tGlass, vMapUv).r > 0.5) discard;'); };
         else { m.transparent = true; m.opacity = 0.25; m.depthWrite = false; }
       }
       for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 4;
@@ -38,7 +41,7 @@ if (m.transmission) { // real glass would draw the whole scene twice, so windows
   return cache.get(path);
 }
 export async function tex(name, color) {
-  const t = await textures.loadAsync(`./assets/tex/${name}.webp`);
+  const t = await textures.loadAsync(`./assets/tex/${name}.ktx2`);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 8;
   if (color) t.colorSpace = THREE.SRGBColorSpace;

@@ -278,7 +278,7 @@ export class Player {
     const legs = L && gun.bipod.out > 0.5, foot = legs ? V().set(0, (L[1] - L[2]) / 100, -L[0] / 100) : V().set(0, gun.under ??= gun.belly(), -(gun.upright ? gun.u[0] : gun.f[0]) / 100), p = spot(foot);
     if (!gun.rest) {
       const y = under(p); if (y === null || p.y - y > (legs ? 0.035 : 0.015) || p.y - y < -0.15) return;
-      gun.rest = { at: V().set(p.x, y, p.z), foot, legs, front: s?.pos.y ?? null }; play('click', { volume: 0.5, rate: 0.6 }); h.buzz(0.25, 30); s?.buzz(0.25, 30);
+      gun.rest = { at: V().set(p.x, y, p.z), foot, legs: !!legs, front: s?.pos.y ?? null }; play('click', { volume: 0.5, rate: 0.6 }); h.buzz(0.25, 30); s?.buzz(0.25, 30);
     }
     const R = gun.rest; if (s && R.front === null) R.front = s.pos.y; if (!s) R.front = null;
     if (R.legs !== !!legs || p.y - R.at.y > (s ? 0.1 : 0.24) || s && s.pos.y - R.front > 0.12 || h.pos.y - R.at.y > 0.75) { gun.rest = null; return; } // picked up

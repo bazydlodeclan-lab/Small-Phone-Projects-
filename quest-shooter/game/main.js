@@ -11,12 +11,13 @@ import { Player } from './player.js';
 import { UI } from './ui.js';
 import { Range } from './range.js';
 import { Tutorial } from './tutorial.js';
-import { play, startAudio, setEars, rand, shuffle, pick, clamp } from './core.js';
+import { skyAt } from './light.js';
+import { setup, play, startAudio, setEars, rand, shuffle, pick, clamp } from './core.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.62;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+setup(renderer); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1);
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 4000), pageCam = camera.clone();
@@ -232,6 +233,7 @@ game.tick = (dt, frame) => {
   const p = game.player, playing = game.mission && !game.loading && !game.ui.open;
   if (!game.world.bvh || game.loading) return;
   if (!game.ui.flat) p.update(dt, frame);
+  game.glare = (game.glare ?? 1) + (skyAt(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = 0.62 * (1 + 1.5 * (1 - clamp(game.glare * 1.15, 0, 1)) ** 1.5); // your eyes get used to a dark room
   if (playing) {
     if (!game.over) game.stats.time += dt;
     game.squad.update(dt); game.fx.update(dt);
