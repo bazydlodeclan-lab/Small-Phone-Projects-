@@ -1,0 +1,180 @@
+// The menu board, your wrist display and messages
+import * as THREE from 'three';
+import { GUNS, OPTICS, CATS, MAPS, AMMO, GEAR, LIGHT, ammoFor, gunKg, magKg, wearKg, pace } from './data.js';
+import { FIT } from './body.js';
+import { BodyView } from './bodyview.js';
+import { play } from './core.js';
+
+const W = 1280, H = 860, FONT = 'system-ui, sans-serif', AMBER = '#f0a23a', INK = '#f1efe6', DIM = '#9aa39a', PANEL = '#1d2420', CARD = '#2c352f';
+const CATNAME = { rifle: 'Rifles', smg: 'SMGs', shotgun: 'Shotgun', lmg: 'Machine gun', sniper: 'Snipers', pistol: 'Pistols' };
+const SLOTNAME = { primary: 'Chest', back: 'Back', side: 'Hip' };
+const a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Quaternion();
+// the wrist screen faces out from the back of the hand
+const FACE = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0), new THREE.Vector3(-1, 0, 0)));
+
+const board = (w, h, metres) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(metres, metres * h / w), new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, fog: false, depthTest: false }));
+  mesh.renderOrder = 20; mesh.visible = false; mesh.frustumCulled = false;
+  return { mesh, g: c.getContext('2d'), t };
+};
+
+export class UI {
+  constructor(game) {
+    this.game = game; this.flat = true; this.open = false; this.page = 'missions'; this.slot = 'primary'; this.cat = 'rifle'; this.buttons = [];
+    this.main = board(W, H, 1.35); this.wrist = board(256, 200, 0.085); this.note = board(1024, 200, 0.95);
+    this.wrist.mesh.material.depthTest = true; this.med = board(640, 420, 0.3); this.body = new BodyView(game);
+    game.scene.add(this.med.mesh, this.main.mesh, this.wrist.mesh, this.note.mesh);
+    this.pointer = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), new THREE.MeshBasicMaterial({ color: 0xf0a23a, depthTest: false, transparent: true, toneMapped: false })); this.pointer.renderOrder = 22;
+    this.rays = {}; for (const s of ['left', 'right']) { const l = this.rays[s] = new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.0015, 1, 6).rotateX(Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: 0xf0a23a, transparent: true, opacity: 0.6, toneMapped: false })); l.visible = false; game.scene.add(l); }
+    game.scene.add(this.pointer); this.pointer.visible = false;
+    this.preview = new THREE.Group(); game.scene.add(this.preview);
+  }
+  ready() { return this.body.ready(); }
+  show(page) {
+    if (page) this.page = page;
+    this.open = true; this.since = this.game.frame; const p = this.game.player, yaw = new THREE.Euler().setFromQuaternion(p.eyes.getWorldQuaternion(q), 'YXZ').y, m = this.main.mesh;
+    for (const h of Object.values(p.hands)) if (h.item) p.letGo(h);
+    m.position.copy(p.head).add(a.set(-Math.sin(yaw) * 1.25, -0.1, -Math.cos(yaw) * 1.25)); m.rotation.set(0, yaw, 0); m.visible = true; m.updateMatrixWorld();
+    this.showGun(); this.draw(); play('switch', { volume: 0.5 });
+  }
+  hide() { this.open = false; this.main.mesh.visible = this.pointer.visible = false; this.preview.clear(); for (const s in this.rays) this.rays[s].visible = false; }
+  say(text, sub = '', seconds = 5) {
+    const { g, t, mesh } = this.note; g.clearRect(0, 0, 1024, 200); g.textAlign = 'center'; g.shadowColor = '#000'; g.shadowBlur = 12; g.fillStyle = INK; g.font = `700 62px ${FONT}`; g.fillText(text, 512, 84, 1000); g.fillStyle = '#e4d9bd'; g.font = `500 38px ${FONT}`; g.fillText(sub, 512, 146, 1000);
+    t.needsUpdate = true; mesh.visible = !this.flat; this.noteLeft = seconds;
+  }
+
+  // ---------- Drawing ----------
+  button(x, y, w, h, text, act, { on, small, off, sub } = {}) {
+    const g = this.main.g, hot = this.over === this.buttons.length;
+    g.fillStyle = on ? AMBER : hot && !off ? '#475349' : CARD; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill();
+    if (hot && !off) { g.strokeStyle = AMBER; g.lineWidth = 3; g.stroke(); }
+    g.fillStyle = off ? '#5e675f' : on ? '#191d1a' : INK; g.textAlign = 'center'; g.font = `600 ${small ? 24 : 30}px ${FONT}`; g.fillText(text, x + w / 2, y + h / 2 + (sub ? (h < 70 ? -3 : -4) : small ? 9 : 11), w - 16);
+    if (sub) { g.fillStyle = on ? '#3a3320' : DIM; g.font = `400 ${h < 70 ? 18 : 21}px ${FONT}`; g.fillText(sub, x + w / 2, y + h / 2 + (h < 70 ? 20 : 28), w - 16); }
+    this.buttons.push({ x, y, w, h, act: off ? null : act });
+  }
+  label(text, x, y, size = 24, color = DIM, weight = 500) { const g = this.main.g; g.textAlign = 'left'; g.fillStyle = color; g.font = `${weight} ${size}px ${FONT}`; g.fillText(text, x, y); }
+  draw() {
+    const { g, t } = this.main, game = this.game; this.buttons = [];
+    g.clearRect(0, 0, W, H); g.fillStyle = PANEL + 'f2'; g.beginPath(); g.roundRect(0, 0, W, H, 26); g.fill();
+    ['missions', 'guns', 'gear', 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 196, 28, 184, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p }));
+    if (game.mission && !game.over) this.button(W - 230, 28, 200, 64, 'Resume', () => this.hide());
+    this[this.page](); t.needsUpdate = true;
+  }
+  missions() {
+    const game = this.game; let y = 130;
+    if (game.over) {
+      const s = game.stats, acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0;
+      this.label(game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed', 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
+      this.label(`${s.kills} kills    ${s.heads} headshots    ${acc}% accuracy    ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`, 40, 222, 30, INK); y = 262;
+    }
+    Object.entries(MAPS).forEach(([id, m], i) => this.button(40, y + i * 168, W - 80, 148, m.name, () => game.start(id), { sub: m.text, on: game.over && game.mapId === id }));
+    if (game.loading) this.label('Loading...', 40, H - 36, 30, AMBER);
+  }
+  guns() {
+    const game = this.game, kit = game.kit[this.slot], wear = game.wear;
+    Object.keys(SLOTNAME).forEach((s, i) => this.button(40, 116 + i * 94, 210, 82, SLOTNAME[s], () => { this.slot = s; this.cat = game.kit[s] ? GUNS[game.kit[s].id].cat : CATS[s][0]; this.showGun(); }, { on: this.slot === s, sub: game.kit[s] ? GUNS[game.kit[s].id].name : 'Empty' }));
+    this.button(40, 398, 210, 58, 'No gun here', () => { game.kit[this.slot] = null; this.apply(); }, { on: !kit, small: true });
+    CATS[this.slot].forEach((c, i) => this.button(280 + i * 196, 116, 184, 54, CATNAME[c], () => { this.cat = c; }, { on: this.cat === c, small: true }));
+    Object.entries(GUNS).filter(([, g]) => g.cat === this.cat).forEach(([id, g], i) => this.button(280 + (i % 3) * 327, 186 + Math.floor(i / 3) * 91, 313, 82, g.name, () => { game.kit[this.slot] = { id, optic: g.builtin ? 'builtin' : g.cat === 'pistol' || g.cat === 'shotgun' ? 'irons' : 'eotech' }; wear.mags[this.slot] ||= { primary: 6, back: 2, side: 3 }[this.slot]; this.apply(); }, { on: kit?.id === id, sub: `${g.cal}${g.cal[0] === '.' || /ga|mm/.test(g.cal) ? '' : ' mm'}, ${(g.kg * 2.205).toFixed(1)} lb` }));
+    this.totals(40, 838);
+    if (!kit) return;
+    const g = GUNS[kit.id], row = (i, name) => { this.label(name, 40, 474 + i * 66 + 38, 26, INK); return 474 + i * 66; };
+    let y = row(0, 'Sight'); [...(g.builtin ? [['builtin', g.builtin]] : []), ...Object.entries(OPTICS).filter(([k, o]) => !(g.cat === 'pistol' && o.big)).map(([k, o]) => [k, o.name])].forEach(([k, name], i) => this.button(200 + i * 175, y, 165, 58, name, () => { kit.optic = k; this.apply(); }, { on: (kit.optic ?? 'irons') === k, small: true }));
+    y = row(1, 'Attachments'); const toggle = (i, k, name, can) => this.button(200 + i * 265, y, 250, 58, name, () => { kit[k] = !kit[k]; this.apply(); }, { on: can && kit[k], off: !can, small: true });
+    toggle(0, 'supp', g.quiet ? 'Suppressor (built in)' : 'Suppressor', !g.quiet); toggle(1, 'grip', 'Foregrip', !!g.u); toggle(2, 'laser', g.dbal ? 'Laser + light (built in)' : 'Laser + light', !!g.l && !g.dbal);
+    y = row(2, 'Bullets'); const types = ammoFor(g.cal), now = types.includes(kit.ammo) ? kit.ammo : types[0]; types.forEach((k, i) => this.button(200 + i * 212, y, 202, 58, AMMO[k].name, () => { kit.ammo = k; this.apply(); }, { on: now === k, small: true, sub: AMMO[k].text }));
+    y = row(3, 'Magazine'); const cap = kit.mag ?? g.cap; g.mags.forEach((m, i) => this.button(200 + i * 175, y, 165, 58, `${m.cap}${m.drum ? ' drum' : ''}`, () => { kit.mag = m.cap; this.apply(); }, { on: cap === m.cap, small: true, sub: m.cap === g.cap ? 'Standard' : m.drum ? '' : m.cap < g.cap ? 'Short' : 'Long' }));
+    y = row(4, 'Spare mags'); const set = n => { wear.mags[this.slot] = Math.max(0, Math.min(20, wear.mags[this.slot] + n)); this.wearNow(); }; this.button(200, y, 80, 58, '-', () => set(-1)); this.label(`${wear.mags[this.slot]}`, 305, y + 41, 34, AMBER, 700); this.button(370, y, 80, 58, '+', () => set(1));
+    this.label(`${Math.round(magKg(g, cap) * wear.mags[this.slot] * 2.205 * 10) / 10} lb`, 475, y + 40, 26);
+  }
+  settings() {
+    const s = this.game.player.settings, p = this.game.player, row = (y, name, value, less, more) => { this.label(name, 60, y + 46, 32, INK); this.button(620, y, 90, 70, '-', less); this.label(value, 750, y + 46, 32, AMBER); this.button(950, y, 90, 70, '+', more); };
+    row(140, 'Gun angle in your hand', `${s.angle}°`, () => { s.angle -= 3; p.save(); }, () => { s.angle += 3; p.save(); });
+    row(240, 'Turning speed', `${s.turn}°/s`, () => { s.turn = Math.max(40, s.turn - 15); p.save(); }, () => { s.turn = Math.min(240, s.turn + 15); p.save(); });
+    row(340, 'Your height', `${(p.head.y - p.feet.y).toFixed(2)} m`, () => { p.boost -= 0.05; p.setStance(0); }, () => { p.boost += 0.05; p.setStance(0); });
+    const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}`, 60, 500, 30, INK);
+    this.label('Tell Claude these two numbers if the game feels jumpy.', 60, 545, 26);
+    this.label('Model credits are on the web page you started from.', 60, H - 60, 24);
+  }
+  controls() {
+    [['Grip button', 'Grab guns, magazines, the knife. Hold it to keep hold'], ['Trigger', 'Shoot, in whichever hand holds the gun'], ['Trigger on support hand', 'Laser, light, both, off'], ['A or X, gun hand', 'Drop the magazine'], ['B or Y, gun hand', 'Safe, semi, auto'], ['A/B or X/Y, support hand', 'Scoped guns: set target distance'], ['Reload', 'New magazine from chest or belt, push it in, pull the bolt'], ['B or Y, empty hand: tap', 'See your body and wounds. Trigger picks what to treat'], ['B or Y, empty hand: hold', 'Treat the wound. Let go to pause, hold again to carry on'], ['Left stick', 'Move. Press it down to sprint'], ['Right stick', 'Sideways: turn. Down, up: crouch, lie, get up. Scope: zoom'], ['A or X, empty hand', 'This menu'], ['On your body', 'Rifle: chest. Second gun: right shoulder. Pistol: right hip'], ['', 'Knife: left hip. Flashbang: right chest, throw by letting go'], ['Knife: trigger', 'Slash or stab. From behind, unseen: neck stab'], ['Knife: B or Y', 'Turn the blade. Forward: slashes. Down: stabs']]
+      .forEach(([k, v], i) => { this.label(k, 50, 142 + i * 45, 25, AMBER, 600); this.label(v, 440, 142 + i * 45, 25, INK); });
+  }
+  weight() { // everything on you with full magazines, in kilograms
+    const { kit, wear } = this.game; let kg = wearKg(wear) + 1.2; for (const s in kit) if (kit[s]) { const g = GUNS[kit[s].id], cap = kit[s].mag ?? g.cap; kg += gunKg(kit[s]) + magKg(g, cap) * wear.mags[s]; } return kg;
+  }
+  totals(x, y) { const kg = this.weight(), top = FIT.top * pace(kg) * GEAR.shoes[this.game.wear.shoes].quick; this.label(`${Math.round(kg * 2.205)} lb (${Math.round(kg)} kg)`, x, y, 34, AMBER, 700); this.label(`Sprint ${(top * 2.237).toFixed(1)} mph, all-day pace ${(FIT.steady * pace(kg) ** 1.2 * 2.237).toFixed(1)} mph`, x + 260, y, 26, INK); }
+  gear() {
+    const w = this.game.wear, names = { clothes: 'Clothes', shoes: 'Shoes', helmet: 'Helmet', vest: 'Armor', pack: 'Backpack', med: 'First aid' };
+    Object.entries(GEAR).forEach(([k, list], i) => {
+      const y = 116 + i * 96; this.label(names[k], 40, y + 50, 27, INK);
+      Object.entries(list).forEach(([id, o], j) => this.button(200 + j * 212, y, 202, 82, o.name, () => { w[k] = id; this.wearNow(); }, { on: w[k] === id, small: true, sub: [o.kg ? `${Math.round(o.kg * 2.205)} lb` : '', o.text].filter(Boolean).join('. ') }));
+    });
+    this.totals(40, 738);
+    const preset = (x, name, sub, set) => this.button(x, 762, 290, 72, name, () => { set(); this.wearNow(true); }, { sub, small: true }), g = this.game;
+    preset(40, 'Light and fast', 'Pistol, 3 magazines, T-shirt', () => { g.wear = JSON.parse(JSON.stringify(LIGHT)); g.kit.primary = g.kit.back = null; }); preset(345, 'Delta loadout', 'Plates, helmet, rifle', () => g.resetKit());
+    preset(650, 'Everything', 'About 200 lb', () => { g.resetKit(); g.wear = { ...g.wear, helmet: 'heavy', vest: 'full', pack: 'giant', med: 'medic', mags: { primary: 8, back: 4, side: 4 } }; });
+    this.label('In a mission, gear', 965, 792, 22); this.label('changes at the next start.', 965, 820, 22);
+  }
+  async wearNow(guns) { const g = this.game; g.saveKit(); if (guns) for (const s in g.kit) await g.equip(s); if (g.mapId === 'range') g.player.renew(); this.draw(); }
+  async apply() { this.game.saveKit(); await this.game.equip(this.slot); this.showGun(); this.draw(); }
+  showGun() {
+    this.preview.clear();
+    if (this.page !== 'guns' || !this.open) return;
+    const gun = this.game.player.guns[this.slot]; if (!gun) return;
+    const c = gun.group.clone(true); c.position.set(0, 0, 0); c.quaternion.identity(); c.updateMatrixWorld(true);
+    c.traverse(o => { if (o.material?.isShaderMaterial) o.visible = false; });
+    const box = new THREE.Box3().setFromObject(c), size = box.getSize(a), k = Math.min(1, 0.95 / size.z); c.position.copy(box.getCenter(b)).negate();
+    this.preview.add(c); this.preview.scale.setScalar(k);
+    this.preview.position.set(0, 0.62, 0.1).applyMatrix4(this.main.mesh.matrixWorld); this.preview.rotation.set(0, this.main.mesh.rotation.y + Math.PI / 2, 0);
+  }
+
+  // ---------- Every frame ----------
+  update(dt) {
+    const p = this.game.player;
+    if (this.note.mesh.visible) {
+      this.noteLeft -= dt; const n = this.note.mesh; n.material.opacity = Math.min(1, Math.max(0, this.noteLeft)); if (this.noteLeft <= 0) n.visible = false;
+      p.eyes.getWorldQuaternion(q); a.set(0, 0.2, -1.6).applyQuaternion(q).add(p.head); if (n.userData.on) n.position.lerp(a, Math.min(1, dt * 5)); else n.position.copy(a); n.userData.on = n.visible; n.quaternion.slerp(q, Math.min(1, dt * 6));
+    } else this.note.mesh.userData.on = false;
+    // wrist display on the back of the left hand
+    const L = p.hands.left, w = this.wrist.mesh; w.visible = L.live && !this.flat && !this.open;
+    if (w.visible) { w.quaternion.copy(L.model.quaternion).multiply(FACE); w.position.copy(a.set(-0.052, 0, 0.06).applyQuaternion(L.model.quaternion)).add(L.model.position); if ((this.tick = (this.tick ?? 0) - dt) < 0) { this.tick = 0.25; this.drawWrist(); } }
+    // the turning model of you: small beside your view when hurt, large above the gear page
+    const V3 = this.body, busy = Object.values(p.hands).find(h => h.treat), med = this.med.mesh; V3.turn += dt * 0.8; V3.group.visible = false; med.visible = !this.flat && !this.open && !p.dead && (p.view || !!busy);
+    if (med.visible) {
+      const yaw = new THREE.Euler().setFromQuaternion(p.eyes.getWorldQuaternion(q), 'YXZ').y; let t = yaw - (this.medYaw ?? yaw); t = Math.atan2(Math.sin(t), Math.cos(t)); this.medYaw = (this.medYaw ?? yaw) + t * Math.min(1, dt * 4);
+      const at = (x, y, z) => a.set(x, y, z).applyAxisAngle(b.set(0, 1, 0), this.medYaw).add(p.head); med.position.copy(at(-0.36, -0.22, -0.62)); med.rotation.set(-0.25, this.medYaw + 0.4, 0, 'YXZ');
+      const jobs = p.life.jobs(), job = busy ? jobs.find(j => j.key === busy.treat.job.key) : jobs[p.pick % Math.max(1, jobs.length)]; V3.show(0.19, p.wear, at(-0.13, -0.4, -0.6)); V3.mark(p.life, job, this.game.time);
+      if ((this.medAt = (this.medAt ?? 0) - dt) < 0) { this.medAt = 0.2; V3.text(this.med.g, 640, 420, p, job); this.med.t.needsUpdate = true; }
+    } else this.medYaw = undefined;
+    if (!this.open) return;
+    if (this.page === 'gear') { V3.show(0.42, this.game.wear, a.set(0.3, 0.45, 0.05).applyMatrix4(this.main.mesh.matrixWorld)); V3.mark(null); }
+    this.preview.rotation.y += dt * 0.35;
+    let over = null, hot = -1;
+    for (const h of Object.values(p.hands)) {
+      const ray = this.rays[h.side]; ray.visible = h.live; if (!h.live) continue;
+      const m = this.main.mesh, n = a.set(0, 0, 1).applyQuaternion(m.quaternion), d = b.set(0, 0, -1).applyQuaternion(h.turn), t = m.position.clone().sub(h.pos).dot(n) / d.dot(n);
+      ray.position.copy(h.pos); ray.quaternion.copy(h.turn); ray.scale.z = t > 0 && t < 4 ? t : 1;
+      if (!(t > 0 && t < 5)) continue;
+      const hit = d.clone().multiplyScalar(t).add(h.pos), l = m.worldToLocal(hit.clone()), x = (l.x / 1.35 + 0.5) * W, y = (0.5 - l.y / (1.35 * H / W)) * H;
+      const i = this.buttons.findIndex(k => x > k.x && x < k.x + k.w && y > k.y && y < k.y + k.h);
+      if (i >= 0 || !over) { over = hit; if (i >= 0) hot = i; }
+      if (h.pressed(0) && i >= 0 && this.buttons[i].act) { play('click', { volume: 0.6 }); h.buzz(0.4, 20); this.buttons[i].act(); if (this.open) this.draw(); return; }
+      if (h.pressed(4) && this.game.frame > this.since && this.game.mission && !this.game.over) { this.hide(); return; }
+    }
+    this.pointer.visible = !!over; if (over) this.pointer.position.copy(over);
+    if (hot !== this.over) { this.over = hot; this.draw(); } else if (this.page === 'settings' && (this.tick2 = (this.tick2 ?? 0) - dt) < 0) { this.tick2 = 0.5; this.draw(); }
+  }
+  drawWrist() {
+    const clampBar = x => Math.max(0, Math.min(1, x));
+    const { g, t } = this.wrist, game = this.game, p = game.player, gun = Object.values(p.hands).find(h => h.item?.type === 'grip')?.item.gun;
+    g.fillStyle = '#0b0f0c'; g.beginPath(); g.roundRect(0, 0, 256, 200, 22); g.fill(); g.textAlign = 'left';
+    const say = (s, y, size, color) => { g.fillStyle = color; g.font = `600 ${size}px ${FONT}`; g.fillText(s, 14, y, 230); };
+    if (gun) { say(`${(gun.mag ?? 0) + (gun.chamber === 'live' ? 1 : 0)}  ${gun.modeName}`, 48, 42, gun.mag === null || gun.chamber !== 'live' ? '#ff7a5a' : '#c9f2c0'); say(`${gun.lens ? `${Math.round(gun.zero)} m  ${gun.zoom.toFixed(gun.zoom < 10 ? 1 : 0)}x` : gun.name}${p.endless ? '' : `  +${(p.ammo[gun.slot] ?? []).length}`}`, 84, 26, '#93a896'); } else say(game.clock(), 48, 42, '#c9f2c0');
+    say(game.objective?.() ?? '', 128, 26, AMBER);
+    const L = p.life, full = clampBar(1 - L.loss / 0.5); say(`${Math.round(100 - L.loss * 100)}%  ${Math.round(L.pulse)} bpm${L.flow > 1 ? '  BLEEDING' : ''}`, 154, 22, L.flow > 1 ? '#ff7a5a' : '#93a896');
+    g.fillStyle = '#26302a'; g.fillRect(14, 163, 228, 12); g.fillRect(14, 180, 228, 8); g.fillStyle = full > 0.6 ? '#c2412f' : '#ff5a40'; g.fillRect(14, 163, 228 * full, 12); g.fillStyle = '#6fa8d0'; g.fillRect(14, 180, 228 * L.energy, 8); t.needsUpdate = true;
+  }
+}

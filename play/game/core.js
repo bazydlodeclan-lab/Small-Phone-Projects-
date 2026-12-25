@@ -1,0 +1,115 @@
+// Shared helpers: loading files, random numbers and all sounds
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const textures = new THREE.TextureLoader();
+const cache = new Map();
+
+export function load(path) {
+  if (!cache.has(path)) cache.set(path, loader.loadAsync(`./assets/${path}.glb`).then(gltf => {
+    gltf.scene.traverse(o => {
+      if (!o.isMesh) return;
+      const m = o.material;
+if (m.transmission) { // real glass would draw the whole scene twice, so windows become plain see-through holes
+        const glass = m.transmissionMap; m.transmission = 0; m.transmissionMap = null;
+        if (glass) m.onBeforeCompile = x => { x.uniforms.tGlass = { value: glass }; x.fragmentShader = x.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tGlass;').replace('#include <map_fragment>', '#include <map_fragment>\nif (texture2D(tGlass, vMapUv).r > 0.5) discard;'); };
+        else { m.transparent = true; m.opacity = 0.25; m.depthWrite = false; }
+      }
+      for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 4;
+    });
+    gltf.scene.updateMatrixWorld(true);
+    return gltf;
+  }));
+  return cache.get(path);
+}
+export async function tex(name, color) {
+  const t = await textures.loadAsync(`./assets/tex/${name}.webp`);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  if (color) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+export const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, smooth = THREE.MathUtils.smoothstep;
+export const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+export const pick = list => list[Math.floor(Math.random() * list.length)];
+export const shuffle = list => { for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rand(i + 1)); [list[i], list[j]] = [list[j], list[i]]; } return list; };
+
+// ---------- Sound: every sound is made from maths, so there are no sound files ----------
+let ctx, out, echo;
+const sounds = {};
+export function startAudio() {
+  if (ctx) { ctx.resume(); return; }
+  ctx = new AudioContext();
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -10; limiter.ratio.value = 12; limiter.attack.value = 0.001; limiter.release.value = 0.12;
+  out = ctx.createGain(); out.gain.value = 0.9;
+  out.connect(limiter).connect(ctx.destination);
+  const make = (seconds, f) => {
+    const n = Math.floor(seconds * ctx.sampleRate), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    let low = 0, low2 = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      low += (w - low) * 0.12; low2 += (low - low2) * 0.05;
+      d[i] = Math.max(-1, Math.min(1, f(i / ctx.sampleRate, w, low, low2)));
+    }
+    return b;
+  };
+  const e = Math.exp, sin = Math.sin, click = (t, at, tone, len = 90) => t < at ? 0 : e(-(t - at) * len) * sin((t - at) * tone);
+  sounds.shot = make(1.6, (t, w, l, l2) => w * e(-t * 55) * 1.3 + l * 3.2 * e(-t * 16) + sin(6.28 * (38 * t + 5 * (1 - e(-t * 25)))) * e(-t * 13) * 1.1 + l2 * 7 * e(-t * 3.6) * 0.5);
+  sounds.quiet = make(0.5, (t, w, l) => (w * 0.5 + l) * e(-t * 42) * 0.8 + click(t, 0.012, 9000, 110) * 0.35 + click(t, 0.05, 5200, 80) * 0.3 * (0.6 + w * 0.4) + l * e(-t * 11) * 0.3);
+  sounds.crack = make(0.35, (t, w, l) => w * e(-t * 160) * 1.1 + l * e(-t * 22) * 0.9);
+  sounds.whiz = make(0.3, (t, w, l) => (l * 2.2 + w * 0.2) * sin(Math.PI * Math.min(t / 0.3, 1)) ** 4 * 0.7);
+  sounds.click = make(0.08, (t, w) => click(t, 0, 14000, 160) * 0.5 + w * e(-t * 220) * 0.4);
+  sounds.switch = make(0.06, (t, w) => click(t, 0, 19000, 220) * 0.4 + w * e(-t * 300) * 0.3);
+  sounds.magOut = make(0.25, (t, w, l) => w * e(-t * 90) * 0.4 + l * e(-t * 18) * 0.6 + click(t, 0.05, 7000, 70) * 0.25);
+  sounds.magIn = make(0.25, (t, w, l) => l * e(-t * 30) * 0.8 + (t > 0.05 ? w * e(-(t - 0.05) * 110) * 0.7 : 0) + click(t, 0.05, 5200, 60) * 0.4);
+  sounds.boltBack = make(0.2, (t, w, l) => (l * 0.9 + w * 0.12) * e(-t * 14) + (t > 0.09 ? w * e(-(t - 0.09) * 120) * 0.5 : 0) + click(t, 0.09, 8000, 80) * 0.3);
+  sounds.boltHome = make(0.22, (t, w, l) => w * e(-t * 75) * 0.7 + click(t, 0, 4600, 45) * 0.45 + l * e(-t * 22) * 0.7);
+  sounds.steel = make(1.4, (t, w) => (sin(t * 6900) * e(-t * 5) + sin(t * 11300) * e(-t * 8) * 0.6 + sin(t * 17100) * e(-t * 14) * 0.4) * 0.35 + w * e(-t * 160) * 0.6);
+  sounds.dirt = make(0.35, (t, w, l) => l * 2.6 * e(-t * 22) + w * e(-t * 90) * 0.35);
+  sounds.flesh = make(0.25, (t, w, l) => l * 3 * e(-t * 26) + sin(t * 520) * e(-t * 34) * 0.5);
+  sounds.step = make(0.22, (t, w, l) => (l * 1.5 + w * 0.12) * e(-t * 24) * (1 - e(-t * 220)));
+  sounds.shell = make(0.4, (t) => (click(t, 0, 27000, 40) + click(t, 0.11, 25000, 45) * 0.6 + click(t, 0.17, 28000, 50) * 0.4) * 0.25);
+  sounds.knife = make(0.25, (t, w, l) => (w - l) * e(-t * 26) * 0.45 * (1 - e(-t * 90)));
+  sounds.heart = make(0.5, (t, w, l) => sin(6.28 * 52 * t) * e(-t * 22) + (t > 0.17 ? sin(6.28 * 44 * (t - 0.17)) * e(-(t - 0.17) * 24) * 0.8 : 0));
+  sounds.breath = make(1.1, (t, w, l) => (w * 0.10 + l * 0.5) * (sin(Math.PI * Math.min(t / 0.45, 1)) ** 2 + (t > 0.5 ? sin(Math.PI * (t - 0.5) / 0.6) ** 2 * 0.75 : 0)) * 0.6);
+  sounds.ring = make(3.5, (t) => (sin(t * 31400) + sin(t * 26100) * 0.5) * e(-t * 1.3) * 0.12 * Math.min(1, t * 20));
+  sounds.armor = make(0.4, (t, w, l) => w * e(-t * 130) * 1.1 + l * 3 * e(-t * 24) + sin(t * 4100) * e(-t * 32) * 0.25);
+  sounds.velcro = make(0.5, (t, w) => w * (0.3 + 0.7 * Math.abs(sin(t * 190))) * sin(Math.PI * t / 0.5) * 0.4);
+  sounds.body = make(0.5, (t, w, l, l2) => l2 * 9 * e(-t * 11) + l * e(-t * 26));
+  sounds.wind = make(6, (t, w, l, l2) => l2 * 1.2 * (0.6 + 0.4 * sin(t * 1.047)) * Math.min(1, t * 2, (6 - t) * 2));
+  sounds.boom = make(2, (t, w, l, l2) => w * e(-t * 26) * 1.6 + l * 5 * e(-t * 8) + l2 * 9 * e(-t * 2.6));
+  // outdoor echo
+  echo = ctx.createConvolver();
+  echo.buffer = make(1.8, (t, w, l) => (l * 1.4 + w * 0.15) * e(-t * 3.4) * (t < 0.03 ? 0 : 0.5) + (Math.abs(t - 0.31) < 0.02 ? l * 0.7 : 0));
+  const wet = ctx.createGain(); wet.gain.value = 0.32;
+  echo.connect(wet).connect(out);
+  const wind = ctx.createBufferSource(); wind.buffer = sounds.wind; wind.loop = true;
+  const g = ctx.createGain(); g.gain.value = 0.1; wind.connect(g).connect(out); wind.start();
+}
+// at = world position (leave out for sounds on the player). far = metres at which it is half as loud
+export function play(name, { at, volume = 1, rate = 1, far = 4, reverb = 0, delay = 0 } = {}) {
+  if (!ctx) return;
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = sounds[name]; s.playbackRate.value = rate * rand(0.96, 1.04); g.gain.value = volume;
+  s.connect(g);
+  let end = g;
+  if (at) {
+    end = new PannerNode(ctx, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: far, maxDistance: 2000, positionX: at.x, positionY: at.y, positionZ: at.z });
+    g.connect(end);
+  }
+  end.connect(out);
+  if (reverb) { const r = ctx.createGain(); r.gain.value = reverb; end.connect(r).connect(echo); }
+  s.start(ctx.currentTime + delay);
+}
+const f = new THREE.Vector3(), u = new THREE.Vector3();
+export function setEars(object) {
+  if (!ctx) return;
+  const L = ctx.listener, e = object.matrixWorld.elements;
+  f.set(-e[8], -e[9], -e[10]).normalize(); u.set(e[4], e[5], e[6]).normalize();
+  L.positionX.value = e[12]; L.positionY.value = e[13]; L.positionZ.value = e[14];
+  L.forwardX.value = f.x; L.forwardY.value = f.y; L.forwardZ.value = f.z;
+  L.upX.value = u.x; L.upY.value = u.y; L.upZ.value = u.z;
+}
