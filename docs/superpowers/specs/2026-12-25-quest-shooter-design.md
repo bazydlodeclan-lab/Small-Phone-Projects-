@@ -27,7 +27,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Reloading:** press A or X to drop the magazine, grab a new one from the chest or belt, push it in, rack the gun. A round in the chamber stays there. Magazines are limited in missions and endless on the range. A half-used one can go back in the pouch.
 
-**Injuries:** the same rules for the player and every enemy (`body.js`). There is no health bar that refills. A bullet's weight and speed decide what it does, and where it lands decides the wound: head, neck, heart, lungs, belly, hip, spine, and each part of each arm and leg. Wounds bleed at their own rate, small ones clot, arteries do not. Blood loss brings tunnel vision, shaking, slowness, passing out and death. Bones break: a broken leg puts you on the ground, a broken arm cannot hold a rifle. A solid hit to the head always kills; only a graze along the edge is survivable **(my call)**.
+**Injuries:** the same rules for the player and every enemy (`body.js`). There is no health bar that refills. A bullet's weight and speed decide what it does, and where it lands decides the wound: head, neck, heart, lungs, belly, hip, spine, and each part of each arm and leg. Wounds bleed at their own rate, small ones clot, arteries do not. Blood loss brings tunnel vision, shaking, slowness, passing out and death. Bones break: a broken leg puts you on the ground, a broken arm cannot hold a rifle. A head hit kills only when the bullet's path goes through the brain or its stem; ears, jaw, face and scalp are separate wounds. A bullet that skims the edge of any body part makes a small cut and flies on. Rifle bullets can pass through one person and hit the next. A cut neck artery drops someone in about 14 seconds unless it is pressed on. Hard landings hurt or break legs.
 
 **Armor:** soft vest, level 3 plates, level 4 plates, full armor, two helmets. Each stops real threats up to its rating and wears down. Plates cover only the plate area.
 
@@ -36,6 +36,8 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 **Fitness and weight:** 5 ft 10 and 190 lb, the measured average of US Navy and Marine special operators. Unloaded: 100 m in 12 s, 2 miles in about 11 minutes. Weight slows you as measured on soldiers: 48 lb of gear makes a sprint take 29% longer. Around 200 lb, you can only walk. Pulse and breath affect aim.
 
 **Recoil:** worked out from bullet weight, powder, speed, gun weight and muzzle device. Being shot staggers people instead of throwing them, because real bullets carry little push.
+
+**Knife:** the trigger attacks and the hand moves by itself. Someone unaware, from behind: a neck stab with your free hand over the mouth. Otherwise blade forward slashes, blade down stabs (B or Y turns it), and pushing forward or a longer reach also stabs. It hits the body part nearest to where the hand points. Plates and helmets stop it, a soft vest stops a slash. Real swings with your hand work too.
 
 **Sound:** each shot has a hearing distance based on caliber and suppressor. The knife is almost silent.
 

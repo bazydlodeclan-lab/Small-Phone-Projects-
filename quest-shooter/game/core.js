@@ -75,6 +75,7 @@ export function startAudio() {
   sounds.knife = make(0.25, (t, w, l) => (w - l) * e(-t * 26) * 0.45 * (1 - e(-t * 90)));
   sounds.heart = make(0.5, (t, w, l) => sin(6.28 * 52 * t) * e(-t * 22) + (t > 0.17 ? sin(6.28 * 44 * (t - 0.17)) * e(-(t - 0.17) * 24) * 0.8 : 0));
   sounds.breath = make(1.1, (t, w, l) => (w * 0.10 + l * 0.5) * (sin(Math.PI * Math.min(t / 0.45, 1)) ** 2 + (t > 0.5 ? sin(Math.PI * (t - 0.5) / 0.6) ** 2 * 0.75 : 0)) * 0.6);
+  sounds.ring = make(3.5, (t) => (sin(t * 31400) + sin(t * 26100) * 0.5) * e(-t * 1.3) * 0.12 * Math.min(1, t * 20));
   sounds.armor = make(0.4, (t, w, l) => w * e(-t * 130) * 1.1 + l * 3 * e(-t * 24) + sin(t * 4100) * e(-t * 32) * 0.25);
   sounds.velcro = make(0.5, (t, w) => w * (0.3 + 0.7 * Math.abs(sin(t * 190))) * sin(Math.PI * t / 0.5) * 0.4);
   sounds.body = make(0.5, (t, w, l, l2) => l2 * 9 * e(-t * 11) + l * e(-t * 26));

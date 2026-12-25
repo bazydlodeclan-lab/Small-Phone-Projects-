@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { load, play, clamp, lerp, rand } from './core.js';
 import { GEAR, WEAR, wearKg, magKg } from './data.js';
-import { Body, FIT, ITEMS, NAMES } from './body.js';
+import { Body, FIT, ITEMS, NAMES, headCaps } from './body.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const a = V(), b = V(), c = V(), q = Q(), m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
@@ -96,7 +96,7 @@ export class Player {
   // which hand is doing what with a gun
   holder(gun, as = 'grip') { return Object.values(this.hands).find(h => h.item?.gun === gun && h.item.type === as); }
   other(h) { return this.hands[h.side === 'left' ? 'right' : 'left']; }
-  letGo(h) {
+  letGo(h) { if (h.strike) this.endStrike(h);
     const it = h.item; h.item = null;
     if (!it) return;
     if (it.type === 'grip') { const o = this.other(h); if (o.item?.gun === it.gun) o.item = null; it.gun.held = false; it.gun.travel = 0; it.gun.opened = false; it.gun.lampOff = true; play('switch', { volume: 0.4, rate: 0.6 }); }
@@ -191,12 +191,54 @@ export class Player {
         it.shape.quaternion.copy(h.turn); it.shape.position.copy(h.pos).add(a.set(0, gun.tube ? 0 : 0.045, 0).applyQuaternion(h.turn));
         if (gun.held && gun.needsMag() && it.shape.position.distanceTo(gun.world(gun.home, b)) < 0.085 && gun.insertMag(it.rounds)) { it.shape.removeFromParent(); h.item = null; h.buzz(0.7, 40); this.holder(gun)?.buzz(0.4, 30); }
       } else if (it?.type === 'knife') {
-        const tip = a.set(0, 0, -0.17).applyQuaternion(h.turn).add(h.pos), v = h.vel.length();
-        if (v > 1.1 && !(h.swing > g.time)) { const d = b.copy(h.vel).normalize().clone(); if (g.stab(tip.clone(), d)) { h.swing = g.time + 0.5; h.buzz(1, 80); } }
+        if (h.pressed(5) && !h.strike) { it.reverse = !it.reverse; play('switch', { volume: 0.5 }); h.buzz(0.3, 15); }
+        if (h.pressed(0) && !h.strike) this.attack(h);
+        const point = V().set(0, 0, it.reverse ? 1 : -1).applyQuaternion(h.turn), tip = V().copy(h.pos).addScaledVector(point, 0.17), v = h.vel.length();
+        if (h.strike) { this.striking(h, dt); continue; }
+        if (v > 1.1 && !(h.swing > g.time)) { const d = V().copy(h.vel).normalize(); if (g.stab(tip, d, d.dot(point) > 0.7 ? 'stab' : 'slash')) { h.swing = g.time + 0.5; h.buzz(1, 80); } }
         if (v > 3 && !(h.woosh > g.time)) { play('knife', { volume: 0.25 }); h.woosh = g.time + 0.6; }
       } else if (!it && h.pressed(4)) g.ui.show();
     }
   }
+
+  // Knife attack on the trigger. Someone unaware, from behind: a neck stab. Otherwise your grip and hand motion decide: blade down stabs,
+  // blade forward slashes, or stabs if you are pushing forward or they are a bit too far away. Where you point your hand is what you go for
+  attack(h) {
+    const g = this.game, it = h.item, ahead = V().set(0, 0, -1).applyQuaternion(h.turn), aim = V().copy(h.pos).addScaledVector(ahead, 0.35), look = V().set(0, 0, -1).applyQuaternion(this.eyes.getWorldQuaternion(q)).setY(0).normalize(); let who = null, near = 1.3;
+    for (const x of g.squad.list) {
+      if (x.dead) continue; const to = V().subVectors(x.pos, this.feet), up = Math.abs(to.y), l = to.setY(0).length(); if (l > near || up > 1 || l > 0.3 && to.normalize().dot(look) < 0.4) continue;
+      if (g.world.clear(V().copy(this.head), V().copy(x.frame().neck))) { near = l; who = x; }
+    }
+    const S = h.strike = { t: 0, who, from: V().copy(h.pos), side: V().crossVectors(look, UP).multiplyScalar(h.side === 'right' ? 1 : -1), look }; play('knife', { volume: 0.4 });
+    if (!who) { S.kind = it.reverse ? 'stab' : 'slash'; S.free = V().copy(aim).addScaledVector(look, 0.15); }
+    else {
+      const f = who.frame(), behind = f.fwd.dot(V().subVectors(who.pos, this.feet).setY(0).normalize()) > 0.35;
+      if (behind && who.unaware && !who.body.down) { S.kind = 'takedown'; who.held = 0.001; }
+      else {
+        let best = null, d = 9; for (const [part, , p1, p2] of who.caps()) { const p = V().copy(p1); if (p2) p.lerp(p2, part === 'neck' ? 0.8 : 0.5); const l = p.distanceTo(aim) - (behind && part === 'neck' ? 0.6 : 0); if (l < d) { d = l; best = p; } }
+        S.spot = best.sub(who.pos); const forward = h.vel.dot(look), across = Math.abs(h.vel.dot(S.side));
+        S.kind = it.reverse ? across > 1.4 ? 'slash' : 'stab' : forward > 0.8 && forward > across || near > 0.95 ? 'stab' : 'slash';
+      }
+    }
+    S.time = { takedown: 1.5, stab: 0.5, slash: 0.45 }[S.kind];
+  }
+  striking(h, dt) { // plays the attack: the blade goes to the target by itself, then back to your hand
+    const g = this.game, S = h.strike, x = S.who, was = S.t / S.time; S.t += dt; const u = S.t / S.time, ease = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, f = x?.frame();
+    const T = S.kind === 'takedown' ? V().copy(f.neck).lerp(f.head, 0.35).addScaledVector(S.side, 0.05) : S.free ?? V().copy(S.spot).add(x.pos), to = V().subVectors(T, this.head).normalize(), tip = V(), blade = V();
+    if (S.kind === 'slash') { const k = ease((u - 0.2) / 0.5); tip.copy(T).addScaledVector(S.side, 0.3 - 0.6 * k).addScaledVector(UP, 0.12 - 0.24 * k).addScaledVector(to, -0.02); blade.copy(to).addScaledVector(S.side, 0.5 - k); }
+    else if (S.kind === 'stab') { const k = ease((u - 0.2) / 0.25) - ease((u - 0.6) / 0.3), over = h.item.reverse; blade.copy(to); if (over) blade.addScaledVector(UP, -1.1); blade.normalize(); tip.copy(T).addScaledVector(blade, -0.28 + 0.36 * k); }
+    else { const k = ease((u - 0.25) / 0.12) - ease((u - 0.72) / 0.15); blade.copy(S.side).multiplyScalar(-0.6).addScaledVector(UP, 0.12).addScaledVector(S.look, 0.8).normalize(); tip.copy(T).addScaledVector(blade, -0.2 + 0.17 * k); x.held = Math.max(x.held, S.t); }
+    blade.normalize(); const reach = V().copy(tip).addScaledVector(blade, -0.17), k = ease(u / 0.2) * (1 - ease((u - 0.8) / 0.2));
+    h.show = { pos: V().lerpVectors(h.pos, reach, k), blade, k };
+    const hit = { takedown: 0.36, stab: 0.42, slash: 0.45 }[S.kind];
+    if (was < hit && u >= hit && x && !x.dead) {
+      if (S.kind === 'takedown') { h.buzz(1, 160); g.fx.bleed(T, blade.clone()); play('flesh', { at: T, volume: 1 }); }
+      else { const way = S.kind === 'slash' ? to : blade, from = V().copy(T).addScaledVector(way, -0.45), c = x.test(from, way, 0.75); if (c) { g.blade(x, c, S.kind === 'slash' ? V().copy(S.side).multiplyScalar(-0.6).add(to).normalize() : V().copy(way), S.kind); h.buzz(1, 90); } }
+    }
+    if (S.kind === 'takedown' && was < 0.85 && u >= 0.85 && !x.dead) g.takedown(x, V().copy(S.look).negate());
+    if (u >= 1) this.endStrike(h);
+  }
+  endStrike(h) { const x = h.strike?.who; if (x && !x.dead) x.held = 0; h.strike = h.show = null; h.swing = this.game.time + 0.35; }
 
   aim(gun, dt) { // put the gun in the hand and point it
     const h = this.holder(gun); if (!h) { gun.held = false; return; }
@@ -223,7 +265,11 @@ export class Player {
   stow(gun, slot) { this.place(gun.group, slot, V().set(0, gun.g[1] / 100, -gun.g[0] / 100)); gun.group.updateMatrixWorld(true); }
   stowItem(o, type, slot) {
     const h = Object.values(this.hands).find(k => k.item?.type === type), grip = type === 'knife' ? V().set(0, 0.02, -0.06) : V().set(0, 0.04, -0.02);
-    if (h) { o.quaternion.copy(h.turn); o.position.copy(h.pos).sub(grip.applyQuaternion(h.turn)); } else this.place(o, slot, grip);
+    if (h) {
+      o.quaternion.copy(h.turn); if (h.item.reverse) o.quaternion.multiply(q.setFromAxisAngle(a.set(0, 1, 0), Math.PI));
+      if (h.show) o.quaternion.slerp(Q().setFromUnitVectors(a.set(0, 0, -1).applyQuaternion(o.quaternion), h.show.blade).multiply(o.quaternion), h.show.k);
+      o.position.copy(h.show?.pos ?? h.pos).sub(grip.applyQuaternion(o.quaternion)); 
+    } else this.place(o, slot, grip);
     o.visible = !this.game.ui.flat;
   }
   drawHands() {
@@ -231,6 +277,8 @@ export class Player {
     for (const h of Object.values(this.hands)) {
       const M = h.model; M.visible = h.live; if (!h.live) continue;
       const it = h.item, gun = it?.gun; M.position.copy(h.pos); M.quaternion.copy(h.turn);
+      if (it?.type === 'knife') { M.position.copy(h.show?.pos ?? h.pos); M.quaternion.copy(this.knife.quaternion); if (it.reverse) M.quaternion.multiply(q.setFromAxisAngle(a.set(0, 1, 0), Math.PI)); }
+      const grab = this.other(h).strike; if (!it && grab?.kind === 'takedown') { const f = grab.who.frame(), k = Math.min(1, grab.t * 5) * clamp((grab.time - grab.t) * 5, 0, 1); M.position.lerp(V().copy(f.head).addScaledVector(f.look, 0.12).addScaledVector(f.up, -0.05), k); M.quaternion.slerp(Q().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), V().copy(grab.side).addScaledVector(grab.look, -0.25), V().copy(grab.look))), k); } // the free hand covers the mouth
       if (gun?.held && it.type !== 'mag') {
         gun.group.getWorldQuaternion(M.quaternion);
         if (it.type === 'grip') M.position.copy(gun.point('g'));
@@ -288,11 +336,15 @@ export class Player {
     this.speed = Math.hypot(f.x - this.lastHead.x, f.z - this.lastHead.z) / Math.max(dt, 0.004); this.lastHead.copy(f);
     const ground = w.floor(f.x, f.y + 0.62, f.z, 60);
     if (ground === null || f.y - ground > 0.35) { this.fallSpeed += 9.8 * dt; f.y = Math.max(f.y - this.fallSpeed * dt, ground ?? this.game.world.spawn.y); }
-    else { if (this.fallSpeed > 3) play('step', { volume: 1, rate: 0.7 }); this.fallSpeed = 0; f.y = lerp(f.y, ground, Math.min(1, dt * 14)); }
+    else { if (this.fallSpeed > 3) play('step', { volume: 1, rate: 0.7 }); if (this.fallSpeed > 5.5 && !this.dead) this.landed(this.fallSpeed); this.fallSpeed = 0; f.y = lerp(f.y, ground, Math.min(1, dt * 14)); }
     rig.position.x += f.x - p.x; rig.position.z += f.z - p.z; rig.position.y = f.y + this.drop;
     this.stride += this.go.length() * dt;
     const loud = GEAR.shoes[this.wear.shoes].loud * (0.8 + life.kg / 90);
     if (this.stride > (this.sprint ? 0.9 + this.go.length() * 0.13 : 0.95)) { this.stride = 0; if (this.go.length() > 0.6) { play('step', { volume: (this.sprint ? 0.55 : 0.28) * loud }); this.game.noise(this.feet, (this.sprint ? 13 : this.stance ? 1.5 : 5) * loud); } }
+  }
+  landed(v) { // a hard landing, about 1.5 m and up
+    const r = this.life.land(v); play('body', { volume: 1 }); this.jolt = Math.min(1, this.jolt + v / 14); for (const h of Object.values(this.hands)) h.buzz(1, 150);
+    if (r) this.game.ui.say(r, '', 2.5); if (this.life.gone) { this.dead = true; this.cause = this.life.cause || 'Passed out'; this.game.lost(); }
   }
   setStance(n) { this.stance = this.life?.down ? 2 : clamp(n, 0, 2); const real = this.eyes.position.y; this.dropTo = this.boost + [0, Math.min(0, 1.1 - real - this.boost), Math.min(0, 0.42 - real - this.boost)][this.stance]; }
 
@@ -336,9 +388,9 @@ export class Player {
   showGear() { const on = !this.game.ui.flat && !this.dead && this.stance < 2, G = this.gear, w = this.wear; if (G) { G.vest.visible = on && w.vest !== 'none'; G.pouch.visible = on && w.med !== 'none'; G.pack.visible = on && w.pack !== 'none'; } }
   points() { // where your body parts are, worked out from the headset, your hands and how you stand
     const M = this.body.matrixWorld, at = (x, y, z) => V().set(x, y, z).applyMatrix4(M), H = this.head.y - this.feet.y, flat = clamp((0.95 - H) / 0.35, 0, 1), F = this.feet.y;
-    const look = V().set(0, 0, -1).applyQuaternion(this.eyes.getWorldQuaternion(q)), head = V().copy(this.head).addScaledVector(look, -0.075), fwd = V().set(-Math.sin(this.bodyYaw), 0, -Math.cos(this.bodyYaw)), right = V().set(-fwd.z, 0, fwd.x);
-    head.y += 0.02; const neck = at(0, -0.21, 0.01), hips = at(0, -0.7, 0.03).lerp(V().copy(neck).addScaledVector(fwd, -0.5).setY(F + 0.13), flat); hips.y = Math.max(hips.y, F + 0.12); neck.y = Math.max(neck.y, F + 0.14);
-    const p = { head, neck, hips, fwd, right, look }, legs = Math.min(0.92, Math.max(hips.y - F, 0.1));
+    const look = V().set(0, 0, -1).applyQuaternion(this.eyes.getWorldQuaternion(q)), up = V().set(0, 1, 0).applyQuaternion(this.eyes.getWorldQuaternion(q)), head = V().copy(this.head).addScaledVector(look, -0.075).addScaledVector(up, -0.02), fwd = V().set(-Math.sin(this.bodyYaw), 0, -Math.cos(this.bodyYaw)), right = V().set(-fwd.z, 0, fwd.x);
+    const neck = at(0, -0.21, 0.01), hips = at(0, -0.7, 0.03).lerp(V().copy(neck).addScaledVector(fwd, -0.5).setY(F + 0.13), flat); hips.y = Math.max(hips.y, F + 0.12); neck.y = Math.max(neck.y, F + 0.14);
+    const p = { head, neck, hips, fwd, right, look, up }, legs = Math.min(0.92, Math.max(hips.y - F, 0.1));
     for (const [s, k] of [['left', -1], ['right', 1]]) {
       const top = V().copy(hips).addScaledVector(right, 0.1 * k), foot = V().copy(top).setY(F + 0.06).addScaledVector(fwd, -0.85 * flat), bend = Math.sqrt(Math.max(0, 0.45 ** 2 - (legs / 2) ** 2)) * (1 - flat), knee = V().lerpVectors(top, foot, 0.5).addScaledVector(fwd, bend);
       const h = this.hands[s], shoulder = V().copy(neck).addScaledVector(right, 0.19 * k), hand = h.live ? V().copy(h.pos) : V().copy(shoulder).setY(shoulder.y - 0.5), elbow = V().lerpVectors(shoulder, hand, 0.5).add(a.set(0, -Math.sqrt(Math.max(0.002, 0.29 ** 2 - shoulder.distanceToSquared(hand) / 4)), 0));
@@ -347,7 +399,7 @@ export class Player {
     return p;
   }
   capsules(p) {
-    const list = [['head', '', V().copy(p.head).setY(p.head.y - 0.06), V().copy(p.head).setY(p.head.y + 0.05), 0.095], ['neck', '', V().copy(p.neck), V().copy(p.head).setY(p.head.y - 0.1), 0.06], ['torso', '', p.hips, V().lerpVectors(p.neck, p.hips, 0.2), 0.17]];
+    const list = [...headCaps(p.head, p.up, p.look, this.life.helmet > 0), ['neck', '', V().copy(p.neck), V().copy(p.head).setY(p.head.y - 0.1), 0.06], ['torso', '', p.hips, V().lerpVectors(p.neck, p.hips, 0.2), 0.17]];
     for (const s of ['left', 'right']) list.push(['thigh', s, p[s + 'Hip'], p[s + 'Knee'], 0.085], ['shin', s, p[s + 'Knee'], p[s + 'Foot'], 0.065], ['upperArm', s, p[s + 'Shoulder'], p[s + 'Elbow'], 0.06], ['foreArm', s, p[s + 'Elbow'], p[s + 'Hand'], 0.05]);
     return list;
   }
@@ -359,9 +411,11 @@ export class Player {
     for (const k of Object.values(this.hands)) k.buzz(0.9, 90);
     for (const s in this.guns) { const g = this.guns[s]; if (g?.held) { g.vUp += rand(-1, 1) * push * 5; g.vSide += rand(-1, 1) * push * 5; } }
     if (r.broke && /Arm/.test(r.broke)) { const k = this.hands[h.side]; if (k.item?.gun?.cat !== 'pistol' || k.item.type !== 'grip') this.letGo(k); }
-    const where = r.part && `${h.side ? h.side + ' ' : ''}${NAMES[r.part]}`; if (r.stopped) this.game.ui.say(r.stopped === 'helmet' ? 'Helmet stopped it' : 'Armor stopped it', '', 1.6); else if (!r.dead && where) this.game.ui.say(`Hit: ${where}`, r.broke ? 'Bone broken' : r.wound.bleed > 9 ? 'Bleeding badly. Hold Y or B with an empty hand' : '', 2.5);
+    if (r.ring) play('ring', { volume: r.graze ? 0.5 : 1 });
+    const where = r.part && `${h.side ? h.side + ' ' : ''}${NAMES[r.part]}`; if (r.stopped) this.game.ui.say(r.stopped === 'helmet' ? 'Helmet stopped it' : 'Armor stopped it', '', 1.6); else if (!r.dead && where) this.game.ui.say(`${r.graze ? 'Grazed' : 'Hit'}: ${where}`, r.broke ? 'Bone broken' : r.wound?.bleed > 9 ? 'Bleeding badly. Hold Y or B with an empty hand' : '', 2.5);
     if (L.gone) { this.dead = true; this.cause = L.dead ? L.cause : 'Passed out'; this.game.lost(); }
     if (!was && L.down && !this.dead) this.setStance(2);
+    return r;
   }
 
   // ---------- First aid: tap Y or B with an empty hand for the body view, hold it to treat ----------
@@ -385,7 +439,7 @@ export class Player {
     if (!job.part) return V().copy(p.leftHip).lerp(p.leftKnee, 0.4);
     const s = job.side, along = { thigh: ['Hip', 'Knee'], shin: ['Knee', 'Foot'], upperArm: ['Shoulder', 'Elbow'], foreArm: ['Elbow', 'Hand'] }[job.part];
     if (along) return V().lerpVectors(p[s + along[0]], p[s + along[1]], 0.45);
-    return V().lerpVectors(p.hips, p.neck, { neck: 1, chest: 0.72, belly: 0.35, pelvis: 0.05, spine: 0.4 }[job.part] ?? 0.6).addScaledVector(p.fwd, 0.17);
+    return V().lerpVectors(p.hips, p.neck, { head: 1.35, ear: 1.35, face: 1.35, jaw: 1.25, scalp: 1.5, neck: 1, side: 0.45, chest: 0.72, belly: 0.35, pelvis: 0.05, spine: 0.4 }[job.part] ?? 0.6).addScaledVector(p.fwd, 0.17);
   }
   treatPose(h, M) { // the hand works on the wound by itself while you hold the button
     const { job, t } = h.treat, p = this.points(), at = this.woundPoint(job, p), k = this.life.done(job), k0 = h.side === 'left' ? -1 : 1, item = this.kitModels[job.item], ease = Math.min(1, t * 3), limb = /thigh|shin|Arm/.test(job.part ?? '');

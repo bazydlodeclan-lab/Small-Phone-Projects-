@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { load, play, rand, pick, clamp, smooth } from './core.js';
 import { CAL, GUNS, wearKg, gunKg } from './data.js';
-import { Body, strike } from './body.js';
+import { Body, strike, headCaps } from './body.js';
 import { impulse, spring } from './guns.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
@@ -134,7 +134,7 @@ class Enemy {
   }
   alert(pos, urgent) {
     if (this.dead || this.state === 'combat' || this.state === 'stun') return;
-    this.state = 'search'; this.goal = pos.clone(); this.urgent = urgent; this.path = null; this.wait = rand(5, 10); this.lookAt = pos.clone(); this.react = rand(0.3, 0.9);
+    this.state = 'search'; this.goal = pos.clone(); this.urgent = urgent; this.path = null; this.wait = rand(5, 10); this.lookAt = pos.clone(); this.reaction = rand(0.3, 0.9);
   }
 
   // ---------- Decisions ----------
@@ -165,8 +165,8 @@ class Enemy {
         else if (this.wait < 0) { const k = this.game.world.cell(a.set(this.home.x + rand(-24, 24), 0, this.home.z + rand(-24, 24))); if (k >= 0 && this.go(this.game.world.spot(k, V()))) this.wait = rand(3, 8); }
         break;
       case 'search':
-        this.react -= dt; face = Math.atan2(this.lookAt.x - this.pos.x, this.lookAt.z - this.pos.z); aim = 0.85;
-        if (this.react > 0) break;
+        this.reaction -= dt; face = Math.atan2(this.lookAt.x - this.pos.x, this.lookAt.z - this.pos.z); aim = 0.85;
+        if (this.reaction > 0) break;
         if (!this.path && !this.post) { if (this.go(this.goal)) { this.path = this.path.slice(0, -2); } }
         if (this.path?.length) { want = this.urgent ? run * 0.9 : Math.min(1.7, run); aim = this.urgent ? 0 : 0.5; face = null; this.wait = rand(5, 9); }
         else if (this.path || this.post) { face = this.yaw + Math.sin(this.age * 0.9) * 0.5; if (this.wait < 0) { this.state = this.post ? 'guard' : 'patrol'; this.notice = 0; } }
@@ -179,7 +179,7 @@ class Enemy {
           this.exposed = 0; this.burst = 0; this.cool = Math.max(this.cool, 0.35);
           if (this.unseen > 1.2 && this.crouchTo && rand() < dt) this.crouchTo = 0;
           if (!this.post && this.unseen > 3 && this.wait < 0) { this.wait = rand(3, 7); const k = this.game.world.cell(a.copy(this.lastSeen).add(b.set(rand(-9, 9), 0, rand(-9, 9)))); if (k >= 0) { this.go(this.game.world.spot(k, V())); this.path = this.path.slice(0, 14); this.crouchTo = 0; } }
-          if (this.unseen > 28) { this.state = 'search'; this.goal = this.lastSeen.clone(); this.lookAt = this.goal; this.path = null; this.urgent = false; this.wait = 8; this.react = 0; this.notice = 0; }
+          if (this.unseen > 28) { this.state = 'search'; this.goal = this.lastSeen.clone(); this.lookAt = this.goal; this.path = null; this.urgent = false; this.wait = 8; this.reaction = 0; this.notice = 0; }
         }
       }
     }
@@ -224,17 +224,22 @@ class Enemy {
     if (this.dead && this.fallen > 1) return null;
     a.set(this.pos.x, this.pos.y + 0.9, this.pos.z).sub(from);
     const t = clamp(a.dot(dir), 0, max); if (a.addScaledVector(dir, -t).lengthSq() > 1.7) return null;
-    const B = this.bones, P = n => posOf(B[n], V()), head = P('Head'), top = V().copy(head).add(V().subVectors(head, P('Neck')).multiplyScalar(1.05)), hips = P('Hips'), chest = P('Neck');
+    return strike(from, dir, max, this.caps());
+  }
+  caps() {
+    const B = this.bones, P = n => posOf(B[n], V()), head = P('Head'), hips = P('Hips'), chest = P('Neck'), f = this.frame();
     chest.lerp(hips, 0.17 / chest.distanceTo(hips)); // stops at the neck so a face shot is a headshot
-    const caps = [['head', '', head, top, 0.125], ['neck', '', chest, head, 0.075], ['torso', '', hips, chest, 0.2]];
+    const caps = [...headCaps(f.head, f.up, f.look, this.body.helmet > 0), ['neck', '', chest, head, 0.075], ['torso', '', hips, chest, 0.2]];
     for (const s of ['Left', 'Right']) { const k = P(s + 'Leg'), n = s.toLowerCase(), el = P(s + 'ForeArm'); caps.push(['thigh', n, P(s + 'UpLeg'), k, 0.095], ['shin', n, k, P(s + 'Foot'), 0.075], ['upperArm', n, P(s + 'Arm'), el, 0.065], ['foreArm', n, el, P(s + 'Hand'), 0.05]); }
-    return strike(from, dir, max, caps);
+    return caps;
   }
   frame() {
-    const B = this.bones, hips = posOf(B.Hips, V()), neck = posOf(B.Neck, V()), head = posOf(B.Head, V()), fwd = V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw));
-    return { hips, neck, head: head.add(V().subVectors(head, neck).multiplyScalar(0.55)), fwd, look: fwd, right: V().set(-fwd.z, 0, fwd.x) };
+    const B = this.bones, hips = posOf(B.Hips, V()), neck = posOf(B.Neck, V()), fwd = V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), up = V().setFromMatrixColumn(B.Head.matrixWorld, 1).normalize(), look = V().setFromMatrixColumn(B.Head.matrixWorld, 2).normalize();
+    return { hips, neck, head: posOf(B.Head, V()).addScaledVector(up, 0.105).addScaledVector(look, 0.045), up, fwd, look, right: V().set(-fwd.z, 0, fwd.x) };
   }
-  hit(h, cal, speed, dir) { return this.react(cal ? this.body.hit(h, cal, speed, dir, this.frame()) : this.body.stab(h, dir, this.frame()), dir); }
+  hit(h, cal, speed, dir) { return this.react(this.body.hit(h, cal, speed, dir, this.frame()), dir); }
+  cut(h, dir, kind) { return this.react(this.body.cut(h, dir, this.frame(), kind), dir); }
+  get unaware() { return this.state !== 'combat' || this.body.out; }
   react(r, dir) { // flinch, stagger, and decide whether this one is out of the fight
     if (this.dead) return r;
     const push = clamp(r.push ?? 0, 0.05, 0.7), fallen = this.body.down && !this.sit;
@@ -259,6 +264,7 @@ class Enemy {
     this.bleeding(dt);
     if (this.dead) { if (this.fallen > 1.6) return; }
     else if (this.body.gone) { this.die(null, 'blood'); this.game.killed(this, 'blood'); }
+    else if (this.held) { this.speed = 0; this.aim = 0; this.path = null; } // grabbed from behind
     else { this.look -= dt; if (this.look < 0) { this.sense(0.18); this.look = 0.18; } this.think(dt); }
     const far = this.pos.distanceTo(this.game.player.head), every = this.first || far < 45 ? 1 : far < 110 ? 2 : 4;
     this.lod0.visible = far < 26; this.lod1.visible = !this.lod0.visible;
@@ -333,6 +339,7 @@ class Enemy {
       setTurn(B.RightHand, q.copy(this.gunTurn).multiply(this.handFix.Right));
       m.makeBasis(V().crossVectors(side, dir), dir, V().copy(side).negate()); setTurn(B.LeftHand, q.setFromRotationMatrix(m).multiply(this.handFix.Left));
       if (ease > 0.02) { posOf(B.Head, a); a.y += 0.05; b.subVectors(this.sees ? this.game.player.head : this.lastSeen, a).normalize(); if (this.sees && b.dot(F) > 0.4) { q2.setFromUnitVectors(F, b); q.identity().slerp(q2, ease * 0.8); setTurn(B.Head, q.multiply(turnOf(B.Head, q2))); } }
+      if (this.held) { a.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); setTurn(B.Head, q.setFromAxisAngle(a, -0.45 * Math.min(1, this.held * 4)).multiply(turnOf(B.Head, q2))); } // head pulled back
     } else if (down > 0.5) { // rifle slides out of the hands
       this.gunPos.lerp(a.set(0.5, 1.1, 0).applyMatrix4(r.matrixWorld), (down - 0.5) * 2); this.gunPos.y = Math.max(this.gunPos.y * (1 - down) + (this.pos.y + 0.05) * down, this.pos.y + 0.04);
       this.gunMatrix.compose(this.gunPos, q.setFromEuler(new THREE.Euler(0, this.yaw + 1, down * 1.5, 'YXZ')), g.set(1, 1, 1));

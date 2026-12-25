@@ -6,7 +6,7 @@ import { ITEMS, NAMES } from './body.js';
 import { setTurn } from './enemies.js';
 
 const V = () => new THREE.Vector3(), a = V(), b = V(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), junk = V(), AMBER = '#f0a23a', INK = '#f1efe6', DIM = '#9aa39a', FONT = 'system-ui, sans-serif';
-const SPOT = { head: ['Head', 'HeadTop_End', 0.4], neck: ['Neck', 'Head', 0.4], heart: ['Spine1', 'Neck', 0.45], chest: ['Spine1', 'Neck', 0.5], belly: ['Hips', 'Spine1', 0.7], spine: ['Hips', 'Spine1', 0.7], pelvis: ['Hips', 'Spine', 0.1], thigh: ['UpLeg', 'Leg', 0.5], shin: ['Leg', 'Foot', 0.5], upperArm: ['Arm', 'ForeArm', 0.5], foreArm: ['ForeArm', 'Hand', 0.5] };
+const SPOT = { head: ['Head', 'HeadTop_End', 0.4], ear: ['Head', 'HeadTop_End', 0.4], jaw: ['Head', 'HeadTop_End', 0.1], face: ['Head', 'HeadTop_End', 0.4], scalp: ['Head', 'HeadTop_End', 0.85], side: ['Hips', 'Neck', 0.5], neck: ['Neck', 'Head', 0.4], heart: ['Spine1', 'Neck', 0.45], chest: ['Spine1', 'Neck', 0.5], belly: ['Hips', 'Spine1', 0.7], spine: ['Hips', 'Spine1', 0.7], pelvis: ['Hips', 'Spine', 0.1], thigh: ['UpLeg', 'Leg', 0.5], shin: ['Leg', 'Foot', 0.5], upperArm: ['Arm', 'ForeArm', 0.5], foreArm: ['ForeArm', 'Hand', 0.5] };
 
 export class BodyView {
   constructor(game) { this.game = game; this.group = new THREE.Group(); this.group.visible = false; game.scene.add(this.group); this.marks = []; this.turn = 0; }
@@ -28,14 +28,14 @@ export class BodyView {
     while (this.marks.length < list.length) { const o = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, toneMapped: false })); o.renderOrder = 21; this.root.add(o); this.marks.push(o); }
     this.marks.forEach((o, i) => {
       const w = list[i]; o.visible = !!w; if (!w) return;
-      const [n1, n2, t] = SPOT[w.part], S = w.side ? w.side[0].toUpperCase() + w.side.slice(1) : '', p = this.bones[S + n1].getWorldPosition(a).lerp(this.bones[S + n2].getWorldPosition(b), t); this.root.worldToLocal(p); if (w.bone) p.y -= 0.06; o.position.copy(p);
+      const [n1, n2, t] = SPOT[w.part], S = w.side && w.part !== 'ear' && w.part !== 'neck' ? w.side[0].toUpperCase() + w.side.slice(1) : '', p = this.bones[S + n1].getWorldPosition(a).lerp(this.bones[S + n2].getWorldPosition(b), t); this.root.worldToLocal(p); if (w.part === 'ear') p.x += w.side === 'left' ? 0.09 : -0.09; if (w.part === 'face' || w.part === 'jaw') p.z += 0.09; if (w.part === 'side') p.x += 0.13; if (w.bone) p.y -= 0.06; o.position.copy(p);
       o.material.color.set(w.bone ? w.ok ? '#d8d2b0' : '#ffd23a' : w.treated ? '#6fd08a' : w.bleed > 0.35 ? '#ff2a1a' : '#b98a7a'); o.scale.setScalar((0.022 + Math.min(0.03, (w.bleed ?? 0) * 0.0012)) * (w.hot ? 1.35 + 0.3 * Math.sin(time * 7) : 1)); o.material.opacity = w.treated ? 0.75 : 0.9;
     });
   }
   text(g, W, H, p, job) {
     const L = p.life, line = (s, x, y, size, color, weight = 600) => { g.fillStyle = color; g.font = `${weight} ${size}px ${FONT}`; g.fillText(s, x, y, W - x - 16); };
     g.clearRect(0, 0, W, H); g.fillStyle = '#10150fd9'; g.beginPath(); g.roundRect(0, 0, W, H, 22); g.fill(); g.textAlign = 'left';
-    const left = Math.round((1 - L.loss) * 100), secs = L.flow > 0.5 ? Math.max(0, (0.4 - L.loss) * 5800 / L.flow) : Infinity, air = L.wounds.some(w => w.open) ? (L.air - 0.35) * 240 / L.wounds.reduce((n, w) => n + (w.open ? w.leak : 0), 0) : Infinity, end = Math.min(secs, air);
+    const left = Math.round((1 - L.loss) * 100), secs = L.flow > 0.5 ? Math.max(0, (0.4 - L.loss) * 5800 / L.flow) : Infinity, air = L.wounds.some(w => w.open) ? (L.air - 0.35) * 240 / L.wounds.reduce((n, w) => n + (w.open ? w.leak : 0), 0) : Infinity, neck = L.wounds.some(w => w.part === 'neck' && w.bleed > 30 && !(w.pressed > 0)) ? 14 - L.starved : Infinity, end = Math.max(0, Math.min(secs, air, neck));
     line(`Blood ${left}%`, 24, 50, 36, left > 85 ? '#c9f2c0' : left > 70 ? AMBER : '#ff6a50'); line(`Pulse ${Math.round(L.pulse)}`, 300, 50, 32, INK);
     g.fillStyle = '#2b352d'; g.fillRect(24, 64, W - 48, 14); g.fillStyle = left > 70 ? '#c2412f' : '#ff5a40'; g.fillRect(24, 64, (W - 48) * clamp((1 - L.loss - 0.5) * 2, 0, 1), 14);
     line(end < 1200 ? `You pass out in ${Math.floor(end / 60)}:${String(Math.floor(end % 60)).padStart(2, '0')}` : L.wounds.length ? 'Bleeding is under control' : 'No wounds', 24, 116, 28, end < 90 ? '#ff6a50' : end < 1200 ? AMBER : '#c9f2c0');

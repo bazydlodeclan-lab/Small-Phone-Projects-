@@ -91,21 +91,22 @@ const game = {
   struck(bullet, from, dir, max) { // did this bullet hit a person or a target on this step?
     const p = this.player;
     if (bullet.from) {
-      if (p.dead || this.over) return false;
+      if (p.dead || this.over || bullet.skip === p) return false;
       a.set(p.head.x, clamp(from.y + dir.y * p.head.distanceTo(from), p.feet.y, p.head.y + 0.1), p.head.z);
       const t = b.subVectors(a, from).dot(dir); if (t < -1 || t > max + 1) return false;
       const gap = b.copy(from).addScaledVector(dir, clamp(t, 0, max)).distanceTo(a);
-      if (gap < 1.3) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { p.shot(h, bullet.cal, bullet.v.length(), dir, f); return true; } }
+      if (gap < 1.3) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { if (p.shot(h, bullet.cal, bullet.v.length(), dir, f)?.graze) { bullet.skip = p; return false; } return true; } } // a bullet that only skims you keeps flying
       if (!bullet.passed && gap < 2.5 && t >= 0 && t <= max) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); }
       return false;
     }
     let best = null, who = null;
-    for (const x of this.squad.list) { const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
+    for (const x of this.squad.list) { if (bullet.skip === x) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
     if (who) {
       const at = best.point, r = who.dead ? {} : who.hit(best, bullet.cal, bullet.v.length(), dir);
       if (r.stopped) { this.fx.spark(at, dir); play('armor', { at, volume: 1, far: 7 }); } else { this.fx.bleed(at, dir.clone()); play('flesh', { at, volume: 1, far: 6 }); }
       if (r.push) this.stats.hits++; if (r.killed) this.killed(who, r.part);
-      this.squad.hear(at, 5);
+      this.squad.hear(at, 5); const on = () => { bullet.skip = who; const l = max - best.at; return l > 0.01 && this.struck(bullet, at.clone(), dir, l); }; if (r.graze) return on(); // still flying: is anyone behind them?
+      const left = 0.0005 * bullet.cal.g * bullet.v.lengthSq(); if (!r.stopped && !r.broke && bullet.cal.exp <= 1 && left > 900 && !(bullet.through > 1)) { bullet.through = (bullet.through ?? 0) + 1; bullet.v.multiplyScalar(0.72); return on(); } // rifle bullets go through and carry on, slower
       return true;
     }
     for (const t of this.targets) {
@@ -118,13 +119,21 @@ const game = {
     }
     return false;
   },
-  stab(tip, dir) {
-    for (const x of this.squad.list) { if (x.dead) continue; const h = x.test(tip, dir, 0.12); if (!h && !(Math.hypot(tip.x - x.pos.x, tip.z - x.pos.z) < 0.26 && tip.y > x.pos.y + 0.5 && tip.y < x.pos.y + 1.85)) continue; play('flesh', { at: tip, volume: 1 }); play('knife', { volume: 0.7 }); this.fx.bleed(tip, dir);
-      if (x.state !== 'combat') { x.body.dead = true; x.die(dir, 'knife'); this.killed(x, 'knife'); } // from behind, before they know
-      else if (x.hit(h ?? { part: 'torso', side: '', gap: 0.05, from: tip, point: tip.clone() }, null, 0, dir).killed) this.killed(x, 'knife');
-      return true; }
+  // ---------- Knife ----------
+  blade(x, h, dir, kind) { // the blade reached someone: what it does depends on what it touched
+    const r = x.cut(h, dir, kind); play(r.stopped ? 'armor' : 'flesh', { at: h.point, volume: r.stopped ? 0.5 : 1 }); play('knife', { volume: 0.7 });
+    if (r.stopped) this.ui.say('Armor stopped the blade', '', 1.2); else this.fx.bleed(h.point, dir.clone());
+    if (r.killed) this.killed(x, 'knife'); return r;
+  },
+  stab(tip, dir, kind) { // swinging your real hand
+    for (const x of this.squad.list) {
+      if (x.dead || x.held) continue; const h = x.test(tip.clone().addScaledVector(dir, -0.12), dir, 0.2); if (!h) continue;
+      if (h.part === 'neck' && x.unaware && kind === 'stab') this.takedown(x, dir); else this.blade(x, h, dir, kind);
+      return true;
+    }
     return false;
   },
+  takedown(x, dir) { x.held = 0; x.body.dead = true; x.body.cause = 'Knife'; this.fx.bleed(x.frame().neck, dir.clone()); play('flesh', { at: x.pos, volume: 0.8 }); x.die(dir, 'knife'); x.body.wounds.push({ part: 'neck', side: '', bleed: 60, start: 60 }); this.killed(x, 'knife'); },
   killed(who, part) {
     this.stats.kills++; if (part === 'head') this.stats.heads++;
     if (who === this.boss) { this.leaving = true; this.ui.say('Target eliminated', 'Get to the truck outside the south gate', 6); }
