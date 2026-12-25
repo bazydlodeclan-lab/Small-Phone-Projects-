@@ -14,11 +14,13 @@ export const CAL = {
   '.338':   { v: 900, k: .0005, dmg: 130, pen: 1,  noise: 200, quiet: 60, kick: 2.3, pitch: .72 },
   '.50':    { v: 860, k: .0004, dmg: 220, pen: 1,  noise: 260, quiet: 95, kick: 3.2, pitch: .55 },
   '12ga':   { v: 400, k: .004,  dmg: 24, pen: .2,  noise: 150, quiet: 60, kick: 2.4, pitch: .7, pellets: 9 },
+  '40mm':   { v: 76, k: .0003, dmg: 300, pen: 1, noise: 120, quiet: 60, kick: 1.6, pitch: .6, boom: 'he40' },
+  'PG-7':   { v: 180, k: .0002, dmg: 900, pen: 1, noise: 260, quiet: 260, kick: 4, pitch: .5, boom: 'pg7' },
 };
 // Real cartridge facts: g bullet grams, pw powder grams, rd whole cartridge grams, th how much armor it takes to stop it
 const FACTS = {
   '.22': [2.6, .1, 3.4, 1], '9mm': [8, .4, 12, 2], '.45': [14.9, .4, 21, 1.8], '.44': [15.6, 1.5, 24, 3], '4.6': [2.6, .45, 6.5, 3.6], '5.7': [2, .4, 6, 3.6],
-  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6],
+  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6], '40mm': [230, 1, 230, 1], 'PG-7': [2200, 5, 2200, 1],
 };
 for (const k in FACTS) { const [g, pw, rd, th] = FACTS[k]; Object.assign(CAL[k], { g, pw, rd, th, exp: 1, hole: 1, crack: CAL[k].v > 343, small: k === '.22' }); }
 
@@ -29,39 +31,43 @@ export const AMMO = {
   ap: { name: 'Armor piercing', text: 'Small wounds', on: c => ({ th: c.th * 1.1 + .9, exp: .8, hole: .7, v: c.v * 1.02 }) },
   sub: { name: 'Subsonic', text: 'Very quiet, slow, drops fast', on: c => ({ v: Math.min(c.v, 315), g: c.g * (c.v > 600 ? 1.4 : 1.1), k: c.k * .75, th: c.v > 600 ? 2.4 : c.th * .9, pw: c.pw * .4, quiet: c.quiet * .4, noise: c.noise * .7, crack: false }) },
   tracer: { name: 'Tracer', text: 'See every shot fly', on: () => ({ tracer: 3 }) },
+  he: { name: 'High explosive', text: 'Blows up where it hits' },
   buck: { name: 'Buckshot', text: '9 pellets' },
+  bird: { name: 'Birdshot', text: 'Wide cloud, for clays', on: () => ({ pellets: 28, g: 1, v: 400, k: .011, th: .25, pw: 1.6, spread: .018, wide: .07, dmg: 5, exp: .7, hole: .6 }) },
   slug: { name: 'Slug', text: 'One heavy bullet', on: () => ({ pellets: undefined, g: 28, v: 475, k: .0022, th: 3.4, dmg: 110, pen: .5 }) },
 };
-const TYPES = { '.22': 'fmj hp sub', '9mm': 'fmj hp ap sub', '.45': 'fmj hp ap', '.44': 'fmj hp', '4.6': 'fmj hp ap', '5.7': 'fmj hp ap', '5.56': 'fmj hp ap tracer', '5.45': 'fmj hp ap tracer', '7.62x39': 'fmj hp ap tracer sub', '7.62': 'fmj hp ap tracer sub', '.338': 'fmj ap sub', '.50': 'fmj ap tracer', '12ga': 'buck slug' };
+const TYPES = { '40mm': 'he', 'PG-7': 'he', '.22': 'fmj hp sub', '9mm': 'fmj hp ap sub', '.45': 'fmj hp ap', '.44': 'fmj hp', '4.6': 'fmj hp ap', '5.7': 'fmj hp ap', '5.56': 'fmj hp ap tracer', '5.45': 'fmj hp ap tracer', '7.62x39': 'fmj hp ap tracer sub', '7.62': 'fmj hp ap tracer sub', '.338': 'fmj ap sub', '.50': 'fmj ap tracer', '12ga': 'buck bird slug' };
 export const ammoFor = cal => TYPES[cal].split(' ');
 for (const c in TYPES) for (const t of ammoFor(c)) CAL[`${c}/${t}`] = { ...CAL[c], ...AMMO[t].on?.(CAL[c]) };
 
 const G = (name, cat, cal, rpm, cap, modes, o) => ({ name, cat, cal, rpm, cap, modes, ...o });
 const SA = ['safe', 'semi', 'auto'], S1 = ['safe', 'semi'], B3 = ['safe', 'semi', 'burst'];
 export const GUNS = {
-  hk416: G('HK416', 'rifle', '5.56', 850, 30, SA, { s:27.1, g:[31,11.5], m:[94,19.7], r:[38,23.4], u:[60,16], l:[66,23.4], f:[60,17], c:[27,20.5] }),
-  ar15:  G('AR-15', 'rifle', '5.56', 800, 30, SA, { s:28.8, g:[28.5,12.5], m:[84,23], r:[37,27], u:[60,20.3], l:[66,26.4], f:[60,21], c:[27,25.5], lens:[28.6,31.2,1.15], zoom:[4,4], builtin:'ACOG 4x' }),
-  m4a1:  G('M4A1', 'rifle', '5.56', 850, 30, SA, { s:27.2, g:[23,10.5], m:[84,20], r:[30,23], u:[53,17], l:[56,23], f:[53,18], c:[20,21.5] }),
-  m16:   G('M16', 'rifle', '5.56', 800, 20, B3, { s:24.2, g:[36,7.5], m:[100,16.8], r:[44,24.4], u:[66,14], l:[74,21], f:[66,15], c:[35,18.5] }),
-  scarl: G('SCAR-L', 'rifle', '5.56', 600, 30, SA, { s:29.3, g:[26,10.5], m:[89,20], r:[40,24.3], u:[54,16.6], l:[60,24.3], f:[54,17.5], c:[46,22,-3] }),
-  scarh: G('SCAR-H', 'rifle', '7.62', 600, 20, SA, { s:26, g:[9.5,8.5], m:[75,16.8], r:[25,21.3], u:[41,14.8], l:[43,21.3], f:[41,15.5], c:[33,18,-3] }),
-  akm:   G('AKM', 'rifle', '7.62x39', 600, 30, SA, { s:27.8, g:[28,14.5], m:[88,22.3], r:[36,26.2], f:[57,21.5], c:[42,23,3], open:1 }),
-  ak74m: G('AK-74M', 'rifle', '5.45', 650, 30, SA, { s:26, g:[28,12.5], m:[94,20.7], r:[36,24.6], f:[58,19.5], c:[42,22,3], open:1 }),
-  aug:   G('Steyr AUG', 'rifle', '5.56', 700, 30, SA, { s:28.4, g:[37.5,12.5], m:[79,20.6], r:[49,24.9], f:[62.5,12], c:[45,22,-3], dot:[49,26.9], builtin:'Red dot' }),
-  mp5:   G('MP5', 'smg', '9mm', 800, 30, SA, { s:30.4, g:[33.5,12], m:[68,22.5], r:[44,27.9], f:[60,20], c:[57,25.5,-2], dot:[41,30.4], builtin:'Holographic' }),
-  mp5sd: G('MP5SD', 'smg', '9mm', 750, 30, SA, { s:27.4, g:[30,12], m:[78,20.7], r:[37,25.4], f:[56,19], c:[58,23.5,-2], dot:[38.5,28], builtin:'Red dot', quiet:1 }),
-  mp7:   G('MP7', 'smg', '4.6', 950, 40, SA, { s:30, g:[38.5,17], m:[62,22], r:[38,27], f:[53.5,16], c:[25,25], dot:[43,30.6], builtin:'Red dot' }),
-  mpx:   G('SIG MPX', 'smg', '9mm', 850, 30, SA, { s:29, g:[24.5,11], m:[66,20.8], r:[38,25], u:[50,17.2], l:[55,25], f:[50,17.5], c:[22,23.5] }),
-  p90:   G('FN P90', 'smg', '5.7', 900, 50, SA, { s:19.8, g:[28.5,6.5], m:[62,8.7], r:[37,16.3], f:[40,3], c:[40,10,-2.5], dot:[35.5,20.1], builtin:'Red dot', quiet:1 }),
-  vector:G('KRISS Vector', 'smg', '.45', 1200, 25, SA, { s:31.9, g:[25,18.5], m:[62,22], r:[36,27.4], u:[51,20], l:[47,27.4], f:[48,20], c:[47,24.5,-2.5] }),
-  uzi:   G('Uzi', 'smg', '9mm', 600, 32, SA, { s:29, g:[22.8,12.5], m:[62,22.6], r:[30,27.2], f:[44,20], c:[38,28] }),
-  awm:   G('AWM', 'sniper', '.338', 50, 5, S1, { s:21.5, g:[29.5,9], m:[123,17.3], r:[45,20], f:[62,13.5], c:[36,17,3], lens:[27.2,23.6,1.8], zoom:[5,25], builtin:'5-25x scope', bolt:1 }),
-  m24:   G('M24', 'sniper', '7.62', 50, 5, S1, { s:18.5, g:[31,9.5], m:[132,15.8], r:[48,17], f:[66,12.5], c:[38,14,3], lens:[31.9,20.2,1.9], zoom:[4,16], builtin:'4-16x scope', bolt:1, quiet:1 }),
-  m82:   G('Barrett M82', 'sniper', '.50', 100, 10, S1, { s:22.5, g:[33,8.5], m:[144,16.2], r:[48,20.5], f:[76,13.5], c:[40,18,3], lens:[31.5,24,1.9], zoom:[5,25], builtin:'5-25x scope' }),
-  svd:   G('SVD Dragunov', 'sniper', '7.62', 200, 10, S1, { s:20.4, g:[26,8.5], m:[138,14.4], r:[42,18], f:[70,13], c:[41,12,2.5], quiet:1, open:1 }),
-  mk14:  G('Mk 14 EBR', 'sniper', '7.62', 300, 20, S1, { s:18.9, g:[23,7.5], m:[98,16.3], r:[46,18.2], u:[60,11], l:[68,18.3], f:[60,12], c:[45,14.5,3] }),
+  hk416: G('HK416', 'rifle', '5.56', 850, 30, SA, { s:27.1, g:[31,11.5], m:[94,19.7], r:[38,23.4], u:[60,16], l:[66,23.4], f:[60,17], c:[29.2,21.8] }),
+  ar15:  G('AR-15', 'rifle', '5.56', 800, 30, SA, { s:28.8, g:[28.5,12.5], m:[84,23], r:[37,27], u:[60,20.3], l:[66,26.4], f:[60,21], c:[27,26.5], lens:[28.6,31.2,1.15], zoom:[4,4], builtin:'ACOG 4x' }),
+  m4a1:  G('M4A1', 'rifle', '5.56', 850, 30, SA, { s:27.2, g:[23,10.5], m:[84,20], r:[30,23], u:[53,17], l:[56,23], f:[53,18], c:[21,22.5] }),
+  m16:   G('M16', 'rifle', '5.56', 800, 20, B3, { s:24.2, g:[36,7.5], m:[100,16.8], r:[44,24.4], u:[66,14], l:[74,21], f:[66,15], c:[34.7,19.5] }),
+  scarl: G('SCAR-L', 'rifle', '5.56', 600, 30, SA, { s:29.3, g:[26,10.5], m:[89,20], r:[40,24.3], u:[54,16.6], l:[60,24.3], f:[54,17.5], c:[51,22.9,-2.4] }),
+  scarh: G('SCAR-H', 'rifle', '7.62', 600, 20, SA, { s:26, g:[9.5,8.5], m:[75,16.8], r:[25,21.3], u:[41,14.8], l:[43,21.3], f:[41,15.5], c:[33.8,20.2,-4] }),
+  akm:   G('AKM', 'rifle', '7.62x39', 600, 30, SA, { s:27.8, g:[28,14.5], m:[88,22.3], r:[36,26.2], f:[57,21.5], c:[41,23.6,3], open:1 }),
+  ak74m: G('AK-74M', 'rifle', '5.45', 650, 30, SA, { s:26, g:[28,12.5], m:[94,20.7], r:[36,24.6], f:[58,19.5], c:[40.5,22.5,3.6], open:1 }),
+  aug:   G('Steyr AUG', 'rifle', '5.56', 700, 30, SA, { s:28.4, g:[37.5,12.5], m:[79,20.6], r:[49,24.9], f:[62.5,12], c:[58,22.2,4.6], dot:[49,26.9], builtin:'Red dot' }),
+  mp5:   G('MP5', 'smg', '9mm', 800, 30, SA, { s:30.4, g:[33.5,12], m:[68,22.5], r:[44,27.9], f:[60,20], c:[58,25.5,-2], dot:[41,30.4], builtin:'Holographic' }),
+  mp5sd: G('MP5SD', 'smg', '9mm', 750, 30, SA, { s:27.4, g:[30,12], m:[78,20.7], r:[37,25.4], f:[56,19], c:[56,23.7,-2.4], dot:[38.5,28], builtin:'Red dot', quiet:1 }),
+  mp7:   G('MP7', 'smg', '4.6', 950, 40, SA, { s:30, g:[38.5,17], m:[62,22], r:[38,27], f:[53.5,16], c:[24,25.8], dot:[43,30.6], builtin:'Red dot' }),
+  mpx:   G('SIG MPX', 'smg', '9mm', 850, 30, SA, { s:29, g:[24.5,11], m:[66,20.8], r:[38,25], u:[50,17.2], l:[55,25], f:[50,17.5], c:[21.6,24.1] }),
+  p90:   G('FN P90', 'smg', '5.7', 900, 50, SA, { s:19.8, g:[28.5,6.5], m:[62,8.7], r:[37,16.3], f:[40,3], c:[39.2,8.6,-1.8], dot:[35.5,20.1], builtin:'Red dot', quiet:1 }),
+  vector:G('KRISS Vector', 'smg', '.45', 1200, 25, SA, { s:31.9, g:[25,18.5], m:[62,22], r:[36,27.4], u:[51,20], l:[47,27.4], f:[48,20], c:[46,23.8,-2.6] }),
+  uzi:   G('Uzi', 'smg', '9mm', 600, 32, SA, { s:29, g:[22.8,12.5], m:[62,22.6], r:[30,27.2], f:[44,20], c:[37.4,28.3] }),
+  awm:   G('AWM', 'sniper', '.338', 50, 5, S1, { s:21.5, g:[29.5,9], m:[123,17.3], r:[45,20], f:[62,13.5], c:[36.5,17.6,5.5], lens:[27.2,23.6,1.8], zoom:[5,25], builtin:'5-25x scope', bolt:1 }),
+  m24:   G('M24', 'sniper', '7.62', 50, 5, S1, { s:18.5, g:[31,9.5], m:[132,15.8], r:[48,17], f:[66,12.5], c:[37.7,12.4,3.6], lens:[31.9,20.2,1.9], zoom:[4,16], builtin:'4-16x scope', bolt:1, quiet:1 }),
+  m82:   G('Barrett M82', 'sniper', '.50', 100, 10, S1, { s:22.5, g:[33,8.5], m:[144,16.2], r:[48,20.5], f:[76,13.5], c:[60,18.5,4.4], lens:[31.5,24,1.9], zoom:[5,25], builtin:'5-25x scope' }),
+  svd:   G('SVD Dragunov', 'sniper', '7.62', 200, 10, S1, { s:20.4, g:[26,8.5], m:[138,14.4], r:[42,18], f:[70,13], c:[44,14.7,2.6], quiet:1, open:1 }),
+  mk14:  G('Mk 14 EBR', 'sniper', '7.62', 300, 20, S1, { s:18.9, g:[23,7.5], m:[98,16.3], r:[46,18.2], u:[60,11], l:[68,18.3], f:[60,12], c:[41.5,16.2,4.2] }),
   r870:  G('Remington 870', 'shotgun', '12ga', 80, 7, S1, { s:17.6, g:[29,10.5], m:[102,16], r:[44,17], f:[74,12.5], c:[74,12.5], pump:1 }),
-  m249:  G('M249 SAW', 'lmg', '5.56', 800, 200, ['safe', 'auto'], { s:30.5, g:[31,9], m:[104,21.6], r:[43,28.3], f:[62,14.5], c:[40,20,3], lens:[24.4,32.3,1.5], zoom:[3.4,3.4], builtin:'ELCAN 3.4x', belt:1 }),
+  m249:  G('M249 SAW', 'lmg', '5.56', 800, 200, ['safe', 'auto'], { s:30.5, g:[31,9], m:[104,21.6], r:[43,28.3], f:[62,14.5], c:[41,20.2,3], lens:[24.4,32.3,1.5], zoom:[3.4,3.4], builtin:'ELCAN 3.4x', belt:1 }),
+  mgl:   G('Milkor MGL', 'launcher', '40mm', 160, 5, S1, { s:19.6, g:[2,4], m:[54.6,11], r:[20,16.4], f:[39,4], c:[20,7], dot:[21,19.4,1.1], builtin:'Red dot', drum:1, open:1, still:1 }),
+  rpg:   G('RPG-7', 'launcher', 'PG-7', 30, 0, ['semi'], { s:21.6, g:[80.5,6], m:[95,14.3], r:[67,20], f:[56,11.2], c:[60,14], drum:1, open:1, still:1 }),
   m1911: G('Colt M1911', 'pistol', '.45', 450, 7, S1, { g:[4.4,7.6], m:[22,12.4], r:[4.2,13.5], l:[15.5,9.6], s:14, c:[3.6,12.4] }),
   glock: G('Glock 17', 'pistol', '9mm', 500, 17, ['semi'], { g:[4.6,10.4], m:[19.9,15], r:[4.4,16.7], l:[15.5,13], s:17.2, c:[3.5,15.7], full:33, flush:5.2 }), // the model came with the long 33 round magazine
   m9:    G('Beretta M9', 'pistol', '9mm', 500, 15, S1, { g:[3.8,7], m:[21.8,12.7], r:[5,13.6], l:[16,9.8], s:14, c:[4,12.6] }),
@@ -71,13 +77,27 @@ export const GUNS = {
   fn502: G('FN 502 .22', 'pistol', '.22', 600, 15, S1, { g:[4,7.6], m:[19.2,12.9], r:[2.8,14.1], l:[14.8,10.7], s:15, c:[2.5,12.8] }),
   deagle:G('Desert Eagle', 'pistol', '.44', 350, 8, S1, { g:[5.6,7.3], m:[27,13], r:[7,14.6], l:[19,9.9], s:15.2, c:[5,12.8] }),
 };
+// Fire switch: where it turns [forward, height], what it does and how far it turns in each mode (degrees; 'push' slides through the gun)
+for (const [k, sel] of Object.entries({
+  hk416: [34.7, 15.8, 90, 180], ar15: [32.4, 18.9, 90, 180], m4a1: [25, 16.4, 90, 180], m16: [39.5, 12.8, 90, 180], mpx: [27.5, 16.9, 90, 180], scarl: [29.8, 16.4, 45, 90], scarh: [14.6, 14.6, 45, 90],
+  akm: [30.4, 21.4, -25, -12], ak74m: [30, 20.2, -25, -12], mp5: [38.3, 18.6, 30, 60], mp5sd: [33.5, 17.4, 30, 60], mp7: [40.8, 20.4, 40, 80], p90: [31.4, 4.3, 45, 90, 'flat'], vector: [27.5, 26, 40, 80], uzi: [24.2, 20.3, 0.5, 1, 'push'],
+  aug: [40, 17.3, 0.5, 1, 'push'], awm: [32.6, 18.4, 50, 50], m24: [34.6, 14.4, 40, 40], m82: [36.4, 12.7, 90, 90], svd: [34.1, 12.3, -15, -15], mk14: [28.7, 13.9, 50, 50], r870: [35.6, 11.4, 1, 1, 'push'], m249: [34.4, 13.4, 1, 1, 'push'],
+  m1911: [3, 10.3, -18, -18], usp: [1.8, 11.1, -20, -20], mk23: [1.6, 10.2, -20, -20], cz75: [6, 11.2, 15, 15], fn502: [3.7, 11.3, 20, 20], m9: [3.8, 12.3, 30, 30], deagle: [5.4, 13.2, 30, 30],
+})) GUNS[k].sel = sel;
+// Openings painted shut on the model: a steel bolt is drawn there so you see it move [from, to, bottom, top]
+for (const [k, port] of Object.entries({ m4a1: [30.2, 40, 19.3, 21.9], scarl: [34.4, 43.2, 18.8, 20.4], scarh: [18.6, 28, 16.2, 18], mp5: [47, 53, 22, 23.6] })) GUNS[k].port = port;
+for (const k of ['akm', 'ak74m', 'svd', 'mk14', 'm82', 'scarl', 'scarh']) GUNS[k].rides = true; // the handle flies back and forth with every shot
+// Folding legs: where they hang from and how long they are
+for (const [k, legs] of Object.entries({ awm: [80, 14.5, 14.5], m24: [88, 11, 23], m82: [94, 12.5, 24], svd: [84, 11.5, 24], mk14: [71, 11.5, 22], m249: [86, 12.5, 24] })) GUNS[k].legs = legs;
+// Whole cartridges, length and width in cm
+export const ROUND = { '.22': [2.5, .57], '9mm': [2.95, .98], '.45': [3.2, 1.2], '.44': [4.1, 1.3], '4.6': [3.85, .8], '5.7': [4.05, .79], '5.56': [5.74, .96], '5.45': [5.7, 1], '7.62x39': [5.6, 1.13], '7.62': [7.1, 1.19], '40mm': [9.9, 4], 'PG-7': [60, 8], '.338': [9.35, 1.49], '.50': [13.8, 2.04], '12ga': [7, 2.05] };
 // Real weights in kilograms with no magazine. brake = share of the kick left by a muzzle brake
-for (const [k, kg, brake = 1] of [['hk416', 3.5], ['ar15', 3.2], ['m4a1', 3.1], ['m16', 3.4], ['scarl', 3.5], ['scarh', 3.9, .85], ['akm', 3.3], ['ak74m', 3.4, .6], ['aug', 3.6], ['mp5', 2.9], ['mp5sd', 3.1], ['mp7', 1.9], ['mpx', 2.7], ['p90', 2.6], ['vector', 2.7, .7], ['uzi', 3.5], ['awm', 6.9, .7], ['m24', 5.5], ['m82', 14, .45], ['svd', 4.3, .85], ['mk14', 5.1, .85], ['r870', 3.2], ['m249', 7.5], ['m1911', 1.1], ['glock', .63], ['m9', .95], ['usp', .67], ['mk23', 1.2], ['cz75', 1.3, .7], ['deagle', 2], ['fn502', .68]]) Object.assign(GUNS[k], { kg, brake });
+for (const [k, kg, brake = 1] of [['mgl', 5.3, .75], ['rpg', 6.3, .012], ['hk416', 3.5], ['ar15', 3.2], ['m4a1', 3.1], ['m16', 3.4], ['scarl', 3.5], ['scarh', 3.9, .85], ['akm', 3.3], ['ak74m', 3.4, .6], ['aug', 3.6], ['mp5', 2.9], ['mp5sd', 3.1], ['mp7', 1.9], ['mpx', 2.7], ['p90', 2.6], ['vector', 2.7, .7], ['uzi', 3.5], ['awm', 6.9, .7], ['m24', 5.5], ['m82', 14, .45], ['svd', 4.3, .85], ['mk14', 5.1, .85], ['r870', 3.2], ['m249', 7.5], ['m1911', 1.1], ['glock', .63], ['m9', .95], ['usp', .67], ['mk23', 1.2], ['cz75', 1.3, .7], ['deagle', 2], ['fn502', .68]]) Object.assign(GUNS[k], { kg, brake });
 
 // Magazines you can pick, by rounds. A 'd' means a drum
 const M = (list, ...ids) => { for (const i of ids) GUNS[i].mags = list.split(' ').map(x => ({ cap: parseInt(x), drum: x.endsWith('d') })); };
 M('10 20 30 40 60d 100d', 'hk416', 'ar15', 'm4a1', 'm16', 'scarl'); M('10 30 42', 'aug'); M('10 20 25 50d', 'scarh', 'mk14'); M('10 30 40 75d', 'akm'); M('10 30 45 95d', 'ak74m');
-M('15 30 40 50d', 'mp5', 'mp5sd', 'mpx'); M('20 40', 'mp7'); M('30 50', 'p90'); M('13 25 30 40', 'vector'); M('20 25 32 40', 'uzi'); M('5 10', 'awm'); M('5', 'm24'); M('5 10', 'm82'); M('10 20', 'svd'); M('7', 'r870'); M('100 200', 'm249');
+M('15 30 40 50d', 'mp5', 'mp5sd', 'mpx'); M('20 40', 'mp7'); M('30 50', 'p90'); M('13 25 30 40', 'vector'); M('20 25 32 40', 'uzi'); M('5 10', 'awm'); M('5', 'm24'); M('5 10', 'm82'); M('10 20', 'svd'); M('7', 'r870'); M('100 200', 'm249'); M('5', 'mgl'); M('0', 'rpg');
 M('7 8 10 15', 'm1911'); M('10 17 24 33 50d', 'glock'); M('10 15 20 30', 'm9'); M('10 13', 'usp'); M('10 12', 'mk23'); M('10 20 26', 'cz75'); M('8 10', 'deagle'); M('10 15 20', 'fn502');
 export const magKg = (g, cap) => CAL[g.cal].rd * cap * (g.pump || g.bolt ? 1.05 : 1.35) / 1000;
 export const gunKg = kit => { if (!kit) return 0; const g = GUNS[kit.id]; return g.kg + (kit.optic && kit.optic !== 'irons' ? 0.35 : 0) + (kit.supp ? g.cat === 'pistol' ? 0.25 : 0.45 : 0) + (kit.grip ? 0.1 : 0) + (kit.laser ? 0.2 : 0) + magKg(g, kit.mag ?? g.cap); };
@@ -89,7 +109,7 @@ export const OPTICS = {
   acog:   { name: 'ACOG 4x', lens: [-.05, 4.1, 1.25], zoom: [4, 4], big: 1 },
   vudu:   { name: 'Vudu 1-6x', lens: [-.05, 4.2, 1.85], zoom: [1, 6], big: 1 },
 };
-export const CATS = { primary: ['rifle', 'smg', 'shotgun', 'lmg', 'sniper'], back: ['sniper', 'rifle', 'smg', 'shotgun', 'lmg'], side: ['pistol'] };
+export const CATS = { primary: ['rifle', 'smg', 'shotgun', 'lmg', 'sniper', 'launcher'], back: ['sniper', 'rifle', 'smg', 'shotgun', 'lmg', 'launcher'], side: ['pistol'] };
 export const DEFAULT = { // Delta Force style carry
   primary: { id: 'hk416', optic: 'eotech', supp: true, grip: true, laser: true },
   back: { id: 'm24', optic: 'builtin' },
@@ -97,18 +117,28 @@ export const DEFAULT = { // Delta Force style carry
 };
 // What you wear. stop = the toughest bullet it can stop (see th above)
 export const GEAR = {
-  clothes: { tshirt: { name: 'T-shirt and shorts', kg: 0.5 }, uniform: { name: 'Combat uniform', kg: 1.9 } },
+  clothes: { tshirt: { name: 'Light shirt, shorts', kg: 0.5 }, uniform: { name: 'Combat uniform', kg: 1.9 } },
   shoes: { tennis: { name: 'Tennis shoes', kg: 0.7, quick: 1, loud: 0.75 }, boots: { name: 'Combat boots', kg: 1.8, quick: 0.96, loud: 1 } },
   helmet: { none: { name: 'None', kg: 0 }, light: { name: 'Combat helmet', kg: 1.4, stop: 3.05, text: 'Stops pistols' }, heavy: { name: 'Rifle helmet', kg: 2.1, stop: 4.65, text: 'Stops AK rounds' } },
   vest: { none: { name: 'None', kg: 0 }, soft: { name: 'Soft vest', kg: 2.6, soft: 3.05, text: 'Stops pistols' }, iii: { name: 'Plates level 3', kg: 8, plate: 5.5, text: 'Stops most rifles' }, iv: { name: 'Plates level 4', kg: 10.5, plate: 6.9, text: 'Stops AP rifles' }, full: { name: 'Full armor', kg: 17.5, plate: 6.9, soft: 3.05, all: true, text: 'Also neck, arms, hips' } },
+  gloves: { none: { name: 'Bare hands', kg: 0 }, gloves: { name: 'Combat gloves', kg: 0.15 } },
   pack: { none: { name: 'None', kg: 0 }, day: { name: 'Small pack', kg: 10 }, ruck: { name: 'Full rucksack', kg: 30 }, giant: { name: 'Overloaded', kg: 45 } },
   med: { none: { name: 'None', kg: 0, n: 0 }, basic: { name: 'First aid pouch', kg: 1, n: 1 }, medic: { name: 'Medic bag', kg: 3.5, n: 3 } },
 };
-export const WEAR = { clothes: 'uniform', shoes: 'boots', helmet: 'light', vest: 'iv', pack: 'none', med: 'basic', mags: { primary: 6, back: 2, side: 3 } };
-export const LIGHT = { clothes: 'tshirt', shoes: 'tennis', helmet: 'none', vest: 'none', pack: 'none', med: 'none', mags: { primary: 0, back: 0, side: 3 } };
-export const wearKg = w => Object.keys(GEAR).reduce((s, k) => s + GEAR[k][w[k]].kg, 0);
+export const WEAR = { clothes: 'uniform', shoes: 'boots', helmet: 'light', vest: 'iv', pack: 'none', med: 'basic', gloves: 'gloves', mags: { primary: 6, back: 2, side: 3 }, bombs: { bomb1: 2, bomb2: 2, bomb1Kind: 'flash', bomb2Kind: 'frag' } };
+export const LIGHT = { clothes: 'tshirt', shoes: 'tennis', helmet: 'none', vest: 'none', pack: 'none', med: 'none', gloves: 'none', mags: { primary: 0, back: 0, side: 3 }, bombs: { bomb1: 0, bomb2: 0, bomb1Kind: 'none', bomb2Kind: 'none' } };
+export const wearKg = w => Object.keys(GEAR).reduce((s, k) => s + (GEAR[k][w[k]]?.kg ?? 0), 0);
 export const pace = kg => Math.max(0.18, 1 - 0.0104 * kg); // measured: 21.6 kg of fighting gear made male soldiers' sprints take 29% longer. how fast you are with this much weight, 1 = empty handed
 
+// Things you throw or place. fuse in seconds, from the moment you let go
+export const BOMBS = {
+  none: { name: 'Empty' },
+  frag: { name: 'Frag grenade', file: 'frag', fuse: 4.5, kg: 0.4, text: 'Trigger pulls the pin, let go to throw' },
+  flash: { name: 'Flashbang', file: 'flash', fuse: 1.7, kg: 0.24, text: 'Trigger pulls the pin, let go to throw' },
+  smoke: { name: 'Smoke grenade', file: 'smoke', fuse: 1.5, kg: 0.54, text: 'Trigger pulls the pin, let go to throw' },
+  c4: { name: 'Breaching charge', file: 'c4', kg: 0.57, text: 'Let go to stick it, then take the clicker from the same spot' },
+  clicker: { name: 'Clicker', file: 'clicker', text: 'Trigger sets off every charge' },
+};
 export const MAPS = {
   range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
   compound: { name: 'Desert Compound', text: 'Eliminate the commander, then reach the truck' },

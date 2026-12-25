@@ -4,6 +4,7 @@ import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import { load, tex, clamp, lerp, smooth } from './core.js';
+import { daylight, lit, rough } from './light.js';
 
 // ---------- Smooth random hills ----------
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -15,6 +16,16 @@ const hills = (x, y) => noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.28 + no
 
 // ---------- The three maps. Each prop is [name, x, z, turn in degrees, size] ----------
 const row = (name, x, z, dx, dz, n, turn, size) => Array.from({ length: n }, (_, i) => [name, x + dx * i, z + dz * i, turn, size]);
+// a pile of wooden boxes: two on the ground, one on top
+const stack = (x, z, turn) => { const a = turn * Math.PI / 180, at = (u, v) => [x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a)]; return [['woodbox', ...at(0, 0), turn], ['woodbox', ...at(1.08, 0.1), turn + 96, 0.86], ['woodbox', ...at(0.2, 0.04), turn + 14, 0.72, 0.99], ['milbox', ...at(0.1, 1.1), turn + 4]]; };
+// things inside a building, placed from its middle: [name, right, forward, turn, size, floor height]
+const inside = (x, z, turn, list) => { const a = turn * Math.PI / 180; return list.map(([n, u, v, t = 0, size = 1, y = 0.3]) => [n, x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a), turn + t, size, y]); };
+const FLATS = [
+  [['dtable', 7.6, -1.8, 90], ['couch', -5.5, 2.6, 90], ['cabinet', 3.3, 3.3, 270], ['cabinet', 3.3, 2.8, 270], ['fridge', -5.7, -5.6, 0], ['trash', 2.6, -5.3, 40], ['mattress', 2.7, -5.2, 0, 1, 3.6], ['mattress', 2.7, -3.9, 4, 1, 3.6], ['milbox', 9.3, -3.2, 90, 1, 3.6], ['woodbox', -5.6, 3.2, 8, 0.9, 3.6], ['couch', 7, 0.2, 180, 1, 3.6], ['woodbox', 2.9, 3, 20, 1, 6.9], ['milbox', -4.9, -5.6, 5, 1, 6.9]],
+  [['woodbox', 9.2, -0.1, 12], ['woodbox', 8, 0, 80, 0.8], ['pallet', 6.4, -3, 30], ['milbox', 3.1, 3.3, 100], ['couch', 1.9, -5.4, 0], ['fridge', -5.7, 3.5, 90], ['trash', -5.4, 1.9, 0], ['dtable', -3.6, -4.2, 0, 1, 3.6], ['cabinet', 9.5, 0.1, 180, 1, 3.6], ['mattress', 8.6, -3.1, 90, 1, 3.6], ['mattress', 0, 5.6, 90, 1, 6.9], ['woodbox', 9.2, -3, 0, 1, 6.9]],
+];
+const NEST = [['sandbags', 0, 1.9, 90, 1, 0], ['sandbags', 1.95, 0.35, 0, 1, 0], ['sandbags', -1.95, 0.35, 180, 1, 0]]; // open at the back
+const HOUSE = [['dtable', 1.3, -0.6, 0, 1, 0.45], ['cabinet', 3.1, -2.1, 0, 1, 0.45], ['couch', 1.4, 1.9, 180, 1, 0.45], ['mattress', -4.9, 0, 90, 1, 0.45], ['fridge', -5.1, -1.9, 0, 1, 0.45]];
 const MAPS = {
   range: {
     height(x, z) {
@@ -22,12 +33,12 @@ const MAPS = {
       const side = smooth(Math.abs(x), 45, 260) * hills(x * 0.008, z * 0.008) * 70;
       return (lane * smooth(Math.abs(x), 6 + Math.abs(z) * 0.02, 60 + Math.abs(z) * 0.05) + side) * smooth(Math.hypot(x, Math.max(z, 0)), 14, 60) + smooth(-z, 1650, 1950) * 90 + smooth(z, 60, 300) * 40;
     },
-    inner: 70, reach: [-900, 900, -2300, 500], nav: 45, gravel: [0, 2, 22, 12], spawn: [0, 4, 0],
+    inner: 70, reach: [-900, 900, -2300, 500], nav: 45, gravel: [0, 2, 22, 12], spawn: [0, 4, 0], walls: [[0.16, 2.5, 10.2, -4.36, 1.25, 3.35], [1.9, 0.76, 0.9, 4.3, 0.39, -4.2], [1.9, 0.76, 0.9, 7, 0.39, -5.4]],
     sun: [44, 62], light: 7, env: 0.3, back: 0.62, plants: 420, sky: { cover: 0.35, density: 0.35 }, fog: [0x9db4c8, 0.0002],
     props: [
       ...row('hesco', -21, -4.5, 1.55, 0, 7, 0), ...row('hesco', 11.7, -4.5, 1.55, 0, 7, 0),
-      ['truck', -15, 10, 70], ['pickup', 13, 9, 110], ['shack', -7, 11, 180], ['generator', -3, 11, 20], ['ammobox', -3.4, 1, 90], ['ammobox', 3.4, 1, 90], ['ammobox', 3.4, 2.2, 88],
-      ['container', 32, -8, 0], ['container', 32, -16, 90], ['container', 40, -20, 0], ['container', 46, -9, 90], ['shack', 38, -12, 90], ['jersey', 27, -12, 0], ['crates', 36, -5, 30], ['barrel', 29.5, -13, 0], ['barrel', 30, -13.7, 40], ['fence', 40, 1, 0],
+      ['truck', -15, 10, 70], ['pickup', 13, 9, 110], ['shack', -7, 11, 180], ['generator', -3, 11, 20], ['ammobox', -3.2, -3.4, 90], ['ammobox', 3.4, 1, 90], ['ammobox', 3.4, 2.2, 88],
+      ['container', 32, -8, 0], ['container', 32, -16, 90], ['container', 40, -20, 0], ['container', 46, -9, 90], ['shack', 38, -12, 90], ['jersey', 27, -12, 0], ...stack(36, -5, 30), ['barrel', 29.5, -13, 0], ['barrel', 30, -13.7, 40], ['fence', 40, 1, 0],
       ...row('jersey', -9, -10.5, 6, 0, 4, 90),
     ],
   },
@@ -47,8 +58,10 @@ const MAPS = {
       ['plaster', 8, -22, 0], ['house', -30, -26, 90], ['house', 34, 12, 0], ['house', -32, 16, 180], ['shack', 22, 34, 180], ['shack', -14, 32, 0], ['shack', -44, -4, 90], ['shack', 40, -30, 270],
       ['container', -12, 12, 0], ['container', -12, 15.4, 0], ['container', 14, 8, 90], ['container', 42, -8, 90], ['container', -20, -6, 60],
       ['truck', 4, 22, 200], ['truck', -38, 34, 90], ['pickup', -4, -4, 30], ['pickup', 26, -8, 100], ['pickup', 20, 22, 160],
-      ['sandbags', 0, 36, 0], ['sandbags', -4, -10, 180], ['sandbags', 30, -20, 90], ['jersey', -3, 50, 70], ['jersey', 3, 54, 110], ['jersey', -3, 60, 80],
-      ['crates', -22, 4, 0], ['crates', 12, 32, 40], ['crate', 26, 2, 90], ['crate', -8, -34, 0], ['crates', 44, 30, 10], ['generator', -25, -14, 0], ['generator', 20, -6, 90],
+      ...inside(8, -22, 0, FLATS[0]), ...inside(-30, -26, 90, HOUSE), ...inside(34, 12, 0, HOUSE), ...inside(-32, 16, 180, HOUSE), ['wreck1', -13, 60, 50], ['wreck2', 34, 68, 100], ['trash', 39, -26.5, 0], ['dumpster', -37.5, -30, 90], ['pole', -30, 66.5, 0], ['pole', 12, 77, 0], ['pole', 54, 66.5, 0],
+      ['sandbagpile', 3.2, 35, 20], ['sandbagpile', -1, -9, 70], ['mattress', -14, 32.6, 0, 1, 0.05], ['mattress', -44.6, -4, 90, 1, 0.05],
+      ...inside(0, 36, 0, NEST), ...inside(-4, -10, 180, NEST), ...inside(30, -20, 90, NEST), ['jersey', -3, 50, 70], ['jersey', 3, 54, 110], ['jersey', -3, 60, 80],
+      ...stack(-22, 4, 0), ...stack(12, 32, 40), ['woodbox', 26, 2, 90, 1.2], ['pallet', 26 + 1.4, 2 + 0.3, 90 + 20], ['woodbox', -8, -34, 0, 1.2], ['pallet', -8 + 1.4, -34 + 0.3, 0 + 20], ...stack(44, 30, 10), ['generator', -25, -14, 0], ['generator', 20, -6, 90],
       ...[[-24, 5], [-23.3, 5.4], [-24.2, 6], [13, 14], [13.8, 14.3], [38, -4], [2, -9], [-9, 20]].map(([x, z]) => ['barrel', x, z, x * 40]), ['ammobox', 1, 33, 10], ['ammobox', -16, 30, 80], ['ammobox', 24, 32, 0],
       ...[[-20, 24], [16, 16], [-40, 6], [30, 28], [-6, -36], [44, -38], [-46, 40], [60, 60], [-66, 50], [20, 70], [-30, 82], [72, -20]].map(([x, z], i) => ['palm', x, z, i * 67, 0.85 + (i % 4) * 0.12]),
       ['fence', -20, -38, 0], ['fence', 30, 38, 0],
@@ -69,13 +82,16 @@ const MAPS = {
       ['container', 43, -14, 90], ['container', 47, -14, 90], ['container', 51.5, -12, 90], ['container', 45, -6, 0], ['container', 54, 2, 0], ['container', 38, 20, 20], ['container', -52, 20, 90], ['container', -35, 2, 0], ['container', 10, 0, 90], ['container', -10, 0, 0], ['container', -8, -62, 0], ['container', 34, -60, 0],
       ['pickup', 2.6, 40, 92], ['pickup', -2.8, 8, 270], ['pickup', 24, -32.5, 3], ['pickup', -34, 28, 184], ['pickup', 44, 32.5, 356], ['truck', -24, -28, 94], ['truck', 3, -14, 12], ['truck', 54, -27, 80],
       ...row('jersey', -3.6, 48, 2.4, 0.3, 3, 90), ...row('jersey', -1, 22, 2.4, 0.2, 3, 90), ...row('jersey', -4, -22, 2.4, -0.3, 3, 90), ...row('jersey', -3, -50, 2.4, 0, 4, 90), ...row('jersey', 14, -33, 0, 2, 3, 0), ...row('jersey', -13, 27, 0, 2, 3, 0), ...row('jersey', 34, 27, 0, 2, 3, 0), ...row('jersey', -38, -33, 0, 2, 3, 0),
-      ['sandbags', 7, 27, 90], ['sandbags', -8, -34, 180], ['sandbags', 32, -26, 0], ['crates', 11, 8, 0], ['crates', -9, -24, 70], ['crates', 40, -20, 30], ['crate', 34, 2, 0], ['crate', -36, 8, 90], ['crate', 8, 56, 20], ['generator', 13, 5, 0], ['generator', -34, -8, 90], ['generator', 36, 14, 40],
+      ...inside(-20, -15, 0, FLATS[0]), ...inside(-20, 15.5, 180, FLATS[1]), ...inside(20, -15, 0, FLATS[1]), ...inside(21, 44, 180, FLATS[0]), ...inside(-46, 44, 0, FLATS[1]), ...inside(-20, -45, 180, FLATS[0]), ...inside(22, 14, 0, HOUSE), ...inside(-47, -14, 90, HOUSE), ...inside(20, -45, 0, HOUSE), ...inside(-18, 46, 180, HOUSE),
+      ['streetlight', -5.4, -52, 0], ['streetlight', 5.4, -37, 180], ['streetlight', -5.4, -18, 0], ['streetlight', 5.4, -5, 180], ['streetlight', -5.4, 11, 0], ['streetlight', 5.4, 23, 180], ['streetlight', -5.4, 38, 0], ['streetlight', 5.4, 52, 180], ['streetlight', -50, 24.8, 270], ['streetlight', -27, -24.8, 90], ['streetlight', 27, 24.8, 270], ['streetlight', 50, -24.8, 90],
+      ['pole', -40, -35.6, 90], ['pole', 14, -35.6, 90], ['pole', -14, 35.6, 90], ['pole', 40, 35.6, 90], ['wreck1', 1.9, -40, 24], ['wreck2', 32, 29, 82], ['wreck1', -31, -31.5, 100], ['wreck2', -2.2, 57, 200], ['dumpster', -13.6, -20.3, 0], ['trash', -11.6, -20.4, 0], ['dumpster', 26.4, -20.3, 0], ['trash', 28.3, -20.2, 60], ['dumpster', 14.6, 49.4, 180], ['dumpster', -39.6, 38.6, 0], ['trash', -37.8, 38.7, 120], ['trash', -26, 21, 0], ['trash', 40.5, 14.6, 20], ['sandbagpile', 8.4, 25.2, 0], ['sandbagpile', -10.2, -35, 50],
+      ...inside(7, 27, 90, NEST), ...inside(-8, -34, 180, NEST), ...inside(32, -26, 0, NEST), ...stack(11, 8, 0), ...stack(-9, -24, 70), ...stack(40, -20, 30), ['woodbox', 34, 2, 0, 1.2], ['pallet', 34 + 1.4, 2 + 0.3, 0 + 20], ['woodbox', -36, 8, 90, 1.2], ['pallet', -36 + 1.4, 8 + 0.3, 90 + 20], ['woodbox', 8, 56, 20, 1.2], ['pallet', 8 + 1.4, 56 + 0.3, 20 + 20], ['generator', 13, 5, 0], ['generator', -34, -8, 90], ['generator', 36, 14, 40],
       ...[[7, 20], [7.7, 20.3], [-7, -20], [-8, 22], [34, -24], [-36, 14], [9, -9], [31, 4], [-6, 55], [48, 12]].map(([x, z]) => ['barrel', x, z, x * 50]), ['fence', 30, 24, 0], ['fence', -44, 0, 0], ['fence', 34, -34, 0], ['ammobox', 8, 29, 30], ['ammobox', -10, -33, 5],
     ],
     posts: [[-20, -12], [20, -13], [-20, 13], [21, 42]],
   },
 };
-const BOXES = new Set(['container', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel']);
+const BOXES = new Set(['container', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash']);
 
 // tints so copies of the same building or container do not look identical
 const COLORS = {
@@ -93,7 +109,7 @@ export class World {
     this.sun = new THREE.DirectionalLight(0xffffff, 3);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(4096, 4096);
-    this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.06;
+    this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.035;
     scene.add(this.sun, this.sun.target);
     this.ray0 = new THREE.Ray();
   }
@@ -106,24 +122,27 @@ export class World {
     this.scene.add(group);
     this.makeSky(map);
     const solid = [await this.makeGround(map, group)];
+    await daylight(id, this.grain ??= await tex('grain'));
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
     const by = Map.groupBy(list, p => p[0]);
     const files = await Promise.all([...by.keys()].map(n => load(`props/${n}`)));
+    const prints = [];
     [...by].forEach(([name, places], k) => {
       const meshes = [];
       files[k].scene.traverse(o => o.isMesh && meshes.push(o));
-      const spots = places.map(([, x, z, turn = 0, size = 1]) => new THREE.Matrix4().compose(new THREE.Vector3(x, map.height(x, z) - 0.02, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn * Math.PI / 180, 0)), new THREE.Vector3(size, size, size)));
+      const spots = places.map(([, x, z, turn = 0, size = 1, y = 0]) => new THREE.Matrix4().compose(new THREE.Vector3(x, map.height(x, z) - 0.02 + y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn * Math.PI / 180, 0)), new THREE.Vector3(size, size, size)));
       const box = new THREE.Box3();
       for (const o of meshes) {
         const inst = new THREE.InstancedMesh(o.geometry, o.material, spots.length);
         spots.forEach((s, i) => inst.setMatrixAt(i, m4.multiplyMatrices(s, o.matrixWorld)));
         if (COLORS[name]) spots.forEach((_, i) => inst.setColorAt(i, tone.setRGB(...COLORS[name][i % COLORS[name].length])));
-        inst.castShadow = !o.material.transparent; inst.receiveShadow = true;
+        if (!o.material.transparent && !o.material.alphaTest && name !== 'palm') rough(o.material); o.material.shadowSide = THREE.DoubleSide; inst.castShadow = !o.material.transparent; inst.receiveShadow = true;
         inst.computeBoundingSphere();
         group.add(inst);
         box.expandByObject(o);
         if (!BOXES.has(name) && name !== 'palm') { const g = plain(o); for (const s of spots) solid.push(g.clone().applyMatrix4(s)); }
       }
+      if (!/fence|plaster|house|shack|tower|streetlight/.test(name)) for (const s of spots) prints.push([name === 'palm' || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
       if (BOXES.has(name) || name === 'palm') {
         const size = box.getSize(v3.clone()), c = box.getCenter(new THREE.Vector3());
         if (name === 'palm') { size.x = size.z = 0.4; c.x = c.z = 0; }
@@ -132,8 +151,10 @@ export class World {
         for (const s of spots) solid.push(g.clone().applyMatrix4(s));
       }
     });
+    this.makeContact(map, group, prints);
     if (id !== 'city') this.makeRocks(map, group, solid);
     await this.makePlants(map, group);
+    for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
     this.bvh = new MeshBVH(mergeGeometries(solid));
     this.makeNav(map);
     // the shadow picture is drawn once because buildings never move
@@ -193,7 +214,7 @@ export class World {
     const [dirt, dirtN, stone, road, roadN] = await Promise.all([tex('dirt', 1), tex('dirt_n'), tex(map.yard ?? 'gravel', 1), tex('road', 1), tex('road_n')]);
     const mat = new THREE.MeshStandardMaterial({ map: dirt, normalMap: dirtN, roughness: 0.96, normalScale: new THREE.Vector2(1.1, 1.1) });
     const tint = new THREE.Color(...(map.warm ? [1.55, 1.42, 1.2] : id2tint(this.id)));
-    mat.onBeforeCompile = s => { // mixes dirt and gravel and breaks up the repeating pattern
+    mat.onBeforeCompile = s => { lit(s); // mixes dirt and gravel and breaks up the repeating pattern
       Object.assign(s.uniforms, { uStone: { value: stone }, uTint: { value: tint }, uYard: { value: new THREE.Vector4(...map.gravel) } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = position;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;\nuniform sampler2D uStone;\nuniform vec3 uTint;\nuniform vec4 uYard;')
@@ -245,6 +266,18 @@ export class World {
       }
       inst.count = made; inst.receiveShadow = true; inst.computeBoundingSphere(); group.add(inst);
     }
+  }
+
+  makeContact(map, group, prints) { // the soft dark edge where something heavy stands on the ground
+    const P = [], C = [], I = [], w = 0.42;
+    for (const [b, s] of prints) {
+      const at = P.length / 3, x0 = b.min.x + 0.08, x1 = b.max.x - 0.08, z0 = b.min.z + 0.08, z1 = b.max.z - 0.08;
+      for (const [o, dark] of [[0, 0.62], [w * 0.4, 0.24], [w, 0]]) for (const [x, z] of [[x0 - o, z0 - o], [x1 + o, z0 - o], [x1 + o, z1 + o], [x0 - o, z1 + o]]) { v3.set(x, 0, z).applyMatrix4(s); P.push(v3.x, map.height(v3.x, v3.z) + 0.05, v3.z); C.push(0, 0, 0, dark); }
+      I.push(at, at + 2, at + 1, at, at + 3, at + 2);
+      for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const a = at + r * 4 + i, b = at + r * 4 + (i + 1) % 4; I.push(a, b, a + 4, b, b + 4, a + 4); }
+    }
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)).setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.renderOrder = 1; group.add(m);
   }
 
   makeRocks(map, group, solid) {

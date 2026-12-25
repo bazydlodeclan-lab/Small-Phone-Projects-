@@ -11,17 +11,17 @@ const SPOT = { head: ['Head', 'HeadTop_End', 0.4], ear: ['Head', 'HeadTop_End', 
 export class BodyView {
   constructor(game) { this.game = game; this.group = new THREE.Group(); this.group.visible = false; game.scene.add(this.group); this.marks = []; this.turn = 0; }
   async ready() {
-    this.root = SkeletonUtils.clone((await load('enemy/militia')).scene); this.bones = {};
+    this.root = SkeletonUtils.clone((await load('enemy/you')).scene); this.bones = {};
     this.root.traverse(o => { if (o.isBone) this.bones[o.name] = o; if (o.isMesh) { o.frustumCulled = false; if (o.name === 'lod1') o.visible = false; } });
     this.root.updateMatrixWorld(true); const B = this.bones;
     for (const [s, k] of [['Left', 1], ['Right', -1]]) { B[s + 'Arm'].matrixWorld.decompose(junk, q2, b); setTurn(B[s + 'Arm'], q.setFromAxisAngle(a.set(0, 0, 1), -1.05 * k).multiply(q2)); }
     this.group.add(this.root); this.root.updateMatrixWorld(true);
     const wear = async (name, bone, y, z, scale) => { const o = (await load(`gear/${name}`)).scene.clone(true); o.scale.set(...scale); B[bone].getWorldPosition(o.position); o.position.x = 0; o.position.y += y; o.position.z += z; this.root.add(o); return o; };
-    this.light = await wear('helmet', 'Head', 0.1, 0.01, [1.12, 1.05, 1.1]); this.heavy = await wear('helmet2', 'Head', 0.1, 0.01, [1.08, 1.05, 1.02]); this.vest = await wear('vest', 'Spine1', 0.1, 0.005, [1.22, 1, 1.12]); this.pack = await wear('pack', 'Spine1', 0.12, -0.32, [1, 1, 1]);
+    this.light = await wear('helmet', 'Head', 0.105, 0.045, [1.24, 1.12, 1.2]); this.heavy = await wear('helmet2', 'Head', 0.105, 0.05, [1.2, 1.12, 1.2]); this.vest = await wear('vest', 'Spine1', 0.1, -0.018, [1.24, 1, 1.28]); this.plates = await wear('plates', 'Spine1', 0.12, -0.02, [1.08, 1, 1.05]); this.pack = await wear('pack', 'Spine1', 0.12, -0.32, [1, 1, 1]);
   }
   show(size, wear, place) {
     this.group.visible = true; this.group.scale.setScalar(size); this.group.position.copy(place); this.group.rotation.y = this.turn;
-    this.light.visible = wear.helmet === 'light'; this.heavy.visible = wear.helmet === 'heavy'; this.vest.visible = wear.vest !== 'none'; this.pack.visible = wear.pack !== 'none'; this.pack.scale.setScalar({ day: 0.7, ruck: 1, giant: 1.3 }[wear.pack] ?? 1);
+    this.light.visible = wear.helmet === 'light'; this.heavy.visible = wear.helmet === 'heavy'; this.vest.visible = wear.vest === 'soft'; this.plates.visible = !/none|soft/.test(wear.vest); this.pack.visible = wear.pack !== 'none'; this.pack.scale.setScalar({ day: 0.7, ruck: 1, giant: 1.3 }[wear.pack] ?? 1);
   }
   mark(life, job, time) { // glowing dots where you are hit
     const list = life ? [...life.wounds.map(w => ({ ...w, hot: job?.w === w })), ...Object.entries(life.limbs).filter(([, l]) => l.broken).map(([k, l]) => ({ part: l.broken, side: k.startsWith('left') ? 'left' : 'right', bone: true, ok: l.splint, hot: job?.item === 'splint' }))] : [];
