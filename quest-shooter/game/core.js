@@ -93,6 +93,15 @@ export function startAudio() {
   sounds.velcro = make(0.5, (t, w) => w * (0.3 + 0.7 * Math.abs(sin(t * 190))) * sin(Math.PI * t / 0.5) * 0.4);
   sounds.body = make(0.5, (t, w, l, l2) => l2 * 9 * e(-t * 11) + l * e(-t * 26));
   sounds.wind = make(6, (t, w, l, l2) => l2 * 1.2 * (0.6 + 0.4 * sin(t * 1.047)) * Math.min(1, t * 2, (6 - t) * 2));
+  sounds.blast = make(3, (t, w, l, l2) => w * e(-t * 34) * 2 + l * 7 * e(-t * 7) + l2 * 14 * e(-t * 1.9) + l2 * 6 * e(-t * 0.9) * (0.5 + 0.5 * sin(t * 23)));
+  sounds.pin = make(0.3, (t, w) => click(t, 0, 9200, 40) * 0.4 + click(t, 0.07, 12600, 70) * 0.35 + w * e(-t * 60) * 0.12);
+  sounds.lever = make(0.35, (t, w) => click(t, 0, 7400, 30) * 0.55 + click(t, 0.12, 11000, 45) * 0.3 + w * e(-t * 90) * 0.25);
+  sounds.legs = make(0.3, (t, w, l) => click(t, 0, 3900, 45) * 0.4 + click(t, 0.13, 5200, 50) * 0.5 + l * e(-t * 30) * 0.4 + (t > 0.13 ? w * e(-(t - 0.13) * 120) * 0.4 : 0));
+  sounds.glass = make(0.7, (t, w) => w * e(-t * 55) * 0.8 + [0.01, 0.04, 0.09, 0.15, 0.24, 0.33].reduce((s, d, i) => s + click(t, d, 21000 + i * 3300, 26 + i * 4) * 0.22, 0));
+  sounds.clay = make(0.35, (t, w, l) => (w * 0.6 + l * 1.2) * e(-t * 45) + click(t, 0.02, 6100, 60) * 0.25);
+  sounds.can = make(0.4, (t, w) => (sin(t * 8800) + sin(t * 13900) * 0.7) * e(-t * 24) * 0.3 + w * e(-t * 90) * 0.5);
+  sounds.hiss = make(1.6, (t, w, l) => (w - l) * 0.35 * Math.min(1, t * 12) * Math.min(1, (1.6 - t) * 2));
+  sounds.thrower = make(0.4, (t, w, l) => l * 2 * e(-t * 20) + click(t, 0, 2300, 22) * 0.4 + sin(t * 900 * (1 + t)) * e(-t * 14) * 0.2);
   sounds.boom = make(2, (t, w, l, l2) => w * e(-t * 26) * 1.6 + l * 5 * e(-t * 8) + l2 * 9 * e(-t * 2.6));
   // outdoor echo
   echo = ctx.createConvolver();

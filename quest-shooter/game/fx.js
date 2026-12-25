@@ -5,7 +5,7 @@ import { play, rand } from './core.js';
 
 const GRAVITY = 9.81, STEP = 0.002;
 const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), s = new THREE.Vector3();
-const Z = new THREE.Vector3(0, 0, 1);
+const Z = new THREE.Vector3(0, 0, 1), FRONT = new THREE.Vector3(0, 0, -1);
 
 function paint(size, draw) {
   const c = document.createElement('canvas'); c.width = c.height = size;
@@ -67,17 +67,18 @@ class Decals {
 export class Effects {
   constructor(scene, game) {
     this.game = game; this.pools = []; this.bullets = []; this.shells = [];
-    this.smoke = new Particles(scene, softDot(), false); this.glow = new Particles(scene, flashShape(), true, 60);
+    this.smoke = new Particles(scene, softDot(), false, 260); this.fog = new Particles(scene, softDot(), false, 70); this.clouds = []; this.glow = new Particles(scene, flashShape(), true, 60);
     this.holes = new Decals(scene, paint(64, (g, n) => { const k = g.createRadialGradient(32, 32, 2, 32, 32, 30); k.addColorStop(0, 'rgba(5,5,5,1)'); k.addColorStop(0.25, 'rgba(20,18,16,.95)'); k.addColorStop(0.4, 'rgba(120,112,100,.6)'); k.addColorStop(1, 'rgba(120,112,100,0)'); g.fillStyle = k; g.fillRect(0, 0, n, n); }), 90);
     this.blood = new Decals(scene, paint(128, (g, n) => { for (let i = 0; i < 46; i++) { const r = rand() ** 2 * 50, t = rand(6.28); g.fillStyle = `rgba(${70 + rand(30)},4,4,${rand(0.5, 0.95)})`; g.beginPath(); g.arc(64 + Math.cos(t) * r, 64 + Math.sin(t) * r, rand(1.5, 15 * (1 - r / 58)), 0, 7); g.fill(); } }), 160);
     this.streaks = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3, 1.2), transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false }), 80);
     this.brass = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.04, 7), new THREE.MeshStandardMaterial({ color: 0xc9963c, metalness: 1, roughness: 0.28 }), 40);
-    for (const e of [this.streaks, this.brass]) { e.frustumCulled = false; e.count = 0; scene.add(e); }
+    this.bits = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.5).scale(1, 0.35, 0.8), new THREE.MeshStandardMaterial({ roughness: 0.45, side: THREE.DoubleSide }), 130); this.bits.setColorAt(0, new THREE.Color()); this.shards = [];
+    for (const e of [this.streaks, this.brass, this.bits]) { e.frustumCulled = false; e.count = 0; scene.add(e); }
   }
-  clear() { this.pools = []; this.bullets = []; this.shells = []; this.holes.clear(); this.blood.clear(); }
+  clear() { this.shards = []; this.clouds = []; this.fog.list = []; for (const e of this.bullets) e.mesh?.removeFromParent(); this.pools = []; this.bullets = []; this.shells = []; this.holes.clear(); this.blood.clear(); }
 
   // from = the enemy who fired, or null for you
-  shoot(pos, dir, cal, from, tracer = 1) { this.bullets.push({ p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, passed: false }); }
+  shoot(pos, dir, cal, from, tracer = 0, mesh) { if (mesh) this.game.scene.add(mesh); this.bullets.push({ mesh, p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, passed: false }); }
 
   update(dt) {
     let n = 0;
@@ -89,8 +90,9 @@ export class Effects {
       d.subVectors(e.p, a);
       const len = d.length(); d.divideScalar(len);
       const wall = this.game.world.hit(a, d, len), max = wall ? wall.distance : len;
-      if (this.game.struck(e, a, d, max)) return false;
-      if (wall) { this.impact(wall, d, e); return false; }
+      if (this.game.struck(e, a, d, max)) { e.mesh?.removeFromParent(); return false; }
+      if (wall) { e.mesh?.removeFromParent(); if (e.cal.boom) this.game.arrived(e, wall.point.clone().addScaledVector(d, -0.05)); this.impact(wall, d, e); return false; }
+      if (e.mesh) { e.mesh.position.copy(e.p); e.mesh.quaternion.setFromUnitVectors(FRONT, d); if (e.cal.boom === 'pg7') { this.smoke.add(e.p, { life: rand(1, 2), size: 0.15, grow: 0.9, color: [0.72, 0.72, 0.72], alpha: 0.35 }); this.glow.add(b.copy(e.p).addScaledVector(d, -0.3), { life: 0.05, size: 0.5, color: [4, 2.4, 1] }); } if (e.age > 4.5) { e.mesh.removeFromParent(); return false; } }
       if (n < 80 && e.tracer && e.age > 0.012) {
         const l = Math.min(len * 0.8, 9);
         q.setFromUnitVectors(Z, d);
@@ -99,7 +101,18 @@ export class Effects {
       return e.age < 5;
     });
     this.streaks.count = n; this.streaks.instanceMatrix.needsUpdate = true;
-    this.smoke.update(dt); this.glow.update(dt);
+    for (const c of this.clouds) { // smoke grenades keep pouring for most of a minute
+      c.t += dt; c.r = Math.min(5, c.t * 0.75) * (c.t > c.time ? Math.max(0, 1 - (c.t - c.time) / 12) : 1);
+      if (c.t < c.time && (c.next -= dt) < 0) { c.next = 0.24; this.fog.add(a.copy(c.p).add(b.set(rand(-0.4, 0.4), rand(0.2, 0.7), rand(-0.4, 0.4))), { life: 14, size: 0.8, grow: rand(4, 6), color: c.color, alpha: 0.8, v: new THREE.Vector3(rand(-1.1, 1.1) * 3, rand(0.1, 0.8) * 3, rand(-1.1, 1.1) * 3) }); if (rand() < 0.2) play('hiss', { at: c.p, volume: 0.35, far: 4 }); }
+    }
+    this.clouds = this.clouds.filter(c => c.t < c.time + 12);
+    n = 0; this.shards = this.shards.filter(e => {
+      if ((e.age += dt) > e.life) return false;
+      if (!e.rest) { e.v.y -= GRAVITY * dt; e.p.addScaledVector(e.v, dt); e.r.x += dt * e.w; e.r.y += dt * e.w * 0.7; if (e.p.y < e.floor) { e.p.y = e.floor; e.v.multiplyScalar(0.35); e.v.y *= -1; e.w *= 0.4; if (Math.abs(e.v.y) < 0.4) e.rest = true; } }
+      this.bits.setMatrixAt(n, m.compose(e.p, q.setFromEuler(e.r), s.setScalar(e.size * Math.min(1, (e.life - e.age) * 2)))); this.bits.setColorAt(n++, e.c); return true;
+    });
+    this.bits.count = n; this.bits.instanceMatrix.needsUpdate = this.bits.instanceColor.needsUpdate = true;
+    this.smoke.update(dt); this.glow.update(dt); this.fog.update(dt);
     n = 0;
     this.shells = this.shells.filter(e => {
       e.age += dt;
@@ -144,9 +157,26 @@ export class Effects {
     this.shells.push({ p: pos.clone(), v: right.clone().multiplyScalar(rand(1.6, 2.6)).add(new THREE.Vector3(0, rand(1, 1.9), 0)), r: new THREE.Euler(rand(6), rand(6), rand(6)), age: 0, floor: floor + 0.006, size });
     if (this.shells.length > 40) this.shells.shift();
   }
-  explode(p) {
+  burst(p, push, n, color, size, wild = 3, floor = p.y - 1) { // pieces flying off something that broke
+    for (let i = 0; i < n; i++) this.shards.push({ p: p.clone().add(new THREE.Vector3(rand(-0.04, 0.04), rand(-0.04, 0.04), rand(-0.04, 0.04))), v: push.clone().multiplyScalar(rand(0.2, 1)).add(new THREE.Vector3(rand(-wild, wild), rand(-wild * 0.4, wild), rand(-wild, wild))), r: new THREE.Euler(rand(6), rand(6), 0), w: rand(8, 26), age: 0, life: rand(3, 6), size: size * rand(0.5, 1.3), c: new THREE.Color(color).multiplyScalar(rand(0.75, 1.15)), floor: floor + 0.01 });
+    if (this.shards.length > 130) this.shards.splice(0, this.shards.length - 130);
+  }
+  flashbang(p) {
     this.glow.add(p, { life: 0.12, size: 5, color: [5, 5, 5] });
     for (let i = 0; i < 14; i++) this.smoke.add(p, { life: rand(1.5, 3), size: 0.4, grow: rand(1.5, 3), color: [0.75, 0.75, 0.75], alpha: 0.5, v: new THREE.Vector3(rand(-3, 3), rand(3), rand(-3, 3)) });
+  }
+  explode(p, size, fire) { // flash, dirt thrown up, dark smoke and pieces. size 1 = hand grenade
+    const y = this.game.world.floor(p.x, p.y + 0.3, p.z, 3) ?? p.y - 1;
+    this.glow.add(p, { life: 0.09, size: 4.5 * size, color: [7, 5.5, 3.5] }); this.glow.add(p, { life: 0.22, size: 2.6 * size, color: [4, 1.9, 0.6] });
+    if (fire) for (let i = 0; i < 12; i++) this.glow.add(a.copy(p).add(b.set(rand(-1, 1), rand(1.4), rand(-1, 1)).multiplyScalar(size * 0.8)), { life: rand(0.35, 0.9), size: size, grow: size * rand(1.6, 3), color: [2.6, rand(0.7, 1.2), 0.22], v: new THREE.Vector3(rand(-3, 3), rand(2, 6), rand(-3, 3)) });
+    for (let i = 0; i < 26; i++) this.smoke.add(p, { life: rand(1.4, 4.5), size: 0.35 * size, grow: rand(1.8, 4) * size, color: i % 3 ? [0.33, 0.29, 0.24] : [0.13, 0.12, 0.11], alpha: 0.6, v: new THREE.Vector3(rand(-1, 1), rand(0.1, 1.5), rand(-1, 1)).multiplyScalar(rand(3, 11) * size) });
+    if (p.y - y < 1) { for (let i = 0; i < 16; i++) { const t = i / 16 * 6.28; this.smoke.add(a.copy(p).setY(y + 0.15), { life: rand(0.8, 1.7), size: 0.3, grow: 2.2 * size, color: [0.5, 0.44, 0.36], alpha: 0.4, v: new THREE.Vector3(Math.cos(t), 0.08, Math.sin(t)).multiplyScalar(12 * size) }); } this.holes.add(a.copy(p).setY(y), new THREE.Vector3(0, 1, 0), 2.3 * size); }
+    this.burst(p, new THREE.Vector3(0, 3, 0), 26, 0x3a342b, 0.05, 10 * size, y);
+  }
+  cloud(p, color, time = 45) { this.clouds.push({ p: p.clone(), color, time, t: 0, r: 0, next: 0 }); }
+  fogged(from, to) { // is there smoke between two points?
+    for (const c of this.clouds) { if (c.r < 1) continue; a.copy(c.p).y += c.r * 0.35; d.subVectors(to, from); const l = d.length(), t = Math.max(0, Math.min(1, b.subVectors(a, from).dot(d) / (l * l))); if (b.copy(from).addScaledVector(d, t).distanceTo(a) < c.r * 0.85) return true; }
+    return false;
   }
 }
 

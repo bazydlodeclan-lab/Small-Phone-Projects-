@@ -22,11 +22,11 @@ const MAPS = {
       const side = smooth(Math.abs(x), 45, 260) * hills(x * 0.008, z * 0.008) * 70;
       return (lane * smooth(Math.abs(x), 6 + Math.abs(z) * 0.02, 60 + Math.abs(z) * 0.05) + side) * smooth(Math.hypot(x, Math.max(z, 0)), 14, 60) + smooth(-z, 1650, 1950) * 90 + smooth(z, 60, 300) * 40;
     },
-    inner: 70, reach: [-900, 900, -2300, 500], nav: 45, gravel: [0, 2, 22, 12], spawn: [0, 4, 0],
+    inner: 70, reach: [-900, 900, -2300, 500], nav: 45, gravel: [0, 2, 22, 12], spawn: [0, 4, 0], walls: [[0.16, 2.5, 10.2, -4.36, 1.25, 3.35], [1.9, 0.76, 0.9, 4.3, 0.39, -4.2], [1.9, 0.76, 0.9, 7, 0.39, -5.4]],
     sun: [44, 62], light: 7, env: 0.3, back: 0.62, plants: 420, sky: { cover: 0.35, density: 0.35 }, fog: [0x9db4c8, 0.0002],
     props: [
       ...row('hesco', -21, -4.5, 1.55, 0, 7, 0), ...row('hesco', 11.7, -4.5, 1.55, 0, 7, 0),
-      ['truck', -15, 10, 70], ['pickup', 13, 9, 110], ['shack', -7, 11, 180], ['generator', -3, 11, 20], ['ammobox', -3.4, 1, 90], ['ammobox', 3.4, 1, 90], ['ammobox', 3.4, 2.2, 88],
+      ['truck', -15, 10, 70], ['pickup', 13, 9, 110], ['shack', -7, 11, 180], ['generator', -3, 11, 20], ['ammobox', -3.2, -3.4, 90], ['ammobox', 3.4, 1, 90], ['ammobox', 3.4, 2.2, 88],
       ['container', 32, -8, 0], ['container', 32, -16, 90], ['container', 40, -20, 0], ['container', 46, -9, 90], ['shack', 38, -12, 90], ['jersey', 27, -12, 0], ['crates', 36, -5, 30], ['barrel', 29.5, -13, 0], ['barrel', 30, -13.7, 40], ['fence', 40, 1, 0],
       ...row('jersey', -9, -10.5, 6, 0, 4, 90),
     ],
@@ -134,6 +134,7 @@ export class World {
     });
     if (id !== 'city') this.makeRocks(map, group, solid);
     await this.makePlants(map, group);
+    for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
     this.bvh = new MeshBVH(mergeGeometries(solid));
     this.makeNav(map);
     // the shadow picture is drawn once because buildings never move

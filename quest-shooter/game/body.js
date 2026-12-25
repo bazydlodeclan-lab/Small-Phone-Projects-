@@ -120,6 +120,14 @@ export class Body {
     else { const artery = rand() < (deep ? 0.3 : 0.2) * cloth; bleed = artery ? { thigh: 24, shin: 7, upperArm: 11, foreArm: 6 }[part] : deep ? 3.5 : 2.6 * cloth; shock = 0.2; limb.hurt = Math.min(1, limb.hurt + (deep ? 0.35 : 0.4 * cloth)); out.artery = artery; } // cut muscle: a weak grip or a limp
     this.add({ part, side: h.side, bleed, start: bleed, cut: true }, shock, out); return out;
   }
+  // The pressure wave of an explosion, in kilopascals: 35 hurts ears, 100 knocks you down, 200 and up tears lungs
+  blast(kPa) {
+    const out = { push: Math.min(0.8, kPa / 260), blast: true }; if (this.dead || kPa < 14) return kPa < 14 ? {} : out;
+    out.ring = kPa > 30; this.daze = Math.max(this.daze, Math.min(14, kPa / 22)); this.pain = Math.min(1, this.pain + kPa / 400); this.shock += kPa / 210; if (kPa > 80) this.fallen = Math.max(this.fallen, rand(3, 7)); if (kPa > 160) this.sleep = Math.max(this.sleep, rand(2, 8));
+    if (kPa > 700 * rand(0.75, 1.3)) { this.dead = true; this.cause = 'Killed by the blast'; out.dead = true; out.part = 'chest'; return out; }
+    if (kPa > 200) { const bleed = (kPa - 200) / 45; this.add({ part: 'chest', side: '', bleed, start: bleed, inside: true }, kPa / 500, out); this.air = Math.max(0.36, this.air - kPa / 900); }
+    this.check(); return out;
+  }
   wound(h, dir, f, E, hole, energy, small, out) {
     let part = h.part, bleed = 0, shock = 0; const limb = this.limb(part, h.side);
     const edge = h.edge ?? 0, skim = () => { out.graze = true; out.push *= 0.15; }; let deep = true;

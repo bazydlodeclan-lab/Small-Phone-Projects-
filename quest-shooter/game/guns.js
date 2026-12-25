@@ -1,6 +1,6 @@
 // A gun: its parts, sights, attachments, firing and reloading
 import * as THREE from 'three';
-import { GUNS, CAL, OPTICS, ammoFor, gunKg } from './data.js';
+import { GUNS, CAL, OPTICS, ROUND, ammoFor, gunKg } from './data.js';
 import { elevation } from './fx.js';
 import { load, play, clamp, rand } from './core.js';
 
@@ -78,6 +78,15 @@ function cutBelow(root, group, y) {
   return foot.isEmpty() ? null : foot;
 }
 
+// Brass cartridges for the top of a magazine, drawn once per caliber
+const brass = new THREE.MeshStandardMaterial({ color: 0xc79a4a, roughness: 0.28, metalness: 0.85 }), copper = new THREE.MeshStandardMaterial({ color: 0xb5663c, roughness: 0.32, metalness: 0.8 }), plastic = new THREE.MeshStandardMaterial({ color: 0x9a1b16, roughness: 0.5 }), steel = new THREE.MeshStandardMaterial({ color: 0x9a9ca0, roughness: 0.32, metalness: 0.9 }), black = new THREE.MeshStandardMaterial({ color: 0x1a1b1c, roughness: 0.55, metalness: 0.4 }), hollow = new THREE.MeshBasicMaterial({ color: 0x050505 });
+export function cartridge(cal) { // points forward, middle of the case at the origin
+  const [l, w] = ROUND[cal].map(x => x / 100), r = w / 2, g = new THREE.Group(), slim = /^(5|7|\.338|\.50|4)/.test(cal) ? 0.68 : 1, turn = (pts, mat) => { const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 14).rotateX(-Math.PI / 2).translate(0, 0, l / 2), mat); g.add(m); };
+  if (cal === '12ga') { turn([[0, 0], [r, 0], [r, l * 0.25], [r * 0.98, l * 0.25]], brass); turn([[r * 0.97, l * 0.25], [r * 0.97, l * 0.97], [r * 0.7, l], [0, l * 0.98]], plastic); return g; }
+  const c = slim < 1 ? 0.62 : 0.68; turn([[0, 0], [r, 0], [r, l * 0.02], [r * 0.88, l * 0.03], [r, l * 0.05], ...slim < 1 ? [[r * 0.95, l * c * 0.8], [r * slim, l * c * 0.88]] : [], [r * slim * 0.98, l * c]], brass);
+  turn([[r * slim * 0.93, l * c], [r * slim * 0.9, l * (c + 0.12)], [r * slim * 0.6, l * 0.93], [r * slim * 0.2, l], [0, l]], copper); return g;
+}
+
 export class Gun {
   constructor(id, kit, slot) {
     Object.assign(this, GUNS[id]);
@@ -97,7 +106,8 @@ export class Gun {
     const model = (await load(`guns/${this.id}`)).scene.clone(true), N = {};
     for (const o of [...model.children]) N[o.name] = o;
     this.group.add(model); this.parts = N;
-    this.moving = [N.bolt, N.charge].filter(Boolean).map(o => ({ o, z: o.position.z }));
+    this.moving = [[N.bolt, true], [N.charge, this.rides || !!this.pump]].filter(([o]) => o).map(([o, fires]) => ({ o, z: o.position.z, fires }));
+    this.group.updateMatrixWorld(true); this.build2(model, N);
     const own = this.kit.optic === 'builtin' || !this.kit.optic;
     if (N.optic && !own) N.optic.visible = false;
     if (N.muzzle && this.kit.supp) N.muzzle.visible = false;
@@ -138,10 +148,11 @@ export class Gun {
     }
     // ---- magazine ----
     let shape;
-    this.tube = this.pump;
-    if (N.mag) shape = N.mag;
+    this.tube = this.pump || this.still;
+    if (this.id === 'mgl') { this.home = at([19, 7.5]); this.drumAt = new THREE.Group(); this.drumAt.position.copy(at([0, 7.1])); this.group.add(this.drumAt); this.drumAt.updateMatrixWorld(true); this.slugs = []; for (const k of ['cyl', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6']) { this.drumAt.attach(N[k]); if (k !== 'cyl') this.slugs.push(N[k]); } shape = N.r1.clone(); shape.position.sub(new THREE.Box3().setFromObject(N.r1).getCenter(v)).add(this.group.position); }
+    else if (N.mag) shape = N.mag;
     else if (this.tube) { shape = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.065, 12).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8f1a14, roughness: 0.5 })); this.home = at([44, 10.5]); }
-    else if (this.belt) { shape = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.15, 0.16), new THREE.MeshStandardMaterial({ color: 0x3f4632, roughness: 0.8 })); this.home = at([41, 7.5, -4]); shape.position.copy(this.home); this.group.add(shape); this.parts.mag = shape; }
+    else if (this.belt) { shape = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.15, 0.16), new THREE.MeshStandardMaterial({ color: 0x3f4632, roughness: 0.8 })); this.home = at([50, 9.5, -1.5]); shape.position.copy(this.home); this.group.add(shape); this.parts.mag = shape; }
     else { shape = (await load('acc/pmag')).scene.clone(true); this.home = at([4.5, 5]); shape.position.copy(this.home); shape.position.y -= 0.045; shape.position.z += 0.022; this.group.add(shape); this.parts.mag = shape; }
     if (this.parts.mag && !this.belt && !this.tube && this.cap !== this.stock) { // longer, shorter or drum magazine: stretch it from where it goes in
       this.group.updateMatrixWorld(true);
@@ -159,10 +170,53 @@ export class Gun {
     if (!this.home) this.home = new THREE.Box3().setFromObject(shape).getCenter(new THREE.Vector3());
     const copy = shape.clone(true); copy.visible = true;
     this.magShape = new THREE.Group(); this.magShape.add(copy);
-    if (!this.tube) copy.position.sub(this.home);
+    if (!this.tube || this.id === 'rpg') copy.position.sub(this.home);
+    this.group.updateMatrixWorld(true);
+    if (!this.tube && !this.belt && this.id !== 'p90') this.topOff(shape);
+    const low = new THREE.Box3().setFromObject(this.tube ? this.magShape : shape); if (!this.tube) low.translate(v.copy(this.home).negate()); this.low = new THREE.Vector3((low.min.x + low.max.x) / 2, low.min.y + (this.id === 'akm' ? 0.055 : 0), (low.min.z + low.max.z) / 2); // where a hand holds the magazine
     this.group.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     return this;
   }
+  build2(model, N) { // the small moving pieces: fire switch, trigger, bolt in a painted-shut opening, legs
+    const side = (d, y, x) => { const h = new THREE.Raycaster(new THREE.Vector3(x * 0.3, y / 100, -d / 100), new THREE.Vector3(-x, 0, 0)).intersectObject(model, true)[0]; return h ? h.point.x : 0.012 * x; };
+    const hang = (o, at) => { const g = new THREE.Group(); g.position.copy(at); this.group.add(g); g.updateMatrixWorld(true); g.attach(o); return g; };
+    if (this.sel) {
+      const [d, y, , , how] = this.sel; let o = N.sel;
+      if (!o) { // this model has no switch of its own
+        const L = side(d, y, -1), R = side(d, y, 1); o = new THREE.Group(); this.group.add(o);
+        if (how === 'push') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, Math.abs(R - L) + 0.007, 14).rotateZ(Math.PI / 2), steel); b.position.set((L + R) / 2 - 0.0025, y / 100, -d / 100); o.add(b); }
+        else for (const x of [L, R]) { const k = Math.sign(x) || 1, b = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateZ(Math.PI / 2), black), t = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.0055, 0.018), black); b.position.set(x + k * 0.0015, y / 100, -d / 100); t.position.set(x + k * 0.003, y / 100, -d / 100 - 0.009); o.add(b, t); }
+      }
+      this.lever = hang(o, at([d, y])); this.lever.turnNow = 0;
+    }
+    if (N.trig) { const b = new THREE.Box3().setFromObject(N.trig); this.blade = hang(N.trig, new THREE.Vector3((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2)); }
+    if (this.port) {
+      const [d0, d1, y0, y1] = this.port, x = side((d0 + d1) / 2, (y0 + y1) / 2, 1), w = (d1 - d0) / 100, h = (y1 - y0) / 100, hole = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2), hollow);
+      hole.position.set(x + 0.0006, (y0 + y1) / 200, -(d0 + d1) / 200); this.shutter = new THREE.Mesh(new THREE.BoxGeometry(0.0016, h * 0.94, w * 0.98).translate(0, 0, -w * 0.49), steel); this.shutter.position.set(x + 0.0008, (y0 + y1) / 200, -d0 / 100 - w * 0.01); this.shutter.wide = w; this.group.add(hole, this.shutter);
+    }
+    const b = N.bolt && !this.pump && new THREE.Box3().setFromObject(N.bolt); if (b && this.cat === 'pistol') this.c = [-b.max.z * 100, this.r[1]];
+    this.brassAt = this.port ? new THREE.Vector3(0.02, (this.port[2] + this.port[3]) / 200, -(this.port[0] + this.port[1]) / 200) : b ? b.getCenter(new THREE.Vector3()).setX(0.015).setY(b.max.y - 0.01) : this.pump ? at([49.5, 16, 2]) : at([this.c[0], this.c[1] - 2, 2]);
+    if (this.bolt && N.bolt) { this.knob = hang(N.bolt, new THREE.Vector3(0, this.id === 'awm' ? 0.181 : this.m[1] / 100, N.bolt.position.z)); this.moving = [{ o: this.knob, z: this.knob.position.z, fires: false }]; }
+    if (this.legs) {
+      const [d, y, long] = this.legs; this.bipod = new THREE.Group(); this.bipod.position.copy(at([d, y])); this.group.add(this.bipod); this.bipod.out = this.id === 'awm' ? 1 : 0; this.bipod.now = this.bipod.out;
+      if (this.id !== 'awm') { // the AWM model already stands on its own legs
+        const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.016, 0.03), black); this.bipod.add(clamp); this.bipod.pins = [-1, 1].map(k => { const g = new THREE.Group(), l = long / 100; g.position.set(k * 0.014, -0.004, 0); for (const [r, a0, a1, m] of [[0.0062, 0, 0.6, black], [0.0045, 0.55, 0.97, steel]]) g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, l * (a1 - a0), 12).translate(0, -l * (a0 + a1) / 2, 0), m)); const foot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), black); foot.position.y = -l; foot.scale.y = 0.6; g.add(foot); g.side = k; this.bipod.add(g); return g; });
+      }
+    }
+  }
+  belly() { // how low the front of the gun hangs where you would rest it, in metres
+    const d = this.upright ? this.u[0] : this.f[0], h = new THREE.Raycaster(new THREE.Vector3(0, -0.2, -d / 100).applyMatrix4(this.group.matrixWorld), new THREE.Vector3(0, 1, 0).transformDirection(this.group.matrixWorld)).intersectObject(this.group, true).find(x => x.object.visible && !x.object.material.isShaderMaterial);
+    return h ? this.group.worldToLocal(h.point.clone()).y : this.f[1] / 100 - 0.03;
+  }
+  topOff(shape) { // two cartridges at the lips of the magazine
+    const top = -1e9, p = new THREE.Vector3(), box = new THREE.Box3(), pts = []; let hi = top;
+    shape.traverse(o => { if (!o.isMesh) return; const A = o.geometry.attributes.position; for (let i = 0; i < A.count; i++) { p.fromBufferAttribute(A, i).applyMatrix4(o.matrixWorld); pts.push([p.x, p.y, p.z]); hi = Math.max(hi, p.y); } });
+    for (const [x, y, z] of pts) if (y > hi - 0.018) box.expandByPoint(p.set(x, y, z));
+    const [l, w] = ROUND[this.cal].map(x => x / 100), g = new THREE.Group(), mid = (box.min.z + box.max.z) / 2, deep = Math.min(0, (box.max.z - box.min.z - l) / 2); g.name = 'rounds';
+    for (const i of [0, 1]) { const c = cartridge(this.cal); c.position.set((box.min.x + box.max.x) / 2 + (this.cat === 'pistol' ? 0 : (i ? -1 : 1) * w * 0.28), hi - w * (i ? 0.95 : 0.22), mid + deep * 0); c.rotation.x = this.cat === 'pistol' ? 0.12 : 0.04; g.add(c); }
+    g.position.sub(this.home); this.magShape.add(g);
+  }
+  roundsOn(shape, n) { const r = shape.getObjectByName('rounds'); if (r) r.children.forEach((o, i) => { o.visible = n > i; }); return shape; } // show the top rounds only when there are any
   get modeName() { return this.modes[this.mode]; }
   point(name) { return at(this[name]).applyMatrix4(this.group.matrixWorld); }
   world(local, out = new THREE.Vector3()) { return out.copy(local).applyMatrix4(this.group.matrixWorld); }
@@ -184,26 +238,27 @@ export class Gun {
     const c = this.ballistics, q = this.group.getWorldQuaternion(new THREE.Quaternion()), pos = this.world(this.muzzle);
     const e = elevation(this.round, this.sightHeight, this.zero), forward = new THREE.Vector3(0, 0, -1).applyQuaternion(q), right = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
     for (let i = 0; i < (c.pellets ?? 1); i++) {
-      const s = c.pellets ? 0.022 : this.cat === 'sniper' ? 0.00012 : 0.0006;
+      const s = c.pellets ? c.spread ?? 0.022 : this.cat === 'sniper' ? 0.00012 : 0.0006;
       const dir = new THREE.Vector3(rand(-s, s), Math.sin(e) + rand(-s, s), -Math.cos(e)).applyQuaternion(q).normalize();
-      game.fx.shoot(pos, dir, this.round, null, c.tracer ?? (c.pellets ? 0 : this.quietNow ? 0.5 : 0.8));
+      game.fx.shoot(pos, dir, this.round, null, c.tracer, this.still && this.flyer());
     }
     game.fx.flash(pos, forward, 0.7 + c.kick * 0.35, this.quietNow);
     if (this.quietNow) play('quiet', { volume: 0.4 + c.quiet / 110, rate: c.pitch, reverb: 0.12 });
     else play('shot', { volume: 0.95, rate: c.pitch, reverb: 0.9 });
     // recoil from the real numbers: the kick, the gun's weight, how far the barrel sits above your grip and how well you hold it
     const J = impulse(c, this.brake, this.quietNow), pistol = this.cat === 'pistol', kg = this.weight, loose = 1 + (brace.shake ?? 0) * 0.7;
-    const turnMass = pistol ? kg * 0.013 + 0.012 : kg * this.length ** 2 / 3 + 0.08, hold = (pistol ? steady ? 0.55 : 1 : (steady ? 0.5 : 1.5) * (brace.shoulder ? 1 : 1.5) * (this.upright ? 0.85 : 1)) * (brace.low ? 0.65 : 1) * loose;
-    const rock = pistol ? 0 : J * 0.45 / 12 * (brace.low ? 0.3 : 1); // the push at your shoulder rocks your upper body back too
+    const turnMass = pistol ? kg * 0.013 + 0.012 : kg * this.length ** 2 / 3 + 0.08, hold = (pistol ? steady ? 0.55 : 1 : (steady ? 0.5 : 1.5) * (brace.shoulder ? 1 : 1.5) * (this.upright ? 0.85 : 1)) * (brace.rest ? 0.3 : brace.low ? 0.65 : 1) * loose;
+    const rock = pistol ? 0 : J * 0.45 / 12 * (brace.low || brace.rest ? 0.3 : 1); // the push at your shoulder rocks your upper body back too
     const rise = Math.min(J * (pistol ? 0.05 : 0.13) / turnMass * hold + rock, 9);
     this.vUp += rise * rand(0.85, 1.15); this.vSide += rise * rand(-0.35, 0.35); this.vBack += Math.min(J / ((kg + (pistol ? 0.5 : 1.2)) * (steady ? 1.5 : 1) * (brace.shoulder || pistol ? 1 : 0.7)), 5);
-    if (this.bolt || this.pump) this.chamber = 'spent';
+    if (this.still) { this.feed(); this.spin = (this.spin ?? 0) + 1; if (this.id === 'rpg') { const q2 = forward.clone().negate(), rear = this.world(at([0, this.m[1]])); game.fx.flash(rear, q2, 5); for (let i = 0; i < 16; i++) game.fx.smoke.add(rear, { life: rand(0.8, 2.4), size: 0.3, grow: rand(1.5, 3.4), color: [0.62, 0.6, 0.56], alpha: 0.5, v: q2.clone().multiplyScalar(rand(4, 20)).add(new THREE.Vector3(rand(-2, 2), rand(-1, 2), rand(-2, 2))) }); } }
+    else if (this.bolt || this.pump) this.chamber = 'spent';
     else { this.throwBrass(game); this.feed(); this.cycle = 0; if (!this.chamber && !this.open) this.locked = true; }
     game.noise(pos, this.quietNow ? c.quiet : c.noise);
     game.stats.shots++;
   }
   throwBrass(game) {
-    const p = this.point('c'); p.y += 0.01;
+    const p = this.world(this.brassAt);
     game.fx.eject(p, new THREE.Vector3(1, 0, 0).transformDirection(this.group.matrixWorld), this.cat === 'pistol' || this.cat === 'smg' ? 0.55 : this.cal === '.50' ? 2.2 : this.cal === '.22' ? 0.35 : 1.1, game.player.feet.y);
     this.chamber = null;
   }
@@ -222,28 +277,38 @@ export class Gun {
 
   dropMag() {
     if (this.mag === null || this.tube) return null;
-    const m = this.magShape.clone(true); m.userData.mag = { gun: this, rounds: this.mag };
+    const m = this.roundsOn(this.magShape.clone(true), this.mag); m.userData.mag = { gun: this, rounds: this.mag };
     this.group.updateMatrixWorld(); m.position.copy(this.world(this.home)); this.group.getWorldQuaternion(m.quaternion);
     this.mag = null; if (this.parts.mag) this.parts.mag.visible = false;
     play('magOut', { volume: 0.7 });
     return m;
   }
+  flyer() { const g = this.magShape.clone(true); g.traverse(o => { o.frustumCulled = false; }); return g; }
   insertMag(rounds = this.cap) {
+    if (this.still && !this.chamber) { this.chamber = 'live'; play('magIn', { volume: 0.8 }); return true; }
     if (this.tube) { if (this.mag >= this.cap) return false; this.mag++; play('magIn', { volume: 0.5, rate: 1.5 }); return true; }
     this.mag = rounds; if (this.parts.mag) this.parts.mag.visible = true;
     play('magIn', { volume: 0.8 });
     return true;
   }
-  needsMag() { return this.tube ? this.mag < this.cap : this.mag === null; }
+  needsMag() { return this.tube ? this.mag < this.cap || !!this.still && !this.chamber : this.mag === null; }
 
   nextLamp() { if (!this.canLaser) return false; this.lamp = (this.lamp + 1) % 4; play('switch', { volume: 0.5 }); return true; }
   adjustZero(step) { const max = this.cat === 'sniper' ? 1700 : 600; this.zero = clamp(Math.round((this.zero + step) / 100) * 100, 100, max); play('switch', { volume: 0.6 }); }
 
   settle(dt) { // recoil fades and moving parts slide back
     const w = this.cat === 'pistol' ? 19 : 14; spring(this, 'up', 'vUp', w, dt); spring(this, 'side', 'vSide', w, dt); spring(this, 'back', 'vBack', 22, dt);
-    const last = Math.min(0.075, 48 / this.rpm); if (this.cycle !== undefined && (this.cycle += dt) > last) this.cycle = undefined; // the bolt or slide flying back and forth
-    const z = this.locked ? this.stroke * 0.9 : Math.max(this.travel, this.cycle !== undefined ? this.stroke * 0.95 * Math.sin(Math.PI * Math.min(1, (this.cycle + 0.012) / last)) : 0);
-    for (const m of this.moving) m.o.position.z = m.z + z;
+    const last = Math.min(this.cat === 'pistol' ? 0.095 : 0.085, 52 / this.rpm); if (this.cycle !== undefined && (this.cycle += dt) > last) this.cycle = undefined; // the bolt or slide flying back and forth
+    const fly = this.cycle !== undefined ? this.stroke * 0.95 * Math.sin(Math.PI * Math.min(1, (this.cycle + 0.012) / last)) : 0, open = this.locked ? this.stroke * 0.9 : 0, hand = Math.max(this.travel, (this.slid ?? 0) - dt * 1.7); // let go and the spring runs it home
+    this.slid = hand; const turnUp = this.knob ? clamp(hand / 0.014, 0, 1) : 0, back = this.knob ? Math.max(0, hand - 0.012) : hand;
+    for (const m of this.moving) m.o.position.z = m.z + Math.max(back, m.fires ? Math.max(open, fly) : 0);
+    if (this.knob) this.knob.rotation.z = turnUp * 1.05;
+    if (this.shutter) this.shutter.scale.z = Math.max(0.04, 1 - Math.max(hand, open, fly) / this.shutter.wide);
+    if (this.lever) { const L = this.lever, [d, , one, two, how] = this.sel, want = [0, one, two, two][this.modes[0] === 'safe' ? this.mode : 1]; L.turnNow += clamp(want - L.turnNow, -dt * (how === 'push' ? 9 : 900), dt * (how === 'push' ? 9 : 900)); if (how === 'push') { if (this.id === 'uzi') L.position.z = -d / 100 - L.turnNow * 0.014; else L.position.x = L.turnNow * 0.005; } else L.rotation[how === 'flat' ? 'y' : 'x'] = L.turnNow * Math.PI / 180; }
+    if (this.slugs) { this.turned = (this.turned ?? 0) + clamp((this.spin ?? 0) - (this.turned ?? 0), -dt * 9, dt * 9); this.drumAt.rotation.z = -this.turned * Math.PI / 3; const n = this.mag + (this.chamber ? 1 : 0); this.slugs.forEach((o, i) => { o.visible = (i - (this.spin ?? 0) % 6 + 6) % 6 < n; }); }
+    if (this.id === 'rpg') this.parts.mag.visible = !!this.chamber;
+    if (this.blade) this.blade.rotation.x = -(this.squeeze ?? 0) * 0.22;
+    if (this.bipod?.pins) { const B = this.bipod; B.now += clamp(B.out - B.now, -dt * 5, dt * 5); const e = B.now * B.now * (3 - 2 * B.now); for (const g of B.pins) g.rotation.set((1 - e) * Math.PI / 2 * 0.98, 0, g.side * 0.42 * e); }
   }
   shine(game) { // laser beam and the dot where it lands
     if (!this.beam) return;
