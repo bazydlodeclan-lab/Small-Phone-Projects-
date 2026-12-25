@@ -177,6 +177,15 @@ function drawScope() {
   }
 }
 
+// ---------- What went wrong, in words you can read out ----------
+const report = { frames: 0, error: '', lost: false };
+function fault(e) { if (report.error) return; report.error = `${e.message} (${(e.stack ?? '').match(/(\w+\.js:\d+)/)?.[1] ?? '?'})`; console.error(e); game.ui.say('Something broke', report.error, 20); }
+renderer.domElement.addEventListener('webglcontextlost', () => { report.lost = true; renderer.xr.getSession()?.end().catch(() => {}); tell(); });
+function tell() {
+  const what = report.lost ? 'The headset ran out of graphics memory. Close other apps and reload this page.' : report.error ? `Error: ${report.error}.` : 'No errors.';
+  status.textContent = `Last VR run: ${report.frames} pictures drawn, ${game.fps.now} a second. ${what}`;
+}
+
 // ---------- Every frame ----------
 let last = 0, second = 0, frames = 0;
 game.tick = (dt, frame) => {
@@ -200,8 +209,8 @@ game.tick = (dt, frame) => {
 };
 function loop(now, frame) {
   const gap = last ? (now - last) / 1000 : 0.014; last = now;
-  game.tick(Math.min(gap, 0.05), frame);
-  if (renderer.xr.isPresenting) { frames++; second += gap; if (second >= 1) { game.fps.now = Math.round(frames / second); second = frames = 0; if (game.warm > 0) game.warm--; else if (!game.loading) game.fps.low = game.fps.low ? Math.min(game.fps.low, game.fps.now) : game.fps.now; } drawScope(); }
+  try { game.tick(clamp(gap, 0.001, 0.05), frame); } catch (e) { fault(e); } // one mistake must never stop the picture
+  if (renderer.xr.isPresenting) { frames++; report.frames++; second += gap; if (second >= 1) { game.fps.now = Math.round(frames / second); second = frames = 0; if (game.warm > 0) game.warm--; else if (!game.loading) game.fps.low = game.fps.low ? Math.min(game.fps.low, game.fps.now) : game.fps.now; } drawScope(); }
   else if (game.ui.flat && game.world.map) { const t = now / 26000, r = game.mapId === 'range' ? 26 : 62; pageCam.position.set(Math.sin(t) * r, 15, Math.cos(t) * r); pageCam.lookAt(0, 3, 0); }
   renderer.render(scene, game.ui.flat ? pageCam : camera);
 }
@@ -213,13 +222,13 @@ const picks = document.querySelectorAll('input[name=map]');
 status.textContent = 'Loading...';
 const vr = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
 await game.player.ready(); await game.ui.ready();
-await game.start([...picks].find(i => i.checked).value);
+await game.start([...picks].find(i => i.checked).value); await renderer.compileAsync(scene, pageCam); // get everything ready now so VR doesn't start black
 renderer.setAnimationLoop(loop);
 status.textContent = '';
-picks.forEach(i => { i.onchange = async () => { button.disabled = true; status.textContent = 'Loading...'; await game.start(i.value); button.disabled = !vr; status.textContent = ''; }; });
+picks.forEach(i => { i.onchange = async () => { button.disabled = true; status.textContent = 'Loading...'; await game.start(i.value); await renderer.compileAsync(scene, pageCam); button.disabled = !vr; status.textContent = ''; }; });
 button.disabled = !vr; button.textContent = vr ? 'Enter VR' : 'Open this page in your Quest browser';
 button.onclick = async () => {
-  startAudio();
+  startAudio(); Object.assign(report, { frames: 0, error: '' });
   try {
     const session = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] });
     if (session.supportedFrameRates?.includes(72)) await session.updateTargetFrameRate(72).catch(() => {});
@@ -230,7 +239,7 @@ button.onclick = async () => {
     const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); game.player.spawnAt(game.world.spawn); game.ui.say(MAPS[game.mapId].name, MAPS[game.mapId].text, 6); };
     session.requestAnimationFrame(settle);
     document.body.classList.add('playing');
-    session.addEventListener('end', () => { game.ui.flat = true; game.ui.hide(); for (const s in game.player.guns) game.player.guns[s].group.visible = false; for (const h of Object.values(game.player.hands)) h.model.visible = false; document.body.classList.remove('playing'); });
+    session.addEventListener('end', () => { game.ui.flat = true; game.ui.hide(); for (const s in game.player.guns) game.player.guns[s].group.visible = false; for (const h of Object.values(game.player.hands)) h.model.visible = false; document.body.classList.remove('playing'); tell(); });
   } catch (e) { status.textContent = `Could not start VR: ${e.message}`; }
 };
 document.body.dataset.ready = '1';

@@ -7,8 +7,19 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const textures = new THREE.TextureLoader();
 const cache = new Map();
 
+// The headset has far less graphics memory than a PC, so there everything except guns and hands gets half-size pictures
+const HEADSET = /OculusBrowser/.test(navigator.userAgent), LIMIT = 512;
+async function shrink(textures) {
+  if (!HEADSET) return;
+  await Promise.all([...new Set([...textures].map(t => t.source))].map(async s => {
+    const p = s.data, k = LIMIT / Math.max(p?.width ?? 0, p?.height ?? 0); if (!(k < 1)) return;
+    s.data = await createImageBitmap(p, { resizeWidth: Math.round(p.width * k), resizeHeight: Math.round(p.height * k), resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); p.close?.(); s.needsUpdate = true;
+  }));
+}
+
 export function load(path) {
-  if (!cache.has(path)) cache.set(path, loader.loadAsync(`./assets/${path}.glb`).then(gltf => {
+  if (!cache.has(path)) cache.set(path, loader.loadAsync(`./assets/${path}.glb`).then(async gltf => {
+    const pictures = new Set();
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
       const m = o.material;
@@ -18,7 +29,9 @@ if (m.transmission) { // real glass would draw the whole scene twice, so windows
         else { m.transparent = true; m.opacity = 0.25; m.depthWrite = false; }
       }
       for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 4;
+      for (const v of Object.values(m)) if (v?.isTexture) pictures.add(v);
     });
+    if (!/^(guns|acc)\//.test(path)) await shrink(pictures);
     gltf.scene.updateMatrixWorld(true);
     return gltf;
   }));
