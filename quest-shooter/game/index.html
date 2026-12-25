@@ -8,7 +8,7 @@
   :root { color-scheme: dark; }
   body { margin: 0; background: #1d2420; color: #f1efe6; font: 17px/1.5 system-ui, sans-serif; }
   canvas { position: fixed; inset: 0; }
-  main { position: relative; box-sizing: border-box; width: min(400px, 100% - 32px); margin: 16px; padding: 24px; background: #1d2420f0; border-radius: 12px; }
+  main { position: relative; z-index: 1; box-sizing: border-box; width: min(400px, 100% - 32px); margin: 16px; padding: 24px; background: #1d2420f0; border-radius: 12px; }
   .playing main { display: none; }
   h1 { margin: 0 0 16px; font-size: 30px; line-height: 1.1; }
   fieldset { border: 0; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
@@ -19,6 +19,7 @@
   label b { display: block; } input { position: absolute; opacity: 0; }
   button { width: 100%; font: 600 20px system-ui, sans-serif; padding: 16px; border: 0; border-radius: 8px; background: #f0a23a; color: #191d1a; cursor: pointer; }
   button:disabled { background: #4a544c; color: #c6ccc3; cursor: default; }
+  #backup { margin-bottom: 12px; background: #2c352f; color: #f1efe6; }
   #status { min-height: 1.5em; margin: 12px 0; } a { color: #f5bd72; }
 </style>
 <script type="importmap">{ "imports": { "three": "../vendor/three.module.js", "three/addons/": "../vendor/addons/", "three-mesh-bvh": "../vendor/three-mesh-bvh.js" } }</script>
@@ -34,8 +35,9 @@
   </fieldset>
   <button id="enter" disabled>Loading</button>
   <p id="status" role="status"></p>
+  <button id="backup" hidden>Black screen? Start the backup way</button>
   <p>In the game, press A or X with an empty hand for the menu: guns, attachments and the full control list.</p>
-  <p><a href="./credits.html">Who made the 3D models</a> · Version 2</p>
+  <p><a href="./credits.html">Who made the 3D models</a> · Version 3</p>
 </main>
 <script type="module" src="./main.js"></script>
 </body>
