@@ -51,6 +51,7 @@ export class Arm {
     const turn = Q().setFromUnitVectors(this.back, dir); R.B.fore.quaternion.copy(turn).multiply(R.fore);
     const elbow = V().copy(dir).multiplyScalar(long), up2 = V().copy(shoulder).sub(w.position).applyQuaternion(inv).sub(elbow), rest = up2.length(); up2.normalize();
     R.B.upper.quaternion.copy(q.copy(turn).multiply(R.fore)).invert().multiply(Q().setFromUnitVectors(this.back, up2)).multiply(R.upper);
-    R.B.upper.scale[R.axis] = Math.max(1, rest / up); // reaching further than the sleeve is long: your shoulder comes along, so the sleeve does too
+    R.B.upper.scale[R.axis] = Math.min(2, Math.max(1, rest * 0.42 / 0.19)); // this sleeve is 19 cm above the elbow: the rest of the upper arm belongs to the torso
+    (this.elbow ??= V()).copy(elbow).applyQuaternion(w.quaternion).add(w.position);
   }
 }

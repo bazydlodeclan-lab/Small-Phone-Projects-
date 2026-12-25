@@ -67,7 +67,13 @@ export class Player {
     for (const s of ['bomb1', 'bomb2']) { this.bombs[s] = new THREE.Group(); this.game.scene.add(this.bombs[s]); }
     const gauze = (await load('gear/gauze')).scene; this.kitModels = { gauze, bandage: gauze }; for (const k of ['tourniquet', 'seal', 'splint', 'pain']) this.kitModels[k] = kitItem(k);
     for (const k in this.kitModels) { this.kitModels[k].visible = false; this.game.scene.add(this.kitModels[k]); }
-    this.gear = {}; for (const [k, p, s] of [['vest', [0, -0.47, 0.035], [1.05, 1, 1]], ['pack', [0, -0.42, 0.33], [1, 1, 1]], ['pouch', [-0.12, -0.63, -0.17], [0.85, 0.85, 0.85]]]) { const o = this.gear[k] = (await load(`gear/${k}`)).scene.clone(true); o.position.set(...p); o.scale.set(...s); o.rotation.y = Math.PI; this.body.add(o); }
+    this.gear = {}; for (const [k, p, s] of [['torso', [0, -0.445, 0.055], [1, 1, 1]], ['vest', [0, -0.37, 0.068], [1.2, 1, 1.24]], ['plates', [0, -0.35, 0.07], [1.05, 1, 1.03]], ['pack', [0, -0.42, 0.33], [1, 1, 1]], ['pouch', [-0.12, -0.63, -0.17], [0.85, 0.85, 0.85]]]) { const g = (await load(`gear/${k}`)).scene, o = this.gear[k] = k === 'torso' ? g : g.clone(true); o.position.set(...p); o.scale.set(...s); o.rotation.y = Math.PI; this.body.add(o); }
+    this.gear.torso.traverse(o => { o.frustumCulled = false; });
+  }
+
+  upperArm(side, elbow) { // turn the torso's own upper arm so it ends at the elbow
+    const T = this.gear?.torso; if (!T) return; const b = T.getObjectByName(side === 'left' ? 'armL' : 'armR'), d = T.worldToLocal(V().copy(elbow)).sub(b.position), long = d.length();
+    b.quaternion.setFromUnitVectors(V().set(side === 'left' ? 1 : -1, -0.08, -0.066).normalize(), d.normalize()); b.scale.set(long / 0.212, 1.1, 1.1);
   }
 
   // which hand is doing what with a gun
@@ -320,8 +326,8 @@ export class Player {
         if (!it && grab?.kind === 'takedown') { W.decompose(M.position, M.quaternion, a); const f = grab.who.frame(), k = Math.min(1, grab.t * 5) * clamp((grab.time - grab.t) * 5, 0, 1); M.position.lerp(V().copy(f.head).addScaledVector(f.look, 0.16).addScaledVector(f.up, -0.05), k); M.quaternion.slerp(Q().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), V().copy(grab.side).addScaledVector(grab.look, -0.25), V().copy(grab.look))), k); W.compose(M.position, M.quaternion, ONE); } // the free hand covers the mouth
         if (h.treat) { W.decompose(M.position, M.quaternion, a); this.treatPose(h, M); W.compose(M.position, M.quaternion, ONE); pose = hold('open', side).h; key = 'treat'; }
       }
-      const k = side === 'left' ? -1 : 1, shoulder = V().set(0.19 * k, -0.22, 0.05).applyMatrix4(this.body.matrixWorld), out = HIP.set(0.55 * k, -1, 0.35).applyQuaternion(this.body.quaternion);
-      h.arm.move(W, pose, key, dt, shoulder, out);
+      const k = side === 'left' ? -1 : 1, shoulder = V().set(0.213 * k, -0.217, 0.091).applyMatrix4(this.body.matrixWorld), out = HIP.set(0.55 * k, -1, 0.35).applyQuaternion(this.body.quaternion);
+      h.arm.move(W, pose, key, dt, shoulder, out); this.upperArm(side, h.arm.elbow);
     }
   }
   moveLoose(dt) { // dropped magazines and thrown flashbangs
@@ -416,7 +422,7 @@ export class Player {
     this.beat = (this.beat ?? 0) - dt; if ((L.weak > 0.05 || L.pulse > 150 || L.pain > 0.5) && this.beat < 0) { this.beat = 60 / L.pulse; play('heart', { volume: 0.35 + L.weak * 0.65 }); }
     if (L.flow > 2 && (this.dripAt = (this.dripAt ?? 0) - dt * Math.min(4, L.flow / 6)) < 0) { this.dripAt = 0.6; g.fx.drip(a.copy(this.feet).add(b.set(rand(-0.15, 0.15), 0.01, rand(-0.15, 0.15)))); }
   }
-  showGear() { const on = !this.game.ui.flat && !this.dead && this.stance < 2, G = this.gear, w = this.wear; if (G) { G.vest.visible = on && w.vest !== 'none'; G.pouch.visible = on && w.med !== 'none'; G.pack.visible = on && w.pack !== 'none'; } }
+  showGear() { const on = !this.game.ui.flat && !this.dead && this.stance < 2, G = this.gear, w = this.wear; if (G) { G.torso.visible = on; G.vest.visible = on && w.vest === 'soft'; G.plates.visible = on && !/none|soft/.test(w.vest); G.pouch.visible = on && w.med !== 'none'; G.pack.visible = on && w.pack !== 'none'; } }
   points() { // where your body parts are, worked out from the headset, your hands and how you stand
     const M = this.body.matrixWorld, at = (x, y, z) => V().set(x, y, z).applyMatrix4(M), H = this.head.y - this.feet.y, flat = clamp((0.95 - H) / 0.35, 0, 1), F = this.feet.y;
     const look = V().set(0, 0, -1).applyQuaternion(this.eyes.getWorldQuaternion(q)), up = V().set(0, 1, 0).applyQuaternion(this.eyes.getWorldQuaternion(q)), head = V().copy(this.head).addScaledVector(look, -0.075).addScaledVector(up, -0.02), fwd = V().set(-Math.sin(this.bodyYaw), 0, -Math.cos(this.bodyYaw)), right = V().set(-fwd.z, 0, fwd.x);
