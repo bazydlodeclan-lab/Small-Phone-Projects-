@@ -1,6 +1,6 @@
 # Quest 3 Shooter: Design
 
-Status: built and tested in a headset emulator. Not yet confirmed on a real Quest 3. Items marked **(my call)** were chosen by Claude and can be changed.
+Status: Version 4. Versions 2 and 3 ran on the real Quest 3; Version 4 is tested in a headset emulator. Items marked **(my call)** were chosen by Claude and can be changed.
 
 ## Goal
 A single-player VR shooter for personal use on a Quest 3, as photorealistic as the headset allows. Handling follows Tactical Assault VR, with more customization. Guns are the actual guns, not lookalikes.
@@ -8,7 +8,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 ## What is built
 **Maps:** Training Range (steel from 10 m to one mile), Desert Compound (eliminate the commander, then reach the truck) and Industrial District (clear every hostile). Enemy positions and the commander's location change each run **(my call)**.
 
-**Guns:** 31 real models: 9 rifles, 7 SMGs, 5 snipers and marksman rifles, a shotgun, a machine gun and 8 pistols. Any can take the sights and attachments that fit it: iron sights, micro red dot, EOTech, ACOG 4x, Vudu 1-6x, suppressor, foregrip, laser and light. Each also has a choice of bullets (FMJ, hollow point, armor piercing, subsonic, tracer, buckshot, slug, depending on the caliber) and magazine sizes, including drums.
+**Guns:** 33 real models: 9 rifles, 7 SMGs, 5 snipers and marksman rifles, a shotgun, a machine gun, 8 pistols, a six-shot grenade launcher and an RPG-7. Any can take the sights and attachments that fit it: iron sights, micro red dot, EOTech, ACOG 4x, Vudu 1-6x, suppressor, foregrip, laser and light. Each also has a choice of bullets (FMJ, hollow point, armor piercing, subsonic, tracer, buckshot, slug, depending on the caliber) and magazine sizes, including drums.
 
 **Default loadout**
 
@@ -23,7 +23,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 | Right chest | Flashbang **(my call)** |
 | Worn | Uniform, boots, combat helmet, level 4 plates, first aid pouch. About 75 lb with the guns |
 
-**Controls:** grip grabs; the trigger of the hand holding the gun shoots; the support hand's trigger switches laser and light. Left stick moves, pressing it sprints. Right stick turns smoothly, and crouches, lies down or zooms.
+**Controls:** grip grabs; the trigger of the hand holding the gun shoots; the support hand's trigger switches laser and light. Left stick moves, pressing it sprints. Right stick turns smoothly and zooms scopes. Crouching and lying down happen with your real body. The three-line button on the left controller opens the menu, with A or X on an empty hand as a backup.
 
 **Reloading:** press A or X to drop the magazine, grab a new one from the chest or belt, push it in, rack the gun. A round in the chamber stays there. Magazines are limited in missions and endless on the range. A half-used one can go back in the pouch.
 
@@ -41,10 +41,20 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Sound:** each shot has a hearing distance based on caliber and suppressor. The knife is almost silent.
 
-**Enemies:** patrol, guard, investigate noise, take cover, aim and fire real bullets. Their aim starts poor and improves the longer they can see you **(my call)**.
+**Enemies:** patrol, guard, investigate noise and bodies, aim and fire real bullets. They duck when rounds snap past, pop up and down behind cover, reload, fire at where you hid, hold fire when a teammate is in the way, send one man around the side, throw grenades at someone who stays hidden and run from yours. Smoke blocks their view. Their aim starts poor and improves the longer they can see you **(my call)**.
+
+**Range:** a wall of every weapon by type (point, squeeze, it flies to your hand), clay pigeons, pop-up, drop and side-to-side targets, plate rack, bottles, cans, gas tanks and practice soldiers.
+
+**Explosives:** frag, smoke, flash, breaching charge. Blast uses the measured pressure curve for the amount of explosive.
+
+**Bipods and rests:** the legs fold out near a surface, the gun turns around that point, and kick and sway drop.
+
+**Tutorial:** 37 steps in the headset. Any step or whole section can be skipped.
+
+**Light:** sky light is worked out ahead of time per map (`game/light.js`, `assets/light/`), so rooms are dark and your eyes adjust. It has to be redone when buildings or big objects move.
 
 ## Not built
-- Friends, AI teammates, vehicles, room scanning, door breacher, heavy and explosive weapons.
+- Friends, AI teammates, vehicles, room scanning.
 - Upstairs floors cannot be reached; only rooftop guards are up there.
 
 ## Approaches considered

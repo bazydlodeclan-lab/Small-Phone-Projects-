@@ -109,6 +109,7 @@ const game = {
       return false;
     }
     if (this.range?.hit(bullet, from, dir, max)) return true;
+    if (!bullet.near || bullet.near !== this.frame) { bullet.near = this.frame; this.squad.near(bullet, from, dir, max); }
     let best = null, who = null;
     for (const x of this.squad.list) { if (bullet.skip === x) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
     if (who) {
