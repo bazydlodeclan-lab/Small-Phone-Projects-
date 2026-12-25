@@ -1,0 +1,224 @@
+// Starts the game, runs the missions and draws every frame
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from 'three';
+import { DEFAULT, GUNS, MAPS } from './data.js';
+import { World } from './world.js';
+import { Effects } from './fx.js';
+import { Gun, scopePicture, SCOPE_VIEW } from './guns.js';
+import { Squad } from './enemies.js';
+import { Player } from './player.js';
+import { UI } from './ui.js';
+import { play, startAudio, setEars, rand, shuffle, pick, clamp } from './core.js';
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.62;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1);
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 4000), pageCam = camera.clone();
+addEventListener('resize', () => { if (renderer.xr.isPresenting) return; pageCam.aspect = innerWidth / innerHeight; pageCam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+const a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Quaternion();
+const copy = o => JSON.parse(JSON.stringify(o));
+
+const game = {
+  renderer, scene, camera, time: 0, frame: 0, stats: { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }, fps: { now: 0, low: 0 }, targets: [], mission: null, over: null,
+  kit: copy(DEFAULT),
+  resetKit() { this.kit = copy(DEFAULT); this.saveKit(); for (const s in this.kit) this.equip(s); },
+  saveKit() { localStorage.setItem('shooter-kit', JSON.stringify(this.kit)); },
+  async equip(slot) {
+    const gun = await new Gun(this.kit[slot].id, this.kit[slot], slot).build();
+    this.player.guns[slot]?.remove(); this.player.guns[slot] = gun; this.player.lastLong = null; gun.group.visible = !this.ui.flat; scene.add(gun.group);
+  },
+  clock() { const t = this.stats.time; return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; },
+
+  // ---------- Missions ----------
+  async start(id) {
+    if (this.loading) return;
+    this.loading = true; if (this.ui.open) this.ui.draw();
+    this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
+    await this.world.build(id); await this.squad.ready();
+    this.mapId = id; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.fps.low = 0; this.warm = 3;
+    this.player.spawnAt(this.world.spawn); this.objective = null;
+    for (const s in this.kit) await this.equip(s);
+    this[id](); this.ui.hide(); this.loading = false;
+    if (!this.ui.flat) this.ui.say(MAPS[id].name, MAPS[id].text, 6);
+  },
+  crew(count, minAway) { // spreads soldiers over the map, away from you and each other
+    const w = this.world, cells = shuffle([...w.free]), used = [], me = this.player.feet;
+    for (const k of cells) {
+      if (used.length >= count) break;
+      const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60)) continue;
+      if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < 7)) continue;
+      used.push(p); this.squad.add('fsb', p);
+    }
+  },
+  guards() { for (const [x, z] of this.world.map.posts) { const y = this.world.floor(x, 60, z); if (y !== null) this.squad.add('swat', a.set(x, y, z), { post: true }); } },
+  compound() {
+    this.crew(20, 30); this.guards();
+    const [x, z] = pick(this.world.map.targetSpots), k = this.world.cell(a.set(x, 0, z));
+    this.boss = this.squad.add('swat', this.world.spot(k), { boss: true, hp: 130 });
+    for (let i = 0; i < 2; i++) { const c = this.world.cell(a.copy(this.boss.pos).add(b.set(rand(-4, 4), 0, rand(-4, 4)))); this.squad.add('swat', this.world.spot(c)); }
+    this.objective = () => this.leaving ? `Truck: ${Math.round(this.player.feet.distanceTo(this.exit))} m` : `Target: ${Math.round(this.player.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
+    const [ex, ez] = this.world.map.exit; this.exit = new THREE.Vector3(ex, this.world.floor(ex, 60, ez) ?? 0, ez);
+  },
+  city() { this.crew(22, 26); this.guards(); this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}`; }; },
+  range() {
+    const steel = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.55, metalness: 0.3 }), post = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.8 });
+    const man = mergeGeometries([new THREE.BoxGeometry(0.45, 0.72, 0.012), new THREE.CylinderGeometry(0.11, 0.11, 0.012, 20).rotateX(Math.PI / 2).translate(0, 0.47, 0)]), legs = [];
+    const put = (x, z, r, name, shape) => {
+      const g = new THREE.Group(), y = this.world.map.height(x, z), plate = new THREE.Group(); g.position.set(x, y, z);
+      const face = new THREE.Mesh(shape === 'man' ? man : new THREE.CylinderGeometry(r, r, 0.012, 28).rotateX(Math.PI / 2), steel); plate.add(face);
+      plate.position.y = shape === 'man' ? 1.2 : 1.2 + r * 0.6; g.add(plate); g.lookAt(this.player.feet.x, y, this.player.feet.z); g.updateMatrixWorld(true);
+      legs.push(new THREE.BoxGeometry(0.06, plate.position.y, 0.05).translate(0, plate.position.y / 2, -0.05).applyMatrix4(g.matrixWorld)); scene.add(g); this.targets.push({ group: g, plate, r, man: shape === 'man', name, swing: 0, speed: 0 });
+    };
+    for (const [i, d] of [10, 15, 25, 35, 50].entries()) for (const s of [-1, 1]) put(s * (1.6 + i * 1.1), -d - 4, 0.15 + i * 0.03, `${d} m`, i % 2 ? 'man' : 0);
+    for (const [i, d] of [100, 150, 200, 300, 400, 600, 800, 1000, 1300, 1609].entries()) { const x = (i % 2 ? 1 : -1) * (4 + d * 0.012); put(x, 4 - Math.sqrt(d * d - x * x), 0.28 + d * 0.00045, d === 1609 ? '1 mile' : `${d} m`); }
+    [[33, -12], [36, -17], [43, -13], [44, -6], [37.5, -8], [30, -18]].forEach(([x, z]) => put(x, z, 0.2, 'Kill house', 'man'));
+    const stand = new THREE.Mesh(mergeGeometries(legs), post); scene.add(stand); this.targets[0].group.addEventListener('removed', () => stand.removeFromParent());
+    this.objective = () => this.lastRing ?? 'Shoot the steel';
+  },
+  bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
+  won() { if (this.over) return; this.over = 'won'; this.ui.say('Mission complete', '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
+  lost() { this.over = 'lost'; setTimeout(() => this.ui.show('missions'), 2600); },
+
+  // ---------- Hits and noise ----------
+  noise(pos, radius) { this.squad.hear(pos, radius); },
+  landed(bullet, p) { if (bullet.from) { const d = p.distanceTo(this.player.head); if (d < 3) play('crack', { at: p, volume: 0.7, far: 2 }); } else this.squad.hear(p, 7); },
+  trace(from, dir, max) { const w = this.world.hit(from, dir, max); let best = w ? w.distance : Infinity; for (const x of this.squad.list) { const h = x.test(from, dir, Math.min(best, max)); if (h && h.at < best) best = h.at; } return best < Infinity ? best : null; },
+  struck(bullet, from, dir, max) { // did this bullet hit a person or a target on this step?
+    const p = this.player;
+    if (bullet.from) {
+      if (p.dead || this.over) return false;
+      a.set(p.head.x, clamp(from.y + dir.y * p.head.distanceTo(from), p.feet.y, p.head.y + 0.1), p.head.z);
+      const t = b.subVectors(a, from).dot(dir); if (t < -1 || t > max + 1) return false;
+      const gap = b.copy(from).addScaledVector(dir, clamp(t, 0, max)).distanceTo(a), high = a.y > p.head.y - 0.13;
+      if (gap < (high ? 0.12 : 0.21) && t >= 0 && t <= max) { p.hurt(high ? 42 : rand(12, 20)); return true; }
+      if (!bullet.passed && gap < 2.5 && t >= 0 && t <= max) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); }
+      return false;
+    }
+    let best = null, who = null;
+    for (const x of this.squad.list) { const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
+    if (who) {
+      const at = b.copy(from).addScaledVector(dir, best.at).clone(), c = bullet.cal, power = clamp(bullet.v.length() / c.v, 0.2, 1) ** 1.2;
+      const amount = c.dmg * power * (best.part === 'leg' || best.part === 'arm' ? 0.5 : c.pen < 0.5 ? 0.75 : 1), first = !who.dead;
+      this.fx.bleed(at, dir.clone()); play('flesh', { at, volume: 1, far: 6 });
+      if (first) this.stats.hits++;
+      if (who.hurt(best.part, amount, dir)) this.killed(who, best.part);
+      this.squad.hear(at, 5);
+      return true;
+    }
+    for (const t of this.targets) {
+      t.plate.getWorldPosition(a); const n = b.set(0, 0, 1).transformDirection(t.group.matrixWorld), k = dir.dot(n), s = a.clone().sub(from).dot(n) / k; if (!(s >= 0 && s <= max)) continue;
+      const h = from.clone().addScaledVector(dir, s), l = t.group.worldToLocal(h.clone()), x = l.x, y = l.y - t.plate.position.y;
+      if (t.man ? Math.abs(x) < 0.225 && Math.abs(y) < 0.36 || Math.hypot(x, y - 0.47) < 0.11 : Math.hypot(x, y) < t.r) {
+        const d = h.distanceTo(this.player.head); t.speed += 5; this.stats.hits++; this.lastRing = `Hit ${t.name}`; this.fx.smoke.add(h, { life: 0.5, size: 0.05, grow: 0.5, color: [0.6, 0.6, 0.6], alpha: 0.6 }); this.fx.glow.add(h, { life: 0.09, size: 0.2 + d * 0.0012, color: [3, 2, 1] });
+        play('steel', { at: h, volume: 1, far: 22, delay: d / 343 }); if (d > 90) this.ui.say(`Hit ${Math.round(d)} m`, '', 1.6); return true;
+      }
+    }
+    return false;
+  },
+  stab(tip, dir) {
+    for (const x of this.squad.list) { if (x.dead) continue; const h = x.test(tip, dir, 0.12); if (!h && !(Math.hypot(tip.x - x.pos.x, tip.z - x.pos.z) < 0.26 && tip.y > x.pos.y + 0.5 && tip.y < x.pos.y + 1.85)) continue; play('flesh', { at: tip, volume: 1 }); play('knife', { volume: 0.7 }); this.fx.bleed(tip, dir); if (x.hurt('body', 200, dir)) this.killed(x, 'knife'); return true; }
+    return false;
+  },
+  killed(who, part) {
+    this.stats.kills++; if (part === 'head') this.stats.heads++;
+    if (who === this.boss) { this.leaving = true; this.ui.say('Target eliminated', 'Get to the truck outside the south gate', 6); }
+    else if (this.mapId === 'city' && !this.squad.alive.length) this.won();
+  },
+  flashbang(p) {
+    this.fx.explode(p); play('boom', { at: p, volume: 1, far: 10, reverb: 0.8 }); this.noise(p, 90);
+    for (const x of this.squad.list) if (!x.dead && x.pos.distanceTo(p) < 12 && this.world.clear(a.copy(p).setY(p.y + 0.2), x.eye(b.clone()))) { x.state = 'stun'; x.wait = rand(4, 6); x.path = []; }
+    p.y += 0.15; if (this.player.head.distanceTo(p) < 10 && this.world.clear(p, this.player.head)) this.blind = 1.6;
+  },
+};
+game.kit = { ...copy(DEFAULT), ...JSON.parse(localStorage.getItem('shooter-kit') ?? '{}') };
+for (const s in game.kit) if (!GUNS[game.kit[s].id]) game.kit[s] = copy(DEFAULT[s]);
+game.world = new World(renderer, scene); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ui = new UI(game);
+window.game = game;
+
+// red edges when hurt, white when flashed, black when dead
+const veil = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide, uniforms: { red: { value: 0 }, white: { value: 0 }, dark: { value: 0 } }, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float red,white,dark; varying vec3 vP; void main(){ float e=smoothstep(.95,.62,-normalize(vP).z); gl_FragColor=vec4(mix(mix(vec3(.35,0.,0.),vec3(0.),dark),vec3(1.),white),max(max(e*red,white),dark)); }' }));
+veil.renderOrder = 15; veil.frustumCulled = false; veil.visible = false; scene.add(veil);
+
+// weapon light: one real light that jumps to whichever gun has its lamp on
+const torch = new THREE.SpotLight(0xfff4e0, 0, 45, 0.3, 0.55, 1.6); scene.add(torch, torch.target);
+
+// ---------- Scope picture ----------
+const scopeCam = new THREE.PerspectiveCamera(10, 1, 1.4, 4000), eyes = [new THREE.Vector3(), new THREE.Vector3()];
+function drawScope() {
+  const p = game.player; p.scoping = null;
+  for (const s in p.guns) {
+    const gun = p.guns[s]; if (!gun.lens) continue;
+    gun.lens.material.uniforms.live.value = 0; if (!gun.held) continue;
+    gun.lens.getWorldPosition(a); let close = 9;
+    const side = b.set(0.032, 0, 0).applyQuaternion(p.eyes.getWorldQuaternion(q)); eyes[0].copy(p.head).add(side); eyes[1].copy(p.head).sub(side);
+    for (const e of eyes) close = Math.min(close, e.distanceTo(a));
+    if (close > 0.3) continue;
+    p.scoping = gun; gun.lens.material.uniforms.live.value = 1; gun.lens.material.uniforms.zoom.value = gun.zoom;
+    scopeCam.fov = 2 * Math.atan(SCOPE_VIEW / gun.zoom) * 180 / Math.PI; scopeCam.updateProjectionMatrix(); scopeCam.position.copy(a); gun.group.getWorldQuaternion(scopeCam.quaternion); scopeCam.updateMatrixWorld();
+    const old = renderer.getRenderTarget(), xr = renderer.xr.enabled, hide = [game.ui.main.mesh, game.ui.note.mesh, veil], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
+    renderer.xr.enabled = false; renderer.setRenderTarget(scopePicture); renderer.render(scene, scopeCam); renderer.setRenderTarget(old); renderer.xr.enabled = xr; hide.forEach((o, i) => { o.visible = was[i]; });
+    return;
+  }
+}
+
+// ---------- Every frame ----------
+let last = 0, second = 0, frames = 0;
+game.tick = (dt, frame) => {
+  game.time += dt; game.frame++;
+  const p = game.player, playing = game.mission && !game.loading && !game.ui.open;
+  if (!game.world.bvh || game.loading) return;
+  if (!game.ui.flat) p.update(dt, frame);
+  if (playing) {
+    if (!game.over) game.stats.time += dt;
+    game.squad.update(dt); game.fx.update(dt);
+    if (game.leaving && !game.over && p.feet.distanceTo(game.exit) < 7) game.won();
+    for (const t of game.targets) { t.speed += -t.swing * 160 * dt; t.speed *= Math.exp(-dt * 2.2); t.swing += t.speed * dt; t.plate.rotation.x = -t.swing; }
+  }
+  game.ui.update(dt);
+  game.blind = Math.max(0, (game.blind ?? 0) - dt * 0.6);
+  const U = veil.material.uniforms; U.red.value = p.dead ? 1 : clamp((100 - p.health) / 75, 0, 1); U.white.value = Math.min(1, game.blind); U.dark.value = p.dead && !game.ui.open ? 0.85 : 0;
+  veil.visible = !game.ui.flat && (U.red.value > 0.02 || U.white.value > 0 || U.dark.value > 0); veil.position.copy(p.head); p.eyes.getWorldQuaternion(veil.quaternion);
+  const lit = Object.values(p.guns).find(g => g.held && (g.lamp & 2)); torch.intensity = lit ? 90 : 0;
+  if (lit) { lit.world(lit.emitter, torch.position); torch.target.position.copy(a.set(0, 0, -5).applyQuaternion(lit.group.quaternion)).add(torch.position); }
+  setEars(game.ui.flat ? pageCam : p.eyes);
+};
+function loop(now, frame) {
+  const gap = last ? (now - last) / 1000 : 0.014; last = now;
+  game.tick(Math.min(gap, 0.05), frame);
+  if (renderer.xr.isPresenting) { frames++; second += gap; if (second >= 1) { game.fps.now = Math.round(frames / second); second = frames = 0; if (game.warm > 0) game.warm--; else if (!game.loading) game.fps.low = game.fps.low ? Math.min(game.fps.low, game.fps.now) : game.fps.now; } drawScope(); }
+  else if (game.ui.flat && game.world.map) { const t = now / 26000, r = game.mapId === 'range' ? 26 : 62; pageCam.position.set(Math.sin(t) * r, 15, Math.cos(t) * r); pageCam.lookAt(0, 3, 0); }
+  renderer.render(scene, game.ui.flat ? pageCam : camera);
+}
+game.pageCam = pageCam; game.drawScope = drawScope; game.loop = loop;
+
+// ---------- Page ----------
+const button = document.getElementById('enter'), status = document.getElementById('status');
+const picks = document.querySelectorAll('input[name=map]');
+status.textContent = 'Loading...';
+const vr = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
+await game.player.ready();
+await game.start([...picks].find(i => i.checked).value);
+renderer.setAnimationLoop(loop);
+status.textContent = '';
+picks.forEach(i => { i.onchange = async () => { button.disabled = true; status.textContent = 'Loading...'; await game.start(i.value); button.disabled = !vr; status.textContent = ''; }; });
+button.disabled = !vr; button.textContent = vr ? 'Enter VR' : 'Open this page in your Quest browser';
+button.onclick = async () => {
+  startAudio();
+  try {
+    const session = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] });
+    if (session.supportedFrameRates?.includes(72)) await session.updateTargetFrameRate(72).catch(() => {});
+    camera.position.set(0, 0, 0); camera.quaternion.identity();
+    await renderer.xr.setSession(session);
+    game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
+    let waiting = 8; // give the headset a few frames to find you, then stand you on the start point
+    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); game.player.spawnAt(game.world.spawn); game.ui.say(MAPS[game.mapId].name, MAPS[game.mapId].text, 6); };
+    session.requestAnimationFrame(settle);
+    document.body.classList.add('playing');
+    session.addEventListener('end', () => { game.ui.flat = true; game.ui.hide(); for (const s in game.player.guns) game.player.guns[s].group.visible = false; for (const h of Object.values(game.player.hands)) h.model.visible = false; document.body.classList.remove('playing'); });
+  } catch (e) { status.textContent = `Could not start VR: ${e.message}`; }
+};
+document.body.dataset.ready = '1';

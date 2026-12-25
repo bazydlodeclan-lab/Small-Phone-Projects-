@@ -1,52 +1,46 @@
-# Quest 3 Shooter: Version 1 Design
+# Quest 3 Shooter: Design
 
-Status: waiting for approval. Items marked **(my call)** were chosen by Claude and can be changed.
+Status: built and tested in a headset emulator. Not yet confirmed on a real Quest 3. Items marked **(my call)** were chosen by Claude and can be changed.
 
 ## Goal
-A realistic-handling single-player VR shooter for personal use on a Quest 3. One excellent, replayable mission comes before any extra content. Handling references: Tactical Assault VR and AIM XR. Stylized graphics are fine, but not blocky, and each gun must be recognizable.
+A single-player VR shooter for personal use on a Quest 3, as photorealistic as the headset allows. Handling follows Tactical Assault VR, with more customization. Guns are the actual guns, not lookalikes.
 
-## Version 1
-**Mission:** fight through a compound, eliminate the marked target, and escape. Many armed guards stand in the way. Guard positions, patrols and the target's location change each run **(my call)**.
+## What is built
+**Maps:** Training Range (steel from 10 m to one mile), Desert Compound (eliminate the commander, then reach the truck) and Industrial District (clear every hostile). Enemy positions and the commander's location change each run **(my call)**.
 
-**Loadout**
+**Guns:** 30 real models: 9 rifles, 7 SMGs, 5 snipers and marksman rifles, a shotgun, a machine gun and 7 pistols. Any can take the sights and attachments that fit it: iron sights, micro red dot, EOTech, ACOG 4x, Vudu 1-6x, suppressor, foregrip, laser and light.
+
+**Default loadout**
 
 | Spot | Item |
 |---|---|
-| Chest | AR-15 style rifle with safe / semi / auto |
-| Left chest pouches | Rifle magazines, unlimited |
-| Belt pouches | Pistol magazines, unlimited |
-| Hip | 9mm 2011-style pistol **(my call: suits lights, red dots and silencers)** |
-| Chest sheath | Knife |
-| Back | Bolt-action sniper rifle **(my call)** |
+| Chest | HK416 with EOTech, suppressor, foregrip, laser and light |
+| Right shoulder | M24 sniper rifle |
+| Right hip | M1911 |
+| Left hip | Knife |
+| Left chest | Rifle magazines, unlimited |
+| Left belt | Pistol magazines, unlimited |
+| Right chest | Flashbang **(my call)** |
 
-**Reloading:** press a button to drop the magazine, grab a new one from its pouch, insert it, then rack the gun. A round already in the chamber stays there.
+**Controls:** grip grabs; the trigger of the hand holding the gun shoots; the support hand's trigger switches laser and light. Left stick moves, pressing it sprints. Right stick turns smoothly, and crouches, lies down or zooms.
 
-**Attachments:** rifle scopes, silencer, foregrip, laser and light; pistol red dot, silencer, laser and light. Chosen at a loadout bench before the mission.
+**Reloading:** press A or X to drop the magazine, grab a new one from the chest or belt, push it in, rack the gun. A round in the chamber stays there.
 
-**Damage:** an unprotected headshot kills with any caliber, for guards and the player. Caliber affects armor, range, drop, recoil and noise.
+**Damage:** a headshot kills an enemy with any caliber. Caliber affects damage, range, drop, recoil and noise. The player's health recovers after five seconds without being hit **(my call)**.
 
-**Sound:** each shot has a hearing distance based on caliber and silencer. Guards who hear it investigate or raise the alarm. The knife is almost silent.
+**Sound:** each shot has a hearing distance based on caliber and suppressor. The knife is almost silent.
 
-**Movement:** walk physically or use the left stick. Right stick turns. Slopes and stairs work in the map. Crouching and lying down are physical.
+**Enemies:** patrol, guard, investigate noise, take cover, aim and fire real bullets. Their aim starts poor and improves the longer they can see you **(my call)**.
 
-**Sniping:** working scope, bullet drop, adjustable distance, and shots out to one mile.
-
-## Build order
-1. Speed test on the real headset. Done when it reports SMOOTH; otherwise move to Godot.
-2. AR-15 and a small range: handling, reloading, fire modes, magazines.
-3. Pistol, knife, holsters and attachments.
-4. Guards: sight, hearing, cover, shooting, damage.
-5. The compound mission, start to finish.
-6. Sniper rifle and a long-range approach to the same mission.
-
-## Later, not in version 1
-More guns (AK-47, SCAR, Uzi, .22 pistol), door breacher, explosives, heavy weapons, long sniper missions, AI teammates, room scanning (including real slopes and stairs), friends, vehicles.
+## Not built
+- Friends, AI teammates, vehicles, room scanning, door breacher, heavy and explosive weapons.
+- Upstairs floors cannot be reached; only rooftop guards are up there.
 
 ## Approaches considered
 - **WebXR (chosen):** opens from a link and updates by refreshing. Lower performance ceiling.
 - **Godot app:** higher ceiling, but needs developer mode, a PC and an install for every update. This is the fallback.
 
 ## Limits
-- Free tools and free-licensed models only. Every model's license is recorded.
-- Target: steady 72 frames per second on Quest 3.
-- No accounts and no data collection.
+- Free tools and free-licensed models only. Every model is credited in `quest-shooter/game/credits.html`.
+- Target: steady 72 frames per second on Quest 3. The Settings page in the game shows the real number.
+- No accounts and no data collection. Settings and loadout stay in the headset's browser.
