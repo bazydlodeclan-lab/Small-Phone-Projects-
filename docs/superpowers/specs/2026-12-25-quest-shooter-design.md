@@ -97,6 +97,8 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 - **Speed (version 14):** `game/lod.js` draws only the copies of an object you can see, and uses a simpler shape (at most 1.5 cm off) from 14 m away.
 - **Bomb Threat (version 15):** four rooms in the Industrial District, one with a bomb that beeps. Pull its three detonators within 8 minutes. A grenade next to it sets it off.
 - **Reloading guards (version 15):** `split()` in `game/enemies.js` separates the magazine from each guard's gun model. Empty magazines are dropped, part-full ones go back to the pouch. Racking a loaded gun throws out the whole round.
+- **Subway Escort (version 16):** `game/metro.js` holds a station on three levels (tracks and platforms, ticket hall, street) with a stopped train. Free the witness on the train and walk them up to your car. They follow, wait or go where you point, like a teammate, and gunmen shoot at them too. Floors you can only see through a stairwell are left out of the picture (`hide` in the map).
+- **Clean updates (version 16):** the page first lets `sw.js` swap every kept file, then starts the game. Before, the first start after an update could mix new code with old files.
 
 ## Not built
 - Friends, vehicles, room scanning.

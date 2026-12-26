@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { MeshoptSimplifier } from '../vendor/addons/libs/meshopt_simplifier.module.js';
 
 const NEAR = 14, ROUGH = 0.015; // metres: from here on use the simpler shape, which is never more than 1.5 cm off
+const TOP = { x: 0, y: 99, z: 0 }; // the street of a map with rooms below it
 const eye = new THREE.Vector3(), look = new THREE.Vector3(), m = new THREE.Matrix4(), v = new THREE.Vector3();
 
 async function simpler(g, size) { // the same points with fewer triangles between them
@@ -17,8 +18,8 @@ async function simpler(g, size) { // the same points with fewer triangles betwee
 }
 
 export class Herds {
-  constructor(renderer, scene) { this.list = []; scene.onBeforeRender = (_, s, camera) => this.sort(camera, renderer.shadowMap.needsUpdate); }
-  clear() { this.list = []; }
+  constructor(renderer, scene) { this.clear(); scene.onBeforeRender = (_, s, camera) => this.sort(camera, renderer.shadowMap.needsUpdate); }
+  clear() { this.list = []; this.hide = null; this.tops = []; }
   async add(inst) { // call when every copy has its place
     const n = inst.count, at = inst.instanceMatrix.array.slice(0, n * 16), color = inst.instanceColor?.array.slice(0, n * 3), size = m.fromArray(at).getMaxScaleOnAxis(), balls = [];
     inst.geometry.boundingSphere ?? inst.geometry.computeBoundingSphere();
@@ -30,11 +31,12 @@ export class Herds {
   sort(camera, all) { // all: the shadow picture needs everything
     const P = camera.projectionMatrix.elements, wide = Math.min(1.5, Math.atan(Math.hypot((1 + Math.abs(P[8])) / P[0], (1 + Math.abs(P[9])) / P[5])) + 0.12), near = NEAR * Math.max(1, P[5]), cos = Math.cos(wide), sin = Math.sin(wide);
     eye.setFromMatrixPosition(camera.matrixWorld); look.setFromMatrixColumn(camera.matrixWorld, 2).normalize().negate();
+    for (const o of this.tops) o.visible = all || !this.hide(eye, TOP);
     for (const h of this.list) {
       let changed = false;
       for (let i = 0; i < h.n; i++) {
         const b = h.balls[i]; v.subVectors(b.center, eye); const d = v.length(), along = v.dot(look), side = Math.sqrt(Math.max(0, d * d - along * along));
-        const to = all ? 1 : side * cos - along * sin > b.radius ? 0 : h.far && d - b.radius > near ? 2 : 1; // outside the cone you see, far, or near
+        const to = all ? 1 : this.hide?.(eye, b.center) || side * cos - along * sin > b.radius ? 0 : h.far && d - b.radius > near ? 2 : 1; // outside the cone you see, far, or near
         if (h.now[i] !== to) { h.now[i] = to; changed = true; }
       }
       if (!changed) continue; let a = 0, f = 0;

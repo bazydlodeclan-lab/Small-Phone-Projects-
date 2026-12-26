@@ -32,6 +32,21 @@ export const MISSIONS = {
     this.everyFrame = dt => C.update(dt); this.objective = () => C.clock < 0 ? 'The first door or shot starts the clock' : `${C.left} left. ${C.clock.toFixed(1)} s`;
   },
 
+  // ---------- Subway Escort: hired gunmen stopped a train to get to a witness. Walk that person up to the street and to your car ----------
+  async metro() {
+    const w = this.world, p = this.player, v = new THREE.Vector3(), add = (x, y, z, o = {}, kind = 'thug') => { const k = w.cell(v.set(x, y, z)); if (k < 0) return null; const at = w.spot(k); if (Math.abs(at.y - y) > 1.5) return null; const e = this.squad.add(kind, at, o); e.roam = o.roam ?? 8; return e; };
+    this.doors = await this.makeDoors(w.map.building.doors.map(d => ({ ...d, locked: d.kind === 'doorsteel' && rand() < 0.3 })));
+    const car = pick([-38, -27, -5, 5, 27, 38]), man = add(car, 0, 3, { watch: rand(6.28), look: 'boss', vip: true }, 'hostage'); add(car + 2, 0, 3, { post: true, watch: Math.PI / 2, arms: 'mp5' }); add(car - 2, 0, 3, { post: true, watch: -Math.PI / 2 }); // two in the train with the witness
+    for (const [x, z] of shuffle([[-32, 8], [-20, 6], [0, 6], [14, 8], [30, 7], [-30, -8], [-4, -7], [24, -8]]).slice(0, 5)) add(x, 0, z, { roam: 14 }); // platforms
+    for (const [x, z] of shuffle([[-25, 1], [-12, -5], [-8, 4], [9, -6], [14, 6], [25, 0], [0, 10], [2, -9]]).slice(0, 5)) add(x, 4.5, z, { roam: 14 }); add(2, 4.5, 16, { post: true, watch: Math.PI, arms: 'mp5' }); add(-14, 4.5, -14.6, { post: true, watch: 0 }); // ticket hall, control room, newsstand
+    for (const [x, z, watch] of [[-46, 7, -2.2], [-40, -7, -1.2]]) add(x, 9, z, { post: true, watch }); // two lookouts at the entrance
+    const [ex, ez] = w.map.exit, home = new THREE.Vector3(ex, w.floor(ex + 2, 12, ez) ?? 9, ez), up = q => q.y > p.feet.y + 2 ? ', above you' : q.y < p.feet.y - 2 ? ', below you' : ''; let late = -1;
+    this.freed = x => { this.vip = x; late = 14; const side = pick([-1, 1]); this.team.order = 'follow'; this.ui.say('Witness is with you', this.phone ? 'Witness button: wait or come' : 'Right stick in: wait or come. Hold and point: go there', 6); // more of them pull up on the street. They come down both ways
+      for (const [a, b, kind, arms] of [[side * 47, 8, 'thug', 'mp5'], [side * 49, 6, 'thug'], [side * 48, 10, 'fsb'], [side * -47, -8, 'thug', 'akm'], [side * -49, -6, 'thug']]) { const e = add(a, 9, b, { arms, roam: 12 }, kind); if (e) e.late = true; } };
+    this.everyFrame = dt => { const V = this.vip; if (this.over || !V || V.dead) return; if (late > 0 && (late -= dt) <= 0) { this.ui.say('More gunmen on the street', 'They are coming down', 4); for (const e of this.squad.alive) if (e.late) e.alert(v.copy(p.feet), true); } if (V.pos.distanceTo(home) < 7 && p.feet.distanceTo(home) < 9) this.won(); };
+    this.objective = () => { const V = this.vip, q = V ? home : man.pos, far = `${Math.round(p.feet.distanceTo(q))} m ${this.bearing(q)}${up(q)}`; return V ? `Your car: ${far}${V.pos.distanceTo(p.feet) > 12 ? `. Witness ${Math.round(V.pos.distanceTo(p.feet))} m behind` : ''}` : `Witness on the train: ${far}`; };
+  },
+
   // ---------- Bomb Threat: one of four rooms has a bomb. Find it and pull the detonators out before the clock runs out ----------
   async bomb() {
     const w = this.world, p = this.player, tmp = new THREE.Vector3(), eye = new THREE.Vector3(), spots = [], [crate, block] = await Promise.all([load('props/rifleboxes'), load('acc/c4')]);

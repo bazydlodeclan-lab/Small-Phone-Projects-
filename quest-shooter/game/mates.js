@@ -34,20 +34,21 @@ export class Team {
     return w.cell(at);
   }
   say(text, sub) { this.game.ui.say(text, sub, 2); play('switch', { volume: 0.5, rate: 1.4 }); }
-  tap() { if (!this.men.length) return; if (this.order === 'follow') { this.order = 'hold'; for (const x of this.men) x.stay = x.pos.clone(); this.say('Team: hold here'); } else { this.order = 'follow'; this.say('Team: with me'); } }
+  get all() { const v = this.game.vip; return v && !v.dead ? [...this.men, v] : this.men; } // your team and the person you are walking out
+  tap() { if (!this.all.length) return; const who = this.men.length ? 'Team' : 'Witness'; if (this.order === 'follow') { this.order = 'hold'; for (const x of this.all) x.stay = x.pos.clone(); this.say(`${who}: hold here`); } else { this.order = 'follow'; this.say(`${who}: with me`); } }
   point(from, dir) { // show where they would go
     const h = this.game.world.hit(from, dir, 120); this.ring.visible = false; if (!h) return; a.copy(h.point).addScaledVector(dir, -0.3); if (this.out(a)) this.ring.position.copy(h.point); else { const n = this.game.world.cell(a); if (n < 0) return; this.game.world.spot(n, this.ring.position); } this.ring.position.y += 0.04; this.ring.visible = true; this.ring.scale.setScalar(Math.max(1, from.distanceTo(this.ring.position) * 0.08));
   }
   send() { // everyone to the ring, a few steps apart
-    if (!this.ring.visible) return; this.ring.visible = false; this.order = 'go'; for (const x of this.men) x.stay = this.place(x.number, this.ring.position) ?? x.pos.clone(); this.say('Team: move there');
+    if (!this.ring.visible) return; this.ring.visible = false; this.order = 'go'; for (const x of this.all) x.stay = x.vip ? this.ring.position.clone() : this.place(x.number, this.ring.position) ?? x.pos.clone(); this.say(`${this.men.length ? 'Team' : 'Witness'}: move there`);
   }
   button(down, dt, from, dir) { // short press: hold or follow. Long press: point, let go to send
-    if (!this.men.length) return; if (down) { if ((this.held += dt) > 0.35) this.point(from, dir); } else { if (this.held > 0.35) this.send(); else if (this.held > 0) this.tap(); this.held = 0; }
+    if (!this.all.length) return; if (down) { if ((this.held += dt) > 0.35) this.point(from, dir); } else { if (this.held > 0.35) this.send(); else if (this.held > 0) this.tap(); this.held = 0; }
   }
   update(dt) {
     const p = this.game.player; this.hot = Math.max(0, this.hot - dt); a.subVectors(p.feet, this.was).setY(0); if (a.length() > 0.6) { const t = Math.atan2(-a.x, -a.z) - this.way; this.way += Math.atan2(Math.sin(t), Math.cos(t)) * 0.5; this.was.copy(p.feet); }
     if (this.game.squad.list.some(x => !x.mate && !x.dead && x.state === 'combat' && x.unseen < 6)) this.hot = Math.max(this.hot, 6);
-    this.care(dt); this.spot(dt); for (const x of this.men) if (x.can) { x.can.visible = !x.gunFall; x.can.matrix.copy(x.gunMatrix).multiply(x.canAt); x.can.matrixWorldNeedsUpdate = true; }
+    this.care(dt); this.escort(dt); this.spot(dt); for (const x of this.men) if (x.can) { x.can.visible = !x.gunFall; x.can.matrix.copy(x.gunMatrix).multiply(x.canAt); x.can.matrixWorldNeedsUpdate = true; }
     if (this.game.goggles.on && (this.blink = (this.blink ?? 0) - dt) < 0) { this.blink = 1; for (const x of this.men) if (!x.dead) this.game.fx.glow.add(x.head.clone().setY(x.head.y + 0.22), { life: 0.12, size: 0.35, color: [3, 3, 3] }); } // infrared strobe on the helmet: only your goggles show it
   }
   spot(dt) { // you are aiming through a scope: one of them reads the distance and the wind for you
@@ -62,7 +63,7 @@ export class Team {
   // someone is bleeding or down: the closest one who can comes over and treats the worst wound, with your own kit first
   care(dt) {
     if ((this.triage = (this.triage ?? 0) - dt) > 0) return; this.triage = 0.5; const p = this.game.player, need = B => (B.flow > 0.8 ? B.flow : 0) + (B.down ? 5 : 0) + (B.wounds.some(w => w.open) ? 4 : 0);
-    const hurt = [{ body: p.life, feet: p.feet, you: true, out: p.dead }, ...this.men.map(x => ({ body: x.body, feet: x.pos, x, out: x.dead }))].filter(h => !h.out && need(h.body) > 0 && (h.body.jobs().length || this.men.some(x => x !== h.x && this.lend(x.body, h.body, true)))).sort((m, n) => need(n.body) * (n.you ? 1.5 : 1) - need(m.body) * (m.you ? 1.5 : 1))[0];
+    const hurt = [{ body: p.life, feet: p.feet, you: true, out: p.dead }, ...this.all.map(x => ({ body: x.body, feet: x.pos, x, out: x.dead }))].filter(h => !h.out && need(h.body) > 0 && (h.body.jobs().length || this.men.some(x => x !== h.x && this.lend(x.body, h.body, true)))).sort((m, n) => need(n.body) * (n.you ? 1.5 : 1) - need(m.body) * (m.you ? 1.5 : 1))[0];
     const medic = hurt && this.men.filter(x => x !== hurt.x && !x.body.down && x.body.arm('right') <= 1 && x.body.flow < 1.5 && (x.state === 'team' || x.unseen > 2)).sort((m, n) => m.pos.distanceTo(hurt.feet) - n.pos.distanceTo(hurt.feet) - (m === this.medic ? 2 : 0) + (n === this.medic ? 2 : 0))[0];
     if (medic && hurt.you && this.medic !== medic) this.say('Hold still, I got you'); this.medic = medic ?? null; this.patient = medic ? hurt : null;
   }
@@ -75,6 +76,14 @@ export class Team {
     if (far > (x.path?.length ? 1.05 : 1.5)) { if ((x.regroup -= dt) < 0) { x.regroup = 0.5; this.lead(x, feet); } if (x.path?.length || far > 2.4) return { want: x.path?.length ? Math.min(run, far > 4 ? 5 : 2.6) : 0, face: null, aim: 0 }; }
     x.path = []; x.crouchTo = 1; const job = body.jobs()[0]; if (!job) this.lend(x.body, body); else if (body.work(job, dt)) play('velcro', { at: feet, volume: 0.7, far: 2 });
     return { want: 0, face: Math.atan2(feet.x - x.pos.x, feet.z - x.pos.z), aim: 0 };
+  }
+  // the person you are walking out: stays right behind you, ducks when it gets loud, and uses your dressings when hurt
+  escort(dt) {
+    const x = this.game.vip, g = this.game, p = g.player; if (!x || x.dead) return; const follow = this.order === 'follow' || !x.stay, to = follow ? p.feet : x.stay, gap = Math.hypot(to.x - x.pos.x, to.z - x.pos.z), level = Math.abs(to.y - x.pos.y) < 1.2;
+    if (x.body.down) x.path = []; else if (follow ? level && gap < 1.8 : gap < 0.6) { x.path = []; x.goal = null; }
+    else if ((x.regroup = (x.regroup ?? 0) - dt) < 0 && (gap > (follow ? 2.6 : 0.6) || !level) && !(x.path?.length && x.goal?.distanceTo(to) < 1.2) && x.go(to)) { x.regroup = 0.35; x.goal = to.clone(); }
+    x.hurry = gap > 7 ? 5.2 : gap > 4 || p.speed > 2.4 ? 3.6 : clamp(p.speed * 1.1, 1.5, 2.6); x.crouchTo = p.head.y - p.feet.y < 1.25 || this.hot > 9 && !x.path?.length ? 1 : 0;
+    if (gap < 1.7 && level && follow && p.speed < 0.6 && x.body.flow > 0.4) { const job = x.body.jobs()[0]; if (!job) this.lend(p.life, x.body); else { if (!x.mending) g.ui.say('Dressing the witness', 'Stay close', 2); x.mending = true; if (x.body.work(job, dt)) { play('velcro', { at: x.pos, volume: 0.7, far: 2 }); x.mending = false; } } } else x.mending = false;
   }
   // what one of them does while nobody is shooting
   walk(x, dt, run) {
