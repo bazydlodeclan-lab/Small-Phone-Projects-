@@ -105,7 +105,8 @@ export class Body {
         if (where !== 'helmet' && z > 1) { this.dead = true; this.cause = 'The armor held, but the blow stopped your heart'; out.dead = true; out.part = 'chest'; return out; }
         this.check(); return out;
       }
-      const left = Math.max(0.35, Math.sqrt(1 - (stop / threat) ** 1.5)); energy *= left * left; exp = Math.min(exp, 1); hole = Math.min(hole, 1);
+      const left = Math.sqrt(1 - (stop / threat) ** 2.86); // the speed it keeps: what it had above the least it takes to get through (Recht and Ipson)
+      energy *= left * left; exp = Math.min(exp, 1); hole = Math.min(hole, 1);
     }
     const E = Math.sqrt(energy / 1000) * exp, out = { through: guard?.[0], push: E * 0.3 }, T = this.tally(h, energy, 0, 'skin'); this.fast = speed > 550;
     if (cal.fine && T.n < 12) { this.sting(h, dir, f, energy, out); return out; } // birdshot only goes deep while the shot is still in one lump

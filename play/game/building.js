@@ -53,7 +53,7 @@ export async function makeBuilding(B, group, solid) {
       for (const [v0, v1] of spans) {
         for (const s of [-1, 1]) { const r = X ? roomAt(mid, c + s * 0.5) : roomAt(c + s * 0.5, mid), n = X ? [0, 0, s] : [s, 0, 0]; if (r) { const low = LOOK[`${r.wall}Low`] ? 1.25 : 0; for (const [look, a, b] of [['skirt', floor, floor + 0.09], [low ? `${r.wall}Low` : r.wall, floor + 0.09, floor + low], [r.wall, floor + Math.max(low, 0.09), tall]]) { const p = Math.max(v0, a), q = Math.min(v1, b); if (q - p > 0.004) face(look, (u, v) => pt(s, u, v), n, u0, u1, p, q, [...(X ? r.x : r.z), floor, tall], 0.34); } } // skirting board, darker washable paint up to the waist, then the wall colour
           else for (const [look, a, b] of [[foot, base, base + (li ? 0 : 0.5)], [outside, base + (li ? 0 : 0.5), top - 0.35], [foot, top - 0.35, top]]) { const p = Math.max(v0, a), q = Math.min(v1, b); if (q - p > 0.004) face(look, (u, v) => pt(s * (look === foot ? 1.35 : 1), u, v), n, u0, u1, p, q, [from - 9, to + 9, 0, 99], 0.35); } }
-        blocks.push(new THREE.BoxGeometry(X ? u1 - u0 : T * 2, v1 - v0, X ? T * 2 : u1 - u0).translate(X ? mid : c, (v0 + v1) / 2, X ? c : mid));
+        blocks.push(new THREE.BoxGeometry(X ? u1 - u0 : T * 2, v1 - v0, X ? T * 2 : u1 - u0).translate(X ? mid : c, (v0 + v1) / 2, X ? c : mid)); blocks.at(-1).stuff = outer ? 24 : B.inner ?? 1.8; // inside walls are two plaster boards
       }
       if (h) for (const [n, a, b, d, e] of [[X ? [1, 0, 0] : [0, 0, 1], u0, u0, h.y0, h.y1], [X ? [-1, 0, 0] : [0, 0, -1], u1, u1, h.y0, h.y1], [[0, -1, 0], u0, u1, h.y1, h.y1], [[0, 1, 0], u0, u1, h.y0, h.y0]]) quad(outer ? 'bare' : 'white', [pt(-1, a, d), a === b ? pt(-1, a, e) : pt(-1, b, d), a === b ? pt(1, a, e) : pt(1, b, d), pt(1, a, d)], n, [[0, 0], [1, 0], [1, 0.16], [0, 0.16]], [0.8, 0.8, 0.8, 0.8]); // the inside edges of the opening
     }
@@ -109,7 +109,7 @@ export async function makeBuilding(B, group, solid) {
   }
   // ceiling lamps: some work, some do not
   else { const lamp = (await load('props/fluor')).scene; for (const on of [1, 0]) { const list = B.lamps.filter(l => !!l[3] === !!on); if (!list.length) continue; lamp.traverse(o => { if (!o.isMesh) return; const mat = o.material.clone(); if (on && /tube|lamp|light|emis|glass/i.test(mat.name)) { mat.emissive = new THREE.Color(1, 1, 0.94); mat.emissiveIntensity = 5; } const i = new THREE.InstancedMesh(o.geometry, mat, list.length), m = new THREE.Matrix4(); list.forEach(([x, z, turn], k) => i.setMatrixAt(k, m.makeRotationY(turn * Math.PI / 180).setPosition(x, levels[0].tall, z).multiply(new THREE.Matrix4().makeRotationZ(Math.PI)).multiply(o.matrixWorld))); i.computeBoundingSphere(); group.add(i); }); } }
-  for (const b of blocks) { const g = b.toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
+  for (const b of blocks) { const g = b.toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); g.stuff = b.stuff; solid.push(g); }
   return { nets, glass: panes.length ? new Glass(panes, group) : null };
 }
 
