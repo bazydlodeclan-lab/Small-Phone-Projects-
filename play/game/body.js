@@ -12,7 +12,7 @@ export const FIT = {
   rest: 46, max: 188, // heart beats a minute
 };
 const SKULL = [0.08, 0.125, 0.115], BRAIN = [0.064, 0.072, 0.085], STEM = [0.02, 0.045, 0.022], UP = new THREE.Vector3(0, 1, 0); // half sizes in metres: width, height, depth
-const FULL = 5800; // millilitres of blood in a body this size
+export const FULL = 5800; // millilitres of blood in a body this size
 const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), e = new THREE.Vector3();
 export const NAMES = { head: 'head', helmet: 'helmet', ear: 'ear', jaw: 'jaw', face: 'face', scalp: 'scalp', side: 'side', neck: 'neck', heart: 'heart', chest: 'chest', belly: 'belly', pelvis: 'hip', spine: 'spine', thigh: 'thigh', shin: 'lower leg', upperArm: 'upper arm', foreArm: 'forearm' };
 const LEG = ['thigh', 'shin'], ARM = ['upperArm', 'foreArm'];
@@ -62,8 +62,9 @@ export class Body {
     this.wear = wear; this.grit = grit; this.blood = FULL; this.wounds = []; this.air = 1; this.pain = 0; this.shock = 0; this.fallen = 0; this.daze = 0; this.sleep = 0; this.energy = 1; this.kg = 20; this.dead = false; this.cause = '';
     this.limbs = {}; for (const s of ['left', 'right']) { this.limbs[s + 'Leg'] = { hurt: 0 }; this.limbs[s + 'Arm'] = { hurt: 0 }; }
     const v = GEAR.vest[wear.vest]; this.plates = { front: v.plate ?? 0, back: v.plate ?? 0 }; this.soft = v.soft ?? 0; this.helmet = GEAR.helmet[wear.helmet].stop ?? 0;
-    this.supplies = {}; for (const k in ITEMS) this.supplies[k] = ITEMS[k].n * GEAR.med[wear.med].n; this.progress = {};
+    this.restock(); this.progress = {};
   }
+  restock() { this.supplies = {}; for (const k in ITEMS) this.supplies[k] = ITEMS[k].n * GEAR.med[this.wear.med].n; }
   limb(part, side) { return LEG.includes(part) ? this.limbs[side + 'Leg'] : ARM.includes(part) ? this.limbs[side + 'Arm'] : null; }
 
   // ---------- Armor ----------
@@ -80,6 +81,9 @@ export class Body {
   // ---------- Getting shot. Returns what happened ----------
   hit(h, cal, speed, dir, f) {
     if (this.dead) return {};
+    if (cal.g > 30 && !cal.boom && speed > 250 && /torso|neck|head/.test(h.part) && (h.edge ?? 0) < 0.94) { // a .50: no armor saves you, the body takes more than it can live through
+      this.dead = true; this.cause = 'Killed by a .50'; return { dead: true, huge: true, push: 0.8, part: h.part === 'torso' ? this.level(h, f) > 0.4 ? 'chest' : 'belly' : h.part };
+    }
     let energy = 0.0005 * cal.g * speed * speed, threat = cal.th * clamp(speed / cal.v, 0, 1) ** 0.7, exp = cal.exp, hole = cal.hole; const guard = this.cover(h, dir, f);
     if (guard) {
       const [where, stop] = guard, wear = threat > 4 ? 0.45 : 0.04;
@@ -88,13 +92,14 @@ export class Body {
         const punch = energy / (where === 'vest' ? 2600 : 9000);
         this.pain = Math.min(1, this.pain + punch * 0.9 + 0.08);
         if (where === 'helmet') { this.daze = Math.max(this.daze, 1 + energy / 500); this.shock += 0.3 + punch; } else this.shock += punch;
+        if (where !== 'vest' && where !== 'helmet' && energy > 3500) { this.pain = Math.min(1, this.pain + 0.4); this.ribs = true; this.fallen = Math.max(this.fallen, rand(3, 7)); } // the plate held, the ribs behind it did not
         if (where === 'vest' && energy > 450 && rand() < 0.2) { this.pain = Math.min(1, this.pain + 0.25); this.ribs = true; }
         this.check(); return { stopped: where, push: punch };
       }
       const left = Math.max(0.35, Math.sqrt(1 - (stop / threat) ** 1.5)); energy *= left * left; exp = Math.min(exp, 1); hole = Math.min(hole, 1);
     }
     const E = Math.sqrt(energy / 1000) * exp, out = { through: !!guard, push: E * 0.3 };
-    this.wound(h, dir, f, E, hole, energy, cal.small, out);
+    this.wound(h, dir, f, E, hole, energy, exp, out);
     return out;
   }
   land(v) { // hitting the ground at v metres a second. A heavy load makes it worse. Returns what to tell you
@@ -115,7 +120,7 @@ export class Body {
     if (part === 'ear') { bleed = 2; shock = 0.15; }
     else if (part === 'head') { const low = a.subVectors(h.point, f.head).y < 0.02; part = front && low ? 'face' : 'scalp'; bleed = part === 'face' ? deep ? 7 : 5 : 3; shock = deep ? 0.7 : 0.35; this.daze = Math.max(this.daze, part === 'face' ? 6 : 2.5); } // the skull turns a blade away
     else if (part === 'neck') { const artery = rand() < (deep ? 0.75 : 0.6); bleed = artery ? deep ? 60 : 45 : 7; shock = deep ? 1 : 0.6; out.artery = artery; }
-    else if (part === 'torso' && deep) { this.wound(h, dir, f, guard ? 0.55 : 0.8, 1.3, 90, false, out); return out; }
+    else if (part === 'torso' && deep) { this.wound(h, dir, f, guard ? 0.55 : 0.8, 1.3, 90, 1, out); return out; }
     else if (part === 'torso') { part = this.level(h, f) > 0.5 ? 'chest' : this.level(h, f) > 0.12 ? 'belly' : 'pelvis'; bleed = 2.4 * cloth; shock = 0.15; }
     else { const artery = rand() < (deep ? 0.3 : 0.2) * cloth; bleed = artery ? { thigh: 24, shin: 7, upperArm: 11, foreArm: 6 }[part] : deep ? 3.5 : 2.6 * cloth; shock = 0.2; limb.hurt = Math.min(1, limb.hurt + (deep ? 0.35 : 0.4 * cloth)); out.artery = artery; } // cut muscle: a weak grip or a limp
     this.add({ part, side: h.side, bleed, start: bleed, cut: true }, shock, out); return out;
@@ -128,7 +133,7 @@ export class Body {
     if (kPa > 200) { const bleed = (kPa - 200) / 45; this.add({ part: 'chest', side: '', bleed, start: bleed, inside: true }, kPa / 500, out); this.air = Math.max(0.36, this.air - kPa / 900); }
     this.check(); return out;
   }
-  wound(h, dir, f, E, hole, energy, small, out) {
+  wound(h, dir, f, E, hole, energy, exp, out) {
     let part = h.part, bleed = 0, shock = 0; const limb = this.limb(part, h.side);
     const edge = h.edge ?? 0, skim = () => { out.graze = true; out.push *= 0.15; }; let deep = true;
     if (part === 'ear') { bleed = 1.2; shock = 0.04; this.daze = Math.max(this.daze, 1.2); out.ring = true; skim(); }
@@ -154,11 +159,18 @@ export class Body {
       else if (pass(h, dir, mid) < 0.02 && energy > 250) { part = 'spine'; bleed = 6 * E * hole; shock = 2; this.spine = true; }
       else if (u > 0.5) { part = 'chest'; bleed = 7 * E * hole; shock = 0.62 * E ** 1.7; }
       else if (u > 0.12) { part = 'belly'; bleed = 6 * E * hole; shock = 0.55 * E ** 1.6; }
-      else { part = 'pelvis'; bleed = 7 * E * hole; shock = 0.6 * E; if (energy > 300 && rand() < 0.35) { this.hip = true; out.broke = 'pelvis'; } }
+      else { part = 'pelvis'; bleed = 7 * E * hole; shock = 0.6 * E; if (energy > 300 && rand() < (energy > 1200 ? 0.75 : 0.35)) { this.hip = true; out.broke = 'pelvis'; } }
+      // a fast rifle bullet tears a wide path: some die on the spot, nearly everyone goes down and stays down
+      const force = energy * exp * (part === 'chest' ? 1 : 0.65);
+      if (part !== 'heart' && rand() < (force - 700) / 5200) { this.dead = true; this.cause = `Shot in the ${NAMES[part]}`; out.dead = true; out.part = part; return; }
+      if (energy > 1200 && rand() < 0.4) bleed *= 3; // a big vessel
+      if (part === 'heart') this.fallen = 60; else if (rand() < (force - 150) / 1500) { this.fallen = Math.max(this.fallen, rand(12, 35)); if (energy > 1200 && rand() < 0.5) this.sleep = Math.max(this.sleep, rand(8, 30)); }
     } else {
       const artery = h.gap > 0.012 && h.gap < 0.04 && rand() < 0.4, base = { thigh: [24, 2.6, 0.36], shin: [7, 1.6, 0.32], upperArm: [11, 1.9, 0.25], foreArm: [4, 1.2, 0.2] }[part];
-      bleed = (artery ? base[0] : base[1] * E) * hole; shock = base[2] * E; limb.hurt = Math.min(1, limb.hurt + 0.3 + 0.3 * E);
-      if (h.gap < 0.022 && energy > 120 && !limb.broken) { limb.broken = part; limb.splint = false; shock += 0.35; out.broke = part; }
+      bleed = (artery ? base[0] : base[1] * E) * hole; shock = base[2] * E; limb.hurt = Math.min(1, limb.hurt + 0.35 + 0.45 * E);
+      if (LEG.includes(part) && rand() < (energy - 100) / 1100) this.fallen = Math.max(this.fallen, rand(2, 4) + E * 1.5); // the leg folds. A rifle does it nearly every time, a pistol sometimes
+      if (energy > 4000) { bleed = base[0] * 2; shock += 1; this.sleep = Math.max(this.sleep, rand(4, 12)); } // the limb is destroyed
+      if (h.gap < 0.02 + Math.min(E, 4) * 0.012 && energy > 120 && !limb.broken) { limb.broken = part; limb.splint = false; shock += 0.35; out.broke = part; }
       out.artery = artery;
     }
     if (!deep && part !== 'neck' && !limb) h = { ...h, side: '' };
@@ -167,11 +179,10 @@ export class Body {
   }
   add(w, shock, out) {
     const part = w.part; this.wounds.push(w); out.part = part; out.wound = w; out.shock = shock;
-    this.pain = Math.min(1, this.pain + 0.25 + shock * 0.35); this.shock += shock * rand(0.6, 1.5); this.trauma = (this.trauma ?? 0) + shock;
-    if (this.trauma > 4.8) { this.dead = true; this.cause = 'Too many wounds'; } // nobody stays awake through this much
+    this.pain = Math.min(1, this.pain + 0.25 + shock * 0.35); this.shock += shock * rand(0.6, 1.5);
     this.check();
   }
-  check() { if (this.shock > this.grit && this.fallen <= 0) { this.fallen = rand(6, 12); this.shock = Math.min(this.shock, this.grit * 1.6); } if (this.shock > this.grit * 1.5) this.sleep = Math.max(this.sleep, 1.5); }
+  check() { if (this.shock > this.grit && this.fallen <= 0) { this.fallen = rand(6, 12) * Math.min(3, this.shock / this.grit); this.shock = Math.min(this.shock, this.grit * 1.6); } if (this.shock > this.grit * 1.5) this.sleep = Math.max(this.sleep, 1.5); }
 
   // ---------- Time passing. pace = how fast this body is moving, in metres a second ----------
   update(dt, moving = 0) {

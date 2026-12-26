@@ -40,12 +40,17 @@ export function load(path) {
   }));
   return cache.get(path);
 }
-export async function tex(name, color) {
-  const t = await textures.loadAsync(`./assets/tex/${name}.ktx2`);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 8;
-  if (color) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+const pictures = new Map();
+export function tex(name, color) {
+  if (!pictures.has(name)) pictures.set(name, textures.loadAsync(`./assets/tex/${name}.ktx2`).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; }));
+  return pictures.get(name);
+}
+// frees the graphics memory of things the new map does not use
+export async function forget(keep) {
+  for (const [k, v] of [...cache]) {
+    if (!k.startsWith('props/') || keep.has(k)) continue; cache.delete(k);
+    (await v).scene.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const m of [o.material].flat()) { for (const t of Object.values(m)) if (t?.isTexture) t.dispose(); m.dispose(); } });
+  }
 }
 export const clamp = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, smooth = THREE.MathUtils.smoothstep;
 export const rand = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
@@ -96,6 +101,13 @@ export function startAudio() {
   sounds.velcro = make(0.5, (t, w) => w * (0.3 + 0.7 * Math.abs(sin(t * 190))) * sin(Math.PI * t / 0.5) * 0.4);
   sounds.body = make(0.5, (t, w, l, l2) => l2 * 9 * e(-t * 11) + l * e(-t * 26));
   sounds.wind = make(6, (t, w, l, l2) => l2 * 1.2 * (0.6 + 0.4 * sin(t * 1.047)) * Math.min(1, t * 2, (6 - t) * 2));
+  sounds.surf = make(5, (t, w, l, l2) => (w * 0.1 + l * 0.9 + l2 * 2.2) * (Math.min(1, t / 1.3) ** 2.2) * e(-Math.max(0, t - 1.3) * 0.95) * 0.75);
+  sounds.splash = make(0.45, (t, w, l) => (w * 0.35 + l * 1.1) * e(-t * 13) * Math.min(1, t * 70) * (0.75 + 0.25 * sin(t * 260)));
+  sounds.creak = make(0.9, (t, w, l) => { const f = 210 + 90 * sin(t * 7) + 60 * sin(t * 17), p = (t * f) % 1; return (p < 0.25 ? 1 - p * 4 : 0) * (0.5 + 0.5 * sin(t * 61)) * sin(Math.PI * t / 0.9) * 0.22 + l * 0.05; });
+  sounds.latch = make(0.25, (t, w, l) => click(t, 0, 5200, 70) * 0.45 + click(t, 0.06, 3700, 60) * 0.5 + w * e(-t * 130) * 0.25 + l * e(-t * 30) * 0.4);
+  sounds.rattle = make(0.45, (t, w, l) => [0, 0.09, 0.2, 0.28].reduce((s, d, i) => s + click(t, d, 4300 + i * 500, 65) * 0.4 + (t > d ? l * e(-(t - d) * 40) * 0.5 : 0), 0));
+  sounds.kick = make(0.6, (t, w, l, l2) => l2 * 12 * e(-t * 15) + l * 2.4 * e(-t * 30) + w * e(-t * 120) * 0.6 + sin(t * 420) * e(-t * 26) * 0.5);
+  sounds.crackwood = make(0.7, (t, w, l) => (w * 0.9 + l * 1.6) * e(-t * 26) + [0.02, 0.05, 0.11, 0.16, 0.25].reduce((s, d) => s + (t > d ? w * e(-(t - d) * 150) * 0.8 : 0), 0) + l * e(-t * 9) * 0.7);
   sounds.blast = make(3, (t, w, l, l2) => w * e(-t * 34) * 2 + l * 7 * e(-t * 7) + l2 * 14 * e(-t * 1.9) + l2 * 6 * e(-t * 0.9) * (0.5 + 0.5 * sin(t * 23)));
   sounds.pin = make(0.3, (t, w) => click(t, 0, 9200, 40) * 0.4 + click(t, 0.07, 12600, 70) * 0.35 + w * e(-t * 60) * 0.12);
   sounds.lever = make(0.35, (t, w) => click(t, 0, 7400, 30) * 0.55 + click(t, 0.12, 11000, 45) * 0.3 + w * e(-t * 90) * 0.25);

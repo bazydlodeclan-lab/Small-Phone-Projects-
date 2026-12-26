@@ -66,11 +66,11 @@ export class UI {
     const game = this.game; let y = 130;
     if (game.over) {
       const s = game.stats, acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0;
-      this.label(game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed', 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
+      this.label((s.wave ? `Wave ${s.wave}, best ${localStorage.getItem('shooter-best') ?? s.wave}. ` : '') + (game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed'), 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
       this.label(`${s.kills} kills    ${s.heads} headshots    ${acc}% accuracy    ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`, 40, 222, 30, INK); y = 262;
     }
-    const fresh = !localStorage.getItem('shooter-tutorial'), list = [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control, skip what you know' : 'Every control, step by step. Skip what you know' }], ...Object.entries(MAPS)], tall = (H - 70 - y) / list.length;
-    list.forEach(([id, m], i) => this.button(40, y + i * tall, W - 80, tall - 18, m.name, () => id === 'tutorial' ? game.start('range', true) : game.start(id), { sub: m.text, on: game.over ? game.mapId === id : fresh && !i }));
+    const fresh = !localStorage.getItem('shooter-tutorial'), list = [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }], ...Object.entries(MAPS)], tall = Math.min(170, (H - 70 - y) / Math.ceil(list.length / 2)), wide = W / 2 - 50;
+    list.forEach(([id, m], i) => this.button(40 + (i % 2) * (wide + 20), y + (i >> 1) * tall, wide, tall - 18, m.name, () => id === 'tutorial' ? game.start('range', true) : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER);
   }
   guns() {
@@ -107,7 +107,7 @@ export class UI {
     row(490, 'Buttons on the range', 'The box on your right does all of this without the menu. Push it with your hand'); row(590, 'Wall of weapons', 'On your left. Point at anything and squeeze grip: it flies to your hand. Let go close to the wall to hang it back'); row(690, 'Ammunition', 'Never runs out here. Magazines are on your chest and belt as always');
   }
   controls() {
-    [['Three-line button, left', 'This menu. Or A or X with an empty hand'], ['Grip button', 'Hold on to guns, magazines, bolts, the knife, grenades'], ['Trigger', 'Shoot. Pull the pin of a grenade. Attack with the knife'], ['Trigger, support hand', 'Laser, light, both, off'], ['A or X, gun hand', 'Drop the magazine'], ['B or Y, gun hand', 'Fire switch: safe, semi, auto'], ['A/B or X/Y, support hand', 'Scoped guns: set target distance'], ['Reload', 'New magazine from chest or belt, push it in, pull the bolt'], ['Rest the gun', 'Lower it onto the ground, a wall or a box. Legs fold out alone'], ['Crouch, lie down', 'Do it for real'], ['Left stick', 'Move. Press it down to sprint'], ['Right stick', 'Turn. Through a scope: up and down zooms'], ['B or Y, empty hand', 'Tap: see your wounds. Hold: treat them. Trigger: next wound'], ['On your body', 'Rifle: chest. Second gun: right shoulder. Pistol: right hip'], ['', 'Knife: left hip. Grenades: both sides of your chest'], ['Knife, B or Y', 'Flip it. Point up slashes, point down stabs']]
+    [['Three-line button, left', 'This menu. Or A or X with an empty hand'], ['Grip button', 'Hold guns, magazines, bolts, grenades. Works on the ground too'], ['Trigger', 'Shoot. Pull the pin of a grenade. Attack with the knife'], ['Trigger, support hand', 'Laser, light, both, off'], ['A or X, gun hand', 'Drop the magazine'], ['B or Y, gun hand', 'Fire switch: safe, semi, auto'], ['A/B or X/Y, support hand', 'Scoped guns: set target distance'], ['Reload', 'New magazine from chest or belt, push it in, pull the bolt'], ['Rest the gun', 'Lower it onto the ground, a wall or a box. Legs fold out alone'], ['Crouch, lie down', 'Do it for real. Lying down, your chest gun is on your right'], ['Left stick', 'Move. Press it down to sprint. At a door: kick it'], ['Right stick', 'Turn. Through a scope: up and down zooms'], ['B or Y, empty hand', 'Tap: see your wounds. Hold: treat them. Trigger: next wound'], ['On your body', 'Rifle: chest. Second gun: right shoulder'], ['', 'Pistol: right hip. Knife: left hip. Grenades: chest sides'], ['Knife, B or Y', 'Flip it. Point up slashes, point down stabs']]
       .forEach(([k, v], i) => { this.label(k, 50, 142 + i * 45, 25, AMBER, 600); this.label(v, 440, 142 + i * 45, 25, INK); });
   }
   weight() { // everything on you with full magazines, in kilograms
@@ -115,14 +115,14 @@ export class UI {
   }
   totals(x, y) { const kg = this.weight(), top = FIT.top * pace(kg) * GEAR.shoes[this.game.wear.shoes].quick; this.label(`${Math.round(kg * 2.205)} lb (${Math.round(kg)} kg)`, x, y, 34, AMBER, 700); this.label(`Sprint ${(top * 2.237).toFixed(1)} mph, all-day pace ${(FIT.steady * pace(kg) ** 1.2 * 2.237).toFixed(1)} mph`, x + 260, y, 26, INK); }
   gear() {
-    const w = this.game.wear, names = { clothes: 'Clothes', shoes: 'Shoes', helmet: 'Helmet', vest: 'Armor', gloves: 'Hands', pack: 'Backpack', med: 'First aid' };
+    const w = this.game.wear, names = { clothes: 'Clothes', shoes: 'Shoes', helmet: 'Helmet', vest: 'Armor', cloak: 'Camouflage', gloves: 'Hands', pack: 'Backpack', med: 'First aid' };
     Object.entries(GEAR).forEach(([k, list], i) => {
-      const y = 108 + i * 73; this.label(names[k], 40, y + 41, 25, INK);
-      Object.entries(list).forEach(([id, o], j) => this.button(180 + j * 176, y, 168, 65, o.name, () => { w[k] = id; this.wearNow(); }, { on: w[k] === id, small: true, sub: [o.kg ? `${Math.round(o.kg * 2.205)} lb` : '', o.text].filter(Boolean).join('. ') }));
+      const y = 108 + i * 67; this.label(names[k], 40, y + 39, 25, INK);
+      Object.entries(list).forEach(([id, o], j) => this.button(180 + j * 176, y, 168, 61, o.name, () => { w[k] = id; this.wearNow(); }, { on: w[k] === id, small: true, sub: [o.kg ? `${Math.round(o.kg * 2.205)} lb` : '', o.text].filter(Boolean).join('. ') }));
     });
     [['bomb1', 'Right chest'], ['bomb2', 'Left chest']].forEach(([k, name], i) => {
-      const y = 108 + (Object.keys(GEAR).length + i) * 73; this.label(name, 40, y + 41, 25, INK); ['none', 'frag', 'flash', 'smoke', 'c4'].forEach((id, j) => this.button(180 + j * 143, y, 135, 65, id === 'c4' ? 'Charge' : id === 'none' ? 'Empty' : BOMBS[id].name.split(' ')[0], () => { w.bombs[k + 'Kind'] = id; w.bombs[k] = id === 'none' ? 0 : w.bombs[k] || 2; this.wearNow(); }, { on: (w.bombs[k + 'Kind'] ?? 'none') === id, small: true }));
-      const add = n => { w.bombs[k] = Math.max(0, Math.min(6, w.bombs[k] + n)); this.wearNow(); }; this.button(900, y, 50, 65, '-', () => add(-1)); this.label(`${w.bombs[k]}`, 966, y + 43, 30, AMBER, 700); this.button(1000, y, 50, 65, '+', () => add(1));
+      const y = 108 + (Object.keys(GEAR).length + i) * 67; this.label(name, 40, y + 39, 25, INK); ['none', 'frag', 'flash', 'smoke', 'c4'].forEach((id, j) => this.button(180 + j * 143, y, 135, 61, id === 'c4' ? 'Charge' : id === 'none' ? 'Empty' : BOMBS[id].name.split(' ')[0], () => { w.bombs[k + 'Kind'] = id; w.bombs[k] = id === 'none' ? 0 : w.bombs[k] || 2; this.wearNow(); }, { on: (w.bombs[k + 'Kind'] ?? 'none') === id, small: true }));
+      const add = n => { w.bombs[k] = Math.max(0, Math.min(6, w.bombs[k] + n)); this.wearNow(); }; this.button(900, y, 50, 61, '-', () => add(-1)); this.label(`${w.bombs[k]}`, 966, y + 41, 30, AMBER, 700); this.button(1000, y, 50, 61, '+', () => add(1));
     });
     this.totals(40, 798);
     const preset = (i, name, sub, set) => this.button(1066, 554 + i * 73, 190, 65, name, () => { set(); this.wearNow(true); }, { sub, small: true }), g = this.game;

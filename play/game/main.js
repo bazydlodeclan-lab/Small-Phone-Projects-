@@ -10,6 +10,9 @@ import { Squad } from './enemies.js';
 import { Player } from './player.js';
 import { UI } from './ui.js';
 import { Range } from './range.js';
+import { Ground } from './ground.js';
+import { MISSIONS } from './missions.js';
+import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
 import { skyAt } from './light.js';
 import { setup, play, startAudio, setEars, rand, shuffle, pick, clamp } from './core.js';
@@ -27,7 +30,7 @@ const a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Quaternion
 const copy = o => JSON.parse(JSON.stringify(o));
 
 const game = {
-  renderer, scene, camera, time: 0, frame: 0, stats: { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }, fps: { now: 0, low: 0 }, targets: [], mission: null, over: null,
+  renderer, scene, camera, time: 0, frame: 0, stats: { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }, fps: { now: 0, low: 0 }, targets: [], doors: [], mission: null, over: null,
   kit: copy(DEFAULT), wear: copy(WEAR),
   resetKit() { this.kit = copy(DEFAULT); this.wear = copy(WEAR); this.saveKit(); for (const s in this.kit) this.equip(s); },
   saveKit() { if (this.tutorial) return; localStorage.setItem('shooter-kit', JSON.stringify(this.kit)); localStorage.setItem('shooter-gear', JSON.stringify(this.wear)); },
@@ -43,12 +46,12 @@ const game = {
     this.loading = true; if (this.ui.open) this.ui.draw();
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.tutorial?.stop(); this.tutorial = null;
-    await this.world.build(id); await this.squad.ready();
-    this.mapId = id; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.fps.low = 0; this.warm = 3;
+    const on = MAPS[id].map ?? id; await this.world.build(on, MAPS[id].spawn); await this.squad.ready();
+    this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
-    this.player.spawnAt(this.world.spawn); this.objective = null;
+    this.player.spawnAt(this.world.spawn); this.ground.clear(); this.objective = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(); else this[id]();
+    if (id === 'range') await this.training(); else await this[id]();
     this.ui.hide(); this.loading = false;
     if (tutorial) this.tutorial.begin(); else if (!this.ui.flat) this.ui.say(MAPS[id].name, MAPS[id].text, 6);
   },
@@ -56,12 +59,12 @@ const game = {
     const w = this.world, cells = shuffle([...w.free]), used = [], me = this.player.feet;
     for (const k of cells) {
       if (used.length >= count) break;
-      const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60)) continue;
+      const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
       if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < 7)) continue;
       used.push(p); this.squad.add(rand() < (this.mapId === 'compound' ? 0.6 : 0.4) ? 'militia' : 'fsb', p);
     }
   },
-  guards() { for (const [x, z] of this.world.map.posts) { const y = this.world.floor(x, 60, z); if (y !== null) this.squad.add('swat', a.set(x, y, z), { post: true }); } },
+  guards() { for (const [x, z, top = 60, watch] of this.world.map.posts) { const y = this.world.floor(x, this.world.map.height(x, z) + top, z); if (y !== null) this.squad.add('swat', a.set(x, y, z), { post: true, watch }); } },
   compound() {
     this.crew(20, 30); this.guards();
     const [x, z] = pick(this.world.map.targetSpots), k = this.world.cell(a.set(x, 0, z));
@@ -86,11 +89,12 @@ const game = {
     const stand = new THREE.Mesh(mergeGeometries(legs), post); scene.add(stand); this.targets[0].group.addEventListener('removed', () => stand.removeFromParent());
     this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
   },
-  reach(h, near) { this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
-  letGoGun(gun, h) { this.range?.letGoGun(gun, h); },
+  makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
+  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
+  letGoGun(gun, h) { if (!this.range?.letGoGun(gun, h)) this.ground.letGo(gun, h); },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
   won() { if (this.over) return; this.over = 'won'; this.ui.say('Mission complete', '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
-  lost() { if (this.over) return; this.over = 'lost'; this.ui.say(this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
+  lost(why) { if (this.over) return; this.over = 'lost'; this.ui.say(why ?? this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
 
   // ---------- Hits and noise ----------
   noise(pos, radius) { this.squad.hear(pos, radius); },
@@ -114,7 +118,7 @@ const game = {
     for (const x of this.squad.list) { if (bullet.skip === x) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
     if (who) {
       if (bullet.cal.boom) { this.arrived(bullet, best.point.clone()); return true; }
-      const at = best.point, r = who.hit(best, bullet.cal, bullet.v.length(), dir);
+      who.shotBy = bullet; const at = best.point, r = who.hit(best, bullet.cal, bullet.v.length(), dir);
       if (r.stopped) { this.fx.spark(at, dir); play('armor', { at, volume: 1, far: 7 }); } else { this.fx.bleed(at, dir.clone()); play('flesh', { at, volume: 1, far: 6 }); }
       if (r.push) this.stats.hits++; if (r.killed) this.killed(who, r.part);
       this.squad.hear(at, 5); const on = () => { bullet.skip = who; const l = max - best.at; return l > 0.01 && this.struck(bullet, at.clone(), dir, l); }; if (r.graze) return on(); // still flying: is anyone behind them?
@@ -147,9 +151,10 @@ const game = {
   },
   takedown(x, dir) { x.held = 0; x.body.dead = true; x.body.cause = 'Knife'; this.fx.bleed(x.frame().neck, dir.clone()); play('flesh', { at: x.pos, volume: 0.8 }); x.die(dir, 'knife'); x.body.wounds.push({ part: 'neck', side: '', bleed: 60, start: 60 }); this.killed(x, 'knife'); },
   killed(who, part) {
+    if (who.kind === 'hostage') return this.lost('A hostage died');
     this.stats.kills++; if (part === 'head') this.stats.heads++;
     if (who === this.boss) { this.leaving = true; this.ui.say('Target eliminated', 'Get to the truck outside the south gate', 6); }
-    else if (this.mapId === 'city' && !this.squad.alive.length) this.won();
+    else if (this.mission === 'city' && !this.squad.alive.length) this.won();
   },
   // ---------- Explosions ----------
   arrived(bullet, p) { // a grenade or rocket hit something
@@ -176,7 +181,7 @@ const game = {
       if (!was && x.dead) this.killed(x, 'blast');
     }
     const me = this.player; if (!me.dead && !this.over) { const f = me.points(); hurt(me.capsules(f), f.hips.clone().lerp(f.neck, 0.5), (kPa, d) => me.blown(kPa, d), (h, d, v, bit) => me.shot(h, bit, v, d, f)); }
-    this.range?.blast(from, tnt, bits);
+    for (const d of this.doors) d.blast(from, tnt); this.range?.blast(from, tnt, bits); this.boomed?.(from, tnt);
     for (let i = 0; i < 9; i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }
     for (const e of me.loose) if (e.bomb === 'c4' && e.o.position.distanceTo(p) < 1.5) e.boom = true; // one charge sets off the next
   },
@@ -189,8 +194,8 @@ const game = {
 game.kit = { ...copy(DEFAULT), ...JSON.parse(localStorage.getItem('shooter-kit') ?? '{}') };
 const saved = JSON.parse(localStorage.getItem('shooter-gear') ?? '{}'); game.wear = { ...copy(WEAR), ...saved, mags: { ...WEAR.mags, ...saved.mags }, bombs: { ...WEAR.bombs, ...saved.bombs } }; for (const k in GEAR) if (!GEAR[k][game.wear[k]]) game.wear[k] = WEAR[k];
 for (const s in game.kit) if (game.kit[s] && !GUNS[game.kit[s].id]) game.kit[s] = copy(DEFAULT[s]);
-game.world = new World(renderer, scene); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ui = new UI(game);
-window.game = game;
+game.world = new World(renderer, scene); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ground = new Ground(game); game.ui = new UI(game);
+Object.assign(game, MISSIONS); window.game = game;
 
 // red edges when hit, vision closing in as blood runs out, white when flashed, black when dead
 const veil = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide, uniforms: { red: { value: 0 }, white: { value: 0 }, dark: { value: 0 }, tunnel: { value: 0 } }, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float red,white,dark,tunnel; varying vec3 vP; void main(){ float z=-normalize(vP).z, e=smoothstep(.95,.62,z)*red, k=smoothstep(mix(.6,1.02,tunnel),mix(.3,.86,tunnel),z)*min(1.,tunnel*2.5); gl_FragColor=vec4(mix(mix(vec3(.35,0.,0.),vec3(0.),max(dark,k)),vec3(1.),white),max(max(max(e,k),white),dark)); }' }));
@@ -237,12 +242,12 @@ game.tick = (dt, frame) => {
   game.glare = (game.glare ?? 1) + (skyAt(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = 0.62 * (1 + 1.5 * (1 - clamp(game.glare * 1.15, 0, 1)) ** 1.5); // your eyes get used to a dark room
   if (playing) {
     if (!game.over) game.stats.time += dt;
-    game.squad.update(dt); game.fx.update(dt);
-    game.range?.update(dt); game.tutorial?.update(dt);
+    game.squad.update(dt); game.ground.update(dt); game.fx.update(dt);
+    game.range?.update(dt); game.tutorial?.update(dt); for (const d of game.doors) d.update(dt); game.everyFrame?.(dt);
     if (game.leaving && !game.over && p.feet.distanceTo(game.exit) < 7) game.won();
     for (const t of game.targets) { t.speed += -t.swing * 160 * dt; t.speed *= Math.exp(-dt * 2.2); t.swing += t.speed * dt; t.plate.rotation.x = -t.swing; }
   }
-  game.ui.update(dt);
+  game.ui.update(dt); game.world.sea?.update(dt, game.ui.flat ? pageCam.position : p.head);
   game.blind = Math.max(0, (game.blind ?? 0) - dt * 0.6);
   const U = veil.material.uniforms; p.jolt = Math.max(0, p.jolt - dt * 0.7); U.red.value = p.dead ? 1 : clamp(p.jolt + p.life.pain * 0.25, 0, 1); U.tunnel.value = p.dead ? 0 : clamp(Math.max(p.life.weak * 0.75, 1 - p.life.air / 0.8, p.life.sleep > 0 ? 1 : 0, p.life.daze * 0.12), 0, 1); U.white.value = Math.min(1, game.blind); U.dark.value = p.dead && !game.ui.open ? 0.85 : 0;
   veil.visible = !game.ui.flat && (U.red.value > 0.02 || U.tunnel.value > 0.02 || U.white.value > 0 || U.dark.value > 0); veil.position.copy(p.head); p.eyes.getWorldQuaternion(veil.quaternion);

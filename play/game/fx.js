@@ -78,7 +78,7 @@ export class Effects {
   clear() { this.shards = []; this.clouds = []; this.fog.list = []; for (const e of this.bullets) e.mesh?.removeFromParent(); this.pools = []; this.bullets = []; this.shells = []; this.holes.clear(); this.blood.clear(); }
 
   // from = the enemy who fired, or null for you
-  shoot(pos, dir, cal, from, tracer = 0, mesh) { if (mesh) this.game.scene.add(mesh); this.bullets.push({ mesh, p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, passed: false }); }
+  shoot(pos, dir, cal, from, tracer = 0, mesh, hush) { if (mesh) this.game.scene.add(mesh); this.bullets.push({ mesh, p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, hush, passed: false }); }
 
   update(dt) {
     let n = 0;
@@ -91,6 +91,7 @@ export class Effects {
       const len = d.length(); d.divideScalar(len);
       const wall = this.game.world.hit(a, d, len), max = wall ? wall.distance : len;
       if (this.game.struck(e, a, d, max)) { e.mesh?.removeFromParent(); return false; }
+      const door = wall?.mover?.door; if (door && !e.cal.boom) { const on = door.shot(e, wall.point, d); play(door.steel ? 'steel' : 'dirt', { at: wall.point, volume: door.steel ? 0.5 : 0.9, rate: door.steel ? 1.5 : 1.4, far: 5 }); if (door.steel) this.spark(wall.point, d); this.game.landed(e, wall.point); if (!on) return false; e.p.copy(wall.point).addScaledVector(d, 0.07); return true; }
       if (wall) { e.mesh?.removeFromParent(); if (e.cal.boom) this.game.arrived(e, wall.point.clone().addScaledVector(d, -0.05)); this.impact(wall, d, e); return false; }
       if (e.mesh) { e.mesh.position.copy(e.p); e.mesh.quaternion.setFromUnitVectors(FRONT, d); if (e.cal.boom === 'pg7') { this.smoke.add(e.p, { life: rand(1, 2), size: 0.15, grow: 0.9, color: [0.72, 0.72, 0.72], alpha: 0.35 }); this.glow.add(b.copy(e.p).addScaledVector(d, -0.3), { life: 0.05, size: 0.5, color: [4, 2.4, 1] }); } if (e.age > 4.5) { e.mesh.removeFromParent(); return false; } }
       if (n < 80 && e.tracer && e.age > 0.012) {
