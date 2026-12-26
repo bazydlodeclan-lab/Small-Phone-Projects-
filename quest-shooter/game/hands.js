@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { load } from './core.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THREE.Quaternion(), M4 = () => new THREE.Matrix4(), ONE = V(1, 1, 1), a = V(), b = V(), q = Q(), r = Q(), m = M4();
-const JOINTS = ['T0', 'T1', 'T2', 'I0', 'I1', 'I2', 'M0', 'M1', 'M2', 'palm', 'R0', 'R1', 'R2', 'P0', 'P1', 'P2'], RIGHT = /^(ball|knife)$/;
+const JOINTS = ['T0', 'T1', 'T2', 'I0', 'I1', 'I2', 'M0', 'M1', 'M2', 'palm', 'R0', 'R1', 'R2', 'P0', 'P1', 'P2'], RIGHT = /^knife$/;
 const flip = M => { const p = V(), t = Q(); M.decompose(p, t, a); p.x *= -1; t.set(t.x, -t.y, -t.z, t.w); return M4().compose(p, t, ONE); };
 const joints = l => Array.from({ length: l.length / 4 }, (_, i) => Q().fromArray(l, i * 4).normalize());
 const mirror = h => ({ M: h.M && flip(h.M), h: h.h.map(x => Q().set(x.x, -x.y, -x.z, x.w)), i: h.i?.map(x => Q().set(x.x, -x.y, -x.z, x.w)), o: h.o?.map(x => Q().set(x.x, -x.y, -x.z, x.w)) });

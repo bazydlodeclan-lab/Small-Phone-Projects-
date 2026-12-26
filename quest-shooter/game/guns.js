@@ -156,7 +156,7 @@ export class Gun {
     else if (N.mag) shape = N.mag;
     else if (this.tube) { shape = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.065, 12).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8f1a14, roughness: 0.5 })); this.home = at(this.gate ?? [44, 10.5]); }
     else if (this.belt) { shape = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.15, 0.16), new THREE.MeshStandardMaterial({ color: 0x3f4632, roughness: 0.8 })); this.home = at([50, 9.5, -1.5]); shape.position.copy(this.home); this.group.add(shape); this.parts.mag = shape; }
-    else { shape = (await load('acc/pmag')).scene.clone(true); this.home = at([4.5, 5]); shape.position.copy(this.home); shape.position.y -= 0.045; shape.position.z += 0.022; this.group.add(shape); this.parts.mag = shape; }
+    else { shape = (await load('acc/pmag')).scene.clone(true); this.home = at([4.5, 5]); shape.position.copy(this.home); shape.position.y -= 0.045; shape.position.z += 0.022; shape.scale.x *= this.id === 'm9' ? 2.1 : 1.4; shape.scale.y *= 1.25; if (this.id === 'm9') shape.position.z += 0.005; this.group.add(shape); this.parts.mag = shape; }
     if (this.parts.mag && !this.belt && !this.tube && this.cap !== this.stock) { // longer, shorter or drum magazine: stretch it from where it goes in
       this.group.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(shape), hold = new THREE.Group(), mid = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
@@ -168,6 +168,10 @@ export class Gun {
       if (this.magType.drum) { const r = this.cat === 'pistol' ? 0.032 : 0.036 + this.cap * 0.00026, drum = new THREE.Mesh(new THREE.CylinderGeometry(r, r, Math.min(0.062, size.z * 1.05), 26).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x191a1b, roughness: 0.55, metalness: 0.25 })); drum.position.set(mid.x, box.max.y - size.y * part - r * 0.75, foot ? foot.getCenter(new THREE.Vector3()).z : mid.z); shape.add(drum); const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.62, 0.066, 20).rotateX(Math.PI / 2), drum.material); cap.position.copy(drum.position); shape.add(cap); }
       else if (foot) { const plate = new THREE.Mesh(new THREE.BoxGeometry(foot.max.x - foot.min.x + 0.003, 0.009, foot.max.z - foot.min.z + 0.005), new THREE.MeshStandardMaterial({ color: 0x1b1c1d, roughness: 0.6, metalness: 0.3 })); foot.getCenter(plate.position); plate.position.y -= 0.003; shape.add(plate); }
       this.parts.mag = shape;
+    }
+    if (this.id === 'glock') { // this model has no magazine inside the grip: only the part that sticks out
+      const tube = (await load('acc/pmag')).scene.clone(true), box = new THREE.Box3().setFromObject(tube), size = box.getSize(new THREE.Vector3()), out = new THREE.Box3().setFromObject(N.mag), g = new THREE.Group();
+      tube.position.sub(new THREE.Vector3((box.min.x + box.max.x) / 2, box.min.y, box.max.z)); g.add(tube); g.scale.set(0.022 / size.x, 0.108 / size.y, 1.05); g.position.set((out.min.x + out.max.x) / 2, this.flush / 100 - 0.003, out.max.z - 0.001); this.group.add(g); g.updateMatrixWorld(true); this.group.updateMatrixWorld(true); shape.attach(g);
     }
     this.group.updateMatrixWorld(true);
     if (!this.home) this.home = new THREE.Box3().setFromObject(shape).getCenter(new THREE.Vector3());

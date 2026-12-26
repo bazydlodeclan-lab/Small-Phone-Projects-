@@ -17,11 +17,11 @@ export class BodyView {
     for (const [s, k] of [['Left', 1], ['Right', -1]]) { B[s + 'Arm'].matrixWorld.decompose(junk, q2, b); setTurn(B[s + 'Arm'], q.setFromAxisAngle(a.set(0, 0, 1), -1.05 * k).multiply(q2)); }
     this.group.add(this.root); this.root.updateMatrixWorld(true);
     const wear = async (name, bone, y, z, scale) => { const o = (await load(`gear/${name}`)).scene.clone(true); o.scale.set(...scale); B[bone].getWorldPosition(o.position); o.position.x = 0; o.position.y += y; o.position.z += z; this.root.add(o); return o; };
-    this.light = await wear('helmet', 'Head', 0.105, 0.045, [1.24, 1.12, 1.2]); this.heavy = await wear('helmet2', 'Head', 0.105, 0.05, [1.2, 1.12, 1.2]); this.duo = await wear('nvg2', 'Head', 0.17, 0.2, [1, 1, 1]); this.quad = await wear('nvg4', 'Head', 0.17, 0.2, [1, 1, 1]); this.vest = await wear('vest', 'Spine1', 0.1, -0.018, [1.24, 1, 1.28]); this.plates = await wear('plates', 'Spine1', 0.12, -0.02, [1.08, 1, 1.05]); this.pack = await wear('pack', 'Spine1', 0.12, -0.32, [1, 1, 1]);
+    this.light = await wear('helmet', 'Head', 0.105, 0.045, [1.24, 1.12, 1.2]); this.heavy = await wear('helmet2', 'Head', 0.105, 0.05, [1.2, 1.12, 1.2]); this.duo = await wear('nvg2', 'Head', 0.17, 0.2, [1, 1, 1]); this.quad = await wear('nvg4', 'Head', 0.17, 0.2, [1, 1, 1]); this.vest = await wear('vest', 'Spine1', 0.1, -0.018, [1.24, 1, 1.28]); this.plates = await wear('plates', 'Spine1', 0.12, -0.02, [1.08, 1, 1.05]);
   }
   show(size, wear, place) {
     this.group.visible = true; this.group.scale.setScalar(size); this.group.position.copy(place); this.group.rotation.y = this.turn;
-    this.light.visible = wear.helmet === 'light'; this.heavy.visible = wear.helmet === 'heavy'; this.duo.visible = wear.helmet !== 'none' && wear.nvg === 'duo'; this.quad.visible = wear.helmet !== 'none' && wear.nvg === 'quad'; this.vest.visible = wear.vest === 'soft'; this.plates.visible = !/none|soft/.test(wear.vest); this.pack.visible = wear.pack !== 'none'; this.pack.scale.setScalar({ day: 0.7, ruck: 1, giant: 1.3 }[wear.pack] ?? 1);
+    this.light.visible = wear.helmet === 'light'; this.heavy.visible = wear.helmet === 'heavy'; this.duo.visible = wear.helmet !== 'none' && wear.nvg === 'duo'; this.quad.visible = wear.helmet !== 'none' && wear.nvg === 'quad'; this.vest.visible = wear.vest === 'soft'; this.plates.visible = !/none|soft/.test(wear.vest);
   }
   mark(life, job, time) { // glowing dots where you are hit
     const list = life ? [...life.wounds.map(w => ({ ...w, hot: job?.w === w })), ...Object.entries(life.limbs).filter(([, l]) => l.broken).map(([k, l]) => ({ part: l.broken, side: k.startsWith('left') ? 'left' : 'right', bone: true, ok: l.splint, hot: job?.item === 'splint' }))] : [];
