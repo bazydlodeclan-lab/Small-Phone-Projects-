@@ -77,7 +77,7 @@ export class Effects {
     this.bits = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.5).scale(1, 0.35, 0.8), new THREE.MeshStandardMaterial({ roughness: 0.45, side: THREE.DoubleSide }), 130); this.bits.setColorAt(0, new THREE.Color()); this.shards = [];
     for (const e of [this.streaks, this.brass, this.bits]) { e.frustumCulled = false; e.count = 0; scene.add(e); }
   }
-  clear() { this.shards = []; this.clouds = []; this.fog.list = []; for (const e of this.bullets) e.mesh?.removeFromParent(); this.pools = []; this.bullets = []; this.shells = []; this.holes.clear(); this.blood.clear(); }
+  clear() { this.shards = []; this.clouds = []; this.fog.list = []; for (const e of this.bullets) e.mesh?.removeFromParent(); this.pools = []; this.bullets = []; for (const e of this.shells ?? []) e.mesh?.removeFromParent(); this.shells = []; this.holes.clear(); this.blood.clear(); }
 
   // from = the enemy who fired, or null for you
   shoot(pos, dir, cal, from, tracer = 0, mesh, hush) { if (mesh) this.game.scene.add(mesh); this.bullets.push({ mesh, p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, hush, passed: false }); }
@@ -121,8 +121,9 @@ export class Effects {
       e.age += dt;
       if (!e.rest) {
         e.v.y -= GRAVITY * dt; e.p.addScaledVector(e.v, dt); e.r.x += dt * 14; e.r.z += dt * 9;
-        if (e.p.y < e.floor) { e.p.y = e.floor; if (!e.rang) { play('shell', { at: e.p, volume: 0.35, far: 1 }); e.rang = true; } e.v.multiplyScalar(0.35); e.v.y *= -1; if (Math.abs(e.v.y) < 0.4) { e.rest = true; e.r.x = 0; e.r.z = Math.PI / 2; } }
+        if (e.p.y < e.floor) { e.p.y = e.floor; if (!e.rang) { play('shell', { at: e.p, volume: 0.35, far: 1 }); e.rang = true; } e.v.multiplyScalar(0.35); e.v.y *= -1; if (Math.abs(e.v.y) < 0.4) { e.rest = true; e.r.x = 0; e.r.z = e.mesh ? 0 : Math.PI / 2; } }
       }
+      if (e.mesh) { e.mesh.position.copy(e.p); e.mesh.rotation.copy(e.r); if (e.age > 30) e.mesh.removeFromParent(); return e.age <= 30; }
       this.brass.setMatrixAt(n++, m.compose(e.p, q.setFromEuler(e.r), s.setScalar(e.size)));
       return e.age < 12;
     });
@@ -156,9 +157,10 @@ export class Effects {
     const back = this.game.world.hit(pos, dir, 3);
     if (back) { const n = back.face.normal.clone(); if (n.dot(dir) > 0) n.negate(); this.blood.add(back.point, n, rand(0.3, 0.7)); }
   }
-  eject(pos, right, size, floor) {
-    this.shells.push({ p: pos.clone(), v: right.clone().multiplyScalar(rand(1.6, 2.6)).add(new THREE.Vector3(0, rand(1, 1.9), 0)), r: new THREE.Euler(rand(6), rand(6), rand(6)), age: 0, floor: floor + 0.006, size });
-    if (this.shells.length > 40) this.shells.shift();
+  eject(pos, right, size, floor, mesh = null) { // mesh: a round that was never fired
+    if (mesh) this.brass.parent.add(mesh);
+    this.shells.push({ p: pos.clone(), v: right.clone().multiplyScalar(rand(1.6, 2.6)).add(new THREE.Vector3(0, rand(1, 1.9), 0)), r: new THREE.Euler(rand(6), rand(6), rand(6)), age: 0, floor: floor + 0.006, size, mesh });
+    if (this.shells.length > 40) this.shells.shift().mesh?.removeFromParent();
   }
   burst(p, push, n, color, size, wild = 3, floor = p.y - 1) { // pieces flying off something that broke
     for (let i = 0; i < n; i++) this.shards.push({ p: p.clone().add(new THREE.Vector3(rand(-0.04, 0.04), rand(-0.04, 0.04), rand(-0.04, 0.04))), v: push.clone().multiplyScalar(rand(0.2, 1)).add(new THREE.Vector3(rand(-wild, wild), rand(-wild * 0.4, wild), rand(-wild, wild))), r: new THREE.Euler(rand(6), rand(6), 0), w: rand(8, 26), age: 0, life: rand(3, 6), size: size * rand(0.5, 1.3), c: new THREE.Color(color).multiplyScalar(rand(0.75, 1.15)), floor: floor + 0.01 });

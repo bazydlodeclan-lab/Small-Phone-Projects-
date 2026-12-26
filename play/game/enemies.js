@@ -10,7 +10,7 @@ import { fall } from './ground.js';
 import { Wounds } from './wounds.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
-const a = V(), b = V(), c = V(), d = V(), e = V(), g = V(), q = Q(), q2 = Q(), q3 = Q(), m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), junk = V();
+const a = V(), b = V(), c = V(), d = V(), e = V(), g = V(), q = Q(), q2 = Q(), q3 = Q(), m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), junk = V();
 const posOf = (o, out) => out.setFromMatrixPosition(o.matrixWorld);
 const turnOf = (o, out) => { o.matrixWorld.decompose(junk, out, g); return out; };
 export const setTurn = (bone, world) => { bone.quaternion.copy(turnOf(bone.parent, q3).invert().multiply(world)); bone.updateMatrixWorld(true); };
@@ -47,6 +47,18 @@ const HOLD = { akm: { grip: [0, 0.145, -0.28], front: [0, 0.2, -0.52], muzzle: [
   ak74m: { grip: [0, 0.13, -0.282], front: [0, 0.185, -0.53], muzzle: [0, 0.207, -0.94], y: 0.135 }, mp5: { grip: [0, 0.105, -0.35], front: [0, 0.19, -0.57], muzzle: [0, 0.225, -0.68] }, r870: { grip: [-0.015, 0.071, -0.32], front: [-0.015, 0.125, -0.66], muzzle: [-0.015, 0.16, -1.02], y: 0.09 },
   m9: { grip: [0, 0.05, -0.03], front: [0, 0.055, -0.03], muzzle: [0, 0.127, -0.218], y: 0.12, pistol: true } };
 
+// where the magazine is on each of these guns: every loose piece of the model inside this box (x, y, z from and to)
+const CLIP = { akm: [-0.03, 0.05, 0, 0.225, -0.57, -0.375], ak74m: [-0.03, 0.03, -0.01, 0.21, -0.52, -0.385], scarh: [-0.03, 0.03, 0, 0.14, -0.29, -0.2], mp5: [-0.03, 0.03, -0.01, 0.19, -0.57, -0.465], m9: [-0.0105, 0.0105, 0, 0.107, -0.067, -0.012] };
+function split(mesh, box) { // the gun without its magazine, the magazine alone, and the middle of the magazine
+  const G = mesh.geometry, P = G.attributes.position, I = G.index.array, ids = new Map(), weld = [], up = [], find = x => { while (up[x] !== x) x = up[x]; return x; };
+  const at = i => a.fromBufferAttribute(P, i).applyMatrix4(mesh.matrixWorld);
+  for (let i = 0; i < P.count; i++) { const k = at(i).toArray().map(x => Math.round(x * 2000)).join(); if (!ids.has(k)) { ids.set(k, up.length); up.push(up.length); } weld.push(ids.get(k)); }
+  for (let i = 0; i < I.length; i += 3) for (const j of [1, 2]) up[find(weld[I[i]])] = find(weld[I[i + j]]);
+  const out = new Set(), all = new THREE.Box3(), room = new THREE.Box3(new THREE.Vector3(box[0], box[2], box[4]), new THREE.Vector3(box[1], box[3], box[5])); for (let i = 0; i < P.count; i++) if (!room.containsPoint(at(i))) out.add(find(weld[i]));
+  const parts = [[], []]; for (let i = 0; i < I.length; i += 3) { const mag = !out.has(find(weld[I[i]])); parts[mag ? 1 : 0].push(I[i], I[i + 1], I[i + 2]); if (mag) for (let j = 0; j < 3; j++) all.expandByPoint(at(I[i + j])); }
+  return [...parts.map(index => { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(index); return g; }), all.getCenter(new THREE.Vector3())];
+}
+
 export class Squad {
   constructor(scene, game) { this.scene = scene; this.game = game; this.list = []; }
   async ready() {
@@ -57,11 +69,12 @@ export class Squad {
       const M = this.kinds[k], F = {}, curl = V(); if (M.gripped) continue; M.gripped = true; M.scene.traverse(o => { if (o.isBone) F[o.name] = o; }); M.ankle = posOf(F.LeftFoot, a).y;
       for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const o = F[`${s}Hand${f}${i}`], n = F[`${s}Hand${f}${i + 1}`]; if (!n) continue; posOf(n, a).sub(posOf(o, b)).normalize(); if (i === 1) curl.crossVectors(a, d.set(0, -1, 0)).normalize(); setTurn(o, q.setFromAxisAngle(curl, i === 1 ? 0.75 : 0.95).multiply(turnOf(o, q2))); }
     }
-    this.guns = {};
+    this.guns = {}; this.bare = {}; this.clips = {}; this.fallen = [];
     for (const k of LIGHTGUNS) {
       let mesh; (await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) mesh = o; });
       const i = this.guns[k] = new THREE.InstancedMesh(mesh.geometry, mesh.material, 40);
       i.userData.base = mesh.matrixWorld.clone(); i.frustumCulled = false; i.count = 0; i.receiveShadow = true; this.scene.add(i);
+      if (CLIP[k]) { const [gun, clip, mid] = split(mesh, CLIP[k]); for (const [set, geo] of [[this.bare, gun], [this.clips, clip]]) { const o = set[k] = new THREE.InstancedMesh(geo, mesh.material, 60); o.frustumCulled = false; o.count = 0; o.receiveShadow = true; this.scene.add(o); } this.clips[k].userData.mid = mid; }
     }
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), r = x.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(0,0,0,.75)'); r.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64);
     this.shade = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 60);
@@ -69,24 +82,30 @@ export class Squad {
   }
   get mates() { return this.list.filter(x => x.mate && !x.dead); }
   threats() { return this.list.filter(x => !x.mate && !x.dead && !x.calm && !x.body.out && !(x.gunFall && x.body.down)); } // who your team shoots at
-  clear() { for (const x of this.list) this.drop(x); this.list = []; if (this.shade) { this.shade.count = 0; for (const k in this.guns) this.guns[k].count = 0; } }
+  clear() { for (const x of this.list) this.drop(x); this.list = []; if (this.shade) { this.shade.count = 0; for (const set of [this.guns, this.bare, this.clips]) for (const k in set) set[k].count = 0; this.fallen = []; } }
   add(kind, pos, o = {}) { const x = new Enemy(this, kind, pos, o); this.list.push(x); return x; }
   drop(x) { this.list = this.list.filter(y => y !== x); x.root.traverse(o => o.skeleton?.dispose()); x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); x.can?.removeFromParent(); }
   get alive() { return this.list.filter(x => !x.dead && !x.mate); }
 
   update(dt) {
-    const n = Object.fromEntries(LIGHTGUNS.map(k => [k, 0])); let s = 0;
+    const n = Object.fromEntries(LIGHTGUNS.map(k => [k, 0])), n2 = { ...n }, n3 = { ...n }; let s = 0;
+    const clip = (k, p, turn) => { const o = this.clips[k]; o.setMatrixAt(n3[k]++, m.compose(p, turn, g.set(1, 1, 1)).multiply(m2.makeTranslation(o.userData.mid.x, o.userData.mid.y, o.userData.mid.z).invert()).multiply(this.guns[k].userData.base)); };
     this.pathsLeft = 1; this.team(dt); this.us = this.mates; this.them = this.us.length ? this.threats() : null; this.game.team.update(dt);
     this.list.forEach((x, i) => {
       x.update(dt, i);
       const k = x.armsId, inst = this.guns[k];
-      if (x.kind !== 'hostage' && !x.gunTaken) inst.setMatrixAt(n[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
+      if (x.kind !== 'hostage' && !x.gunTaken) (x.bare ? this.bare[k] : inst).setMatrixAt((x.bare ? n2 : n)[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
+      if (x.clip) { if (x.dead || x.gunFall) { this.letGo(x); x.clip = null; } else clip(k, x.clip.p, x.clip.q); }
       const w = x.dead ? 1.7 : 0.95;
       posOf(x.bones.Hips, a);
       this.shade.setMatrixAt(s++, m.compose(a.setY(x.pos.y + 0.03), q.identity(), b.set(w, 1, w)));
     });
-    for (const k in n) { this.guns[k].count = n[k]; this.guns[k].instanceMatrix.needsUpdate = true; }
+    for (const f of this.fallen) { fall(f, this.game.world, dt, f.low); clip(f.k, f.p, f.q); }
+    for (const [set, c] of [[this.guns, n], [this.bare, n2], [this.clips, n3]]) for (const k in set) { set[k].count = c[k]; if (c[k]) set[k].instanceMatrix.needsUpdate = true; }
     this.shade.count = s; this.shade.instanceMatrix.needsUpdate = true;
+  }
+  letGo(x) { // a magazine falls out of a hand or a gun
+    this.fallen.push({ k: x.armsId, p: x.clip.p.clone(), q: x.clip.q.clone(), v: V().copy(x.slide).add(a.set(rand(-0.2, 0.2), -0.4, rand(-0.2, 0.2))), w: V().set(rand(-4, 4), rand(-2, 2), rand(-4, 4)), low: x.pos.y, lie: 0.014, rate: 1.5 }); if (this.fallen.length > 20) this.fallen.shift();
   }
   team(dt) { // nobody stands inside anybody else, and one goes around the side while the others keep shooting
     const L = this.list; this.nade = (this.nade ?? 0) - dt; this.next = (this.next ?? 6) - dt;
@@ -231,12 +250,12 @@ class Enemy {
     return score < 30 ? best : null;
   }
   hide() { const s = this.findCover(); if (!s || !this.go(s)) return false; this.cover = s; this.out = false; this.peek = rand(0.3, 1.2); this.peeks = Math.floor(rand(3, 6)); return true; }
-  reload() { if (this.load > 0) return; this.load = this.loadAll = this.style.load * rand(0.9, 1.25) * (1 + this.body.arm('left') + this.body.arm('right') * 0.5); this.burst = 0; if (this.armsId !== 'r870') play('magOut', { at: this.pos, volume: 0.8, far: 3 }); }
+  reload() { if (this.load > 0) return; this.load = this.loadAll = this.style.load * rand(0.9, 1.25) * (1 + this.body.arm('left') + this.body.arm('right') * 0.5); this.burst = 0; this.empty = this.mag <= 0; if (this.armsId !== 'r870') play('magOut', { at: this.pos, volume: 0.8, far: 3 }); }
   loading(dt) {
     const was = this.load / this.loadAll, now = (this.load -= dt) / this.loadAll, at = this.pos;
     if (this.armsId === 'r870') { if (Math.ceil(was * 8) !== Math.ceil(now * 8)) play('magIn', { at, volume: 0.6, rate: 1.5, far: 3 }); if (this.load <= 0) { this.load = 0; this.mag = this.full; } return; } // one shell at a time
     if (was > 0.42 && now <= 0.42) play('magIn', { at, volume: 0.9, far: 3 }); if (was > 0.2 && now <= 0.2) play('boltBack', { at, volume: 0.8, far: 3 }); if (was > 0.1 && now <= 0.1) play('boltHome', { at, volume: 0.9, far: 3 });
-    if (this.load <= 0) { this.load = 0; this.mag = this.full; }
+    if (this.load <= 0) { this.load = 0; this.mag = this.full; if (!this.gunFall) this.bare = false; this.clip = null; }
   }
   lob(dt) { // left hand over the shoulder, then forward
     const was = this.throwing; this.throwing -= dt; if (was > 0.55 && this.throwing <= 0.55) {
@@ -467,18 +486,19 @@ class Enemy {
     const ease = this.aim * this.aim * (3 - 2 * this.aim), hold = HOLD[this.armsId];
     const lowDir = V().copy(F).multiplyScalar(0.62 - 0.2 * sit).addScaledVector(U, -0.55 + 0.6 * sit).addScaledVector(S, -0.42 - 0.5 * sit).normalize(), dir = V().subVectors(this.sees ? this.target : a.copy(this.lookAt && this.state === 'search' ? this.lookAt : this.lastSeen).setY((this.state === 'combat' || this.state === 'search' ? a.y : this.pos.y) + 1.2), shoulder).normalize();
     if (dir.dot(F) < 0.3) dir.copy(F);
-    dir.lerpVectors(lowDir, dir, ease).normalize();
+    const part = 1 - this.load / this.loadAll, work = this.load > 0 && !this.gunFall ? smooth(part, 0, 0.1) * (1 - smooth(part, 0.9, 1)) : 0; // reloading: the gun comes up in front of the chest, muzzle high
+    dir.lerpVectors(lowDir, dir, ease).normalize(); if (work) dir.lerp(V().copy(F).addScaledVector(U, 0.3).addScaledVector(S, -0.3).normalize(), work).normalize();
     dir.addScaledVector(U, this.up * 1.6);
     m.lookAt(junk.set(0, 0, 0), dir, U); this.gunTurn.setFromRotationMatrix(m);
-    this.gunPos.copy(shoulder).addScaledVector(S, -0.06).addScaledVector(F, 0.09 - Math.min(this.back, 0.07)).addScaledVector(U, 0.005 - (1 - ease) * 0.155).sub(a.set(0, hold.y ?? 0.15, 0).applyQuaternion(this.gunTurn));
-    if (hold.pistol) this.gunPos.addScaledVector(S, -0.11).addScaledVector(dir, 0.2 + 0.25 * ease - Math.min(this.back, 0.07)).addScaledVector(U, 0.13 * ease - 0.1 * (1 - ease)); // held out in front with both hands
+    this.gunPos.copy(shoulder).addScaledVector(S, -0.06).addScaledVector(F, 0.09 - Math.min(this.back, 0.07)).addScaledVector(U, 0.005 - (1 - Math.max(ease, work * 0.3)) * 0.155).sub(a.set(0, hold.y ?? 0.15, 0).applyQuaternion(this.gunTurn));
+    if (hold.pistol) this.gunPos.addScaledVector(S, -0.11).addScaledVector(dir, 0.2 + 0.25 * ease - Math.min(this.back, 0.07)).addScaledVector(U, 0.13 * ease - 0.1 * (1 - ease) + 0.16 * work * (1 - ease)); // held out in front with both hands
     if (!this.gunFall) this.gunMatrix.compose(this.gunPos, this.gunTurn, g.set(1, 1, 1));
     // hands
     const grip = V().fromArray(hold.grip).applyMatrix4(this.gunMatrix), front = V().fromArray(hold.front).applyMatrix4(this.gunMatrix);
     const side = V().set(1, 0, 0).applyQuaternion(this.gunTurn), gu = V().set(0, 1, 0).applyQuaternion(this.gunTurn);
     const wr = V().copy(grip).addScaledVector(dir, -0.085).addScaledVector(side, 0.025), wl = V().copy(front).addScaledVector(side, -0.055).addScaledVector(gu, -0.055);
     if (this.load > 0 && !this.gunFall) { // old magazine out, new one off the belt, rack it
-      const k = 1 - this.load / this.loadAll, mag = V().set(0, hold.front[1] - 0.17, (hold.grip[2] + hold.front[2]) / 2).applyMatrix4(this.gunMatrix).addScaledVector(side, -0.03), pouch = posOf(B.Hips, V()).addScaledVector(F, 0.17).addScaledVector(S, -0.12).addScaledVector(U, 0.1), bolt = V().set(0.02, hold.front[1] + 0.03, (hold.grip[2] + hold.front[2]) / 2 + 0.04).applyMatrix4(this.gunMatrix), way = [wl.clone(), mag, mag, pouch, pouch, mag, mag, bolt, bolt.clone().addScaledVector(dir, -0.07), wl.clone()], at = [0, 0.1, 0.17, 0.33, 0.42, 0.56, 0.68, 0.78, 0.86, 1]; let i = 1; while (i < 9 && at[i] < k) i++; wl.lerpVectors(way[i - 1], way[i], smooth(k, at[i - 1], at[i]));
+      const k = part, mid = this.squad.clips[this.armsId]?.userData.mid, mag = (mid ? V().copy(mid).setY(mid.y - (hold.pistol ? 0.07 : 0.03)) : V().set(0, hold.front[1] - 0.17, (hold.grip[2] + hold.front[2]) / 2)).applyMatrix4(this.gunMatrix).addScaledVector(side, -0.045).addScaledVector(dir, -0.075), pouch = posOf(B.Hips, V()).addScaledVector(F, 0.17).addScaledVector(S, -0.12).addScaledVector(U, 0.1), bolt = V().set(0.02, hold.front[1] + 0.03, (hold.grip[2] + hold.front[2]) / 2 + 0.04).applyMatrix4(this.gunMatrix), way = [wl.clone(), mag, mag, pouch, pouch, mag, mag, bolt, bolt.clone().addScaledVector(dir, -0.07), wl.clone()], at = [0, 0.1, 0.17, 0.33, 0.42, 0.56, 0.68, 0.78, 0.86, 1]; let i = 1; while (i < 9 && at[i] < k) i++; wl.lerpVectors(way[i - 1], way[i], smooth(k, at[i - 1], at[i]));
     }
     if (this.throwing > 0) { const t = 1.5 - this.throwing, top = posOf(B.LeftArm, V()), back = V().copy(top).addScaledVector(U, 0.3).addScaledVector(F, -0.22).addScaledVector(S, -0.12), ahead = V().copy(top).addScaledVector(U, 0.22).addScaledVector(F, 0.48); if (t < 0.75) wl.lerp(back, smooth(t, 0.1, 0.65)); else wl.copy(back).lerp(ahead, smooth(t, 0.75, 0.97)).lerp(V().copy(front).addScaledVector(gu, -0.055), smooth(t, 1.15, 1.5)); }
     // a broken arm just hangs and swings. The free hand holds the wound
@@ -489,6 +509,12 @@ class Enemy {
     if (this.kind === 'hostage' && !this.dead && !this.body.out) { const hip = posOf(B.Hips, V()).addScaledVector(U, 0.06); if (this.tied) { wr.copy(hip).addScaledVector(F, -0.2).addScaledVector(S, 0.05); wl.copy(hip).addScaledVector(F, -0.2).addScaledVector(S, -0.05).addScaledVector(U, 0.03); this.wrists.copy(hip).addScaledVector(F, -0.2); if (!this.tie.parent) this.root.parent?.add(this.tie); this.tie.position.copy(wr).add(wl).multiplyScalar(0.5).addScaledVector(U, 0.035); this.tie.quaternion.setFromUnitVectors(a.set(0, 0, 1), U); } else for (const [k, w] of [[1, wr], [-1, wl]]) w.copy(posOf(B[k > 0 ? 'RightArm' : 'LeftArm'], a)).addScaledVector(U, -0.49).addScaledVector(S, 0.12 * k).addScaledVector(F, 0.06 + Math.sin(this.age * 6 + k * 1.57) * 0.16 * Math.min(1, this.speed / 2)); loose.Right = loose.Left = 1; }
     const hurt = this.last && this.last.wound && !this.last.wound.treated ? this.last : null, since = hurt ? this.age - hurt.at : 99, hold2 = hurt && !loose.Left && (this.tend || this.gunFall || this.sit > 0.7 && !this.sees || since < 1.6) ? Math.min(1, since * 4) * (this.tend || this.gunFall || this.sit > 0.7 ? 1 : clamp((1.6 - since) * 3, 0, 1)) : 0; this.clutch = (this.clutch ?? 0) + clamp(hold2 - (this.clutch ?? 0), -dt * 4, dt * 5);
     if (this.clutch > 0.01 && hurt) { this.marks.where(hurt, a); const N = V().copy(hurt.bone === B.LeftUpLeg || hurt.bone === B.RightUpLeg || hurt.bone === B.LeftLeg || hurt.bone === B.RightLeg ? UP : F).negate(), along = V().copy(a).sub(posOf(B.LeftArm, c)); along.addScaledVector(N, -along.dot(N)).normalize(); this.palm = V().crossVectors(N, along); this.fing = along; wl.lerp(V().copy(a).addScaledVector(along, -0.085).addScaledVector(N, -0.035), this.clutch); }
+    if (this.load > 0 && !this.gunFall && this.squad.clips[this.armsId]) { // the magazine you see: out of the gun, then dropped if empty or back to the pouch if not, and a new one comes up
+      const k = part, mid = this.squad.clips[this.armsId].userData.mid, C = this.clip ??= { p: V(), q: Q() }, seat = V().copy(mid).setY(mid.y - (hold.pistol ? 0.07 : 0.03)).applyMatrix4(this.gunMatrix).addScaledVector(side, -0.045).addScaledVector(dir, -0.075);
+      C.p.copy(mid).applyMatrix4(this.gunMatrix); C.q.copy(this.gunTurn); const out = k > 0.14, was = this.bare; this.bare = out && k < 0.58;
+      if (this.bare && !was && this.empty) this.squad.letGo(this);
+      if (!this.bare || (this.empty ? k < 0.42 : k > 0.33 && k < 0.42)) this.clip = null; else C.p.add(wl).sub(seat);
+    }
     reach(B.RightArm, B.RightForeArm, B.RightHand, wr, V().copy(S).multiplyScalar(0.8).addScaledVector(U, -1));
     reach(B.LeftArm, B.LeftForeArm, B.LeftHand, wl, V().copy(S).multiplyScalar(-0.5).addScaledVector(U, -1));
     if (this.held2) { if (this.throwing > 0) { this.held2.visible = this.throwing < 1.3; posOf(B.LeftHandMiddle1 ?? B.LeftHand, this.held2.position); } else { this.held2.removeFromParent(); this.held2 = null; } } // hit before letting go: it stays pinned

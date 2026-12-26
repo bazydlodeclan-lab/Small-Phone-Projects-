@@ -156,6 +156,7 @@ export const MAPS = {
   valley:   { name: 'Overwatch', text: 'One long shot at an arms dealer, then get out' },
   night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },
+  bomb:     { name: 'Bomb Threat', text: 'Follow the beeping and pull 3 detonators in time', map: 'city' },
   battle:   { name: 'Custom Battle', text: 'You pick the map, how many enemies and how good they are' },
 };
 // Custom Battle: what you can pick

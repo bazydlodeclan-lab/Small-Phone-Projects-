@@ -10,7 +10,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), Q = () => new THR
 export function fall(G, world, dt, low) {
   if (G.rest) return;
   G.v.y -= 9.81 * dt; G.p.addScaledVector(G.v, dt); G.q.premultiply(q.setFromAxisAngle(a.copy(G.w).normalize(), G.w.length() * dt)); const y = world.floor(G.p.x, G.p.y + 0.5, G.p.z, 40) ?? low;
-  if (G.p.y < y + 0.04) { G.p.y = y + 0.035; if (!G.hit) { G.hit = true; play('steel', { at: G.p, volume: 0.35, far: 2, rate: 0.55 }); a.set(0, 0, -1).applyQuaternion(G.q); G.flat = Q().setFromEuler(new THREE.Euler(0, Math.atan2(-a.x, -a.z), Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2, 'YXZ')); G.t = 0; } G.v.set(0, 0, 0); G.t += dt; G.q.slerp(G.flat, Math.min(1, dt * 14)); if (G.t > 0.6) { G.q.copy(G.flat); G.rest = true; } }
+  if (G.p.y < y + 0.04) { G.p.y = y + (G.lie ?? 0.035); if (!G.hit) { G.hit = true; play('steel', { at: G.p, volume: 0.35, far: 2, rate: G.rate ?? 0.55 }); a.set(0, 0, -1).applyQuaternion(G.q); G.flat = Q().setFromEuler(new THREE.Euler(0, Math.atan2(-a.x, -a.z), Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2, 'YXZ')); G.t = 0; } G.v.set(0, 0, 0); G.t += dt; G.q.slerp(G.flat, Math.min(1, dt * 14)); if (G.t > 0.6) { G.q.copy(G.flat); G.rest = true; } }
 }
 // how far a hand is from a gun lying at p, turned by q, that is `long` metres long
 const reachTo = (hand, p, turn, long) => { a.set(0, 0.1, 0).applyQuaternion(turn).add(p); b.set(0, 0, -long).applyQuaternion(turn); const t = clamp(c.subVectors(hand, a).dot(b) / b.lengthSq(), 0, 1); return hand.distanceTo(a.addScaledVector(b, t)); };

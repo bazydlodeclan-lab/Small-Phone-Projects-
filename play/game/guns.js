@@ -90,6 +90,7 @@ export function cartridge(cal) { // points forward, middle of the case at the or
   turn([[r * slim * 0.93, l * c], [r * slim * 0.9, l * (c + 0.12)], [r * slim * 0.6, l * 0.93], [r * slim * 0.2, l], [0, l]], copper); return g;
 }
 
+const ROUNDS = {}; // one of each, to copy when a round that was never fired comes out
 export class Gun {
   constructor(id, kit, slot) {
     Object.assign(this, GUNS[id]);
@@ -278,7 +279,7 @@ export class Gun {
     if (this.still) { this.feed(); this.spin = (this.spin ?? 0) + 1; if (this.id === 'rpg') { const q2 = forward.clone().negate(), rear = this.world(at([0, this.m[1]])); game.fx.flash(rear, q2, 5); for (let i = 0; i < 16; i++) game.fx.smoke.add(rear, { life: rand(0.8, 2.4), size: 0.3, grow: rand(1.5, 3.4), color: [0.62, 0.6, 0.56], alpha: 0.5, v: q2.clone().multiplyScalar(rand(4, 20)).add(new THREE.Vector3(rand(-2, 2), rand(-1, 2), rand(-2, 2))) }); } }
     else if (this.bolt || this.pump) this.chamber = 'spent';
     else if (rand() < this.risk(game, steady) * 0.6 && this.mag > 0 && !this.open) { this.chamber = null; this.stuck = true; this.cycle = 0; game.jammed('Stuck shell', this); } // the empty shell did not get out of the way
-    else { this.throwBrass(game); this.feed(); this.cycle = 0; if (!this.chamber && !this.open) this.locked = true; }
+    else { this.throwBrass(game, true); this.feed(); this.cycle = 0; if (!this.chamber && !this.open) this.locked = true; }
     game.team.hot = 10; game.noise(pos, this.quietNow ? c.quiet : c.noise); if (!this.quietNow) for (const x of game.squad.list) x.flashed(pos, game.world.night ? 2.5 : 1);
     game.stats.shots++;
   }
@@ -286,10 +287,10 @@ export class Gun {
     const often = [0, 1, 20][game.player.settings.jams ?? 1]; if (!often || this.still || game.tutorial) return 0;
     return often / 2000 * (this.cal === '.22' ? 8 : 1) * (this.cap > (this.cat === 'pistol' ? 25 : 45) && this.cat !== 'lmg' ? 3 : 1) * (this.cat === 'pistol' && !steady ? 4 : 1); // cheap .22 ammo, big drums and a pistol in one loose hand all make it worse
   }
-  throwBrass(game) {
-    this.stuck = false;
+  throwBrass(game, fired = false) {
+    const whole = !this.stuck && this.chamber !== 'spent' && this.chamber && !fired; this.stuck = false; // not fired yet: the whole round comes out
     const p = this.world(this.brassAt);
-    game.fx.eject(p, new THREE.Vector3(1, 0, 0).transformDirection(this.group.matrixWorld), this.cat === 'pistol' || this.cat === 'smg' ? 0.55 : this.cal === '.50' ? 2.2 : this.cal === '.22' ? 0.35 : 1.1, game.player.feet.y);
+    game.fx.eject(p, new THREE.Vector3(1, 0, 0).transformDirection(this.group.matrixWorld), this.cat === 'pistol' || this.cat === 'smg' ? 0.55 : this.cal === '.50' ? 2.2 : this.cal === '.22' ? 0.35 : 1.1, game.player.feet.y, whole ? (ROUNDS[this.cal] ??= cartridge(this.cal)).clone(true) : null);
     this.chamber = null;
   }
   feed() { if (this.mag > 0) { this.mag--; if (this.parts.mag) this.roundsOn(this.parts.mag, this.mag); this.chamber = 'live'; } else this.chamber = null; }
