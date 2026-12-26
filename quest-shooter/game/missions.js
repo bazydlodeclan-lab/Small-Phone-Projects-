@@ -7,6 +7,7 @@ import { FOES, BATTLE } from './data.js';
 import { Course } from './course.js';
 import { Hunt } from './sniper.js';
 import { Match } from './versus.js';
+import { Royale } from './royale.js';
 
 export const MISSIONS = {
   // ---------- Breach: clear the building and bring the hostages out ----------
@@ -81,6 +82,7 @@ export const MISSIONS = {
   },
 
   // ---------- Versus: two teams, you and bots ----------
+  royale() { this.match = new Royale(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
   versus() { this.match = new Match(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
 
   // ---------- Custom Battle: everything as you picked it on the menu ----------
