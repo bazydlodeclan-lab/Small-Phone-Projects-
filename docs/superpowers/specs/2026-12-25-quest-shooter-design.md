@@ -1,6 +1,6 @@
 # Quest 3 Shooter: Design
 
-Status: Version 9. Earlier versions ran on the real Quest 3; Versions 7, 8 and 9 are tested in a headset emulator, and the phone version in a phone-sized browser. Items marked **(my call)** were chosen by Claude and can be changed.
+Status: Version 10. Earlier versions ran on the real Quest 3; Versions 7 to 10 are tested in a headset emulator, and the phone version in a phone-sized browser. Items marked **(my call)** were chosen by Claude and can be changed.
 
 ## Goal
 A single-player VR shooter for personal use on a Quest 3, as photorealistic as the headset allows. Handling follows Tactical Assault VR, with more customization. Guns are the actual guns, not lookalikes.
@@ -15,6 +15,14 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 **Hold Out:** endless waves at the compound gate, each bigger than the last. From wave 3 some come from behind. An ammo box restocks you once after every wave. The best wave is remembered in the headset.
 
 **Night Raid:** the compound after dark. Steal a laptop upstairs in the big house and get back to where you started **(my call)**. Moonlight, stars and 16 lamps (`game/night.js`). Lamps can be shot out. Two generators and a light tower feed them: grip switches one off, bullets or a blast wreck it. Two guards walk over to restart a generator that was only switched off.
+
+**The Estate:** a two-floor mansion behind a wall (`game/estate.js`). Kill the boss, who is in a different room each run with two bodyguards, then reach the car **(my call)**.
+
+**Overwatch:** a mountain valley (`game/valley.js`). Kill the arms dealer from a ridge almost 300 m away while he walks between six spots, then reach the pickup truck. A suppressed shot does not give you away; a loud one brings the whole camp up the hill **(my call)**.
+
+**Day or night:** two buttons on the mission page. At night every map has working lamps.
+
+**Starts:** guards are never placed where they can already see you.
 
 **Night vision:** grip at your forehead flips the goggles down. Two green tubes see 40° wide, four white tubes 97°, like the real ones. They need a helmet. While they are down, the weapon light and laser are infrared, so guards do not see them.
 
