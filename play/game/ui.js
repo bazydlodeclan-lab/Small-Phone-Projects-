@@ -1,6 +1,6 @@
 // The menu board, your wrist display and messages
 import * as THREE from 'three';
-import { GUNS, OPTICS, CATS, MAPS, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace } from './data.js';
+import { GUNS, OPTICS, CATS, MAPS, FOES, BATTLE, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace } from './data.js';
 import { FIT } from './body.js';
 import { BodyView } from './bodyview.js';
 import { play } from './core.js';
@@ -58,7 +58,7 @@ export class UI {
   draw() {
     const { g, t } = this.main, game = this.game; this.buttons = [];
     g.clearRect(0, 0, W, H); g.fillStyle = PANEL + 'f2'; g.beginPath(); g.roundRect(0, 0, W, H, 26); g.fill();
-    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p }));
+    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && this.page === 'battle' }));
     if (this.page === 'range' && !game.range) this.page = 'missions'; if (game.mission && !game.over) this.button(W - 200, 28, 170, 64, 'Resume', () => this.hide());
     this[this.page](); t.needsUpdate = true;
   }
@@ -72,8 +72,17 @@ export class UI {
     [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(W - 400 + i * 185, y - 14, 175, 56, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true })); this.label('Teammates', 40, y + 26, 30, INK);
     ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); y += 62;
     const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 70 - y) / Math.ceil(list.length / 2)), wide = W / 2 - 50;
-    list.forEach(([id, m], i) => this.button(40 + (i % 2) * (wide + 20), y + (i >> 1) * tall, wide, tall - 18, m.name, () => id === 'tutorial' ? game.start('range', true) : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
+    list.forEach(([id, m], i) => this.button(40 + (i % 2) * (wide + 20), y + (i >> 1) * tall, wide, tall - (tall < 72 ? 8 : 18), m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' ? this.page = 'battle' : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER); else if (game.failed) this.label('That mission did not load. Check the internet and try again', 40, H - 30, 30, AMBER);
+  }
+  battle() { // pick your own fight
+    const game = this.game, set = (k, v) => () => { BATTLE[k] = v; MAPS.battle.map = BATTLE.map; localStorage.setItem('shooter-battle', JSON.stringify(BATTLE)); }, maps = ['city', 'compound', 'breach', 'ship', 'beach', 'estate', 'valley'];
+    this.label('Where', 40, 168, 30, INK, 600); maps.forEach((id, i) => this.button(230 + (i % 4) * 255, 124 + (i >> 2) * 78, 245, 68, MAPS[id].name, set('map', id), { on: BATTLE.map === id, small: true }));
+    this.label('Enemies', 40, 338, 30, INK, 600); [5, 10, 15, 20, 25].forEach((n, i) => this.button(230 + i * 204, 294, 194, 68, `${n}`, set('count', n), { on: BATTLE.count === n }));
+    this.label('Who', 40, 430, 30, INK, 600); Object.entries(FOES).forEach(([n], i) => this.button(230 + i * 204, 386, 194, 68, n, set('foes', n), { on: BATTLE.foes === n })); this.label(FOES[BATTLE.foes][0], 230, 490, 26);
+    this.label('Light', 40, 562, 30, INK, 600); [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(230 + i * 204, 518, 194, 68, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on }));
+    this.label('Teammates', 40, 654, 30, INK, 600); ['None', '1', '2', '3'].forEach((n, i) => this.button(230 + i * 204, 610, 194, 68, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i }));
+    this.button(230, 716, 500, 92, game.loading ? 'Loading...' : 'Start', () => game.start('battle'), { on: true }); this.button(750, 716, 270, 92, 'Back', () => { this.page = 'missions'; });
   }
   guns() {
     const game = this.game, kit = game.kit[this.slot], wear = game.wear;

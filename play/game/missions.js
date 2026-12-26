@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { load, play, rand, pick, shuffle } from './core.js';
 import { Mover } from './world.js';
 import { FULL } from './body.js';
+import { FOES, BATTLE } from './data.js';
 import { Course } from './course.js';
 
 export const MISSIONS = {
@@ -29,6 +30,14 @@ export const MISSIONS = {
     const B = this.world.map.building; this.doors = await this.makeDoors(B.doors.map(d => ({ ...d, locked: false }))); const C = this.course = new Course(this);
     await C.build(B.rooms, (r, gap) => { for (let i = 0; i < 60; i++) { const v = new THREE.Vector3(rand(r.x[0] + gap, r.x[1] - gap), 0, rand(r.z[0] + gap, r.z[1] - gap)), y = this.world.floor(v.x, B.floor + 1.2, v.z, 3); if (y === null || Math.abs(y - B.floor) > 0.1 || this.doors.some(d => d.at(v) < 1.4) || this.world.push(v.setY(B.floor), 1.9, 0.42)) continue; return v; } return null; });
     this.everyFrame = dt => C.update(dt); this.objective = () => C.clock < 0 ? 'The first door or shot starts the clock' : `${C.left} left. ${C.clock.toFixed(1)} s`;
+  },
+
+  // ---------- Custom Battle: everything as you picked it on the menu ----------
+  async battle() {
+    const B = this.world.map.building, kinds = FOES[BATTLE.foes].slice(1); if (B?.doors) this.doors = await this.makeDoors(B.doors.map(d => ({ ...d, locked: rand() < 0.15 })));
+    this.crew(Math.round(BATTLE.count * 0.4), 22, kinds, 5, true); // some of them wait in the buildings
+    for (const gap of [7, 4, 2]) this.crew(BATTLE.count - this.squad.alive.length, 22, kinds, gap); // closer together only when the map is too small
+    this.hunt();
   },
 
   // ---------- The Estate: a mob boss at home with his bodyguards ----------
