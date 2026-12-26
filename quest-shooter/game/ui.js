@@ -76,7 +76,7 @@ export class UI {
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER); else if (game.failed) this.label('That mission did not load. Check the internet and try again', 40, H - 30, 30, AMBER);
   }
   battle() { // pick your own fight
-    const game = this.game, set = (k, v) => () => { BATTLE[k] = v; MAPS.battle.map = BATTLE.map; localStorage.setItem('shooter-battle', JSON.stringify(BATTLE)); }, maps = ['city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate', 'valley'];
+    const game = this.game, set = (k, v) => () => { BATTLE[k] = v; MAPS.battle.map = BATTLE.map; localStorage.setItem('shooter-battle', JSON.stringify(BATTLE)); }, maps = ['city', 'metro', 'compound', 'breach', 'ship', 'airport', 'beach', 'estate', 'valley'];
     this.label('Where', 40, 168, 30, INK, 600); maps.forEach((id, i) => this.button(230 + (i % 4) * 255, 124 + (i >> 2) * 78, 245, 68, MAPS[id].name, set('map', id), { on: BATTLE.map === id, small: true }));
     this.label('Enemies', 40, 338, 30, INK, 600); [5, 10, 15, 20, 25].forEach((n, i) => this.button(230 + i * 204, 294, 194, 68, `${n}`, set('count', n), { on: BATTLE.count === n }));
     this.label('Who', 40, 430, 30, INK, 600); Object.entries(FOES).forEach(([n], i) => this.button(230 + i * 204, 386, 194, 68, n, set('foes', n), { on: BATTLE.foes === n })); this.label(FOES[BATTLE.foes][0], 230, 490, 26);

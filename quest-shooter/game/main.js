@@ -151,6 +151,7 @@ const game = {
   person(bullet, from, dir, max) { // everyone except you. Guards' bullets only look for your team, and your team's only for guards
     let best = null, who = null; const by = bullet.from;
     for (const x of this.squad.list) { if (bullet.skip === x || by && (x.vip && !x.tied ? by.mate : x.mate === by.mate || x.kind === 'hostage')) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
+    const sat = this.world.folk?.test(from, dir, best?.at ?? max); if (sat) { this.fx.bleed(sat.point, dir.clone()); play('flesh', { at: sat.point, volume: 1, far: 6 }); if (!by) this.lost('You hit a passenger'); return true; }
     if (who) {
       if (bullet.cal.boom) { this.arrived(bullet, best.point.clone()); return true; }
       who.shotBy = bullet; who.by = by; const at = best.point, caps = who.caps(); let r = who.hit(best, bullet.cal, bullet.v.length(), dir); if (!who.dead) { const on = this.behindArm(best, r, bullet, dir, caps, (n, v) => who.hit(n, bullet.cal, v, dir)); if (on?.killed) r = on; }

@@ -115,6 +115,19 @@ export const MISSIONS = {
     this.objective = () => { const b = bad(), t = crew.filter(x => x.tied); return b.length ? `${b.length} pirate${b.length > 1 ? 's' : ''}, ${t.length} crew. Nearest ${where(near(b))}` : t.length ? `${t.length} crew to free. ${where(near(t))}` : 'Clear'; };
   },
 
+  // ---------- Hijacked Airliner: up the stairs and through the cabin, without hitting anyone in the seats ----------
+  airport() {
+    const w = this.world, p = this.player, v = new THREE.Vector3(), add = (x, y, z, o = {}, kind = 'thug') => { const k = w.cell(v.set(x, y, z)); if (k < 0) return null; const at = w.spot(k); if (Math.abs(at.y - y) > 1.5) return null; const e = this.squad.add(kind, at, o); e.roam = o.roam ?? 6; return e; }, F = 2.72;
+    this.issued = { bomb2: 3, bomb2Kind: 'flash' }; p.renew();
+    for (const [x, z, watch] of [[-12, 1, 0], [12, 1, 0]]) add(x, F, z, { post: true, watch, arms: pick(['mp5', 'm9']) }); // one behind each open door
+    for (const [x, watch] of [[-9, 1.57], [pick([-5, -4, -3]), -1.57], [pick([1, 2, 3]), 1.57], [pick([7, 8]), -1.57]]) add(x, F, 0, { post: rand() < 0.6, watch, arms: pick(['m9', 'm9', 'mp5']) }); // walking the aisle
+    add(-10, 0, 9, { post: true, watch: 0.8, arms: 'akm' }); add(14, 0, 9, { post: true, watch: 0.2, arms: 'mp5' }); // at the foot of both stairs
+    for (const [x, z] of shuffle([[-18, -8], [2, -14], [-22, 8], [6, 14]]).slice(0, 2)) add(x, 0, z, { roam: 14, arms: pick(['akm', 'm9']) }); // on the ground around the plane
+    const bad = () => this.squad.alive, near = () => bad().reduce((x, y) => x.pos.distanceTo(p.feet) < y.pos.distanceTo(p.feet) ? x : y);
+    this.everyFrame = () => { if (!this.over && !bad().length) this.won(); };
+    this.objective = () => { if (!bad().length) return 'Clear'; const x = near(), on = bad().filter(e => e.pos.y > 2).length; return `${bad().length} hijackers, ${on} on board. Nearest ${Math.round(x.pos.distanceTo(p.feet))} m ${this.bearing(x.pos)}`; };
+  },
+
   // ---------- Overwatch: find one man in a camp, from a ridge almost 300 metres away ----------
   async valley() {
     const w = this.world, p = this.player, M = w.map, v = new THREE.Vector3(), add = (x, z, kind, o = {}) => { const k = w.cell(v.set(x, w.map.height(x, z), z)); if (k < 0) return null; const e = this.squad.add(kind, w.spot(k), o); e.roam = o.roam ?? 14; return e; };

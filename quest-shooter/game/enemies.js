@@ -246,7 +246,7 @@ class Enemy {
     for (let i = 0; i < 26; i++) {
       a.set(this.pos.x + rand(-13, 13), this.pos.y, this.pos.z + rand(-13, 13));
       const s = w.cell(a); if (s < 0 || s === k) continue;
-      w.spot(s, b); if (Math.abs(b.y - this.pos.y) > 3 || b.distanceTo(p) < 7 || this.squad.list.some(x => x !== this && !x.dead && (x.cover ?? x.pos).distanceTo(b) < 1.4)) continue;
+      w.spot(s, b); if (Math.abs(b.y - this.pos.y) > 2.5 || b.distanceTo(p) < 7 || this.squad.list.some(x => x !== this && !x.dead && (x.cover ?? x.pos).distanceTo(b) < 1.4)) continue;
       c.copy(b).y += 0.8; const low = !w.clear(c, p); c.y += 0.8; const high = w.clear(c, p);
       const v = b.distanceTo(this.pos) + (low ? 0 : 30) + (high ? 0 : 8);
       if (v < score) { score = v; best = b.clone(); }

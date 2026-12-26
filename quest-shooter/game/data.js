@@ -158,6 +158,7 @@ export const MAPS = {
   night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },
   metro:    { name: 'Subway Escort', text: 'Find the witness on the train and walk them out alive' },
+  airport:  { name: 'Hijacked Airliner', text: 'Storm the plane. The passengers are still in their seats' },
   bomb:     { name: 'Bomb Threat', text: 'Follow the beeping and pull 3 detonators in time', map: 'city' },
   battle:   { name: 'Custom Battle', text: 'You pick the map, how many enemies and how good they are' },
 };
