@@ -57,25 +57,25 @@ const game = {
     this.ui.hide(); this.loading = false;
     if (tutorial) this.tutorial.begin(); else if (!this.ui.flat) this.ui.say(MAPS[id].name, MAPS[id].text, 6);
   },
-  crew(count, minAway) { // spreads soldiers over the map, away from you and each other
+  crew(count, minAway, kinds) { // spreads soldiers over the map, away from you and each other
     const w = this.world, cells = shuffle([...w.free]), used = [], me = this.player.feet;
     for (const k of cells) {
       if (used.length >= count) break;
       const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
       if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < 7)) continue;
-      used.push(p); this.squad.add(rand() < (this.mapId === 'compound' ? 0.6 : 0.4) ? 'militia' : 'fsb', p);
+      used.push(p); this.squad.add(pick(kinds), p);
     }
   },
-  guards() { for (const [x, z, top = 60, watch] of this.world.map.posts) { const y = this.world.floor(x, this.world.map.height(x, z) + top, z); if (y !== null) this.squad.add('swat', a.set(x, y, z), { post: true, watch }); } },
+  guards(kind) { for (const [x, z, top = 60, watch] of this.world.map.posts) { const y = this.world.floor(x, this.world.map.height(x, z) + top, z); if (y !== null) this.squad.add(kind, a.set(x, y, z), { post: true, watch, arms: kind === 'thug' ? 'akm' : undefined }); } }, // lookouts always have a rifle
   compound() {
-    this.crew(20, 30); this.guards();
+    this.crew(20, 30, ['militia']); this.guards('militia'); // a warlord: fighters with old AKs, only his bodyguards are real soldiers
     const [x, z] = pick(this.world.map.targetSpots), k = this.world.cell(a.set(x, 0, z));
-    this.boss = this.squad.add('swat', this.world.spot(k), { boss: true });
-    for (let i = 0; i < 2; i++) { const c = this.world.cell(a.copy(this.boss.pos).add(b.set(rand(-4, 4), 0, rand(-4, 4)))); this.squad.add('swat', this.world.spot(c)); }
+    this.boss = this.squad.add('fsb', this.world.spot(k), { boss: true });
+    for (let i = 0; i < 2; i++) { const c = this.world.cell(a.copy(this.boss.pos).add(b.set(rand(-4, 4), 0, rand(-4, 4)))); this.squad.add('fsb', this.world.spot(c)); }
     this.objective = () => this.leaving ? `Truck: ${Math.round(this.player.feet.distanceTo(this.exit))} m` : `Target: ${Math.round(this.player.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
     const [ex, ez] = this.world.map.exit; this.exit = new THREE.Vector3(ex, this.world.floor(ex, 60, ez) ?? 0, ez);
   },
-  city() { this.crew(22, 26); this.guards(); this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}`; }; },
+  city() { this.crew(22, 26, ['thug']); this.guards('thug'); this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}`; }; },
   async training() {
     const steel = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.55, metalness: 0.3 }), post = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.8 });
     const man = mergeGeometries([new THREE.BoxGeometry(0.45, 0.72, 0.012), new THREE.CylinderGeometry(0.11, 0.11, 0.012, 20).rotateX(Math.PI / 2).translate(0, 0.47, 0)]), legs = [];

@@ -137,7 +137,7 @@ export class Range {
     }
   }
   setDrill(n) { this.drill = n; for (const x of this.men) { this.game.squad.list = this.game.squad.list.filter(y => y !== x); x.root.removeFromParent(); } this.men = []; if (n) [[-1.6, -9], [2.2, -13], [-6, -18], [6.5, -24], [0.5, -33]].forEach(p => this.soldier(p)); this.drawPanel?.(); }
-  soldier([x, z], still) { const how = still ? 'standing' : DRILLS[this.drill], y = this.h(x, z), s = this.game.squad.add(pick(['militia', 'fsb', 'swat']), a.set(x, y, z), { drill: how }); s.spot = [x, z]; s.yaw = Math.atan2(this.eye.x - x, this.eye.z - z); this.men.push(s); return s; }
+  soldier([x, z], still) { const how = still ? 'standing' : DRILLS[this.drill], y = this.h(x, z), s = this.game.squad.add(pick(['thug', 'militia', 'fsb', 'swat']), a.set(x, y, z), { drill: how }); s.spot = [x, z]; s.yaw = Math.atan2(this.eye.x - x, this.eye.z - z); this.men.push(s); return s; }
   reset() { for (const t of this.flats) { t.back = 0; if (t.mode !== 'rise') t.want = 1; } for (const t of this.things) this.stand(t); this.marks = []; if (this.drill) this.setDrill(this.drill); }
   stand(t) { t.on = true; t.back = 0; t.p.copy(t.home); t.v.set(0, 0, 0); t.w.set(0, 0, 0); t.e.set(0, rand(6), 0); t.loose = false; }
 

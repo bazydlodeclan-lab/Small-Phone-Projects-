@@ -14,9 +14,9 @@ export const MISSIONS = {
     for (const r of held) { const v = spot(r, 1.2); if (v) this.squad.add('hostage', v, { watch: rand(6.28) }); }
     for (const r of [...B.rooms, rooms[0], rooms[1], rooms[2]]) { // everyone waits in their room, most of them facing a door
       if (rand() < (held.includes(r) ? 0 : 0.18)) continue; const v = spot(r); if (!v) continue; const near = this.doors.reduce((m, d) => d.at(v) < m.at(v) ? d : m);
-      const stay = rand() < 0.6, x = this.squad.add(rand() < 0.65 ? 'fsb' : 'swat', v, stay ? { post: true, watch: Math.atan2(near.x - v.x, near.z - v.z) } : {}); x.roam = 7;
+      const stay = rand() < 0.6, x = this.squad.add('thug', v, { look: 'gunman1', ...stay && { post: true, watch: Math.atan2(near.x - v.x, near.z - v.z) } }); x.roam = 7;
     }
-    for (const [x, z] of [[-17, -12], [17, -9]]) { const k = this.world.cell(new THREE.Vector3(x, 0, z)); if (k >= 0) { const e = this.squad.add('fsb', this.world.spot(k), {}); e.roam = 8; } } // two outside
+    for (const [x, z] of [[-17, -12], [17, -9]]) { const k = this.world.cell(new THREE.Vector3(x, 0, z)); if (k >= 0) { const e = this.squad.add('thug', this.world.spot(k), { look: 'gunman1', arms: 'akm' }); e.roam = 8; } } // two outside
     const tied = this.squad.list.filter(x => x.kind === 'hostage'), bad = () => this.squad.alive.filter(x => x.kind !== 'hostage'), way = this.world.map.spawn;
     this.freed = x => { const left = tied.filter(t => t.tied).length; this.ui.say('Hostage free', left ? `${left} to go` : bad().length ? `${bad().length} hostile${bad().length > 1 ? 's' : ''} left` : '', 3); x.running = true; };
     this.everyFrame = () => { for (const x of tied) if (x.running && !x.body.down && bad().length === 0 && this.squad.pathsLeft > 0) { x.running = false; x.go(new THREE.Vector3(way[0] + rand(-3, 3), 0, way[1])); } if (!this.over && !bad().length && !tied.some(t => t.tied)) this.won(); }; // they stay down until it is quiet, then run outside
@@ -26,7 +26,7 @@ export const MISSIONS = {
   // ---------- Night Raid: steal a laptop in the dark ----------
   async night() {
     const w = this.world, p = this.player, home = new THREE.Vector3(w.spawn.x, w.spawn.y, w.spawn.z), [desk, pc] = await Promise.all([load('props/desk'), load('props/laptop')]);
-    this.crew(13, 45); this.guards(); for (const [x, z, watch] of [[8, -24, 4.6], [2, -19.5, 5.6]]) this.squad.add('swat', new THREE.Vector3(x, w.floor(x, 5.4, z) ?? 3.6, z), { post: true, watch }); // two stay upstairs with it
+    this.crew(13, 45, ['fsb', 'fsb', 'swat']); this.guards('swat'); for (const [x, z, watch] of [[8, -24, 4.6], [2, -19.5, 5.6]]) this.squad.add('swat', new THREE.Vector3(x, w.floor(x, 5.4, z) ?? 3.6, z), { post: true, watch }); // two stay upstairs with it
     const table = desk.scene.clone(true), box = new THREE.Box3(); table.position.set(10, w.floor(10, 5.4, -27.3) ?? 3.6, -27.3); w.group.add(table); table.updateMatrixWorld(true); box.setFromObject(table); w.movers.push(new Mover(box, new THREE.Matrix4()));
     const loot = this.loot = pc.scene.clone(true); loot.position.set(10, w.hit(new THREE.Vector3(10, 5.6, -27.3), new THREE.Vector3(0, -1, 0), 3)?.point.y ?? 4.35, -27.3); this.scene.add(loot); let got = false;
     this.steal = (h, near) => { if (!got) near(h.pos.distanceTo(loot.position), 0.3, () => { got = true; loot.visible = false; play('velcro', { volume: 0.8 }); h.buzz?.(0.6, 80); this.ui.say('Laptop in your pack', 'Get back to where you started', 5); }); };
@@ -54,7 +54,7 @@ export const MISSIONS = {
       if (rest > 0) { rest -= dt; if (rest <= 0) next(); return; }
       if (left && (wait -= dt) <= 0 && alive < 12) {
         const v = from(S.wave > 2 && rand() < 0.35); wait = v ? rand(0.4, 2.2) : 0.3;
-        if (v) { const r = rand(), x = this.squad.add(S.wave > 4 && r < 0.12 * (S.wave - 4) ? 'swat' : S.wave > 1 && r < 0.6 ? 'fsb' : 'militia', v); x.alert(to.copy(p.feet), true); left--; }
+        if (v) { const r = rand(), x = this.squad.add(S.wave > 4 && r < 0.12 * (S.wave - 4) ? 'swat' : S.wave > 2 && r < 0.12 * S.wave ? 'fsb' : S.wave > 1 && r < 0.75 ? 'militia' : 'thug', v); x.alert(to.copy(p.feet), true); left--; }
       }
       if ((nudge -= dt) <= 0) { nudge = 9; for (const x of this.squad.alive) if (x.state === 'guard' || x.state === 'search' && !x.path?.length) x.alert(to.copy(p.feet).add(eye.set(rand(-7, 7), 0, rand(-7, 7))), true); } // they know where you are and keep coming
       if (!left && !alive) { rest = 25; this.restocked = false; this.ui.say(`Wave ${S.wave} beaten`, 'Grab the ammo box behind you to restock. 25 seconds', 5); }
@@ -70,7 +70,7 @@ export const MISSIONS = {
   // ---------- Beach landing: blow up three stockpiles, then back to the boat ----------
   async beach() {
     const p = this.player; this.issued = { bomb1: 3, bomb1Kind: 'c4' }; p.renew(); // everyone on this boat carries three breaching charges
-    this.crew(13, 34); this.guards();
+    this.crew(13, 34, ['militia', 'militia', 'fsb']); this.guards('militia');
     const [boxes, crate] = await Promise.all([load('props/rifleboxes'), load('props/milcrate')]); this.caches = [];
     for (const [x, z, turn] of this.world.map.caches) {
       const group = new THREE.Group(), y = this.world.floor(x, 3.2, z) ?? 0; group.position.set(x, y, z); group.rotation.y = turn * Math.PI / 180;

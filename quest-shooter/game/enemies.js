@@ -26,17 +26,26 @@ function reach(top, mid, end, target, pole) {
   setTurn(mid, q.setFromUnitVectors(C.sub(B).normalize(), a.subVectors(b, B).normalize()).multiply(turnOf(mid, q2)));
 }
 
-const LOOKS = { militia: ['gunman1', 'gunman2', 'gunman3', 'gunman4'], fsb: ['fsb'], swat: ['swat'], hostage: ['gunman2'] };
-const GUN = { militia: 'akm', fsb: 'akm', swat: 'scarh', hostage: 'akm' };
+// thug: a gangster in street clothes. militia: a fighter with an old AK. fsb: a soldier. swat: special forces
+const LOOKS = { thug: ['gunman1', 'gunman2'], militia: ['gunman1', 'gunman3', 'gunman4', 'gunman4'], fsb: ['fsb'], swat: ['swat'], hostage: ['gunman2'] };
+const ARMS = { thug: ['m9', 'm9', 'm9', 'm9', 'mp5', 'mp5', 'r870', 'akm'], militia: ['akm'], fsb: ['ak74m'], swat: ['scarh'], hostage: ['akm'] };
+const LIGHTGUNS = ['akm', 'ak74m', 'scarh', 'mp5', 'm9', 'r870'];
+const STYLE = { // how each gun is used: longest useful distance, shots in a row, seconds between them, how much wider than a rifle, reload time
+  akm: { far: 999, row: [2, 6], gap: [0.1, 0.1], wide: 1, load: 3.1 }, ak74m: { far: 999, row: [2, 6], gap: [0.092, 0.092], wide: 1, load: 3 }, scarh: { far: 999, row: [2, 6], gap: [0.1, 0.1], wide: 1, load: 2.7 },
+  mp5: { far: 110, row: [3, 8], gap: [0.075, 0.075], wide: 1.15, load: 2.9 }, m9: { far: 55, row: [1, 4], gap: [0.2, 0.42], wide: 1.5, load: 2.2 }, r870: { far: 45, row: [1, 3], gap: [0.95, 1.4], wide: 1, load: 6.5 },
+};
 const TIE = new THREE.TorusGeometry(0.05, 0.004, 5, 20).scale(1.25, 0.7, 2); TIE.look = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.5 }); // the cable tie round a hostage's wrists
 const WEAR = { // what each kind wears, the same gear you can pick
+  thug: () => ({ clothes: 'tshirt', shoes: 'tennis', helmet: 'none', vest: rand() < 0.12 ? 'soft' : 'none', med: 'none' }), // now and then a hidden vest under the jacket
   militia: look => ({ clothes: 'uniform', shoes: 'boots', helmet: look === 'gunman3' ? 'light' : 'none', vest: look === 'gunman3' ? 'soft' : 'none', med: rand() < 0.5 ? 'basic' : 'none' }),
   fsb: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'light', vest: rand() < 0.75 ? 'iii' : 'soft', med: 'basic' }),
   hostage: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'none', vest: 'none', med: 'none' }),
   swat: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'heavy', vest: 'iv', med: 'basic' }),
 };
-const KICK = {}; for (const k of ['akm', 'scarh']) { const g = GUNS[k], J = impulse(CAL[g.cal], g.brake), kg = g.kg + 0.8; KICK[k] = { up: J * 0.13 / (kg * (g.m[0] / 100) ** 2 / 3 + 0.08), back: J / (kg + 1.2) }; }
-const HOLD = { akm: { grip: [0, 0.145, -0.28], front: [0, 0.2, -0.52], muzzle: [0, 0.223, -0.88] }, scarh: { grip: [0, 0.085, -0.095], front: [0, 0.145, -0.4], muzzle: [0, 0.168, -0.75] } };
+const KICK = {}; for (const k of LIGHTGUNS) { const g = GUNS[k], J = impulse(CAL[g.cal], g.brake), kg = g.kg + 0.8; KICK[k] = { up: J * 0.13 / (kg * (g.m[0] / 100) ** 2 / 3 + 0.08), back: J / (kg + 1.2) }; }
+const HOLD = { akm: { grip: [0, 0.145, -0.28], front: [0, 0.2, -0.52], muzzle: [0, 0.223, -0.88] }, scarh: { grip: [0, 0.085, -0.095], front: [0, 0.145, -0.4], muzzle: [0, 0.168, -0.75] },
+  ak74m: { grip: [0, 0.13, -0.282], front: [0, 0.185, -0.53], muzzle: [0, 0.207, -0.94], y: 0.135 }, mp5: { grip: [0, 0.105, -0.35], front: [0, 0.19, -0.57], muzzle: [0, 0.225, -0.68] }, r870: { grip: [-0.015, 0.071, -0.32], front: [-0.015, 0.125, -0.66], muzzle: [-0.015, 0.16, -1.02], y: 0.09 },
+  m9: { grip: [0, 0.05, -0.03], front: [0, 0.055, -0.03], muzzle: [0, 0.127, -0.218], y: 0.12, pistol: true } };
 
 export class Squad {
   constructor(scene, game) { this.scene = scene; this.game = game; this.list = []; }
@@ -49,7 +58,7 @@ export class Squad {
       for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const o = F[`${s}Hand${f}${i}`], n = F[`${s}Hand${f}${i + 1}`]; if (!n) continue; posOf(n, a).sub(posOf(o, b)).normalize(); if (i === 1) curl.crossVectors(a, d.set(0, -1, 0)).normalize(); setTurn(o, q.setFromAxisAngle(curl, i === 1 ? 0.75 : 0.95).multiply(turnOf(o, q2))); }
     }
     this.guns = {};
-    for (const k of ['akm', 'scarh']) {
+    for (const k of LIGHTGUNS) {
       let mesh; (await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) mesh = o; });
       const i = this.guns[k] = new THREE.InstancedMesh(mesh.geometry, mesh.material, 40);
       i.userData.base = mesh.matrixWorld.clone(); i.frustumCulled = false; i.count = 0; i.receiveShadow = true; this.scene.add(i);
@@ -64,11 +73,11 @@ export class Squad {
   get alive() { return this.list.filter(x => !x.dead); }
 
   update(dt) {
-    const n = { akm: 0, scarh: 0 }; let s = 0;
+    const n = Object.fromEntries(LIGHTGUNS.map(k => [k, 0])); let s = 0;
     this.pathsLeft = 1; this.team(dt);
     this.list.forEach((x, i) => {
       x.update(dt, i);
-      const k = GUN[x.kind], inst = this.guns[k];
+      const k = x.armsId, inst = this.guns[k];
       if (x.kind !== 'hostage' && !x.gunTaken) inst.setMatrixAt(n[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
       const w = x.dead ? 1.7 : 0.95;
       posOf(x.bones.Hips, a);
@@ -103,10 +112,10 @@ export class Squad {
 }
 
 class Enemy {
-  constructor(squad, kind, pos, { post, boss, drill, watch } = {}) {
+  constructor(squad, kind, pos, { post, boss, drill, watch, look: as, arms } = {}) {
     this.watch = watch; this.drill = drill; this.calm = drill === 'standing' || drill === 'walking' || kind === 'hostage'; this.tied = kind === 'hostage'; this.wrists = V(); if (this.tied) this.tie = new THREE.Mesh(TIE, TIE.look);
     this.squad = squad; this.game = squad.game; this.kind = kind; this.pos = pos.clone(); this.home = pos.clone(); this.roam = 24; this.post = post || boss; this.boss = boss;
-    const look = pick(LOOKS[kind]), wear = WEAR[kind](look); this.body = new Body(wear, rand(0.75, 1.35), { militia: 0.78, fsb: 0.9, swat: 1, hostage: 0.78 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: GUN[kind] }) + 3.5; this.ammo = kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
+    this.armsId = arms ?? pick(ARMS[kind]); this.arms = GUNS[this.armsId]; this.style = STYLE[this.armsId]; const look = as ?? pick(LOOKS[kind]), wear = WEAR[kind](look); this.body = new Body(wear, rand(0.75, 1.35), { thug: 0.72, militia: 0.78, fsb: 0.9, swat: 1, hostage: 0.72 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: this.armsId }) + (kind === 'thug' ? 1 : 3.5); this.ammo = this.arms.pellets || this.arms.cal === '12ga' ? 'buck' : kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
     this.up = this.vUp = this.back = this.vBack = 0; this.tilt = this.vTilt = 0; this.tiltAxis = V().set(1, 0, 0); this.slide = V(); this.sit = 0; this.lost = 0;
     const src = squad.kinds[look];
     this.ankle = src.ankle; this.root = SkeletonUtils.clone(src.scene);
@@ -116,7 +125,7 @@ class Enemy {
     this.act = {}; for (const clip of src.animations) { const t = this.act[clip.name] = this.mixer.clipAction(clip); t.play(); t.weight = clip.name === 'idle' ? 1 : 0; t.time = rand(clip.duration); }
     this.yaw = watch ?? rand(6.28); this.state = post || boss ? 'guard' : rand() < 0.55 ? 'patrol' : 'guard';
     this.path = []; this.speed = 0; this.aim = 0; this.wait = rand(1, 5); this.notice = 0; this.look = rand(0.2); this.shots = 0; this.burst = 0; this.cool = 1; this.crouch = 0; this.crouchTo = 0; this.skip = 0; this.fallen = 0;
-    this.fear = 0; this.nerve = boss ? 0.45 : { militia: 1.2, fsb: 0.85, swat: 0.55 }[kind]; this.full = GUN[kind] === 'akm' ? 30 : 20; this.mag = this.full; this.armsId = GUN[kind]; this.arms = GUNS[this.armsId]; this.spare = kind === 'militia' ? 2 : 3; this.load = 0; this.peek = 0; this.sup = 0; this.stride = 0; this.frags = rand() < { militia: 0.35, fsb: 0.8, swat: 1 }[kind] ? 1 : 0; this.gunMatrix = new THREE.Matrix4(); this.gunTurn = Q(); this.gunPos = V(); this.lastSeen = V(); this.unseen = 99; this.target = V(); this.exposed = 0; this.age = rand(10); this.first = true;
+    this.fear = 0; this.nerve = boss ? 0.45 : { thug: 1.45, militia: 1.2, fsb: 0.85, swat: 0.55 }[kind]; this.full = this.arms.cap; this.mag = this.full; this.spare = { thug: 1, militia: 2 }[kind] ?? 3; this.load = 0; this.peek = 0; this.sup = 0; this.stride = 0; this.frags = rand() < { thug: 0, militia: 0.35, fsb: 0.8, swat: 1 }[kind] ? 1 : 0; this.gunMatrix = new THREE.Matrix4(); this.gunTurn = Q(); this.gunPos = V(); this.lastSeen = V(); this.unseen = 99; this.target = V(); this.exposed = 0; this.age = rand(10); this.first = true;
     const h = side => { // which way the hand points and where its thumb side is, in the wrist bone's own space
       const w = this.bones[side + 'Hand'], fw = this.bones[side + 'HandMiddle1'].position.clone().normalize(), up = this.bones[side + 'HandIndex1'].position.clone().sub((this.bones[side + 'HandPinky1'] ?? this.bones[side + 'HandRing1'] ?? this.bones[side + 'HandMiddle1']).position);
       up.addScaledVector(fw, -up.dot(fw)).normalize();
@@ -206,9 +215,10 @@ class Enemy {
     return score < 30 ? best : null;
   }
   hide() { const s = this.findCover(); if (!s || !this.go(s)) return false; this.cover = s; this.out = false; this.peek = rand(0.3, 1.2); this.peeks = Math.floor(rand(3, 6)); return true; }
-  reload() { if (this.load > 0) return; this.load = this.loadAll = (GUN[this.kind] === 'akm' ? 3.1 : 2.7) * rand(0.9, 1.25) * (1 + this.body.arm('left') + this.body.arm('right') * 0.5); this.burst = 0; play('magOut', { at: this.pos, volume: 0.8, far: 3 }); }
+  reload() { if (this.load > 0) return; this.load = this.loadAll = this.style.load * rand(0.9, 1.25) * (1 + this.body.arm('left') + this.body.arm('right') * 0.5); this.burst = 0; if (this.armsId !== 'r870') play('magOut', { at: this.pos, volume: 0.8, far: 3 }); }
   loading(dt) {
     const was = this.load / this.loadAll, now = (this.load -= dt) / this.loadAll, at = this.pos;
+    if (this.armsId === 'r870') { if (Math.ceil(was * 8) !== Math.ceil(now * 8)) play('magIn', { at, volume: 0.6, rate: 1.5, far: 3 }); if (this.load <= 0) { this.load = 0; this.mag = this.full; } return; } // one shell at a time
     if (was > 0.42 && now <= 0.42) play('magIn', { at, volume: 0.9, far: 3 }); if (was > 0.2 && now <= 0.2) play('boltBack', { at, volume: 0.8, far: 3 }); if (was > 0.1 && now <= 0.1) play('boltHome', { at, volume: 0.9, far: 3 });
     if (this.load <= 0) { this.load = 0; this.mag = this.full; }
   }
@@ -250,7 +260,7 @@ class Enemy {
         this.flank = false; if (this.throwing > 0) { this.lob(dt); aim = 0.2; break; }
         const safe = this.cover && !B.down && this.cover.distanceTo(this.pos) < 0.9; if (!safe) this.cover = null;
         if (this.load > 0) { aim = 0.3; this.crouchTo = 1; if (this.sees && !safe && !this.post && !B.down && !this.tried) { this.tried = true; this.hide(); } break; } this.tried = false;
-        if (this.mag <= 0 || (this.mag < 9 && !this.sees && this.unseen > 2.5)) { this.reload(); break; }
+        if (this.mag <= 0 || (this.mag < this.full * 0.3 && !this.sees && this.unseen > 2.5)) { this.reload(); break; }
         if (safe) { // down behind it, up to shoot, down again
           if ((this.peek -= dt) < 0) { this.out = !this.out; this.peek = this.out ? rand(1.6, 3.4) : rand(0.8, 2) * (1 + this.fear); if (!this.out && --this.peeks < 0 && !this.post) { this.cover = null; this.wait = 0; } }
           if (this.out && scared) { this.out = false; this.peek = rand(0.9, 2.2); }
@@ -291,23 +301,28 @@ class Enemy {
     if (this.burst <= 0) { this.eye(a); b.set(this.lastSeen.x + rand(-0.7, 0.7), this.lastSeen.y + rand(0.9, 1.6), this.lastSeen.z + rand(-0.7, 0.7)); const l = a.distanceTo(b), w = this.game.world.hit(a, c.subVectors(b, a).normalize(), l); if (w && w.distance < Math.min(l - 3.5, l * 0.75)) { this.sup = 99; return; } this.target.copy(b); this.cool += dt * 0.55; }
     const n = this.shots; this.fireAt(dt, far, 1.3); if (this.shots !== n) this.sup++;
   }
+  closer() { // too far for this gun: run nearer, from one spot to the next
+    if (this.post || this.path?.length || this.body.down || this.squad.moving >= this.squad.most) return;
+    const k = this.game.world.cell(a.lerpVectors(this.pos, this.lastSeen, 0.5).add(b.set(rand(-6, 6), 0, rand(-6, 6)))); if (k >= 0 && this.go(this.game.world.spot(k, V()))) { this.path = this.path.slice(0, 14); this.crouchTo = 0; this.cover = null; this.squad.moving++; }
+  }
   blocked(far) { // one of their own in the way?
     this.eye(a); c.subVectors(this.target, a).normalize(); return this.squad.list.some(x => { if (x === this || x.dead) return false; b.set(x.pos.x, x.pos.y + 1.3 - x.crouch * 0.6, x.pos.z).sub(a); const t = b.dot(c); return t > 0.3 && t < far && b.addScaledVector(c, -t).length() < 0.5; });
   }
   fireAt(dt, far, wide = 1) {
-    if (this.gunFall || this.mag <= 0) return;
+    if (this.gunFall || this.mag <= 0) return; const S = this.style;
+    if (far > S.far) { this.burst = 0; this.closer(); return; } // a pistol or shotgun is no use from here
     this.cool -= dt;
     if (this.aim < 0.93 || this.cool > 0) return;
-    if (this.burst <= 0) { if (this.blocked(far)) { this.cool = 0.25; this.wait -= 0.4; return; } this.burst = far > 70 ? 1 + Math.floor(rand(2)) : 2 + Math.floor(rand(4)); }
-    this.cool = 0.1; this.burst--; this.shots++; this.mag--;
+    if (this.burst <= 0) { if (this.blocked(far)) { this.cool = 0.25; this.wait -= 0.4; return; } this.burst = far > 70 ? 1 + Math.floor(rand(2)) : Math.floor(rand(...S.row)); }
+    this.cool = rand(...S.gap); this.burst--; this.shots++; this.mag--;
     if (this.burst <= 0) this.cool = (rand(0.5, 1.5) + far * 0.004) * (1 + this.body.arm('right'));
-    const h = HOLD[GUN[this.kind]], pos = V().fromArray(h.muzzle).applyMatrix4(this.gunMatrix), p = this.game.player;
-    const s = wide * (1 + this.fear * 0.9) * (1 + this.body.shake * 1.6 + this.body.arm('right') * 1.2 + this.body.arm('left') * 0.6) * (0.05 - Math.min(this.exposed * 0.012, 0.036)) * (p.speed > 4 ? 1.7 : p.speed > 1 ? 1.25 : 1) * (this.boss ? 0.8 : 1);
+    const h = HOLD[this.armsId], pos = V().fromArray(h.muzzle).applyMatrix4(this.gunMatrix), p = this.game.player;
+    const s = wide * S.wide * (1 + this.fear * 0.9) * (1 + this.body.shake * 1.6 + this.body.arm('right') * 1.2 + this.body.arm('left') * 0.6) * (0.05 - Math.min(this.exposed * 0.012, 0.036)) * (p.speed > 4 ? 1.7 : p.speed > 1 ? 1.25 : 1) * (this.boss ? 0.8 : 1);
     const bell = () => (rand() + rand() + rand() - 1.5) * 1.3;
     const dir = V().subVectors(this.target, pos).normalize(); dir.x += bell() * s; dir.y += bell() * s + far * 0.000012; dir.z += bell() * s; dir.normalize();
-    const gun = GUN[this.kind], cal = GUNS[gun].cal;
-    this.game.fx.shoot(pos, dir, `${cal}/${this.ammo}`, this); this.game.fx.flash(pos, dir, 1);
-    play('shot', { at: pos, volume: 1, far: 16, rate: cal === '7.62' ? 0.88 : 0.98, reverb: 0.5, delay: Math.max(0, far / 343 - 0.02) });
+    const gun = this.armsId, cal = this.arms.cal, load = `${cal}/${this.ammo}`;
+    for (let i = 0; i < (CAL[load].pellets ?? 1); i++) this.game.fx.shoot(pos, CAL[load].pellets ? V().copy(dir).add(a.set(bell(), bell(), bell()).multiplyScalar(0.008)).normalize() : dir, load, this); this.game.fx.flash(pos, dir, 1);
+    play('shot', { at: pos, volume: 1, far: 16, rate: { '7.62': 0.88, '12ga': 0.72, '9mm': 1.22 }[cal] ?? 0.98, reverb: 0.5, delay: Math.max(0, far / 343 - 0.02) });
     this.vUp += KICK[gun].up * rand(0.8, 1.2) * (1 + this.body.shake); this.vBack += KICK[gun].back;
     if (far < 30) this.game.fx.eject(a.copy(pos).addScaledVector(dir, -0.45), b.set(-Math.cos(this.yaw), 0, Math.sin(this.yaw)), 1, this.pos.y);
     for (const x of this.squad.list) if (!x.dead && x.state !== 'combat' && x.state !== 'search' && x.pos.distanceTo(this.pos) < 80) x.alert(this.lastSeen, true);
@@ -425,13 +440,14 @@ class Enemy {
     }
     // where the rifle sits: against the shoulder, pointed at you or lowered
     const shoulder = posOf(B.RightArm, V()), F = V().set(0, 0, 1).applyQuaternion(r.quaternion), S = V().set(-1, 0, 0).applyQuaternion(r.quaternion), U = V().set(0, 1, 0).applyQuaternion(r.quaternion);
-    const ease = this.aim * this.aim * (3 - 2 * this.aim), hold = HOLD[GUN[this.kind]];
+    const ease = this.aim * this.aim * (3 - 2 * this.aim), hold = HOLD[this.armsId];
     const lowDir = V().copy(F).multiplyScalar(0.62 - 0.2 * sit).addScaledVector(U, -0.55 + 0.6 * sit).addScaledVector(S, -0.42 - 0.5 * sit).normalize(), dir = V().subVectors(this.sees ? this.target : a.copy(this.lookAt && this.state === 'search' ? this.lookAt : this.lastSeen).setY((this.state === 'combat' || this.state === 'search' ? a.y : this.pos.y) + 1.2), shoulder).normalize();
     if (dir.dot(F) < 0.3) dir.copy(F);
     dir.lerpVectors(lowDir, dir, ease).normalize();
     dir.addScaledVector(U, this.up * 1.6);
     m.lookAt(junk.set(0, 0, 0), dir, U); this.gunTurn.setFromRotationMatrix(m);
-    this.gunPos.copy(shoulder).addScaledVector(S, -0.06).addScaledVector(F, 0.09 - Math.min(this.back, 0.07)).addScaledVector(U, 0.005 - (1 - ease) * 0.155).sub(a.set(0, 0.15, 0).applyQuaternion(this.gunTurn));
+    this.gunPos.copy(shoulder).addScaledVector(S, -0.06).addScaledVector(F, 0.09 - Math.min(this.back, 0.07)).addScaledVector(U, 0.005 - (1 - ease) * 0.155).sub(a.set(0, hold.y ?? 0.15, 0).applyQuaternion(this.gunTurn));
+    if (hold.pistol) this.gunPos.addScaledVector(S, -0.11).addScaledVector(dir, 0.2 + 0.25 * ease - Math.min(this.back, 0.07)).addScaledVector(U, 0.13 * ease - 0.1 * (1 - ease)); // held out in front with both hands
     if (!this.gunFall) this.gunMatrix.compose(this.gunPos, this.gunTurn, g.set(1, 1, 1));
     // hands
     const grip = V().fromArray(hold.grip).applyMatrix4(this.gunMatrix), front = V().fromArray(hold.front).applyMatrix4(this.gunMatrix);

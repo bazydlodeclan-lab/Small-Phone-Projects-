@@ -146,10 +146,10 @@ export const BOMBS = {
 };
 export const MAPS = {
   range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
-  compound: { name: 'Desert Compound', text: 'Eliminate the commander, then reach the truck' },
-  city:     { name: 'Industrial District', text: 'Clear every hostile from the streets' },
+  compound: { name: 'Desert Compound', text: 'A warlord and his fighters: old AKs, little armor. Take him out, then reach the truck' },
+  city:     { name: 'Industrial District', text: 'A gang holds the streets: pistols, shotguns, no armor. Clear them all' },
   breach:   { name: 'Breach', text: 'Kick or blow the doors, free 2 hostages, clear all rooms' },
   beach:    { name: 'Beach Landing', text: 'Blow up 3 ammo stockpiles, then get back to the boat' },
-  night:    { name: 'Night Raid', text: 'Steal the laptop upstairs in the big house, get out', map: 'compound', spawn: [100, 18, 90], night: true },
+  night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },
 };
