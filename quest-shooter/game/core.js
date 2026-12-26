@@ -82,6 +82,7 @@ export function startAudio() {
   sounds.quiet = make(0.5, (t, w, l) => (w * 0.5 + l) * e(-t * 42) * 0.8 + click(t, 0.012, 9000, 110) * 0.35 + click(t, 0.05, 5200, 80) * 0.3 * (0.6 + w * 0.4) + l * e(-t * 11) * 0.3);
   sounds.crack = make(0.35, (t, w, l) => w * e(-t * 160) * 1.1 + l * e(-t * 22) * 0.9);
   sounds.whiz = make(0.3, (t, w, l) => (l * 2.2 + w * 0.2) * sin(Math.PI * Math.min(t / 0.3, 1)) ** 4 * 0.7);
+  sounds.beep = make(0.35, t => Math.sign(sin(6.28 * 2900 * t)) * 0.22 * Math.min(1, (0.35 - t) * 60)); // a shot timer
   sounds.click = make(0.08, (t, w) => click(t, 0, 14000, 160) * 0.5 + w * e(-t * 220) * 0.4);
   sounds.switch = make(0.06, (t, w) => click(t, 0, 19000, 220) * 0.4 + w * e(-t * 300) * 0.3);
   sounds.magOut = make(0.25, (t, w, l) => w * e(-t * 90) * 0.4 + l * e(-t * 18) * 0.6 + click(t, 0.05, 7000, 70) * 0.25);

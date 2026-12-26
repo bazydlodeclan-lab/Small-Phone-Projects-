@@ -149,6 +149,7 @@ export const MAPS = {
   compound: { name: 'Desert Compound', text: 'Take out the warlord, then reach the truck' },
   city:     { name: 'Industrial District', text: 'A gang with pistols and shotguns. Clear them all' },
   breach:   { name: 'Breach', text: 'Kick or blow the doors, free 2 hostages, clear all rooms' },
+  house:    { name: 'Shoot House', text: 'Against the clock. 12 armed targets, spare the hostages', map: 'breach' },
   beach:    { name: 'Beach Landing', text: 'Blow up 3 ammo stockpiles, then get back to the boat' },
   estate:   { name: 'The Estate', text: 'Take out the mob boss, then reach your car' },
   valley:   { name: 'Overwatch', text: 'One long shot at an arms dealer, then get out' },
