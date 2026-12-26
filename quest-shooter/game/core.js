@@ -61,6 +61,7 @@ export const shuffle = list => { for (let i = list.length - 1; i > 0; i--) { con
 // ---------- Sound: every sound is made from maths, so there are no sound files ----------
 let ctx, out, echo;
 const sounds = {};
+export const hush = on => { if (ctx) on ? ctx.suspend() : ctx.resume(); }; // no sound while the headset is off or the phone shows something else
 export function startAudio() {
   if (ctx) { ctx.resume(); return; }
   ctx = new AudioContext();

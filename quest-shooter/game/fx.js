@@ -1,8 +1,8 @@
 // Bullets in flight, smoke, sparks, blood, bullet holes and ejected brass
 import { flare } from './light.js';
 import * as THREE from 'three';
-import { CAL } from './data.js';
-import { play, rand } from './core.js';
+import { CAL, RULES } from './data.js';
+import { play, rand, clamp } from './core.js';
 
 const GRAVITY = 9.81, STEP = 0.002;
 const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), s = new THREE.Vector3();
@@ -77,6 +77,12 @@ export class Effects {
     this.brass = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.04, 7), new THREE.MeshStandardMaterial({ color: 0xc9963c, metalness: 1, roughness: 0.28 }), 40);
     this.bits = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.5).scale(1, 0.35, 0.8), new THREE.MeshStandardMaterial({ roughness: 0.45, side: THREE.DoubleSide }), 130); this.bits.setColorAt(0, new THREE.Color()); this.shards = [];
     for (const e of [this.streaks, this.brass, this.bits]) { e.frustumCulled = false; e.count = 0; scene.add(e); }
+    this.marks = new THREE.Group(); this.markN = 0; scene.add(this.marks); for (let i = 0; i < 8; i++) { const c = document.createElement('canvas'); c.width = c.height = 128; const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; const o = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false, sizeAttenuation: false })); o.g = c.getContext('2d'); o.scale.setScalar(0.09); o.renderOrder = 14; o.visible = false; this.marks.add(o); }
+  }
+  mark(p, harm, color) { // you hit someone: a small cross, and how much it took
+    const o = this.marks.children[this.markN++ % 8], g = o.g; g.clearRect(0, 0, 128, 128); g.lineCap = 'round'; for (const [w, c] of [[8, '#000000a0'], [4, color]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); for (const [x, y] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { g.moveTo(64 + x * 7, 64 + y * 7); g.lineTo(64 + x * 17, 64 + y * 17); } g.stroke(); }
+    if (harm) { g.font = '700 34px system-ui, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#000000a0'; g.strokeText(harm, 64, 36); g.fillStyle = color; g.fillText(harm, 64, 36); }
+    o.material.map.needsUpdate = true; o.position.copy(p); o.age = 0; o.visible = true; if (this.game.time - (this.ticked ?? -1) > 0.04) { this.ticked = this.game.time; play('switch', { volume: 0.3, rate: 1.7 }); }
   }
   clear() { this.shards = []; this.clouds = []; this.fog.list = []; for (const e of this.bullets) e.mesh?.removeFromParent(); this.pools = []; this.bullets = []; for (const e of this.shells ?? []) e.mesh?.removeFromParent(); this.shells = []; this.holes.clear(); this.blood.clear(); }
 
@@ -85,11 +91,12 @@ export class Effects {
     this.bullets.push({ shell, mesh, p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, hush, passed: false }); }
 
   update(dt) {
+    for (const o of this.marks.children) if (o.visible) { o.age += dt; o.material.opacity = clamp(2 - o.age * 3, 0, 1); if (o.age > 0.67) o.visible = false; }
     let n = 0; const wind = this.game.wind.v; // drag pulls a bullet toward the speed of the air around it, so it drifts
     this.bullets = this.bullets.filter(e => {
       a.copy(e.p);
-      const steps = Math.max(1, Math.round(dt / STEP));
-      for (let i = 0; i < steps; i++) { const v = e.v.length(); e.v.multiplyScalar(1 - e.cal.k * v * STEP).addScaledVector(wind, e.cal.k * v * STEP); e.v.y -= GRAVITY * STEP; b.copy(e.v).multiplyScalar(STEP); e.p.add(b); }
+      const steps = Math.max(1, Math.round(dt / STEP)), fall = RULES.straight && !e.cal.boom ? 0 : GRAVITY;
+      for (let i = 0; i < steps; i++) { const v = e.v.length(); e.v.multiplyScalar(1 - e.cal.k * v * STEP); if (fall) e.v.addScaledVector(wind, e.cal.k * v * STEP).y -= fall * STEP; b.copy(e.v).multiplyScalar(STEP); e.p.add(b); }
       e.age += dt;
       d.subVectors(e.p, a);
       const len = d.length(); d.divideScalar(len);
@@ -211,7 +218,7 @@ export function flight(cal, dist, across) { // how far it drops and drifts on th
   return { drop: -y, drift: z };
 }
 export function elevation(cal, height, zero) {
-  const key = cal + height.toFixed(3) + zero;
+  const key = cal + height.toFixed(3) + zero; if (RULES.straight && !CAL[cal].boom) return Math.atan(height / zero);
   if (solved.has(key)) return solved.get(key);
   let v = CAL[cal].v, x = 0, y = 0, vy = 0;
   while (x < zero) { const sp = Math.hypot(v, vy), k = 1 - CAL[cal].k * sp * STEP; v *= k; vy = vy * k - GRAVITY * STEP; x += v * STEP; y += vy * STEP; if (v < 30) break; }

@@ -176,3 +176,33 @@ export const VERSUS = { mode: '2v2', map: 'bowl', skill: 'Normal', rounds: 5, ki
 MAPS.versus.map = VERSUS.map;
 export const ARENAS = ['bowl', 'city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate']; // where friends can fight each other
 MAPS.friends = { name: 'Friend match', text: 'You against a friend', map: 'bowl', hidden: true };
+
+// ---------- How the game plays: everyone can set it up the way they like ----------
+export const CHOICES = {
+  level: ['Enemies', [[0, 'Easy'], [1, 'Normal'], [2, 'Hard'], [3, 'Insane']]],
+  health: ['Health', [['points', 'Health points'], ['body', 'Real body']]],
+  heal: ['Healing', [[true, 'By itself'], [false, 'Medical kit']]],
+  endless: ['Magazines', [[true, 'Never run out'], [false, 'What you carry']]],
+  recoil: ['Recoil', [[0.35, 'Low'], [0.65, 'Medium'], [1, 'Real']]],
+  jams: ['Gun jams', [[0, 'Never'], [1, 'Real'], [2, 'Often']]],
+  tired: ['Weight and breath', [[false, 'Off'], [true, 'Real']]],
+  straight: ['Bullet drop and wind', [[true, 'Off'], [false, 'Real']]],
+  marks: ['Hit marker', [[0, 'Off'], [1, 'On'], [2, 'With damage']]],
+  pace: ['Running speed', [[1, 'Real'], [1.15, 'Faster'], [1.35, 'Very fast']]],
+  look: ['Looks', [['real', 'Realistic'], ['cartoon', 'Cartoon'], ['blocky', 'Blocky']]],
+};
+export const STYLES = {
+  arcade: { name: 'Arcade', text: 'Fast, light recoil, endless ammo', set: { health: 'points', heal: true, endless: true, recoil: 0.35, jams: 0, tired: false, straight: true, marks: 2, pace: 1.35 } },
+  action: { name: 'Action', text: 'Health points, some recoil', set: { health: 'points', heal: true, endless: false, recoil: 0.65, jams: 0, tired: false, straight: true, marks: 1, pace: 1.15 } },
+  tactical: { name: 'Tactical', text: 'Every hit is real, guns are easier', set: { health: 'body', heal: false, endless: false, recoil: 0.65, jams: 0, tired: false, straight: false, marks: 0, pace: 1 } },
+  real: { name: 'Real life', text: 'Nothing is made easier', set: { health: 'body', heal: false, endless: false, recoil: 1, jams: 1, tired: true, straight: false, marks: 0, pace: 1 } },
+};
+export const LEVELS = { wide: [1.7, 1, 0.7, 0.5], slow: [1.6, 1, 0.75, 0.55], harm: [0.4, 0.65, 0.9, 1.2] }; // how far enemies miss, how long they need to react, and how much a hit takes from your health points
+const store = globalThis.localStorage, fair = o => Object.fromEntries(Object.keys(CHOICES).filter(k => CHOICES[k][1].some(([v]) => v === o?.[k])).map(k => [k, o[k]])); // only settings that exist
+const first = () => { const old = store && Object.keys(store).some(k => k.startsWith('shooter-')); let jams; try { jams = JSON.parse(store?.getItem('shooter-settings') ?? '{}').jams; } catch { } return { level: 1, look: 'real', ...STYLES[old ? 'real' : 'action'].set, ...(old && { jams: jams ?? 1 }) }; }; // who played before keeps the game as it was, new players start with what most people like
+const mine = { ...first(), ...fair(JSON.parse(store?.getItem('shooter-rules') ?? 'null')) }; store?.setItem('shooter-rules', JSON.stringify(mine));
+export const RULES = { ...mine }; let lent = false;
+export const myRules = () => mine;
+export function setRules(o) { Object.assign(mine, fair(o)); store?.setItem('shooter-rules', JSON.stringify(mine)); if (!lent) Object.assign(RULES, mine); }
+export function useRules(o) { lent = !!o; Object.assign(RULES, mine, o && { ...fair(o), level: -1, look: mine.look }); } // a match with a friend is played by the rules of whoever challenged, the same for both
+export const styleNow = () => Object.keys(STYLES).find(k => Object.entries(STYLES[k].set).every(([n, v]) => mine[n] === v));

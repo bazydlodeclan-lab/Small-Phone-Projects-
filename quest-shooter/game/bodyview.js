@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { load, clamp } from './core.js';
+import { RULES } from './data.js';
 import { ITEMS, NAMES } from './body.js';
 import { setTurn } from './enemies.js';
 
@@ -35,10 +36,11 @@ export class BodyView {
   text(g, W, H, p, job) {
     const L = p.life, line = (s, x, y, size, color, weight = 600) => { g.fillStyle = color; g.font = `${weight} ${size}px ${FONT}`; g.fillText(s, x, y, W - x - 16); };
     g.clearRect(0, 0, W, H); g.fillStyle = '#10150fd9'; g.beginPath(); g.roundRect(0, 0, W, H, 22); g.fill(); g.textAlign = 'left';
+    if (L.hp !== undefined) { line(`Health ${Math.ceil(L.hp)}`, 24, 50, 36, L.hp > 50 ? '#c9f2c0' : L.hp > 25 ? AMBER : '#ff6a50'); line(`Armor ${Math.ceil(L.shield)}`, 300, 50, 32, INK); g.fillStyle = '#2b352d'; g.fillRect(24, 64, W - 48, 14); g.fillStyle = '#c2412f'; g.fillRect(24, 64, (W - 48) * L.hp / 100, 14); line(RULES.heal ? 'Stay out of the fire for 5 seconds and it comes back' : 'Dressings give back 50', 24, 116, 26, DIM); }
     const left = Math.round((1 - L.loss) * 100), secs = L.flow > 0.5 ? Math.max(0, (0.4 - L.loss) * 5800 / L.flow) : Infinity, air = L.wounds.some(w => w.open) ? (L.air - 0.35) * 240 / L.wounds.reduce((n, w) => n + (w.open ? w.leak : 0), 0) : Infinity, neck = L.wounds.some(w => w.part === 'neck' && w.bleed > 30 && !(w.pressed > 0)) ? 14 - L.starved : Infinity, end = Math.max(0, Math.min(secs, air, neck));
-    line(`Blood ${left}%`, 24, 50, 36, left > 85 ? '#c9f2c0' : left > 70 ? AMBER : '#ff6a50'); line(`Pulse ${Math.round(L.pulse)}`, 300, 50, 32, INK);
-    g.fillStyle = '#2b352d'; g.fillRect(24, 64, W - 48, 14); g.fillStyle = left > 70 ? '#c2412f' : '#ff5a40'; g.fillRect(24, 64, (W - 48) * clamp((1 - L.loss - 0.5) * 2, 0, 1), 14);
-    line(end < 1200 ? `You pass out in ${Math.floor(end / 60)}:${String(Math.floor(end % 60)).padStart(2, '0')}` : L.wounds.length ? 'Bleeding is under control' : 'No wounds', 24, 116, 28, end < 90 ? '#ff6a50' : end < 1200 ? AMBER : '#c9f2c0');
+    if (L.hp === undefined) { line(`Blood ${left}%`, 24, 50, 36, left > 85 ? '#c9f2c0' : left > 70 ? AMBER : '#ff6a50'); line(`Pulse ${Math.round(L.pulse)}`, 300, 50, 32, INK); }
+    if (L.hp === undefined) { g.fillStyle = '#2b352d'; g.fillRect(24, 64, W - 48, 14); g.fillStyle = left > 70 ? '#c2412f' : '#ff5a40'; g.fillRect(24, 64, (W - 48) * clamp((1 - L.loss - 0.5) * 2, 0, 1), 14); }
+    if (L.hp === undefined) { line(end < 1200 ? `You pass out in ${Math.floor(end / 60)}:${String(Math.floor(end % 60)).padStart(2, '0')}` : L.wounds.length ? 'Bleeding is under control' : 'No wounds', 24, 116, 28, end < 90 ? '#ff6a50' : end < 1200 ? AMBER : '#c9f2c0'); }
     const jobs = L.jobs(); if (jobs.length) line(p.game.phone ? 'Hold Heal to treat' : 'Hold Y or B to treat. Trigger: next one', 24, 152, 22, DIM, 500);
     const start = Math.max(0, Math.min(jobs.indexOf(job), jobs.length - 3));
     jobs.slice(start, start + 3).forEach((j, i) => {

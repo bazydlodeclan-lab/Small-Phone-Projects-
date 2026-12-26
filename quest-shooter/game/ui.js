@@ -1,6 +1,6 @@
 // The menu board, your wrist display and messages
 import * as THREE from 'three';
-import { GUNS, OPTICS, CATS, MAPS, ARENAS, FOES, BATTLE, VERSUS, MODES, SKILL, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace } from './data.js';
+import { GUNS, OPTICS, CATS, MAPS, ARENAS, FOES, BATTLE, VERSUS, MODES, SKILL, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace, CHOICES, STYLES, myRules, setRules, styleNow } from './data.js';
 import { FIT } from './body.js';
 import { BodyView } from './bodyview.js';
 import { play } from './core.js';
@@ -60,7 +60,7 @@ export class UI {
   draw() {
     const { g, t } = this.main, game = this.game; this.buttons = [];
     g.clearRect(0, 0, W, H); g.fillStyle = PANEL + 'f2'; g.beginPath(); g.roundRect(0, 0, W, H, 26); g.fill();
-    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus|feedback|friends|keys/.test(this.page) }));
+    ['missions', 'style', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 148, 28, 140, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus|feedback|friends|keys/.test(this.page) }));
     if (this.page === 'range' && !game.range) this.page = 'missions'; if (game.mission && !game.over) this.button(W - 200, 28, 170, 64, 'Resume', () => this.hide());
     this[this.page](); t.needsUpdate = true;
   }
@@ -147,12 +147,18 @@ export class UI {
     y = row(4, 'Spare mags'); const set = n => { wear.mags[this.slot] = Math.max(0, Math.min(20, wear.mags[this.slot] + n)); this.wearNow(); }; this.button(200, y, 80, 58, '-', () => set(-1)); this.label(`${wear.mags[this.slot]}`, 305, y + 41, 34, AMBER, 700); this.button(370, y, 80, 58, '+', () => set(1));
     this.label(`${Math.round(magKg(g, cap) * wear.mags[this.slot] * 2.205 * 10) / 10} lb`, 475, y + 40, 26);
   }
+  style() { // how real it is, how hard it is
+    const now = myRules(), on = styleNow(), pick = (k, x, y, wide) => { const [name, list] = CHOICES[k]; this.label(name, x, y, 25, INK, 600); list.forEach(([v, t], i) => this.button(x + i * (wide + 8), y + 12, wide, 54, t, () => setRules({ [k]: v }), { on: now[k] === v, small: true })); };
+    Object.entries(STYLES).forEach(([k, s], i) => this.button(40 + i * 303, 116, 293, 92, s.name, () => setRules(s.set), { on: on === k, sub: s.text }));
+    pick('level', 40, 246, 140); pick('look', 660, 246, 188);
+    ['health', 'heal', 'endless', 'recoil', 'jams'].forEach((k, i) => pick(k, 40, 344 + i * 98, 188)); ['tired', 'straight', 'marks', 'pace'].forEach((k, i) => pick(k, 660, 344 + i * 98, 188));
+    this.label(on ? 'Pick a style, then change anything you like.' : 'This is your own mix. Press a style to go back.', 660, 748, 24, on ? DIM : AMBER); this.label('Health and magazines change with the next mission.', 660, 782, 24); if (this.game.match?.duel) this.label("This match uses the challenger's style.", 660, 816, 24, AMBER);
+  }
   settings() {
     const s = this.game.player.settings, p = this.game.player, row = (y, name, value, less, more) => { this.label(name, 60, y + 46, 32, INK); this.button(620, y, 90, 70, '-', less); this.label(value, 750, y + 46, 32, AMBER); this.button(950, y, 90, 70, '+', more); };
     row(140, 'Gun angle in your hand', s.aim ? `${s.aim > 0 ? '+' : ''}${s.aim}°` : 'Natural', () => { s.aim -= 1; p.save(); }, () => { s.aim += 1; p.save(); });
     row(240, 'Turning speed', `${s.turn}°/s`, () => { s.turn = Math.max(40, s.turn - 15); p.save(); }, () => { s.turn = Math.min(240, s.turn + 15); p.save(); });
     row(340, 'Your height', `${(p.head.y - p.feet.y).toFixed(2)} m`, () => { p.boost -= 0.05; }, () => { p.boost += 0.05; });
-    s.jams ??= 1; row(440, 'Gun jams', ['Never', 'Like real life', 'Often'][s.jams], () => { s.jams = Math.max(0, s.jams - 1); p.save(); }, () => { s.jams = Math.min(2, s.jams + 1); p.save(); });
     const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}. Sharpness ${Math.round((this.game.sharp?.now ?? 1) * 100)}%${this.game.sharp?.stuck ? ' (S)' : ''}`, 60, 600, 30, INK);
     this.label(FORM.url ? 'If the game feels jumpy, press Give feedback below. This line is sent with it.' : 'Tell Claude everything on this line if the game feels jumpy.', 60, 645, 26); if (FORM.url) this.button(60, 690, 330, 70, 'Give feedback', () => { note.state = ''; this.page = 'feedback'; }, { small: true });
     this.label('Model credits are on the web page you started from.', 60, H - 60, 24);
@@ -249,7 +255,7 @@ export class UI {
       g.fillStyle = '#8fc7ff'; g.textAlign = 'right'; g.font = `600 24px ${FONT}`; g.fillText(Math.round(game.wind.mph), 196, 32); g.font = `600 17px ${FONT}`; g.fillText('mph', 197, 51); g.textAlign = 'left';
     }
     say(game.objective?.() ?? '', 128, 26, AMBER);
-    const L = p.life, full = clampBar(1 - L.loss / 0.5); say(`${Math.round(100 - L.loss * 100)}%  ${Math.round(L.pulse)} bpm${L.flow > 1 ? '  BLEEDING' : ''}`, 154, 22, L.flow > 1 ? '#ff7a5a' : '#93a896');
-    g.fillStyle = '#26302a'; g.fillRect(14, 163, 228, 12); g.fillRect(14, 180, 228, 8); g.fillStyle = full > 0.6 ? '#c2412f' : '#ff5a40'; g.fillRect(14, 163, 228 * full, 12); g.fillStyle = '#6fa8d0'; g.fillRect(14, 180, 228 * L.energy, 8); t.needsUpdate = true;
+    const L = p.life, points = L.hp !== undefined, full = points ? L.hp / 100 : clampBar(1 - L.loss / 0.5); say(points ? `${Math.ceil(L.hp)} health  ${Math.ceil(L.shield)} armor` : `${Math.round(100 - L.loss * 100)}%  ${Math.round(L.pulse)} bpm${L.flow > 1 ? '  BLEEDING' : ''}`, 154, 22, L.flow > 1 ? '#ff7a5a' : '#93a896');
+    g.fillStyle = '#26302a'; g.fillRect(14, 163, 228, 12); g.fillRect(14, 180, 228, 8); g.fillStyle = full > 0.6 ? '#c2412f' : '#ff5a40'; g.fillRect(14, 163, 228 * full, 12); g.fillStyle = '#6fa8d0'; g.fillRect(14, 180, 228 * (points ? L.shield / Math.max(1, L.most) : L.energy), 8); t.needsUpdate = true;
   }
 }

@@ -1,6 +1,6 @@
 // A gun: its parts, sights, attachments, firing and reloading
 import * as THREE from 'three';
-import { GUNS, CAL, OPTICS, ROUND, ammoFor, gunKg } from './data.js';
+import { GUNS, CAL, OPTICS, ROUND, RULES, ammoFor, gunKg } from './data.js';
 import { elevation } from './fx.js';
 import { load, play, clamp, rand } from './core.js';
 
@@ -267,11 +267,11 @@ export class Gun {
     else play('shot', { volume: 0.95, rate: c.pitch, reverb: 0.9 });
     // recoil from the real numbers: the push of the bullet and powder, the gun's weight and how well you hold it. Small guns turn in your wrists, long guns shove your shoulder back and climb
     const J = impulse(c, this.brake, this.quietNow), pistol = this.cat === 'pistol', kg = this.weight, loose = 1 + (brace.shake ?? 0) * 0.7;
-    const hold = (pistol ? steady ? 1 : 1.75 : (steady ? 1 : 2) * (brace.shoulder ? 1 : 1.5) * (this.upright ? 0.85 : 1)) * (brace.rest ? 0.36 : brace.low ? 0.75 : 1) * loose;
+    const hold = (pistol ? steady ? 1 : 1.75 : (steady ? 1 : 2) * (brace.shoulder ? 1 : 1.5) * (this.upright ? 0.85 : 1)) * (brace.rest ? 0.36 : brace.low ? 0.75 : 1) * loose * RULES.recoil;
     const kick = Math.min((pistol ? 0.042 * J * (J / 3) ** 0.6 / (kg + 0.9) : 0.0092 * J * (J / 8) ** 0.25 / kg ** 0.3) * hold, 0.6); // how far one shot turns the gun, in radians
     this.ease = pistol ? 14 : clamp(15 - J * 0.28, 8, 14); this.since = 0; // a big kick takes longer to come back from
     // each shot is three hits: the bullet leaving, the slide or bolt slamming into its stop, then slamming shut, which dips the muzzle
-    const auto = !(this.bolt || this.pump || this.still), last = this.cycleTime, side = kick * (pistol ? rand(-0.3, 0.4) : rand(-0.5, 0.3)) * (brace.left ? -1 : 1), twist = kick * rand(0.1, pistol ? 0.55 : 0.4), shove = Math.min(J * 0.3 / kg ** 0.25 * (pistol ? 1.3 : steady ? 1 : 1.3) * (brace.shoulder || pistol ? 1 : 1.3), 5.5), up = kick * rand(0.88, 1.12);
+    const auto = !(this.bolt || this.pump || this.still), last = this.cycleTime, side = kick * (pistol ? rand(-0.3, 0.4) : rand(-0.5, 0.3)) * (brace.left ? -1 : 1), twist = kick * rand(0.1, pistol ? 0.55 : 0.4), shove = RULES.recoil * Math.min(J * 0.3 / kg ** 0.25 * (pistol ? 1.3 : steady ? 1 : 1.3) * (brace.shoulder || pistol ? 1 : 1.3), 5.5), up = kick * rand(0.88, 1.12);
     for (const [t, k] of auto ? [[0, pistol ? 0.45 : 0.6], [last * 0.25, pistol ? 0.7 : 0.55], [last, pistol ? -0.3 : -0.2]] : [[0, 1]]) this.beats.push({ t, up: up * k, side: side * k, roll: twist * k, back: shove * k });
     // what the gun turns around: the stock stays in your shoulder and the grip rides up with your hand; a pistol turns around your wrists and elbows
     if (brace.shoulder) this.pivot.set(0, (this.g[1] + 3) / 100, 0.03); else this.pivot.set(0, this.g[1] / 100 - 0.04, -this.g[0] / 100 + (pistol ? 0.17 : 0.12));
@@ -284,7 +284,7 @@ export class Gun {
     game.stats.shots++;
   }
   risk(game, steady = true) { // chance of trouble with each shot. Good guns with good ammo: about one in 2,000
-    const often = [0, 1, 20][game.player.settings.jams ?? 1]; if (!often || this.still || game.tutorial) return 0;
+    const often = [0, 1, 20][RULES.jams]; if (!often || this.still || game.tutorial) return 0;
     return often / 2000 * (this.cal === '.22' ? 8 : 1) * (this.cap > (this.cat === 'pistol' ? 25 : 45) && this.cat !== 'lmg' ? 3 : 1) * (this.cat === 'pistol' && !steady ? 4 : 1); // cheap .22 ammo, big drums and a pistol in one loose hand all make it worse
   }
   throwBrass(game, fired = false) {
