@@ -167,7 +167,7 @@ export class Phone {
   *use(c) {
     const side = c.gun ? 'right' : 'left', h = this.game.player.hands[side], at = c.at.clone(); if (c.kick) { if (!this.game.player.bootDoor()) return; this.game.player.booted = this.game.time; yield 0.3; return; }
     if (c.gun && this.gun) yield* this.stow(); yield* this.drop(side); yield* this.to(side, () => at, 0.25); c.act(h); if (!c.gun) { if (h.item?.type === 'mag') yield* this.to('left', this.slot(h.item.gun.cat === 'pistol' ? 'pistolMag' : 'rifleMag'), 0.06); this.game.player.letGo(h); yield* this.drop(side); return; }
-    this.press(side, 1, true); yield () => h.item?.type === 'grip'; const g = this.gun; if (!g) { yield* this.drop(side); return; } yield* this.stow(); this.want = g.slot; // slung on your chest, then up again
+    this.press(side, 1, true); do yield () => h.item?.type === 'grip'; while (h.item?.loot && !this.game.player.dead); const g = this.gun; if (!g) { yield* this.drop(side); return; } yield* this.stow(); this.want = g.slot; // slung on your chest, then up again
   }
   nearby() { // what your hands could reach from here
     const g = this.game, p = g.player, look = V(0, 0, -1).applyQuaternion(p.eyes.getWorldQuaternion(new THREE.Quaternion())).setY(0).normalize(), found = [], at = V();

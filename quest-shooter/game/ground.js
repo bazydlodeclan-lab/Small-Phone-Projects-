@@ -38,7 +38,7 @@ export class Ground {
     const g = this.game, id = x.armsId, era = this.era, shape = new THREE.Group(), copy = new THREE.Mesh(g.squad.guns[id].geometry, g.squad.guns[id].material); copy.applyMatrix4(g.squad.guns[id].userData.base); copy.frustumCulled = false; shape.add(copy); g.scene.add(shape); shape.position.copy(x.gunFall.p); shape.quaternion.copy(x.gunFall.q);
     x.gunTaken = true; const it = h.item = { type: 'carry', id, shape, loot: true }; play('switch', { volume: 0.5, rate: 0.7 });
     const gun = await new Gun(id, { id, optic: 'irons' }, `hand ${h.side}`).build(); shape.removeFromParent(); if (era !== this.era) { gun.remove(); return; }
-    gun.pouch = []; gun.mag = Math.max(0, Math.min(x.mag, gun.cap) - 1); gun.chamber = x.mag > 0 ? 'live' : null; gun.roundsOn(gun.parts.mag, gun.mag); g.scene.add(gun.group); gun.group.position.copy(shape.position); gun.group.quaternion.copy(shape.quaternion);
+    gun.pouch = []; gun.mag = Math.max(0, Math.min(x.mag, gun.cap) - 1); gun.chamber = x.mag > 0 ? 'live' : null; if (gun.parts.mag) gun.roundsOn(gun.parts.mag, gun.mag); g.scene.add(gun.group); gun.group.position.copy(shape.position); gun.group.quaternion.copy(shape.quaternion);
     if (h.item === it) { h.item = null; this.own(h, gun); } else this.put(gun);
   }
   own(h, gun) { // it is yours now, but only in your hand
