@@ -5,8 +5,8 @@ import { lit } from './light.js';
 
 export async function makeSea(map, group) {
   const axis = (a, b, step, near) => { const c = [a]; for (let x = a, s = step; x < b;) { x += s; if (Math.abs(x) > near) s *= 1.22; c.push(Math.min(x, b)); } return c; };
-  const right = axis(0, 1400, 5, 90), X = [...right.slice(1).reverse().map(x => -x), ...right], Z = axis(38, 2200, 0.8, 84), P = [], D = [], I = [];
-  for (const z of Z) for (const x of X) { P.push(x, 0, z); D.push(Math.min(9, -map.height(x, z))); }
+  const { level = 0, open = false } = map.sea, right = axis(0, open ? 2000 : 1400, open ? 2.5 : 5, 90), X = [...right.slice(1).reverse().map(x => -x), ...right], Z = open ? X : axis(38, 2200, 0.8, 84), P = [], D = [], I = []; // open: water on every side, with a long slow swell
+  for (const z of Z) for (const x of X) { P.push(x, level, z); D.push(open ? 9 : Math.min(9, -map.height(x, z))); }
   for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) {
     const at = j * X.length + i, b = at + X.length; if (Math.max(D[at], D[at + 1], D[b], D[b + 1]) < -0.6) continue; // dry land
     I.push(at, b, at + 1, b, b + 1, at + 1);
@@ -15,17 +15,17 @@ export async function makeSea(map, group) {
   const [waves, foam] = await Promise.all([tex('sea_n'), tex('foam')]), clock = { value: 0 };
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, depthWrite: false });
   mat.onBeforeCompile = s => {
-    lit(s); Object.assign(s.uniforms, { uTime: clock, uWaves: { value: waves }, uFoam: { value: foam } });
+    lit(s); Object.assign(s.uniforms, { uTime: clock, uSwell: { value: open ? 0.34 : 0.1 }, uWaves: { value: waves }, uFoam: { value: foam } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-      attribute float deep; uniform float uTime; varying vec3 vSea; varying vec2 vDeep;
+      attribute float deep; uniform float uTime, uSwell; varying vec3 vSea; varying vec2 vDeep;
       float swell(vec2 p, float d) { // height of the water at a spot
         float bend = sin(p.x * 0.045) * 1.4 + sin(p.x * 0.17 + 2.0) * 0.5;
         float roll = 0.5 + 0.5 * sin(p.y * 0.42 + uTime * 0.95 + bend), far = sin(p.y * 0.16 + p.x * 0.05 + uTime * 0.6);
         float breaker = 0.42 * smoothstep(0.05, 0.75, d) * (1.0 - smoothstep(1.5, 4.5, d));
-        return pow(roll, 5.0) * breaker + far * 0.1 * smoothstep(0.6, 4.0, d) + 0.07 * sin(uTime * 0.95 + bend + 24.0) + 0.02;
+        return pow(roll, 5.0) * breaker + far * uSwell * smoothstep(0.6, 4.0, d) + 0.07 * sin(uTime * 0.95 + bend + 24.0) + 0.02;
       }`).replace('#include <beginnormal_vertex>', `float seaY = swell(position.xz, deep);
       vec3 objectNormal = normalize(vec3(seaY - swell(position.xz + vec2(0.5, 0.0), deep), 0.5, seaY - swell(position.xz + vec2(0.0, 0.5), deep - 0.02)));`)
-      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, seaY, position.z);\nvSea = position; vDeep = vec2(deep + seaY, pow(0.5 + 0.5 * sin(position.z * 0.42 + uTime * 0.95 + sin(position.x * 0.045) * 1.4 + sin(position.x * 0.17 + 2.0) * 0.5 - 0.5), 4.0));');
+      .replace('#include <begin_vertex>', 'vec3 transformed = vec3(position.x, position.y + seaY, position.z);\nvSea = position; vDeep = vec2(deep + seaY, pow(0.5 + 0.5 * sin(position.z * 0.42 + uTime * 0.95 + sin(position.x * 0.045) * 1.4 + sin(position.x * 0.17 + 2.0) * 0.5 - 0.5), 4.0));');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform sampler2D uWaves; uniform sampler2D uFoam; varying vec3 vSea; varying vec2 vDeep; float froth;')
       .replace('#include <map_fragment>', `
         float d = vDeep.x; vec2 at = vSea.xz;
@@ -45,7 +45,7 @@ export async function makeSea(map, group) {
   const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 2; group.add(mesh);
   let next = 0;
   return { update(dt, ear) { // one breaker after another, louder the closer you stand
-    clock.value += dt; next -= dt; if (next > 0) return; next = rand(2.2, 4.2);
+    clock.value += dt; next -= dt; if (next > 0) return; next = rand(2.2, 4.2); if (open) { play('surf', { at: new THREE.Vector3(Math.sign(ear.x || 1) * 11, level, ear.z + rand(-16, 16)), volume: rand(0.3, 0.6), rate: rand(0.7, 0.95), far: 9 }); return; }
     const x = ear.x + rand(-26, 26); let z = 80; while (z > 40 && map.height(x, z) < -0.2) z -= 1; play('surf', { at: new THREE.Vector3(x, 0.2, z), volume: rand(0.5, 0.95), rate: rand(0.8, 1.1), far: 9 });
   } };
 }

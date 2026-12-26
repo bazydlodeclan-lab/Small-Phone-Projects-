@@ -10,6 +10,7 @@ import { makeSea } from './sea.js';
 import { makeBuilding, OFFICE } from './building.js';
 import { ESTATE } from './estate.js';
 import { VALLEY } from './valley.js';
+import { SHIP, makeShip } from './ship.js';
 
 // ---------- Smooth random hills ----------
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -157,6 +158,7 @@ const MAPS = {
     ],
     posts: [],
   },
+  ship: SHIP,
   estate: ESTATE(hills),
   valley: VALLEY({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }),
 };
@@ -195,11 +197,11 @@ export class World {
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
     const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys(), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
     const files = await Promise.all([...by.keys()].map(n => load(`props/${n}`)));
-    const prints = []; this.seats = []; this.ways = [];
+    const prints = []; this.seats = []; this.crates = []; this.ways = (map.ways ?? []).map(w => w.map(p => new THREE.Vector3(...p)));
     [...by].forEach(([name, places], k) => {
       const meshes = [];
       files[k].scene.traverse(o => o.isMesh && meshes.push(o));
-      const spots = places.map(([, x, z, turn = 0, size = 1, y = 0, flat]) => new THREE.Matrix4().compose(new THREE.Vector3(x, (flat ? 0 : map.height(x, z) - 0.02) + y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn * Math.PI / 180, 0)), new THREE.Vector3(size, size, size)));
+      const spots = places.map(([, x, z, turn = 0, size = 1, y = 0, flat]) => new THREE.Matrix4().compose(new THREE.Vector3(x, (flat ? 0 : map.height(x, z) - 0.02) + y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn * Math.PI / 180, 0)), Array.isArray(size) ? new THREE.Vector3(...size) : new THREE.Vector3(size, size, size)));
       for (const s of spots) for (const way of STAIRS[name] ?? []) this.ways.push(way.map(p => new THREE.Vector3(...p).applyMatrix4(s)));
       const box = new THREE.Box3();
       for (const o of meshes) {
@@ -220,15 +222,15 @@ export class World {
         if (/^palm/.test(name)) { size.x = size.z = 0.4; c.x = c.z = 0; }
         const g = new THREE.BoxGeometry(size.x, size.y, size.z).translate(c.x, c.y, c.z).toNonIndexed();
         g.deleteAttribute('uv'); g.deleteAttribute('normal');
-        for (const s of spots) solid.push(g.clone().applyMatrix4(s));
+        for (const s of spots) { solid.push(g.clone().applyMatrix4(s)); if (size.x > 0.8 && size.z > 0.8) this.crates.push([box, s.clone().invert()]); }
       }
     });
     this.makeContact(map, group, prints); if (map.cypress) await this.makeCypress(map, group, solid); this.woods = map.forest ? await this.makeForest(map, group, solid) : null; this.glass = null;
-    if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city') this.makeRocks(map, group, solid);
-    await this.makePlants(map, group);
+    if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city' && !map.ship) this.makeRocks(map, group, solid);
+    if (map.plants) await this.makePlants(map, group);
     for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
     this.sea = map.sea ? await makeSea(map, group) : null; if (map.pool) await this.makePool(map, group);
-    if (map.building) { const { nets, glass } = await makeBuilding(map.building, group, solid); this.glass = glass; for (const [w, h, d, x, y, z, turn] of nets) this.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, d / 2)), new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z), { net: true })); }
+    if (map.building) { const { nets, glass } = await makeBuilding(map.building, group, solid); this.glass = glass; if (map.ship) nets.push(...await makeShip(map, group, solid)); for (const [w, h, d, x, y, z, turn] of nets) this.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, d / 2)), new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z), { net: true })); }
     this.busy = new Uint8Array((map.nav * 2 + 1) ** 2); for (let i = 1; i < solid.length; i++) { solid[i].computeBoundingBox(); const b = solid[i].boundingBox, h = map.nav, n = h * 2 + 1; for (let z = Math.max(0, Math.floor(b.min.z - 1) + h); z <= Math.min(n - 1, Math.ceil(b.max.z + 1) + h); z++) for (let x = Math.max(0, Math.floor(b.min.x - 1) + h); x <= Math.min(n - 1, Math.ceil(b.max.x + 1) + h); x++) this.busy[z * n + x] = 1; } // squares with something on them
     this.bvh = new MeshBVH(mergeGeometries(solid));
     this.makeNav(map);
@@ -282,7 +284,7 @@ export class World {
       return c;
     };
     const [x0, x1, z0, z1] = map.reach, X = axis(x0, x1, 4), Z = axis(z0, z1, 4), P = [], U = [], I = [];
-    for (const z of Z) for (const x of X) { P.push(x, map.height(x, z), z); U.push(x / 3.2, z / 3.2); }
+    for (const z of Z) for (const x of X) { P.push(x, (map.bed ?? map.height)(x, z), z); U.push(x / 3.2, z / 3.2); }
     for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { const a = j * X.length + i, b = a + X.length, q = map.hole; if (q && X[i] >= q[0] && X[i + 1] <= q[1] && Z[j] >= q[2] && Z[j + 1] <= q[3]) continue; I.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
@@ -462,6 +464,7 @@ export class World {
         const y = this.floor(x, low + 1.3 + f * 3.45 + (f ? 0.15 : 0), z, f ? 3.58 : 3);
         if (y === null || y < (map.pool ? map.pool[4] - 0.23 : map.sea ? -0.35 : -1e4) || f && y < low + 1.31 || map.caches?.some(c => Math.hypot(x - c[0], z - c[1]) < 1.6) || this.movers.some(m => m.net && m.near(x, y, z, 0.35))) continue;
         if (f && !(Math.abs(g[k + (f - 1) * S] - y) > 1.7) && !Number.isNaN(g[k + (f - 1) * S])) continue;
+        if (busy && this.crates.some(([b, inv]) => b.containsPoint(v3.set(x, y + 0.8, z).applyMatrix4(inv)))) continue; // inside a container
         if (busy && this.seats.some(b => y > b.min.y + 0.2 && y < b.max.y + 0.1 && x > b.min.x - 0.1 && x < b.max.x + 0.1 && z > b.min.z - 0.1 && z < b.max.z + 0.1)) continue;
         box.min.set(x - 0.32, y + 0.45, z - 0.32); box.max.set(x + 0.32, y + 1.75, z + 0.32);
         if (!busy || !this.bvh.intersectsBox(box, id)) g[k + f * S] = y;

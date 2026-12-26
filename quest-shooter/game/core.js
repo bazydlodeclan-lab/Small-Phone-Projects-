@@ -9,6 +9,7 @@ const textures = new KTX2Loader().setTranscoderPath('../vendor/addons/libs/basis
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(textures);
 export const setup = renderer => textures.detectSupport(renderer);
 const cache = new Map();
+const fetched = (kept, k, job) => { kept.set(k, job); job.catch(() => kept.delete(k)); }; // a download that failed may be tried again
 
 // The headset has far less graphics memory than a PC, so there everything except guns and hands gets half-size pictures
 const HEADSET = /OculusBrowser/.test(navigator.userAgent), LIMIT = 512;
@@ -21,7 +22,7 @@ async function shrink(textures) {
 }
 
 export function load(path) {
-  if (!cache.has(path)) cache.set(path, loader.loadAsync(`./assets/${path}.glb`).then(async gltf => {
+  if (!cache.has(path)) fetched(cache, path, loader.loadAsync(`./assets/${path}.glb`).then(async gltf => {
     const pictures = new Set();
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
@@ -42,7 +43,7 @@ export function load(path) {
 }
 const pictures = new Map();
 export function tex(name, color) {
-  if (!pictures.has(name)) pictures.set(name, textures.loadAsync(`./assets/tex/${name}.ktx2`).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; }));
+  if (!pictures.has(name)) fetched(pictures, name, textures.loadAsync(`./assets/tex/${name}.ktx2`).then(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (color) t.colorSpace = THREE.SRGBColorSpace; return t; }));
   return pictures.get(name);
 }
 // frees the graphics memory of things the new map does not use
