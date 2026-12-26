@@ -11,6 +11,7 @@ import { makeSea } from './sea.js';
 import { makeBuilding, OFFICE } from './building.js';
 import { ESTATE } from './estate.js';
 import { VALLEY } from './valley.js';
+import { METRO, makeMetro } from './metro.js';
 import { SHIP, makeShip, shutbox } from './ship.js';
 
 // ---------- Smooth random hills ----------
@@ -160,10 +161,11 @@ const MAPS = {
     posts: [],
   },
   ship: SHIP,
+  metro: METRO(hills),
   estate: ESTATE(hills),
   valley: VALLEY({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }),
 };
-const BOXES = new Set(['container', 'shutbox', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash', 'rifleboxes', 'milcrate', 'sink', 'toilet', 'desk', 'workbench', 'bookcase']), SOFT = new Set(['wirefence', 'bchair']);
+const BOXES = new Set(['container', 'shutbox', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash', 'rifleboxes', 'milcrate', 'sink', 'toilet', 'desk', 'workbench', 'bookcase', 'soda1', 'soda2', 'ticketer', 'paperbox']), SOFT = new Set(['wirefence', 'bchair']);
 
 // tints so copies of the same building or container do not look identical
 const COLORS = {
@@ -194,8 +196,8 @@ export class World {
     const group = this.group = new THREE.Group();
     this.scene.add(group);
     this.makeSky(map);
-    const solid = [await this.makeGround(map, group)];
-    await daylight(id, this.grain ??= await tex('grain'));
+    const sky = group.children.length, solid = [await this.makeGround(map, group)], tops = map.hide ? group.children.slice(sky) : [];
+    await daylight(id, this.grain ??= await tex('grain'), map.street, night);
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
     const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys(), ...(map.ship ? ['container'] : []), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
     const files = await Promise.all([...by.keys()].map(n => n === 'shutbox' ? shutbox() : load(`props/${n}`)));
@@ -210,30 +212,30 @@ export class World {
         const inst = new THREE.InstancedMesh(o.geometry, o.material, spots.length);
         spots.forEach((s, i) => inst.setMatrixAt(i, m4.multiplyMatrices(s, o.matrixWorld)));
         if (COLORS[name] || map.tint?.[name]) spots.forEach((_, i) => inst.setColorAt(i, tone.setRGB(...(map.tint?.[name] ? map.tint[name] : COLORS[name][i % COLORS[name].length]))));
-        if (!o.material.transparent && !o.material.alphaTest && !/^palm/.test(name)) rough(o.material); if (/^palm/.test(name) && o.material.transparent) Object.assign(o.material, { transparent: false, alphaTest: 0.42, depthWrite: true, roughness: 0.75 }); o.material.shadowSide = THREE.DoubleSide; inst.castShadow = !o.material.transparent && name !== 'fluor'; inst.receiveShadow = true;
+        if (!o.material.transparent && !o.material.alphaTest && !/^palm|^pine/.test(name)) rough(o.material); if (/^palm|^pine/.test(name) && o.material.transparent) Object.assign(o.material, { transparent: false, alphaTest: 0.42, depthWrite: true, roughness: 0.75 }); o.material.shadowSide = THREE.DoubleSide; inst.castShadow = !o.material.transparent && name !== 'fluor'; inst.receiveShadow = true;
         inst.computeBoundingSphere();
         group.add(inst); herd.push(inst);
         box.expandByObject(o);
-        if (!BOXES.has(name) && !SOFT.has(name) && !/^palm/.test(name)) { const g = plain(o); for (const s of spots) solid.push(g.clone().applyMatrix4(s)); }
+        if (!BOXES.has(name) && !SOFT.has(name) && !/^palm|^pine/.test(name)) { const g = plain(o); for (const s of spots) solid.push(g.clone().applyMatrix4(s)); }
       }
-      if (/^(chair|stool|poker|billiard|sofa|dineset|sunbed|lounge|bigbed|bathtub|bchair|sedan|coupe|sports|piano|lion)$/.test(name)) for (const s of spots) this.seats.push(box.clone().applyMatrix4(s)); // nobody walks over the furniture
+      if (/^(chair|stool|poker|billiard|sofa|dineset|sunbed|lounge|bigbed|bathtub|bchair|sedan|coupe|sports|piano|lion|taxi|police|platbench)$/.test(name)) for (const s of spots) this.seats.push(box.clone().applyMatrix4(s)); // nobody walks over the furniture
       if (name === 'wirefence') for (const s of spots) this.movers.push(new Mover(box, s, { net: true })); // stops people, not bullets
-      if (!/fence|plaster|house|shack|tower|streetlight|pier|zodiac|bchair|pillbox|hedgehog|boat|huey|barn|tent|crag|fountain|chandelier|gate|lamp/.test(name)) for (const s of spots) prints.push([/^palm/.test(name) || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
-      if (BOXES.has(name) || /^palm/.test(name)) {
+      if (!/fence|plaster|house|shack|tower|streetlight|pier|zodiac|bchair|pillbox|hedgehog|boat|huey|barn|tent|crag|fountain|chandelier|gate|lamp|subcar|subdoor|cctv|phone/.test(name)) for (const s of spots) prints.push([/^palm|^pine/.test(name) || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
+      if (BOXES.has(name) || /^palm|^pine/.test(name)) {
         const size = box.getSize(v3.clone()), c = box.getCenter(new THREE.Vector3());
-        if (/^palm/.test(name)) { size.x = size.z = 0.4; c.x = c.z = 0; }
+        if (/^palm|^pine/.test(name)) { size.x = size.z = 0.4; c.x = c.z = 0; }
         const g = new THREE.BoxGeometry(size.x, size.y, size.z).translate(c.x, c.y, c.z).toNonIndexed();
         g.deleteAttribute('uv'); g.deleteAttribute('normal');
         for (const s of spots) { solid.push(g.clone().applyMatrix4(s)); if (size.x > 0.8 && size.z > 0.8) this.crates.push([box, s.clone().invert()]); }
       }
     });
-    for (const o of herd) await this.herds.add(o);
+    for (const o of herd) await this.herds.add(o); Object.assign(this.herds, { hide: map.hide, tops });
     this.makeContact(map, group, prints); if (map.cypress) await this.makeCypress(map, group, solid); this.woods = map.forest ? await this.makeForest(map, group, solid) : null; this.glass = null;
-    if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city' && !map.ship) await this.makeRocks(map, group, solid);
+    if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city' && !map.ship && !map.metro) await this.makeRocks(map, group, solid);
     if (map.plants) await this.makePlants(map, group);
     for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
     this.sea = map.sea ? await makeSea(map, group) : null; if (map.pool) await this.makePool(map, group);
-    if (map.building) { const { nets, glass } = await makeBuilding(map.building, group, solid); this.glass = glass; if (map.ship) nets.push(...await makeShip(map, group, solid)); for (const [w, h, d, x, y, z, turn] of nets) this.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, d / 2)), new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z), { net: true })); }
+    if (map.building) { const { nets, glass } = await makeBuilding(map.building, group, solid); this.glass = glass; if (map.ship) nets.push(...await makeShip(map, group, solid)); if (map.metro) await makeMetro(map, group, solid); for (const [w, h, d, x, y, z, turn] of nets) this.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, d / 2)), new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z), { net: true })); }
     this.busy = new Uint8Array((map.nav * 2 + 1) ** 2); for (let i = 1; i < solid.length; i++) { solid[i].computeBoundingBox(); const b = solid[i].boundingBox, h = map.nav, n = h * 2 + 1; for (let z = Math.max(0, Math.floor(b.min.z - 1) + h); z <= Math.min(n - 1, Math.ceil(b.max.z + 1) + h); z++) for (let x = Math.max(0, Math.floor(b.min.x - 1) + h); x <= Math.min(n - 1, Math.ceil(b.max.x + 1) + h); x++) this.busy[z * n + x] = 1; } // squares with something on them
     this.bvh = new MeshBVH(mergeGeometries(solid));
     this.makeNav(map);
@@ -288,7 +290,7 @@ export class World {
     };
     const [x0, x1, z0, z1] = map.reach, X = axis(x0, x1, 4), Z = axis(z0, z1, 4), P = [], U = [], I = [];
     for (const z of Z) for (const x of X) { P.push(x, (map.bed ?? map.height)(x, z), z); U.push(x / 3.2, z / 3.2); }
-    for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { const a = j * X.length + i, b = a + X.length, q = map.hole; if (q && X[i] >= q[0] && X[i + 1] <= q[1] && Z[j] >= q[2] && Z[j + 1] <= q[3]) continue; I.push(a, b, a + 1, b, b + 1, a + 1); }
+    for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { const a = j * X.length + i, b = a + X.length, q = map.holes ?? (map.hole ? [map.hole] : []); if (q.some(q => X[i] >= q[0] && X[i + 1] <= q[1] && Z[j] >= q[2] && Z[j + 1] <= q[3])) continue; I.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
     const [dirt, dirtN, stone, road, roadN] = await Promise.all([tex(map.sea ? 'sand' : map.lawn ? 'lawn' : 'dirt', 1), tex(map.sea ? 'sand_n' : map.lawn ? 'lawn_n' : 'dirt_n'), tex(map.yard ?? 'gravel', 1), tex('road', 1), tex('road_n')]);
@@ -314,7 +316,7 @@ export class World {
       if (map.sea) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.24, wet);').replace('#include <normal_fragment_maps>', 'vec3 smoothSand = normal;\n#include <normal_fragment_maps>\nnormal = normalize(mix(normal, smoothSand, wet * 0.75));'); // wet sand is dark, flat and shiny
     };
     mat.customProgramCacheKey = () => `ground ${this.id}`; // every map has its own ground
-    const mesh = new THREE.Mesh(g, mat); this.soil = mat;
+    const mesh = new THREE.Mesh(g, mat); this.soil = mat; if (map.street) { mesh.castShadow = true; mat.shadowSide = THREE.DoubleSide; } // no sun in the rooms below
     mesh.receiveShadow = true;
     group.add(mesh);
     if (map.roads) {
@@ -323,7 +325,7 @@ export class World {
         const n = Math.ceil(len / 4), rg = new THREE.PlaneGeometry(w, len, 1, n).rotateX(-Math.PI / 2), uv = rg.attributes.uv, p = rg.attributes.position;
         for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * len / w, uv.getX(i));
         rg.rotateY(turn * Math.PI / 180).translate(x, 0, z);
-        for (let i = 0; i < p.count; i++) p.setY(i, map.height(p.getX(i), p.getZ(i)) + 0.025 + k * 0.004);
+        for (let i = 0; i < p.count; i++) p.setY(i, (map.bed ?? map.height)(p.getX(i), p.getZ(i)) + 0.025 + k * 0.004);
         rg.computeVertexNormals();
         const r = new THREE.Mesh(rg, rm); r.receiveShadow = true; group.add(r);
       });
@@ -356,9 +358,9 @@ export class World {
   makeContact(map, group, prints) { // the soft dark edge where something heavy stands on the ground
     const P = [], C = [], I = [], w = 0.42;
     for (const [b, s] of prints) {
-      v3.setFromMatrixPosition(s); if (v3.y + (b.min.y ?? 0) * s.elements[5] - map.height(v3.x, v3.z) > 0.25) continue; // hangs on a wall or stands on something else
+      v3.setFromMatrixPosition(s); if (v3.y + (b.min.y ?? 0) * s.elements[5] - (map.metro ? [-1.15, 0, 4.5, 9].findLast(y => y < v3.y + 0.1) + 0.12 : map.height(v3.x, v3.z)) > (map.metro ? 0 : 0.25)) continue; const deck = map.metro ? v3.y : null; // hangs on a wall or stands on something else
       const at = P.length / 3, x0 = b.min.x + 0.08, x1 = b.max.x - 0.08, z0 = b.min.z + 0.08, z1 = b.max.z - 0.08;
-      for (const [o, dark] of [[0, 0.62], [w * 0.4, 0.24], [w, 0]]) for (const [x, z] of [[x0 - o, z0 - o], [x1 + o, z0 - o], [x1 + o, z1 + o], [x0 - o, z1 + o]]) { v3.set(x, 0, z).applyMatrix4(s); P.push(v3.x, map.height(v3.x, v3.z) + 0.05, v3.z); C.push(0, 0, 0, dark); }
+      for (const [o, dark] of [[0, 0.62], [w * 0.4, 0.24], [w, 0]]) for (const [x, z] of [[x0 - o, z0 - o], [x1 + o, z0 - o], [x1 + o, z1 + o], [x0 - o, z1 + o]]) { v3.set(x, 0, z).applyMatrix4(s); P.push(v3.x, (deck ?? map.height(v3.x, v3.z)) + (deck === null ? 0.05 : 0.01), v3.z); C.push(0, 0, 0, dark); }
       I.push(at, at + 2, at + 1, at, at + 3, at + 2);
       for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const a = at + r * 4 + i, b = at + r * 4 + (i + 1) % 4; I.push(a, b, a + 4, b, b + 4, a + 4); }
     }
@@ -492,7 +494,7 @@ export class World {
     // squares reachable from the middle of the map, so nobody spawns in a sealed room
     this.open = new Uint8Array(S * F);
     let start = -1, best = 1e9;
-    for (let k = 0; k < S; k++) if (!Number.isNaN(g[k])) { const d = Math.hypot(k % n - half - 3, Math.floor(k / n) - half - 1); if (d < best) { best = d; start = k; } }
+    for (let k = 0; k < S; k++) if (!Number.isNaN(g[k])) { const d = Math.hypot(k % n - half - (map.core?.[0] ?? 3), Math.floor(k / n) - half - (map.core?.[1] ?? 1)); if (d < best) { best = d; start = k; } }
     const todo = [start]; this.open[start] = 1; this.free = [];
     while (todo.length) { const k = todo.pop(); this.free.push(k); this.near(k, m => { if (!this.open[m]) { this.open[m] = 1; todo.push(m); } }); }
   }

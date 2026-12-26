@@ -90,10 +90,11 @@ export class Squad {
   update(dt) {
     const n = Object.fromEntries(LIGHTGUNS.map(k => [k, 0])), n2 = { ...n }, n3 = { ...n }; let s = 0;
     const clip = (k, p, turn) => { const o = this.clips[k]; o.setMatrixAt(n3[k]++, m.compose(p, turn, g.set(1, 1, 1)).multiply(m2.makeTranslation(o.userData.mid.x, o.userData.mid.y, o.userData.mid.z).invert()).multiply(this.guns[k].userData.base)); };
-    this.pathsLeft = 1; this.team(dt); this.us = this.mates; this.them = this.us.length ? this.threats() : null; this.game.team.update(dt);
+    const hide = this.game.world.map.hide; if (hide) for (const x of this.list) x.root.visible = !hide(this.game.player.head, x.pos);
+    this.pathsLeft = 1; this.team(dt); this.us = this.game.vip && !this.game.vip.dead ? [...this.mates, this.game.vip] : this.mates; this.them = this.us.length ? this.threats() : null; this.game.team.update(dt);
     this.list.forEach((x, i) => {
       x.update(dt, i);
-      const k = x.armsId, inst = this.guns[k];
+      if (!x.root.visible) return; const k = x.armsId, inst = this.guns[k];
       if (x.kind !== 'hostage' && !x.gunTaken) (x.bare ? this.bare[k] : inst).setMatrixAt((x.bare ? n2 : n)[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
       if (x.clip) { if (x.dead || x.gunFall) { this.letGo(x); x.clip = null; } else clip(k, x.clip.p, x.clip.q); }
       const w = x.dead ? 1.7 : 0.95;
@@ -133,10 +134,10 @@ export class Squad {
 }
 
 class Enemy {
-  constructor(squad, kind, pos, { post, boss, drill, watch, look: as, arms, mate } = {}) {
-    this.mate = !!mate; this.foe = squad.game.player; this.eyes = V();     this.watch = watch; this.drill = drill; this.calm = drill === 'standing' || drill === 'walking' || kind === 'hostage'; this.tied = kind === 'hostage'; this.wrists = V(); if (this.tied) this.tie = new THREE.Mesh(TIE, TIE.look);
+  constructor(squad, kind, pos, { post, boss, drill, watch, look: as, arms, mate, vip } = {}) {
+    this.mate = !!mate; this.vip = !!vip; this.foe = squad.game.player; this.eyes = V();     this.watch = watch; this.drill = drill; this.calm = drill === 'standing' || drill === 'walking' || kind === 'hostage'; this.tied = kind === 'hostage'; this.wrists = V(); if (this.tied) this.tie = new THREE.Mesh(TIE, TIE.look);
     this.squad = squad; this.game = squad.game; this.kind = kind; this.pos = pos.clone(); this.home = pos.clone(); this.roam = 24; this.post = post || boss; this.boss = boss;
-    this.armsId = arms ?? pick(ARMS[kind]); this.arms = GUNS[this.armsId]; this.style = STYLE[this.armsId]; const look = as ?? pick(LOOKS[kind]), wear = WEAR[kind](look); this.body = new Body(wear, rand(0.75, 1.35), { thug: 0.72, militia: 0.78, fsb: 0.9, swat: 1, hostage: 0.72 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: this.armsId }) + (kind === 'thug' ? 1 : 3.5); this.ammo = this.arms.pellets || this.arms.cal === '12ga' ? 'buck' : kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
+    this.armsId = arms ?? pick(ARMS[kind]); this.arms = GUNS[this.armsId]; this.style = STYLE[this.armsId]; const look = as ?? pick(LOOKS[kind]), wear = WEAR[kind](look); if (vip) wear.vest = 'soft'; this.body = new Body(wear, rand(0.75, 1.35), { thug: 0.72, militia: 0.78, fsb: 0.9, swat: 1, hostage: 0.72 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: this.armsId }) + (kind === 'thug' ? 1 : 3.5); this.ammo = this.arms.pellets || this.arms.cal === '12ga' ? 'buck' : kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
     this.up = this.vUp = this.back = this.vBack = 0; this.tilt = this.vTilt = 0; this.tiltAxis = V().set(1, 0, 0); this.slide = V(); this.sit = 0; this.lost = 0;
     const src = squad.kinds[look];
     this.ankle = src.ankle; this.root = SkeletonUtils.clone(src.scene);
@@ -159,7 +160,7 @@ class Enemy {
   }
   get head() { return this.eye(this.eyes); } // seen from the other side, a soldier is a target just like you
   get feet() { return this.pos; }
-  get sight() { return this.mate ? 0.5 : 1.6; } // your team knows how to stay out of sight
+  get sight() { return this.mate ? 0.5 : this.vip ? 0.8 : 1.6; } // your team knows how to stay out of sight
   eye(out) { return out.set(this.pos.x, this.pos.y + 1.6 - Math.max(this.crouch * 0.55, this.sit * 0.85), this.pos.z); }
 
   // ---------- Senses ----------
@@ -273,12 +274,12 @@ class Enemy {
     const far = this.pos.distanceTo(this.foe.head);
     this.wait -= dt; let want = 0, aim = 0, face = null; const B = this.body, run = Math.min(B.top, 6.4);
     if (B.down) this.path = [];
-    if (this.calm) { this.state = 'guard'; this.wait = 9; if (this.drill === 'walking' && !this.path.length && !B.down) { this.way = -(this.way ?? pick([-1, 1])); this.path = [V().set(this.home.x + this.way * 3.2, this.pos.y, this.home.z)]; } if (this.path.length) want = Math.min(this.drill === 'freed' ? 3.2 : 1.35, run); if (this.kind !== 'hostage') this.turnTo = Math.atan2(-this.home.x, 4 - this.home.z); }
+    if (this.calm) { this.state = 'guard'; this.wait = 9; if (this.drill === 'walking' && !this.path.length && !B.down) { this.way = -(this.way ?? pick([-1, 1])); this.path = [V().set(this.home.x + this.way * 3.2, this.pos.y, this.home.z)]; } if (this.path.length) want = Math.min(this.drill === 'freed' ? this.hurry ?? 3.2 : 1.35, run); if (this.kind !== 'hostage') this.turnTo = Math.atan2(-this.home.x, 4 - this.home.z); }
     const medic = this.mate && this.game.team.medic === this && this.state !== 'stun' && !B.down; if (medic) ({ want, face, aim } = this.game.team.treat(this, dt, run));
     else switch (this.state) {
       case 'stun': aim = 0; this.crouchTo = 1; if (this.wait < 0) { this.state = this.mate ? 'team' : 'search'; this.goal = this.pos.clone(); this.path = []; this.wait = 4; } break;
       case 'team': ({ want, face, aim } = this.game.team.walk(this, dt, run)); break;
-      case 'guard': if (this.path?.length) { want = Math.min(1.35, run); break; } if (this.wait < 0) { this.wait = rand(4, 9); this.turnTo = this.watch !== undefined ? this.watch + rand(-0.8, 0.8) : this.yaw + rand(-1.6, 1.6); } if (this.turnTo !== undefined) face = this.turnTo; this.crouchTo = 0; break;
+      case 'guard': if (this.path?.length) { if (!this.calm) want = Math.min(1.35, run); break; } if (this.vip) break; if (this.wait < 0) { this.wait = rand(4, 9); this.turnTo = this.watch !== undefined ? this.watch + rand(-0.8, 0.8) : this.yaw + rand(-1.6, 1.6); } if (this.turnTo !== undefined) face = this.turnTo; this.crouchTo = 0; break;
       case 'patrol':
         this.crouchTo = 0;
         if (this.path?.length) want = Math.min(1.45, run);
@@ -345,7 +346,7 @@ class Enemy {
   }
   blocked(far) { // one of their own in the way?
     this.eye(a); c.subVectors(this.target, a).normalize(); const by = (x, y, z, wide) => { b.set(x, y, z).sub(a); const t = b.dot(c); return t > 0.3 && t < far && b.addScaledVector(c, -t).length() < wide; }, p = this.game.player.head;
-    return this.mate && by(p.x, p.y - 0.3, p.z, 0.75) || this.squad.list.some(x => x !== this && !x.dead && (x.mate === this.mate || x.kind === 'hostage') && by(x.pos.x, x.pos.y + 1.3 - x.crouch * 0.6, x.pos.z, 0.5));
+    return this.mate && by(p.x, p.y - 0.3, p.z, 0.75) || this.squad.list.some(x => x !== this && !x.dead && (x.mate === this.mate && !(x.vip && !x.tied) || x.kind === 'hostage' && (this.mate || !x.vip || x.tied)) && by(x.pos.x, x.pos.y + 1.3 - x.crouch * 0.6, x.pos.z, 0.5));
   }
   fireAt(dt, far, wide = 1) {
     if (this.gunFall || this.mag <= 0) return; const S = this.style;

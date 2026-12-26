@@ -11,6 +11,7 @@ const LOOK = {
   white: ['paint', 2.4, [0.88, 0.88, 0.85], 0.92], planks: ['planks', 2.2, [0.8, 0.76, 0.72], 0.62], tiles: ['floortile', 2.4, [0.92, 0.88, 0.8], 0.4], slab: ['concrete', 3, [0.72, 0.71, 0.69], 0.85], roof: ['concrete', 3, [0.5, 0.49, 0.47], 1], wash: ['walltile', 1.2, [0.92, 0.94, 0.93], 0.3],
   stucco: ['plaster', 3.1, [1.02, 0.9, 0.7], 0.92], trim: ['paint', 2.4, [0.86, 0.82, 0.74], 0.7], ivory: ['paint', 2.4, [0.86, 0.82, 0.72], 0.85], wine: ['paint', 2.4, [0.3, 0.09, 0.08], 0.7], pine: ['paint', 2.4, [0.13, 0.2, 0.16], 0.7], marble: ['floortile', 3.2, [1.25, 1.22, 1.14], 0.16], oak: ['planks', 2.6, [0.62, 0.42, 0.28], 0.34], walnut: ['planks', 1.7, [0.34, 0.2, 0.13], 0.4],
   shipwhite: ['plates', 4, [0.8, 0.81, 0.78], 0.5], navy: ['plates', 4, [0.045, 0.085, 0.17], 0.5], steel: ['concrete', 2.2, [0.5, 0.53, 0.54], 0.6], console: ['concrete', 2, [0.2, 0.22, 0.23], 0.5], lino: ['concrete', 3, [0.5, 0.58, 0.6], 0.38],
+  station: ['walltile', 1.2, [0.95, 0.94, 0.88], 0.28], stationLow: ['walltile', 1.2, [0.07, 0.2, 0.15], 0.25], terrazzo: ['floortile', 2.4, [0.62, 0.6, 0.57], 0.36], granite: ['concrete', 2, [0.42, 0.42, 0.44], 0.7], soot: ['concrete', 3, [0.24, 0.225, 0.21], 0.95], ballast: ['gravel', 1.7, [0.5, 0.47, 0.44], 1],
   clay: ['clay', 2.2, [1, 1, 1], 0.9], paving: ['paving', 2.6, [1.15, 1.1, 1], 0.9], pool: ['walltile', 1.6, [0.35, 0.78, 0.85], 0.25], hedge: ['leaf', 1.5, [0.9, 0.95, 0.85], 0.95],
 };
 
@@ -29,7 +30,8 @@ export async function makeBuilding(B, group, solid) {
     for (let i = 0; i < U.length - 1; i++) for (let j = 0; j < W.length - 1; j++) { const c = [[U[i], W[j]], [U[i + 1], W[j]], [U[i + 1], W[j + 1]], [U[i], W[j + 1]]]; quad(look, c.map(q => at(...q)), n, c, c.map(q => shade(...q))); }
   };
   // a rectangle [x0, x1, z0, z1] with a hole cut out of it
-  const minus = ([a, b, c, d], h) => !h || h[0] >= b || h[1] <= a || h[2] >= d || h[3] <= c ? [[a, b, c, d]] : [[a, b, c, h[2]], [a, b, h[3], d], [a, h[0], Math.max(c, h[2]), Math.min(d, h[3])], [h[1], b, Math.max(c, h[2]), Math.min(d, h[3])]].filter(q => q[1] - q[0] > 0.01 && q[3] - q[2] > 0.01);
+  const less = ([a, b, c, d], h) => h[0] >= b || h[1] <= a || h[2] >= d || h[3] <= c ? [[a, b, c, d]] : [[a, b, c, h[2]], [a, b, h[3], d], [a, h[0], Math.max(c, h[2]), Math.min(d, h[3])], [h[1], b, Math.max(c, h[2]), Math.min(d, h[3])]].filter(q => q[1] - q[0] > 0.01 && q[3] - q[2] > 0.01);
+  const holesIn = o => !o ? [] : Array.isArray(o[0]) ? o : [o], minus = (rect, open) => holesIn(open).reduce((list, h) => list.flatMap(q => less(q, h)), [rect]); // open = one hole or a list of them
   // a solid box: [look, x0, x1, y0, y1, z0, z1]
   const box = (look, x0, x1, y0, y1, z0, z1, solid = true) => {
     const one = [1, 1, 1, 1], low = [0.72, 0.72, 1, 1];
@@ -39,7 +41,7 @@ export async function makeBuilding(B, group, solid) {
     if (solid) blocks.push(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
   };
   for (const [li, L] of levels.entries()) {
-  const { rooms, walls, doors, windows, tall, floor } = L, base = L.base ?? 0, over = levels[li + 1], under = levels[li - 1];
+  const { rooms, walls, doors, windows, tall, floor } = L, base = L.base ?? 0, over = levels[li + 1] ?? { floor: L.roof }, under = levels[li - 1];
   const roomAt = (x, z) => rooms.find(r => x > r.x[0] && x < r.x[1] && z > r.z[0] && z < r.z[1]);
   const holes = [...doors.map(d => ({ x: d.x, z: d.z, w: DOOR[0], y0: floor, y1: floor + DOOR[1] })), ...windows.map(([x, z, w, y0, y1]) => ({ x, z, w, y0: floor + y0, y1: floor + y1 }))];
   for (const [axis, c, from, to] of walls) { // axis x: the wall runs left to right at depth c
@@ -66,7 +68,7 @@ export async function makeBuilding(B, group, solid) {
     for (const [a, b, c, d] of minus([x0, x1, z0, z1], L.open)) blocks.push(new THREE.BoxGeometry(b - a, y - tall, d - c).translate((a + b) / 2, (y + tall) / 2, (c + d) / 2));
     if (!li) blocks.push(new THREE.BoxGeometry(x1 - x0, 0.3, z1 - z0).translate((x0 + x1) / 2, floor - 0.15, (z0 + z1) / 2));
   }
-  if (L.open) { const [a, b, c, d] = L.open, y = [tall, over.floor], w = [1, 1, 1, 1]; for (const [p0, p1, n] of [[[a, d], [b, d], [0, 0, -1]], [[a, c], [b, c], [0, 0, 1]], [[a, c], [a, d], [1, 0, 0]], [[b, c], [b, d], [-1, 0, 0]]]) quad('trim', [[p0[0], y[0], p0[1]], [p1[0], y[0], p1[1]], [p1[0], y[1], p1[1]], [p0[0], y[1], p0[1]]], n, [[0, 0], [5, 0], [5, 0.3], [0, 0.3]], w); } // the edge of the hole
+  for (const [a, b, c, d] of holesIn(L.open)) { const y = [tall, over.floor], w = [1, 1, 1, 1]; for (const [p0, p1, n] of [[[a, d], [b, d], [0, 0, -1]], [[a, c], [b, c], [0, 0, 1]], [[a, c], [a, d], [1, 0, 0]], [[b, c], [b, d], [-1, 0, 0]]]) quad('trim', [[p0[0], y[0], p0[1]], [p1[0], y[0], p1[1]], [p1[0], y[1], p1[1]], [p0[0], y[1], p0[1]]], n, [[0, 0], [5, 0], [5, 0.3], [0, 0.3]], w); } // the edge of the hole
   for (const [x, z, w, y0, y1, kind] of windows) {
     const X = walls.some(k => k[0] === 'x' && Math.abs(k[1] - z) < 0.01 && x > k[2] && x < k[3]), n = Math.round(w / 0.24), mid = floor + (y0 + y1) / 2, put = (g, u, v) => g.translate(X ? x + u : x, v, X ? z : z + u), bar = (len, up, thick = 0.05) => new THREE.BoxGeometry(X ? len : thick, up, X ? thick : len); if (kind === 'open') continue;
     if (B.glass) { // white frames with panes that break
@@ -77,7 +79,7 @@ export async function makeBuilding(B, group, solid) {
   }
   for (const b of B.boxes ?? []) box(...b);
   for (const [x, z, y0, y1, radius] of B.columns ?? []) { const n = 16; for (let i = 0; i < n; i++) { const p = [i, i + 1].map(k => [Math.cos(k / n * 6.2832), Math.sin(k / n * 6.2832)]), m = Math.cos((i + 0.5) / n * 6.2832), o = Math.sin((i + 0.5) / n * 6.2832), u = radius * 6.28 / n; quad('trim', [[x + p[0][0] * radius, y0, z + p[0][1] * radius], [x + p[1][0] * radius, y0, z + p[1][1] * radius], [x + p[1][0] * radius * 0.88, y1, z + p[1][1] * radius * 0.88], [x + p[0][0] * radius * 0.88, y1, z + p[0][1] * radius * 0.88]], [m, 0, o], [[i * u, y0], [i * u + u, y0], [i * u + u, y1], [i * u, y1]], [0.8, 0.8, 1, 1]); } blocks.push(new THREE.CylinderGeometry(radius, radius, y1 - y0, 8).translate(x, (y0 + y1) / 2, z)); }
-  for (const { at: [x, z], n, rise, run, w, way, look = 'marble', y0 = levels[0].floor } of B.stairs ?? []) for (let i = 0; i < n; i++) { const y = y0 + (i + 1) * rise, a = z + way * i * run, b = z + way * (i + 1) * run; box(look, x, x + w, look === 'marble' ? 0 : y0, y, Math.min(a, b), Math.max(a, b)); }
+  for (const { at: [x, z], n, rise, run, w, way, look = 'marble', side = look, y0 = levels[0].floor, along } of B.stairs ?? []) for (let i = 0; i < n; i++) { const y = y0 + (i + 1) * rise; if (along) { const a = x + way * i * run, b = x + way * (i + 1) * run; box(look, Math.min(a, b), Math.max(a, b), side === look ? y0 : y - rise, y, z, z + w); if (side !== look && i) box(side, Math.min(a, b), Math.max(a, b), y0, y - rise, z, z + w); continue; } const a = z + way * i * run, b = z + way * (i + 1) * run; box(look, x, x + w, look === 'marble' ? 0 : y0, y, Math.min(a, b), Math.max(a, b)); }
   for (const [x0, y0, z0, x1, y1, z1] of B.rails ?? []) { // iron railing: you can shoot through it but not walk through it
     const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 0.14)), at = k => [lerp(x0, x1, k), lerp(y0, y1, k), lerp(z0, z1, k)], turn = Math.atan2(x1 - x0, z1 - z0), tilt = -Math.atan2(y1 - y0, l);
     for (let i = 0; i <= n; i++) { const [x, y, z] = at(i / n); bars.push(new THREE.CylinderGeometry(i % 8 ? 0.008 : 0.018, i % 8 ? 0.008 : 0.018, 0.95, 6).translate(x, y + 0.475, z)); }
@@ -101,7 +103,7 @@ export async function makeBuilding(B, group, solid) {
   const join = list => mergeGeometries(list.map(g => g.index ? g.toNonIndexed() : g));
   if (trims.length) { const m = new THREE.Mesh(join(trims), new THREE.MeshStandardMaterial({ color: 0xe9e6dd, roughness: 0.5 })); m.castShadow = m.receiveShadow = true; group.add(m); }
   const iron = new THREE.Mesh(join(bars), new THREE.MeshStandardMaterial({ color: 0x2f2b27, roughness: 0.7, metalness: 0.6 })); iron.castShadow = iron.receiveShadow = true; group.add(iron);
-  if (B.glass) for (const L of levels) { // round lamps set into the ceiling
+  if (B.tubes) ; else if (B.glass) for (const L of levels) { // round lamps set into the ceiling
     const list = L.lamps.filter(l => l[3]), i = new THREE.InstancedMesh(new THREE.CircleGeometry(0.075, 20).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0d2, emissiveIntensity: 5 }), list.length * 4), r = new THREE.InstancedMesh(new THREE.RingGeometry(0.075, 0.1, 20).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.3, metalness: 0.8 }), list.length * 4), m = new THREE.Matrix4();
     list.forEach(([x, z], k) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([u, v], j) => { m.makeTranslation(x + u * 0.9, L.tall - 0.004, z + v * 0.9); i.setMatrixAt(k * 4 + j, m); r.setMatrixAt(k * 4 + j, m); })); for (const o of [i, r]) { o.computeBoundingSphere(); group.add(o); }
   }

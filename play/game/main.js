@@ -57,7 +57,7 @@ const game = {
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.tutorial?.stop(); this.tutorial = null;
     const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
-    this.wind.start(on); this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
+    this.wind.start(on); this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.vip = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
@@ -150,7 +150,7 @@ const game = {
   },
   person(bullet, from, dir, max) { // everyone except you. Guards' bullets only look for your team, and your team's only for guards
     let best = null, who = null; const by = bullet.from;
-    for (const x of this.squad.list) { if (bullet.skip === x || by && (x.mate === by.mate || x.kind === 'hostage')) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
+    for (const x of this.squad.list) { if (bullet.skip === x || by && (x.vip && !x.tied ? by.mate : x.mate === by.mate || x.kind === 'hostage')) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
     if (who) {
       if (bullet.cal.boom) { this.arrived(bullet, best.point.clone()); return true; }
       who.shotBy = bullet; who.by = by; const at = best.point, caps = who.caps(); let r = who.hit(best, bullet.cal, bullet.v.length(), dir); if (!who.dead) { const on = this.behindArm(best, r, bullet, dir, caps, (n, v) => who.hit(n, bullet.cal, v, dir)); if (on?.killed) r = on; }
@@ -179,7 +179,7 @@ const game = {
   takedown(x, dir) { x.held = 0; x.body.dead = true; x.body.cause = 'Knife'; this.fx.bleed(x.frame().neck, dir.clone()); play('flesh', { at: x.pos, volume: 0.8 }); x.die(dir, 'knife'); x.body.wounds.push({ part: 'neck', side: '', bleed: 60, start: 60 }); this.killed(x, 'knife'); },
   jammed(what, gun) { this.ui.say(what, this.phone ? 'Your hands are clearing it' : gun.bolt || gun.pump ? 'Work the action again' : `Pull the ${gun.cat === 'pistol' ? 'slide' : 'bolt'} all the way back and let go`, 2.6); },
   killed(who, part) {
-    if (who.kind === 'hostage') return this.lost('A hostage died');
+    if (who.kind === 'hostage') return this.lost(who.vip ? 'The witness died' : 'A hostage died');
     if (who.mate) { this.ui.say('Teammate down', who.body.cause ?? '', 3); return; }
     if (!who.by?.mate) { this.stats.kills++; if (part === 'head') this.stats.heads++; }
     if (who === this.boss) { this.leaving = true; this.ui.say('Target eliminated', { estate: 'Get back to your car outside the gate', valley: 'They will come up the hill. Get to the pickup truck on the ridge' }[this.mission] ?? 'Get to the truck outside the south gate', 6); }

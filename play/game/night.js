@@ -59,6 +59,7 @@ const SPOTS = {
   range: { wall: [[-7, 2.4, 3, 0, 1], [38, 2.4, -6, 0, -1]], bulb: [[-7, 1, 11], [38, 1, -12]], tower: [6.5, 6.5, 20], power: [] },
   valley: { wall: [[6, 2.7, -140, 0, -1], [20, 2.7, -151, 1, 0], [-30, 3, -128, 0, -1], [-36, 1.8, -96, 0, -1], [-11, 1.8, -96, 0, -1], [24, 2.2, -124, 0, -1]], bulb: [[6, 1, -155], [34, 1, -151]], tower: [6, -108, 200] },
   ship: { wall: [[-5, 5.6, -30, 0, -1], [5, 5.6, -30, 0, -1], [0, 2.7, -31, 0, -1], [-4, 2.9, -58, 0, 1], [5, 6, -58, 0, 1], [-15, 2.6, -46, 1, 0], [15, 2.6, -46, -1, 0], [-3, 1.7, 40, 0, 1], [3, 1.7, 40, 0, 1], [0, 8, 24, 0, -1], [0, 8, 4, 0, 1]] },
+  metro: { street: true },
   estate: { wall: [[-13.6, 2.9, 6, 0, -1], [13.6, 2.9, 6, 0, -1], [19.5, 2.95, 6, 0, -1], [-22, 2.9, -14.4, 1, 0], [-6.4, 2.9, -26, 0, 1], [6.4, 2.9, -26, 0, 1], [14, 2.9, -26, 0, 1], [30, 2.6, -5, -1, 0], [-3.5, 2.6, 30, 0, 1], [3.5, 2.6, 30, 0, 1], [30, 2, 30, 0, 1], [-30, 2, 30, 0, 1]], bulb: [[-3.5, 1, 1.5], [3.5, 1, 1.5], [12.4, 1, -32.6], [12.4, 1, -37.4]], glow: [[-4, -0.5, -32, 7, 4], [4, -0.5, -32, 7, 4]] },
 };
 const HEAD = [0.3, 5.9]; // where the lamp of a street light sits
@@ -89,7 +90,7 @@ export class Lights {
       this.power.push({ at: new THREE.Vector3(x, y + 0.7, z), on: true, hurt: 0, tower: true }); W.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-0.7, 0, -1.1), new THREE.Vector3(0.7, 1.5, 1.1)), o.matrixWorld));
       for (const s of [-0.45, 0.45]) add(null, new THREE.Vector3(s, 4.95, -0.35).applyMatrix4(o.matrixWorld), out.clone().setY(-0.45).normalize(), this.power.length - 1, 2.4, 30, 15);
     }
-    if (S.street) for (const [name, x, z, turn] of W.map.props) if (name === 'streetlight') { const t = turn * Math.PI / 180; add(null, new THREE.Vector3(x + HEAD[0] * Math.cos(t), W.map.height(x, z) + HEAD[1], z - HEAD[0] * Math.sin(t)), new THREE.Vector3(0, -1, 0), mains, 1.5, 15, 9); }
+    if (S.street) for (const [name, x, z, turn] of W.map.props) if (name === 'streetlight') { const t = turn * Math.PI / 180; add(null, new THREE.Vector3(x + HEAD[0] * Math.cos(t), (W.map.bed ?? W.map.height)(x, z) + HEAD[1], z - HEAD[0] * Math.sin(t)), new THREE.Vector3(0, -1, 0), mains, 1.5, 15, 9); }
     for (const [x, y, z, reach, strength] of S.glow ?? []) { add(null, new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0), mains, 0.001, reach, strength); Object.assign(this.lamps[this.lamps.length - 1], { round: true, deep: true }); } // lamps under the water
     this.measure(); this.refresh();
   }

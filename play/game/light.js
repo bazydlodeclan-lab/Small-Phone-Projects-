@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const one = new THREE.Data3DTexture(new Uint8Array([255]), 1, 1, 1);
-const U = { skyMap: { value: one }, skyLow: { value: new THREE.Vector3(-1e4, -1e4, -1e4) }, skySize: { value: new THREE.Vector3(1, 1, 1) }, grain: { value: null }, burst: { value: new THREE.Vector4(0, 0, 0, 0) }, lampTint: { value: new THREE.Vector3(1, 0.98, 0.88) } };
+const U = { skyMap: { value: one }, skyLow: { value: new THREE.Vector3(-1e4, -1e4, -1e4) }, skySize: { value: new THREE.Vector3(1, 1, 1) }, skyDeep: { value: -1e4 }, deepLit: { value: 0 }, grain: { value: null }, burst: { value: new THREE.Vector4(0, 0, 0, 0) }, lampTint: { value: new THREE.Vector3(1, 0.98, 0.88) } };
 let field = null;
 
 const L = THREE.ShaderLib.physical;
@@ -22,7 +22,7 @@ L.vertexShader = L.vertexShader.replace('#include <common>', '#include <common>\
   #ifndef USE_SKINNING
     vSkyAt += normalize(skyWay) * 0.45;
   #endif`);
-L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkyAt;\nuniform mediump sampler3D skyMap;\nuniform vec3 skyLow;\nuniform vec3 skySize;\nuniform vec4 burst;\nuniform vec3 lampTint;\n#ifdef GRAIN\nvarying vec3 vFace;\nuniform sampler2D grain;\n#endif')
+L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkyAt;\nuniform mediump sampler3D skyMap;\nuniform vec3 skyLow;\nuniform vec3 skySize;\nuniform float skyDeep;\nuniform float deepLit;\nuniform vec4 burst;\nuniform vec3 lampTint;\n#ifdef GRAIN\nvarying vec3 vFace;\nuniform sampler2D grain;\n#endif')
   .replace('#include <map_fragment>', `#include <map_fragment>
   #ifdef GRAIN
     vec3 face = abs(vFace);
@@ -32,12 +32,13 @@ L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <comm
   #endif`)
   .replace('#include <aomap_fragment>', `#include <aomap_fragment>
   vec3 skyIn = (vSkyAt - skyLow) / skySize;
-  vec3 skyOut = abs(skyIn - 0.5);
-  float skyEdge = smoothstep(0.42, 0.5, max(skyOut.x, max(skyOut.y, skyOut.z)));
+  vec3 skyOut = abs(skyIn - 0.5); skyOut.y = skyIn.y - 0.5; // open sky begins past the sides and the top, never under the floor
+  float skyEdge = vSkyAt.y < skyDeep ? 0.0 : smoothstep(0.42, 0.5, max(skyOut.x, max(skyOut.y, skyOut.z)));
   vec2 skyLamp = texture(skyMap, clamp(skyIn, 0.0, 1.0)).rg * 1.0625;
   float sky = mix(skyLamp.r, 1.0, skyEdge), lamp = skyLamp.g * skyLamp.g * (1.0 - skyEdge);
   reflectedLight.indirectDiffuse *= sky;
   reflectedLight.indirectSpecular *= sky + lamp * 0.35;
+  if (vSkyAt.y < skyDeep) lamp += deepLit * min(1.0, lamp * 60.0);
   reflectedLight.indirectDiffuse += lamp * 3.1 * lampTint * BRDF_Lambert(diffuseColor.rgb) * (0.82 + 0.18 * (vec4(normal, 0.0) * viewMatrix).y);
   if (burst.w > 0.0) { vec3 fire = burst.xyz - vSkyAt; float far = dot(fire, fire); reflectedLight.indirectDiffuse += burst.w / (0.6 + far) * vec3(1.0, 0.72, 0.4) * max(0.0, dot((vec4(normal, 0.0) * viewMatrix).xyz, fire / sqrt(far + 0.01)) * 0.8 + 0.2) * BRDF_Lambert(diffuseColor.rgb); }`);
 
@@ -47,8 +48,8 @@ THREE.MeshStandardMaterial.prototype.onBeforeCompile = lit;
 // adds grain to a wall, box or other hard thing
 export function rough(m) { if (m.defines.GRAIN === undefined) { m.defines.GRAIN = ''; m.needsUpdate = true; } }
 
-export async function daylight(id, grain) {
-  U.grain.value = grain;
+export async function daylight(id, grain, deep = -1e4, night = false) { // deep: below this height you are underground, where the lights are on day and night
+  U.grain.value = grain; U.skyDeep.value = deep; U.deepLit.value = night && deep > -1e3 ? 0.3 : 0;
   if (U.skyMap.value !== one) U.skyMap.value.dispose();
   U.skyMap.value = one; field = null; U.skyLow.value.setScalar(-1e4); U.skySize.value.setScalar(1);
   const r = await fetch(`./assets/light/${id}.gz`); if (!r.ok) return;
@@ -74,8 +75,9 @@ export function lampLevels(sum) {
 }
 export function lampAt(p) { // lamp light at a spot: 0 dark, 1 right under a lamp
   const f = field; if (!f?.two) return 0; const i = Math.floor((p.x - f.x) / f.step), j = Math.floor((p.y - f.y) / f.up), k = Math.floor((p.z - f.z) / f.step);
-  return i < 0 || j < 0 || k < 0 || i >= f.nx || j >= f.ny || k >= f.nz ? 0 : (f.data[(i + f.nx * (j + f.ny * k)) * 2 + 1] / 240) ** 2;
+  return i < 0 || j < 0 || k < 0 || i >= f.nx || j >= f.ny || k >= f.nz ? 0 : under(p, (f.data[(i + f.nx * (j + f.ny * k)) * 2 + 1] / 240) ** 2);
 }
+const under = (p, l) => p.y < U.skyDeep.value ? l + U.deepLit.value * Math.min(1, l * 60) : l;
 // gunfire and explosions light up what is around them for a moment
 export function flare(p, strength) { U.burst.value.set(p.x, p.y, p.z, Math.max(U.burst.value.w, strength)); }
 export const burning = () => U.burst.value.w;
