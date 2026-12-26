@@ -218,7 +218,7 @@ export class Gun {
   }
   roundsOn(shape, n) { // show the top rounds only when there are any. In see-through magazines every round is there and they go down one by one
     const r = shape.getObjectByName('rounds'); if (r) r.children.forEach((o, i) => { o.visible = n > i; });
-    shape.traverse(o => { if (o.material?.name !== 'bullets') return; if (o.userData.own !== o.uuid) { const g = o.geometry, G = new THREE.BufferGeometry(); G.index = g.index; for (const k in g.attributes) G.setAttribute(k, g.attributes[k]); G.boundingSphere = g.boundingSphere; o.geometry = G; o.userData = { ...o.userData, own: o.uuid }; } o.geometry.setDrawRange(0, Math.round(o.geometry.index.count * Math.min(1, n / this.cap) / 3) * 3); });
+    shape.traverse(o => { if (o.material?.name !== 'bullets') return; if (o.userData.own !== o.uuid) { const g = o.geometry, G = new THREE.BufferGeometry(); G.index = g.index; for (const k in g.attributes) G.setAttribute(k, g.attributes[k]); G.boundingSphere = g.boundingSphere; o.geometry = G; o.userData = { ...o.userData, own: o.uuid }; } o.geometry.setDrawRange(0, Math.round((o.geometry.index ?? o.geometry.attributes.position).count * Math.min(1, n / this.cap) / 3) * 3); });
     return shape;
   }
   get modeName() { return this.modes[this.mode]; }

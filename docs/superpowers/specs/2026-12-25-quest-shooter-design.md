@@ -14,7 +14,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Hold Out:** endless waves at the compound gate, each bigger than the last. From wave 3 some come from behind. An ammo box restocks you once after every wave. The best wave is remembered in the headset.
 
-**Guns:** 33 real models: 9 rifles, 7 SMGs, 5 snipers and marksman rifles, a shotgun, a machine gun, 8 pistols, a six-shot grenade launcher and an RPG-7. Any can take the sights and attachments that fit it: iron sights, micro red dot, EOTech, ACOG 4x, Vudu 1-6x, suppressor, foregrip, laser and light. Each also has a choice of bullets (FMJ, hollow point, armor piercing, subsonic, tracer, buckshot, slug, depending on the caliber) and magazine sizes, including drums.
+**Guns:** 37 real models: 9 rifles, 7 SMGs, 5 snipers and marksman rifles, 5 shotguns (Benelli M4, SPAS-12, Saiga-12, Remington 870, Mossberg 590), a machine gun, 8 pistols, a six-shot grenade launcher and an RPG-7. Any can take the sights and attachments that fit it: iron sights, micro red dot, EOTech, ACOG 4x, Vudu 1-6x, suppressor, foregrip, laser and light. Each also has a choice of bullets (FMJ, hollow point, armor piercing, subsonic, tracer, buckshot, slug, depending on the caliber) and magazine sizes, including drums.
 
 **Default loadout**
 
@@ -41,7 +41,15 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Fitness and weight:** 5 ft 10 and 190 lb, the measured average of US Navy and Marine special operators. Unloaded: 100 m in 12 s, 2 miles in about 11 minutes. Weight slows you as measured on soldiers: 48 lb of gear makes a sprint take 29% longer. Around 200 lb, you can only walk. Pulse and breath affect aim.
 
-**Recoil:** worked out from bullet weight, powder, speed, gun weight and muzzle device. Being shot staggers people instead of throwing them, because real bullets carry little push.
+**Recoil:** worked out from bullet weight, powder, speed, gun weight and muzzle device. Being shot staggers people instead of throwing them, because real bullets carry little push. Full auto climbs and drifts until you pull it down.
+
+**Big and small calibers:** a .50 to the torso kills through any armor. Otherwise a plate that holds saves you, however many hits it takes, until it breaks. One hit beside the plate can end it. The brain is lethal for every caliber.
+
+**Dropped guns:** any gun on the ground can be picked up. Let go at the chest or shoulder and it is slung there, and the gun that was there falls. Bodies carry spare magazines for their own gun. Your own guns are on slings and return to your body **(my call)**.
+
+**Lying down:** the back gun, pouches and pistol move to where a lying person can reach them, and the next magazines lie on the ground at your left.
+
+**Being seen:** enemies must notice you: distance, movement, stance, light and the ghillie suit count. A silenced shot from far away tells them only that they are under fire, and they search in the wrong direction.
 
 **Knife:** the trigger attacks and the hand moves by itself. Someone unaware, from behind: a neck stab with your free hand over the mouth. Otherwise blade forward slashes, blade down stabs (B or Y turns it), and pushing forward or a longer reach also stabs. It hits the body part nearest to where the hand points. Plates and helmets stop it, a soft vest stops a slash. Real swings with your hand work too.
 
@@ -55,7 +63,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Bipods and rests:** the legs fold out near a surface, the gun turns around that point, and kick and sway drop.
 
-**Tutorial:** 37 steps in the headset. Any step or whole section can be skipped.
+**Tutorial:** 39 steps in the headset. Any step or whole section can be skipped.
 
 **Light:** sky light is worked out ahead of time per map (`game/light.js`, `assets/light/`), so rooms are dark and your eyes adjust. It has to be redone when buildings or big objects move.
 
