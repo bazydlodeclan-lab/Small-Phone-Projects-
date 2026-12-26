@@ -178,7 +178,7 @@ export class World {
     this.ray0 = new THREE.Ray();
   }
 
-  async build(id) {
+  async build(id, start) {
     const map = this.map = MAPS[id];
     this.id = id;
     this.dispose();
@@ -227,7 +227,7 @@ export class World {
     const s = this.sun.shadow.camera, half = map.nav + 12;
     s.left = s.bottom = -half; s.right = s.top = half; s.near = 1; s.far = 500; s.updateProjectionMatrix();
     this.renderer.shadowMap.needsUpdate = true;
-    const [sx, sz, turn] = map.spawn;
+    const [sx, sz, turn] = start ?? map.spawn;
     this.spawn = { x: sx, z: sz, y: this.floor(sx, 200, sz) ?? 0, turn };
   }
 

@@ -45,8 +45,8 @@ const game = {
     this.loading = true; if (this.ui.open) this.ui.draw();
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.tutorial?.stop(); this.tutorial = null;
-    await this.world.build(id); await this.squad.ready();
-    this.mapId = id; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.fps.low = 0; this.warm = 3;
+    const on = MAPS[id].map ?? id; await this.world.build(on, MAPS[id].spawn); await this.squad.ready();
+    this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.objective = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
@@ -89,7 +89,7 @@ const game = {
     this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
   },
   makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
-  reach(h, near) { for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
+  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
   letGoGun(gun, h) { this.range?.letGoGun(gun, h); },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
   won() { if (this.over) return; this.over = 'won'; this.ui.say('Mission complete', '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
@@ -153,7 +153,7 @@ const game = {
     if (who.kind === 'hostage') return this.lost('A hostage died');
     this.stats.kills++; if (part === 'head') this.stats.heads++;
     if (who === this.boss) { this.leaving = true; this.ui.say('Target eliminated', 'Get to the truck outside the south gate', 6); }
-    else if (this.mapId === 'city' && !this.squad.alive.length) this.won();
+    else if (this.mission === 'city' && !this.squad.alive.length) this.won();
   },
   // ---------- Explosions ----------
   arrived(bullet, p) { // a grenade or rocket hit something

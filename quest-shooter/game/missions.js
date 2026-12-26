@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { load, play, rand, pick, shuffle } from './core.js';
 import { Mover } from './world.js';
+import { FULL } from './body.js';
 
 export const MISSIONS = {
   // ---------- Breach: clear the building and bring the hostages out ----------
@@ -20,6 +21,38 @@ export const MISSIONS = {
     this.freed = x => { const left = tied.filter(t => t.tied).length; this.ui.say('Hostage free', left ? `${left} to go` : bad().length ? `${bad().length} hostile${bad().length > 1 ? 's' : ''} left` : '', 3); x.running = true; };
     this.everyFrame = () => { for (const x of tied) if (x.running && !x.body.down && bad().length === 0 && this.squad.pathsLeft > 0) { x.running = false; x.go(new THREE.Vector3(way[0] + rand(-3, 3), 0, way[1])); } if (!this.over && !bad().length && !tied.some(t => t.tied)) this.won(); }; // they stay down until it is quiet, then run outside
     this.objective = () => { const l = bad().length, t = tied.filter(x => x.tied).length; return [l && `${l} hostile${l > 1 ? 's' : ''}`, t && `${t} hostage${t > 1 ? 's' : ''} to free`].filter(Boolean).join(', ') || 'Clear'; };
+  },
+
+  // ---------- Hold Out: waves attack the gate until you go down ----------
+  hold() {
+    const p = this.player, w = this.world, S = this.stats, look = new THREE.Vector3(), eye = new THREE.Vector3(), to = new THREE.Vector3();
+    this.crate = new THREE.Vector3(1, (w.floor(1, 3, 33) ?? 0) + 0.25, 33); this.restocked = true; S.wave = 0; let rest = 12, wait = 0, left = 0, nudge = 0;
+    const from = side => { // a spot outside the wall, or at one of the gaps behind you, that you can't see right now
+      const [x0, x1, z0, z1] = side ? pick([[-15, -10, -52, -47], [54, 62, 12, 22], [-64, -54, -8, 2]]) : [-52, 52, 62, 86]; let best = null;
+      p.eyes.getWorldDirection(look);
+      for (let i = 0; i < 40; i++) {
+        const k = w.cell(to.set(rand(x0, x1), 0, rand(z0, z1))); if (k < 0) continue; const v = w.spot(k); eye.copy(v).y += 1.6;
+        if (!w.clear(p.head, eye)) return v; if (to.subVectors(v, p.head).normalize().dot(look) < 0.35) best ??= v;
+      }
+      return best;
+    };
+    const next = () => { S.wave++; left = Math.min(3 + 2 * S.wave, 24); wait = 0; const dead = this.squad.list.filter(x => x.dead); for (const x of dead.slice(0, Math.max(0, dead.length - 10))) this.squad.drop(x); if (S.wave > +(localStorage.getItem('shooter-best') ?? 0)) localStorage.setItem('shooter-best', S.wave); this.ui.say(`Wave ${S.wave}`, S.wave === 3 ? 'They are coming from behind you too' : '', 3); };
+    this.everyFrame = dt => {
+      if (this.over) return; const alive = this.squad.alive.length;
+      if (rest > 0) { rest -= dt; if (rest <= 0) next(); return; }
+      if (left && (wait -= dt) <= 0 && alive < 12) {
+        const v = from(S.wave > 2 && rand() < 0.35); wait = v ? rand(0.4, 2.2) : 0.3;
+        if (v) { const r = rand(), x = this.squad.add(S.wave > 4 && r < 0.12 * (S.wave - 4) ? 'swat' : S.wave > 1 && r < 0.6 ? 'fsb' : 'militia', v); x.alert(to.copy(p.feet), true); left--; }
+      }
+      if ((nudge -= dt) <= 0) { nudge = 9; for (const x of this.squad.alive) if (x.state === 'guard' || x.state === 'search' && !x.path?.length) x.alert(to.copy(p.feet).add(eye.set(rand(-7, 7), 0, rand(-7, 7))), true); } // they know where you are and keep coming
+      if (!left && !alive) { rest = 25; this.restocked = false; this.ui.say(`Wave ${S.wave} beaten`, 'Grab the ammo box behind you to restock. 25 seconds', 5); }
+    };
+    this.objective = () => rest > 0 ? `Wave ${S.wave + 1} in ${Math.ceil(rest)} s${this.restocked ? '' : '. Restock: ammo box ' + this.bearing(this.crate)}` : `Wave ${S.wave}: ${left + this.squad.alive.length} left`;
+  },
+  restock(h) { // full pouches, new dressings and a bag of blood
+    if (this.restocked) { this.ui.say('Empty', 'It is filled again after the next wave', 2); return; }
+    this.restocked = true; const p = this.player, L = p.life, old = p.wear; p.wear = { ...old, mags: { ...this.wear.mags }, bombs: { ...this.wear.bombs } }; L.wear = p.wear; for (const s in p.guns) p.fill(s);
+    L.restock(); L.blood = Math.min(FULL, L.blood + 1000); h.buzz?.(0.5, 80); play('velcro', { volume: 0.9 }); this.ui.say('Restocked', 'Ammo, grenades, dressings and a bag of blood', 3);
   },
 
   // ---------- Beach landing: blow up three stockpiles, then back to the boat ----------

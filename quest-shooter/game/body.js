@@ -12,7 +12,7 @@ export const FIT = {
   rest: 46, max: 188, // heart beats a minute
 };
 const SKULL = [0.08, 0.125, 0.115], BRAIN = [0.064, 0.072, 0.085], STEM = [0.02, 0.045, 0.022], UP = new THREE.Vector3(0, 1, 0); // half sizes in metres: width, height, depth
-const FULL = 5800; // millilitres of blood in a body this size
+export const FULL = 5800; // millilitres of blood in a body this size
 const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), e = new THREE.Vector3();
 export const NAMES = { head: 'head', helmet: 'helmet', ear: 'ear', jaw: 'jaw', face: 'face', scalp: 'scalp', side: 'side', neck: 'neck', heart: 'heart', chest: 'chest', belly: 'belly', pelvis: 'hip', spine: 'spine', thigh: 'thigh', shin: 'lower leg', upperArm: 'upper arm', foreArm: 'forearm' };
 const LEG = ['thigh', 'shin'], ARM = ['upperArm', 'foreArm'];
@@ -62,8 +62,9 @@ export class Body {
     this.wear = wear; this.grit = grit; this.blood = FULL; this.wounds = []; this.air = 1; this.pain = 0; this.shock = 0; this.fallen = 0; this.daze = 0; this.sleep = 0; this.energy = 1; this.kg = 20; this.dead = false; this.cause = '';
     this.limbs = {}; for (const s of ['left', 'right']) { this.limbs[s + 'Leg'] = { hurt: 0 }; this.limbs[s + 'Arm'] = { hurt: 0 }; }
     const v = GEAR.vest[wear.vest]; this.plates = { front: v.plate ?? 0, back: v.plate ?? 0 }; this.soft = v.soft ?? 0; this.helmet = GEAR.helmet[wear.helmet].stop ?? 0;
-    this.supplies = {}; for (const k in ITEMS) this.supplies[k] = ITEMS[k].n * GEAR.med[wear.med].n; this.progress = {};
+    this.restock(); this.progress = {};
   }
+  restock() { this.supplies = {}; for (const k in ITEMS) this.supplies[k] = ITEMS[k].n * GEAR.med[this.wear.med].n; }
   limb(part, side) { return LEG.includes(part) ? this.limbs[side + 'Leg'] : ARM.includes(part) ? this.limbs[side + 'Arm'] : null; }
 
   // ---------- Armor ----------

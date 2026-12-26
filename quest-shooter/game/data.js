@@ -145,4 +145,5 @@ export const MAPS = {
   city:     { name: 'Industrial District', text: 'Clear every hostile from the streets' },
   breach:   { name: 'Breach', text: 'Kick, shoot or blow the doors. Free 2 hostages and clear the building' },
   beach:    { name: 'Beach Landing', text: 'Blow up 3 ammo stockpiles behind the dunes, then get back to the boat' },
+  hold:     { name: 'Hold Out', text: 'Defend the compound gate. Every wave is bigger. How long can you last?', map: 'compound', spawn: [0, 35.4, 180] },
 };

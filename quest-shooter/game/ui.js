@@ -66,11 +66,11 @@ export class UI {
     const game = this.game; let y = 130;
     if (game.over) {
       const s = game.stats, acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0;
-      this.label(game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed', 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
+      this.label((s.wave ? `Wave ${s.wave}, best ${localStorage.getItem('shooter-best') ?? s.wave}. ` : '') + (game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed'), 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
       this.label(`${s.kills} kills    ${s.heads} headshots    ${acc}% accuracy    ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`, 40, 222, 30, INK); y = 262;
     }
     const fresh = !localStorage.getItem('shooter-tutorial'), list = [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control, skip what you know' : 'Every control, step by step. Skip what you know' }], ...Object.entries(MAPS)], tall = (H - 70 - y) / list.length;
-    list.forEach(([id, m], i) => this.button(40, y + i * tall, W - 80, tall - 18, m.name, () => id === 'tutorial' ? game.start('range', true) : game.start(id), { sub: m.text, on: game.over ? game.mapId === id : fresh && !i }));
+    list.forEach(([id, m], i) => this.button(40, y + i * tall, W - 80, tall - 18, m.name, () => id === 'tutorial' ? game.start('range', true) : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER);
   }
   guns() {

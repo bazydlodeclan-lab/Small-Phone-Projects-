@@ -59,6 +59,7 @@ export class Squad {
   }
   clear() { for (const x of this.list) { x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); } this.list = []; if (this.shade) { this.shade.count = 0; for (const k in this.guns) this.guns[k].count = 0; } }
   add(kind, pos, o = {}) { const x = new Enemy(this, kind, pos, o); this.list.push(x); return x; }
+  drop(x) { this.list = this.list.filter(y => y !== x); x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); }
   get alive() { return this.list.filter(x => !x.dead); }
 
   update(dt) {
