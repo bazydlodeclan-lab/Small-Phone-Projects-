@@ -143,4 +143,5 @@ export const MAPS = {
   range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
   compound: { name: 'Desert Compound', text: 'Eliminate the commander, then reach the truck' },
   city:     { name: 'Industrial District', text: 'Clear every hostile from the streets' },
+  beach:    { name: 'Beach Landing', text: 'Blow up 3 ammo stockpiles behind the dunes, then get back to the boat' },
 };

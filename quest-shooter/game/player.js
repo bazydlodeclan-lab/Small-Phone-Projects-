@@ -366,12 +366,13 @@ export class Player {
     let x = dead(L.stick[0]), z = dead(L.stick[1]); const size = Math.min(1, Math.hypot(x, z));
     if (L.pressed(3) && size > 0.2 && life.canSprint) this.sprint = true; if (size < 0.2 || !life.canSprint || busy) this.sprint = false;
     const fast = this.sprint && z < 0.3, top = fast ? life.top * GEAR.shoes[this.wear.shoes].quick : Math.min([3.4, 1.9, 0.9][this.stance] * life.speed ** (this.stance === 2 ? 0.5 : 0.8), life.top) * (busy ? 0.45 : 1);
+    const wade = w.map.sea ? clamp(-(this.feet.y + 0.05) / 0.9, 0, 1) : 0;
     const p = headNow(), yaw = new THREE.Euler().setFromQuaternion(this.eyes.getWorldQuaternion(q), 'YXZ').y;
-    const v = V().set(x, 0, z).applyAxisAngle(UP, yaw).multiplyScalar(this.dead ? 0 : top);
+    const v = V().set(x, 0, z).applyAxisAngle(UP, yaw).multiplyScalar(this.dead ? 0 : top * (1 - wade * 0.65));
     this.go ??= V(); const now = this.go.length(), light = FIT.mass / (FIT.mass + life.kg); // more weight takes longer to get moving and to stop
     this.go.lerp(v, 1 - Math.exp(-dt * (fast && now > 3 ? 1.1 : 10) * light));
     const floorY = rig.position.y - this.drop, f = V().set(p.x, floorY, p.z), steps = Math.ceil(Math.max(this.go.length() * dt / 0.12, 1));
-    for (let i = 0; i < steps; i++) { f.addScaledVector(this.go, dt / steps); w.push(f, Math.max(p.y - floorY, 0.45), 0.23); }
+    for (let i = 0; i < steps; i++) { f.addScaledVector(this.go, dt / steps); w.push(f, Math.max(p.y - floorY, 0.45), 0.23); if (w.map.sea && f.z > this.feet.z && w.map.height(f.x, f.z) < -1 && (w.floor(f.x, f.y + 0.62, f.z, 60) ?? 0) < -0.95) f.z = Math.min(f.z, this.feet.z); } // chest deep: no further out
     this.speed = Math.hypot(f.x - this.lastHead.x, f.z - this.lastHead.z) / Math.max(dt, 0.004); this.lastHead.copy(f);
     const ground = w.floor(f.x, f.y + 0.62, f.z, 60);
     if (ground === null || f.y - ground > 0.35) { this.fallSpeed += 9.8 * dt; f.y = Math.max(f.y - this.fallSpeed * dt, ground ?? this.game.world.spawn.y); }
@@ -379,7 +380,7 @@ export class Player {
     rig.position.x += f.x - p.x; rig.position.z += f.z - p.z; rig.position.y = f.y + this.drop;
     this.stride += this.go.length() * dt;
     const loud = GEAR.shoes[this.wear.shoes].loud * (0.8 + life.kg / 90);
-    if (this.stride > (this.sprint ? 0.9 + this.go.length() * 0.13 : 0.95)) { this.stride = 0; if (this.go.length() > 0.6) { play('step', { volume: (this.sprint ? 0.55 : 0.28) * loud }); this.game.noise(this.feet, (this.sprint ? 13 : this.stance ? 1.5 : 5) * loud); } }
+    if (this.stride > (this.sprint ? 0.9 + this.go.length() * 0.13 : 0.95)) { this.stride = 0; if (this.go.length() > 0.6) { play(wade > 0.05 ? 'splash' : 'step', { volume: (this.sprint ? 0.55 : 0.28) * loud }); this.game.noise(this.feet, (this.sprint ? 13 : this.stance ? 1.5 : 5) * loud); } }
   }
   landed(v) { // a hard landing, about 1.5 m and up
     const r = this.life.land(v); play('body', { volume: 1 }); this.jolt = Math.min(1, this.jolt + v / 14); for (const h of Object.values(this.hands)) h.buzz(1, 150);

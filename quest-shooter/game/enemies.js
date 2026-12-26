@@ -98,8 +98,8 @@ export class Squad {
 }
 
 class Enemy {
-  constructor(squad, kind, pos, { post, boss, drill } = {}) {
-    this.drill = drill; this.calm = drill === 'standing' || drill === 'walking';
+  constructor(squad, kind, pos, { post, boss, drill, watch } = {}) {
+    this.watch = watch; this.drill = drill; this.calm = drill === 'standing' || drill === 'walking';
     this.squad = squad; this.game = squad.game; this.kind = kind; this.pos = pos.clone(); this.home = pos.clone(); this.post = post || boss; this.boss = boss;
     const look = pick(LOOKS[kind]), wear = WEAR[kind](look); this.body = new Body(wear, rand(0.75, 1.35), { militia: 0.78, fsb: 0.9, swat: 1 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: GUN[kind] }) + 3.5; this.ammo = kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
     this.up = this.vUp = this.back = this.vBack = 0; this.tilt = this.vTilt = 0; this.tiltAxis = V().set(1, 0, 0); this.slide = V(); this.sit = 0; this.lost = 0;
@@ -109,7 +109,7 @@ class Enemy {
     squad.scene.add(this.root);
     this.mixer = new THREE.AnimationMixer(this.root);
     this.act = {}; for (const clip of src.animations) { const t = this.act[clip.name] = this.mixer.clipAction(clip); t.play(); t.weight = clip.name === 'idle' ? 1 : 0; t.time = rand(clip.duration); }
-    this.yaw = rand(6.28); this.state = post || boss ? 'guard' : rand() < 0.55 ? 'patrol' : 'guard';
+    this.yaw = watch ?? rand(6.28); this.state = post || boss ? 'guard' : rand() < 0.55 ? 'patrol' : 'guard';
     this.path = []; this.speed = 0; this.aim = 0; this.wait = rand(1, 5); this.notice = 0; this.look = rand(0.2); this.shots = 0; this.burst = 0; this.cool = 1; this.crouch = 0; this.crouchTo = 0; this.skip = 0; this.fallen = 0;
     this.fear = 0; this.nerve = boss ? 0.45 : { militia: 1.2, fsb: 0.85, swat: 0.55 }[kind]; this.full = GUN[kind] === 'akm' ? 30 : 20; this.mag = this.full; this.load = 0; this.peek = 0; this.sup = 0; this.stride = 0; this.frags = rand() < { militia: 0.35, fsb: 0.8, swat: 1 }[kind] ? 1 : 0; this.gunMatrix = new THREE.Matrix4(); this.gunTurn = Q(); this.gunPos = V(); this.lastSeen = V(); this.unseen = 99; this.target = V(); this.exposed = 0; this.age = rand(10); this.first = true;
     const h = side => { // which way the hand points and where its thumb side is, in the wrist bone's own space
@@ -214,7 +214,7 @@ class Enemy {
     if (this.calm) { this.state = 'guard'; this.wait = 9; if (this.drill === 'walking' && !this.path.length && !B.down) { this.way = -(this.way ?? pick([-1, 1])); this.path = [V().set(this.home.x + this.way * 3.2, this.pos.y, this.home.z)]; } if (this.path.length) want = Math.min(1.35, run); this.turnTo = Math.atan2(-this.home.x, 4 - this.home.z); }
     switch (this.state) {
       case 'stun': aim = 0; this.crouchTo = 1; if (this.wait < 0) { this.state = 'search'; this.goal = this.pos.clone(); this.path = []; this.wait = 4; } break;
-      case 'guard': if (this.wait < 0) { this.wait = rand(4, 9); this.turnTo = this.yaw + rand(-1.6, 1.6); } if (this.turnTo !== undefined) face = this.turnTo; this.crouchTo = 0; break;
+      case 'guard': if (this.wait < 0) { this.wait = rand(4, 9); this.turnTo = this.watch !== undefined ? this.watch + rand(-0.8, 0.8) : this.yaw + rand(-1.6, 1.6); } if (this.turnTo !== undefined) face = this.turnTo; this.crouchTo = 0; break;
       case 'patrol':
         this.crouchTo = 0;
         if (this.path?.length) want = Math.min(1.45, run);

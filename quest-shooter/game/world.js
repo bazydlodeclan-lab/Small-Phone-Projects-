@@ -3,8 +3,9 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
-import { load, tex, clamp, lerp, smooth } from './core.js';
+import { load, tex, forget, clamp, lerp, smooth } from './core.js';
 import { daylight, lit, rough } from './light.js';
+import { makeSea } from './sea.js';
 
 // ---------- Smooth random hills ----------
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -25,6 +26,7 @@ const FLATS = [
   [['woodbox', 9.2, -0.1, 12], ['woodbox', 8, 0, 80, 0.8], ['pallet', 6.4, -3, 30], ['milbox', 3.1, 3.3, 100], ['couch', 1.9, -5.4, 0], ['fridge', -5.7, 3.5, 90], ['trash', -5.4, 1.9, 0], ['dtable', -3.6, -4.2, 0, 1, 3.6], ['cabinet', 9.5, 0.1, 180, 1, 3.6], ['mattress', 8.6, -3.1, 90, 1, 3.6], ['mattress', 0, 5.6, 90, 1, 6.9], ['woodbox', 9.2, -3, 0, 1, 6.9]],
 ];
 const NEST = [['sandbags', 0, 1.9, 90, 1, 0], ['sandbags', 1.95, 0.35, 0, 1, 0], ['sandbags', -1.95, 0.35, 180, 1, 0]]; // open at the back
+const DUG = [[-19, 16, 3.55, 3.4], [19, 16, 3.65, 3.4], [-8, 15, 3.3, 2.6], [9.5, 14.5, 3.3, 2.6], [-30, 14, 3.4, 2.6], [29.5, 13, 3.4, 2.6]];
 const HOUSE = [['dtable', 1.3, -0.6, 0, 1, 0.45], ['cabinet', 3.1, -2.1, 0, 1, 0.45], ['couch', 1.4, 1.9, 180, 1, 0.45], ['mattress', -4.9, 0, 90, 1, 0.45], ['fridge', -5.1, -1.9, 0, 1, 0.45]];
 const MAPS = {
   range: {
@@ -90,8 +92,44 @@ const MAPS = {
     ],
     posts: [[-20, -12], [20, -13], [-20, 13], [21, 42]],
   },
+  beach: {
+    height(x, z) {
+      const d = 60 + 5 * Math.sin(x * 0.03) + 1.6 * Math.sin(x * 0.11 + 1) - z; // metres inland from the water's edge
+      if (d < 0) return Math.max(-9, d * 0.055);
+      const gap = [-38, 1, 37].reduce((k, g) => k * (1 - Math.exp(-(((x - g) / 4.5) ** 2))), 1), rough = noise(x * 0.09, z * 0.09);
+      const dune = 2.6 * Math.exp(-(((d - 45) / 7.5) ** 2)) * gap * (0.62 + 0.6 * rough) + (noise(x * 0.35, z * 0.35) - 0.5) * 0.22 * smooth(d, 10, 30) * (1 - smooth(d, 52, 60));
+      const land = smooth(d, 118, 230) * hills(x * 0.007, z * 0.007) * 95 + smooth(Math.abs(x), 76, 170) * smooth(d, 6, 46) * (6 + hills(x * 0.01 + 5, z * 0.01) * 44);
+      let y = 0.055 * Math.min(d, 36) + dune + land;
+      for (const [px, pz, py, r] of DUG) { const l = Math.hypot(x - px, z - pz); if (l < r + 3.5) y = lerp(py, y, smooth(l, r, r + 3.5)); } // level spots under the bunkers and sandbag nests
+      return y;
+    },
+    sea: true, tint: { palm: [0.5, 0.52, 0.36], pillbox: [1.12, 1.02, 0.86], palmtall: [1.1, 1.1, 0.9], hedgehog: [0.75, 0.62, 0.52] }, inner: 90, reach: [-900, 900, -900, 1500], nav: 72, gravel: [0, -28, 54, 24], spawn: [2, 56, 0],
+    sun: [40, 52], light: 7.6, env: 0.34, back: 0.66, plants: 2600, sky: { cover: 0.38, density: 0.3 }, fog: [0xb4c6d2, 0.0006],
+    roads: [[0, -14, 7, 128, 90], [1, 9, 5, 40, 0]],
+    props: [
+      // down on the sand
+      ['zodiac', 5.5, 59.5, 172], ['zodiac', -8, 60.5, 190], ...[[-34, 47], [-26, 50], [-19, 46], [-11, 49], [-4, 45], [9, 47], [16, 50], [23, 46], [30, 49], [38, 45], [-30, 40], [-15, 39], [4, 38], [19, 40], [34, 38]].map(([x, z], i) => ['hedgehog', x, z, i * 67, 1 + (i % 3) * 0.12]),
+      ['rowboat', -22, 41, 40], ['fishboat', 13.5, 43, 70], ['rowboat', 29, 34, 200], ['fishboat', -40, 52, 15], ['guardtower', -29, 32, 270], ['bchair', -24, 37, 160], ['bchair', -22.3, 36.6, 185], ['bchair', 21, 36, 170], ['trash', -26.5, 28.4, 0],
+      ...row('pier', 47, 50, 0, 6.05, 7, 0, 1).map(p => [...p, 0.15, true]), ['rowboat', 51, 76, 30, 1, -0.25, true], ['pallet', 47, 46, 10], ['barrel', 45.2, 46.5, 0], ['barrel', 44.7, 47.2, 50], ...stack(50, 43, 20),
+      ...stack(-9, 34, 25), ...stack(10, 30, 80), ['jersey', -3.5, 31, 80], ['jersey', 6, 26, 100], ['sandbagpile', -17, 30, 0], ['sandbagpile', 22, 29, 40],
+      // the line of bunkers on the dunes
+      ['pillbox', -19, 16, 0, 1, -0.42], ['pillbox', 19, 16, 0, 1, -0.42], ...inside(-8, 15, 180, NEST), ...inside(9.5, 14.5, 180, NEST), ...inside(-30, 14, 180, NEST), ...inside(29.5, 13, 180, NEST), ['sandbagpile', -13, 17.2, 90], ['sandbagpile', 14, 17, 80],
+      ...row('wirefence', -60, 21, 4.55, 0, 4, 0), ...row('wirefence', 45, 20, 4.55, 0, 4, 0), ['watchtower', -47, 4, 45], ['watchtower', 48, 6, 45],
+      // the base behind them
+      ['plaster', -26, -33, 0], ['plaster', 25, -36, 180], ['house', -6, -31, 0], ['house', 48, -28, 90], ['house', -50, -30, 270], ['shack', -30, -3, 180], ['shack', 24, -2, 180], ['shack', 8, -48, 0],
+      ['container', -13, -5, 0], ['container', -13, -2.2, 0], ['container', 12, -4, 90], ['container', 40, -6, 30], ['container', -44, -10, 90], ['container', -8, -46, 90],
+      ['truck', -18, -13.5, 96], ['truck', 32, -15, 272], ['pickup', 6, -11.5, 88], ['pickup', -36, -20, 10], ['wreck1', 14, -17, 60], ['wreck2', -52, -14.5, 95],
+      ...row('hesco', -20, -52, 1.55, 0, 27, 0), ...row('hesco', -60, 9, 1.55, 0, 7, 0), ...row('hesco', 52, 9, 1.55, 0, 7, 0), ...row('jersey', -5, 1, 2.4, 0.2, 2, 90), ...row('jersey', 5.4, -21, 2.4, 0, 3, 90),
+      ...inside(-26, -33, 0, FLATS[0]), ...inside(25, -36, 180, FLATS[1]), ...inside(-6, -31, 0, HOUSE), ...inside(48, -28, 90, HOUSE), ...inside(-50, -30, 270, HOUSE),
+      ...inside(1, -20, 0, NEST), ...stack(18, -10, 15), ...stack(-34, -9, 60), ...stack(36, -24, 0), ['milcrate', -4, -6, 20], ['milcrate', 27, -8, 200], ['milcrate', -20, -47, 90], ['rifleboxes', 5, -7, 10], ['generator', -22, -4, 90], ['generator', 14, -44, 0],
+      ['dumpster', -36, -34.5, 90], ['trash', -36, -32, 0], ['pole', -55, -18.8, 90], ['pole', -12, -18.8, 90], ['pole', 34, -18.8, 90], ['fence', -52, -2, 0], ['fence', 14, 3, 0], ...[[-24, 3], [-23.2, 3.4], [16, -1], [30, -21], [31, -21.4], [-2, -36]].map(([x, z]) => ['barrel', x, z, x * 40]), ['ammobox', -8, 13.4, 10], ['ammobox', 9.5, 13, 80], ['ammobox', 1, -19, 0],
+      ...[[-55, 34], [-44, 26], [-33, 24], [-14, 27], [15, 25], [27, 24], [42, 28], [56, 32], [-40, 6], [38, 5], [-12, -20], [18, -22], [-58, -44], [58, -44], [-38, -48], [44, -46], [0, -58]].map(([x, z], i) => [i % 3 ? 'palmtall' : 'palm', x, z, i * 67, 0.8 + (i % 4) * 0.1]),
+    ],
+    posts: [[-18.8, 16.3, 0.3, 0], [19.2, 16.3, 0.3, 0], [-47, 4, 9.4, 0.4], [48, 6, 9.4, -0.4], [-26, -30], [25, -39]],
+    caches: [[-33, -26, 20], [34, -30, 100], [3, -45.5, 60]], exit: [2, 56],
+  },
 };
-const BOXES = new Set(['container', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash']);
+const BOXES = new Set(['container', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash', 'rifleboxes', 'milcrate', 'sink', 'toilet', 'desk', 'workbench', 'bookcase']), SOFT = new Set(['wirefence', 'bchair']);
 
 // tints so copies of the same building or container do not look identical
 const COLORS = {
@@ -124,28 +162,29 @@ export class World {
     const solid = [await this.makeGround(map, group)];
     await daylight(id, this.grain ??= await tex('grain'));
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
-    const by = Map.groupBy(list, p => p[0]);
+    const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys()].map(n => `props/${n}`)));
     const files = await Promise.all([...by.keys()].map(n => load(`props/${n}`)));
     const prints = [];
     [...by].forEach(([name, places], k) => {
       const meshes = [];
       files[k].scene.traverse(o => o.isMesh && meshes.push(o));
-      const spots = places.map(([, x, z, turn = 0, size = 1, y = 0]) => new THREE.Matrix4().compose(new THREE.Vector3(x, map.height(x, z) - 0.02 + y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn * Math.PI / 180, 0)), new THREE.Vector3(size, size, size)));
+      const spots = places.map(([, x, z, turn = 0, size = 1, y = 0, flat]) => new THREE.Matrix4().compose(new THREE.Vector3(x, (flat ? 0 : map.height(x, z) - 0.02) + y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn * Math.PI / 180, 0)), new THREE.Vector3(size, size, size)));
       const box = new THREE.Box3();
       for (const o of meshes) {
         const inst = new THREE.InstancedMesh(o.geometry, o.material, spots.length);
         spots.forEach((s, i) => inst.setMatrixAt(i, m4.multiplyMatrices(s, o.matrixWorld)));
-        if (COLORS[name]) spots.forEach((_, i) => inst.setColorAt(i, tone.setRGB(...COLORS[name][i % COLORS[name].length])));
-        if (!o.material.transparent && !o.material.alphaTest && name !== 'palm') rough(o.material); o.material.shadowSide = THREE.DoubleSide; inst.castShadow = !o.material.transparent; inst.receiveShadow = true;
+        if (COLORS[name] || map.tint?.[name]) spots.forEach((_, i) => inst.setColorAt(i, tone.setRGB(...(map.tint?.[name] ? map.tint[name] : COLORS[name][i % COLORS[name].length]))));
+        if (!o.material.transparent && !o.material.alphaTest && !/^palm/.test(name)) rough(o.material); if (/^palm/.test(name) && o.material.transparent) Object.assign(o.material, { transparent: false, alphaTest: 0.42, depthWrite: true, roughness: 0.75 }); o.material.shadowSide = THREE.DoubleSide; inst.castShadow = !o.material.transparent && name !== 'fluor'; inst.receiveShadow = true;
         inst.computeBoundingSphere();
         group.add(inst);
         box.expandByObject(o);
-        if (!BOXES.has(name) && name !== 'palm') { const g = plain(o); for (const s of spots) solid.push(g.clone().applyMatrix4(s)); }
+        if (!BOXES.has(name) && !SOFT.has(name) && !/^palm/.test(name)) { const g = plain(o); for (const s of spots) solid.push(g.clone().applyMatrix4(s)); }
       }
-      if (!/fence|plaster|house|shack|tower|streetlight/.test(name)) for (const s of spots) prints.push([name === 'palm' || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
-      if (BOXES.has(name) || name === 'palm') {
+      if (name === 'wirefence') for (const s of spots) this.movers.push(new Mover(box, s, { net: true })); // stops people, not bullets
+      if (!/fence|plaster|house|shack|tower|streetlight|pier|zodiac|bchair|pillbox|hedgehog|boat/.test(name)) for (const s of spots) prints.push([/^palm/.test(name) || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
+      if (BOXES.has(name) || /^palm/.test(name)) {
         const size = box.getSize(v3.clone()), c = box.getCenter(new THREE.Vector3());
-        if (name === 'palm') { size.x = size.z = 0.4; c.x = c.z = 0; }
+        if (/^palm/.test(name)) { size.x = size.z = 0.4; c.x = c.z = 0; }
         const g = new THREE.BoxGeometry(size.x, size.y, size.z).translate(c.x, c.y, c.z).toNonIndexed();
         g.deleteAttribute('uv'); g.deleteAttribute('normal');
         for (const s of spots) solid.push(g.clone().applyMatrix4(s));
@@ -155,6 +194,7 @@ export class World {
     if (id !== 'city') this.makeRocks(map, group, solid);
     await this.makePlants(map, group);
     for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
+    this.sea = map.sea ? await makeSea(map, group) : null;
     this.bvh = new MeshBVH(mergeGeometries(solid));
     this.makeNav(map);
     // the shadow picture is drawn once because buildings never move
@@ -211,9 +251,9 @@ export class World {
     for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) { const a = j * X.length + i, b = a + X.length; I.push(a, b, a + 1, b, b + 1, a + 1); }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
-    const [dirt, dirtN, stone, road, roadN] = await Promise.all([tex('dirt', 1), tex('dirt_n'), tex(map.yard ?? 'gravel', 1), tex('road', 1), tex('road_n')]);
+    const [dirt, dirtN, stone, road, roadN] = await Promise.all([tex(map.sea ? 'sand' : 'dirt', 1), tex(map.sea ? 'sand_n' : 'dirt_n'), tex(map.yard ?? 'gravel', 1), tex('road', 1), tex('road_n')]);
     const mat = new THREE.MeshStandardMaterial({ map: dirt, normalMap: dirtN, roughness: 0.96, normalScale: new THREE.Vector2(1.1, 1.1) });
-    const tint = new THREE.Color(...(map.warm ? [1.55, 1.42, 1.2] : id2tint(this.id)));
+    const tint = new THREE.Color(...(map.sea ? [0.76, 0.74, 0.71] : map.warm ? [1.55, 1.42, 1.2] : id2tint(this.id)));
     mat.onBeforeCompile = s => { lit(s); // mixes dirt and gravel and breaks up the repeating pattern
       Object.assign(s.uniforms, { uStone: { value: stone }, uTint: { value: tint }, uYard: { value: new THREE.Vector4(...map.gravel) } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = position;');
@@ -223,11 +263,13 @@ export class World {
           vec3 wide = texture2D(map, vMapUv * 0.083 + 0.37).rgb;
           vec3 huge = texture2D(map, vMapUv.yx * 0.0131).rgb;
           float patchy = dot(wide, vec3(0.9)) + dot(huge, vec3(0.7));
-          vec3 ground = near * uTint * clamp(0.45 + patchy, 0.65, 1.5);
-          vec3 stones = texture2D(uStone, vMapUv * ${map.yard ? '0.8' : '1.3'}).rgb * vec3(0.86, 0.82, 0.76) * clamp(0.6 + patchy * 0.7, 0.7, 1.25);
+          vec3 ground = near * uTint * ${map.sea ? 'mix(0.8, 1.16, clamp((patchy - 1.9) * 1.4 + 0.5, 0.0, 1.0))' : 'clamp(0.45 + patchy, 0.65, 1.5)'};
+          vec3 stones = texture2D(uStone, vMapUv * ${map.yard ? '0.8' : '1.3'}).rgb * vec3(0.86, 0.82, 0.76) * clamp(0.6 + patchy * ${map.sea ? '0.2' : '0.7'}, 0.7, 1.25);
           vec2 e = abs(vSpot.xz - uYard.xy) - uYard.zw;
           float yard = (1.0 - smoothstep(-5.0, 3.0, max(e.x, e.y) + (wide.r - 0.3) * 22.0)) * 0.8;
-          diffuseColor.rgb *= mix(ground, stones, clamp(yard${map.yard ? '' : ' + smoothstep(0.62, 0.75, patchy * 1.1) * 0.35'}, 0.0, 1.0));`);
+          diffuseColor.rgb *= mix(ground, stones, clamp(yard${map.yard || map.sea ? '' : ' + smoothstep(0.62, 0.75, patchy * 1.1) * 0.35'}, 0.0, 1.0));
+          ${map.sea ? 'float up = smoothstep(3.6, 9.0, vSpot.y + (patchy - 1.9) * 3.0); vec3 scrub = texture2D(uStone, vMapUv * 0.37).rgb * mix(vec3(0.62, 0.55, 0.4), vec3(0.3, 0.36, 0.17), smoothstep(1.7, 2.1, patchy + dot(texture2D(map, vMapUv.yx * 0.031).rgb, vec3(0.5)) - 0.9)) * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, scrub, up);\n float wet = 1.0 - smoothstep(0.1, 0.42, vSpot.y + (wide.r - 0.6) * 0.5); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.4, 0.38, 0.36), wet);' : ''}`);
+      if (map.sea) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.24, wet);').replace('#include <normal_fragment_maps>', 'vec3 smoothSand = normal;\n#include <normal_fragment_maps>\nnormal = normalize(mix(normal, smoothSand, wet * 0.75));'); // wet sand is dark, flat and shiny
     };
     const mesh = new THREE.Mesh(g, mat);
     mesh.receiveShadow = true;
@@ -247,22 +289,22 @@ export class World {
   }
 
   async makePlants(map, group) { // dry grass and weeds as crossed cut-out pictures
-    const t = await tex('plants', 1), P = [], U = [], N = [], I = [];
+    const t = await tex(map.sea ? 'reeds' : 'plants', 1), P = [], U = [], N = [], I = [];
     const quad = (turn, w, h) => { const k = P.length / 3, c = Math.cos(turn) * w / 2, s = Math.sin(turn) * w / 2; P.push(-c, -0.03, -s, c, -0.03, s, c, h, s, -c, h, -s); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0); I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
-    for (const [u0, u1, v1, w, h, n] of [[0.6, 0.97, 0.5, 0.62, 0.42, 0.72], [0, 0.29, 0.65, 0.36, 0.62, 0.86], [0.29, 0.55, 0.62, 0.36, 0.6, 1]]) {
+    for (const [u0, u1, v1, w, h, n] of map.sea ? [[0, 1, 0, 0.95, 0.8, 0.72], [1, 0, 0, 0.8, 0.55, 0.86]] : [[0.6, 0.97, 0.5, 0.62, 0.42, 0.72], [0, 0.29, 0.65, 0.36, 0.62, 0.86], [0.29, 0.55, 0.62, 0.36, 0.6, 1]]) {
       P.length = U.length = N.length = I.length = 0;
       quad(0.3, w, h); quad(1.35, w, h); quad(2.4, w, h);
-      for (let i = 0; i < 3; i++) U.push(u0, 0.004, u1, 0.004, u1, v1, u0, v1);
+      for (let i = 0; i < 3; i++) U.push(...(map.sea ? [u0, 0.996, u1, 0.996, u1, 0.01, u0, 0.01] : [u0, 0.004, u1, 0.004, u1, v1, u0, v1]));
       const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([...P], 3)).setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex([...I]);
       const count = Math.floor(map.plants * (n === 0.72 ? 0.7 : 0.15)), inst = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.6, side: THREE.DoubleSide, roughness: 1 }), count);
       let made = 0;
       for (let i = 0; made < count && i < count * 30; i++) {
         const [sx, sz] = map.spawn, near = i % 3 === 0, x = near ? sx + (hash(i, n) - 0.5) * 60 : (hash(i, n) - 0.5) * 2.5 * map.nav, z = near ? sz + (hash(n, i) - 0.7) * 60 : (hash(n, i) - 0.5) * 2.5 * map.nav;
-        if (noise(x * 0.13 + 40, z * 0.13) < 0.42) continue;
-        if (Math.abs(x - map.gravel[0]) < map.gravel[2] - 4 && Math.abs(z - map.gravel[1]) < map.gravel[3] - 4 && hash(i, 9) < 0.86) continue;
-        const y = map.height(x, z);
-        const s = 0.6 + hash(i, 3) * 0.9; m4.compose(new THREE.Vector3(x, y, z), q4.setFromEuler(new THREE.Euler(0, i, 0)), v3.setScalar(s));
-        inst.setMatrixAt(made, m4); const k = 0.75 + hash(i, 4) * 0.5; inst.setColorAt(made++, map.warm ? tone.setRGB(0.95 * k, 0.6 * k, 0.36 * k) : tone.setRGB(0.72 * k, 0.55 * k, 0.32 * k));
+        if (noise(x * 0.13 + 40, z * 0.13) < 0.42) continue; if (map.sea && z > -8 && hash(i, 12) > smooth(map.height(x, z), 1.75, 2.9) + 0.06) continue;
+        if (Math.abs(x - map.gravel[0]) < map.gravel[2] - 4 && Math.abs(z - map.gravel[1]) < map.gravel[3] - 4 && (map.sea || hash(i, 9) < 0.86)) continue;
+        const y = map.height(x, z); if (map.sea && (y < 1.7 || y > 9)) continue;
+        const s = (0.6 + hash(i, 3) * 0.9) * (map.sea ? 1.35 : 1); m4.compose(new THREE.Vector3(x, y, z), q4.setFromEuler(new THREE.Euler(0, i, 0)), v3.setScalar(s));
+        inst.setMatrixAt(made, m4); const k = 0.75 + hash(i, 4) * 0.5; inst.setColorAt(made++, map.sea ? tone.setRGB(0.85 * k, 0.84 * k, 0.72 * k) : map.warm ? tone.setRGB(0.95 * k, 0.6 * k, 0.36 * k) : tone.setRGB(0.72 * k, 0.55 * k, 0.32 * k));
       }
       inst.count = made; inst.receiveShadow = true; inst.computeBoundingSphere(); group.add(inst);
     }
@@ -293,7 +335,7 @@ export class World {
       const a = hash(i, 1) * 6.28, r = map.nav * 0.72 + hash(i, 2) * 150, [sx, sz] = map.spawn;
       let x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (i < 9) { x = sx + (hash(i, 5) - 0.5) * 34; z = sz - 5 - hash(i, 6) * 14; }
-      if (this.id === 'range' && Math.abs(x) < 25 || Math.hypot(x - sx, z - sz) < 3) continue;
+      if (this.id === 'range' && Math.abs(x) < 25 || Math.hypot(x - sx, z - sz) < 3 || map.sea && (i < 9 || Math.abs(x) < 70 && z > -62)) continue;
       const s = 0.3 + hash(i, 3) ** 3 * 2.4 + (i < 9 ? 0.25 : 0);
       m4.compose(new THREE.Vector3(x, map.height(x, z) + s * 0.12, z), q4.setFromEuler(new THREE.Euler(hash(i, 7) - 0.5, a * 5, 0)), v3.setScalar(s));
       inst.setMatrixAt(count++, m4);
@@ -307,7 +349,9 @@ export class World {
   // ---------- Collision questions ----------
   hit(from, dir, max) { // first solid thing along a line
     this.ray0.origin.copy(from); this.ray0.direction.copy(dir);
-    return this.bvh.raycastFirst(this.ray0, THREE.DoubleSide, 0, max);
+    let best = this.bvh.raycastFirst(this.ray0, THREE.DoubleSide, 0, max);
+    for (const m of this.movers) if (!m.net) best = m.ray(from, dir, best ? best.distance : max ?? Infinity) ?? best;
+    return best;
   }
   clear(a, b) { const d = v3.subVectors(b, a), len = d.length(); return !this.hit(a, d.divideScalar(len), len - 0.05); }
   floor(x, y, z, max = 400) { const h = this.hit(new THREE.Vector3(x, y, z), dn, max); return h ? h.point.y : null; }
@@ -332,6 +376,7 @@ export class World {
       p.addScaledVector(away, (radius - best) / len + 0.0001);
       moved = true;
     }
+    for (const m of this.movers) if (m.push(p, height, radius)) moved = true;
     return moved;
   }
 
@@ -341,7 +386,7 @@ export class World {
     const box = new THREE.Box3(), id = new THREE.Matrix4();
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x = i - half, z = j - half, y = this.floor(x, map.height(x, z) + 1.3, z, 3);
-      if (y === null) continue;
+      if (y === null || map.sea && y < -0.35 || map.caches?.some(c => Math.hypot(x - c[0], z - c[1]) < 1.6) || this.movers.some(m => m.net && m.near(x, y, z, 0.35))) continue;
       box.min.set(x - 0.32, y + 0.45, z - 0.32); box.max.set(x + 0.32, y + 1.75, z + 0.32);
       if (!this.bvh.intersectsBox(box, id)) g[j * n + i] = y;
     }
@@ -399,6 +444,35 @@ export class World {
 }
 const seg = new THREE.Line3(), bounds = new THREE.Box3(), onTri = new THREE.Vector3(), onSeg = new THREE.Vector3(), away = new THREE.Vector3();
 const id2tint = id => id === 'range' ? [1.15, 1.12, 0.98] : [0.85, 0.86, 0.86];
+
+// ---------- Solid boxes that can move or vanish: doors, stockpiles. Also wire fences, which stop people but not bullets ----------
+const lo = new THREE.Vector3(), ld = new THREE.Vector3();
+export class Mover {
+  constructor(box, matrix, o = {}) { this.box = box.clone(); this.m = new THREE.Matrix4(); this.inv = new THREE.Matrix4(); this.mid = new THREE.Vector3(); this.r = box.getSize(ld).length() / 2; Object.assign(this, o); this.set(matrix); }
+  set(matrix) { this.m.copy(matrix); this.inv.copy(matrix).invert(); this.box.getCenter(this.mid).applyMatrix4(matrix); }
+  ray(from, dir, max) {
+    lo.subVectors(this.mid, from); const t = lo.dot(dir); if (t < -this.r || t > max + this.r || lo.lengthSq() - t * t > this.r * this.r) return null;
+    lo.copy(from).applyMatrix4(this.inv); ld.copy(dir).transformDirection(this.inv); let near = 0, far = max, face = -1, sign = 1;
+    for (let i = 0; i < 3; i++) {
+      const o = lo.getComponent(i), v = ld.getComponent(i), a = this.box.min.getComponent(i), b = this.box.max.getComponent(i);
+      if (Math.abs(v) < 1e-7) { if (o < a || o > b) return null; continue; }
+      let t0 = (a - o) / v, t1 = (b - o) / v; if (t0 > t1) [t0, t1] = [t1, t0]; if (t0 > near) { near = t0; face = i; sign = v > 0 ? -1 : 1; } if (t1 < far) far = t1; if (near > far) return null;
+    }
+    if (face < 0) return null; // started inside
+    return { distance: near, point: new THREE.Vector3().copy(dir).multiplyScalar(near).add(from), face: { normal: new THREE.Vector3().setComponent(face, sign).transformDirection(this.m) }, mover: this };
+  }
+  gap(x, y, z, tall) { // how far a spot is from the box, seen from above. lo ends up as the way out
+    lo.set(x, y, z).applyMatrix4(this.inv); if (lo.y > this.box.max.y || lo.y + tall < this.box.min.y) return 9;
+    const cx = clamp(lo.x, this.box.min.x, this.box.max.x), cz = clamp(lo.z, this.box.min.z, this.box.max.z); ld.set(lo.x - cx, 0, lo.z - cz); return ld.length();
+  }
+  near(x, y, z, r) { return this.gap(x, y, z, 1.7) < r; }
+  push(p, height, radius) {
+    if (Math.abs(p.x - this.mid.x) > this.r + 1 || Math.abs(p.z - this.mid.z) > this.r + 1) return false;
+    const d = this.gap(p.x, p.y + 0.3, p.z, height - 0.3); if (d >= radius) return false;
+    if (d < 1e-4) { const x = lo.x - (this.box.min.x + this.box.max.x) / 2, z = lo.z - (this.box.min.z + this.box.max.z) / 2, sx = (this.box.max.x - this.box.min.x) / 2 - Math.abs(x), sz = (this.box.max.z - this.box.min.z) / 2 - Math.abs(z); if (sx < sz) ld.set(Math.sign(x) || 1, 0, 0).multiplyScalar(sx + radius); else ld.set(0, 0, Math.sign(z) || 1).multiplyScalar(sz + radius); } else ld.multiplyScalar((radius - d) / d);
+    const len = ld.length(); if (this.yield?.(p, ld, len)) return false; ld.transformDirection(this.m); p.addScaledVector(ld, len + 1e-4); return true;
+  }
+}
 
 // a copy of a shape with nothing but its corner positions, used for collision
 function plain(mesh) {

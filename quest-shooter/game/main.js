@@ -10,6 +10,7 @@ import { Squad } from './enemies.js';
 import { Player } from './player.js';
 import { UI } from './ui.js';
 import { Range } from './range.js';
+import { MISSIONS } from './missions.js';
 import { Tutorial } from './tutorial.js';
 import { skyAt } from './light.js';
 import { setup, play, startAudio, setEars, rand, shuffle, pick, clamp } from './core.js';
@@ -44,7 +45,7 @@ const game = {
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.tutorial?.stop(); this.tutorial = null;
     await this.world.build(id); await this.squad.ready();
-    this.mapId = id; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.fps.low = 0; this.warm = 3;
+    this.mapId = id; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.everyFrame = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.objective = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
@@ -56,12 +57,12 @@ const game = {
     const w = this.world, cells = shuffle([...w.free]), used = [], me = this.player.feet;
     for (const k of cells) {
       if (used.length >= count) break;
-      const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60)) continue;
+      const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
       if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < 7)) continue;
       used.push(p); this.squad.add(rand() < (this.mapId === 'compound' ? 0.6 : 0.4) ? 'militia' : 'fsb', p);
     }
   },
-  guards() { for (const [x, z] of this.world.map.posts) { const y = this.world.floor(x, 60, z); if (y !== null) this.squad.add('swat', a.set(x, y, z), { post: true }); } },
+  guards() { for (const [x, z, top = 60, watch] of this.world.map.posts) { const y = this.world.floor(x, this.world.map.height(x, z) + top, z); if (y !== null) this.squad.add('swat', a.set(x, y, z), { post: true, watch }); } },
   compound() {
     this.crew(20, 30); this.guards();
     const [x, z] = pick(this.world.map.targetSpots), k = this.world.cell(a.set(x, 0, z));
@@ -176,7 +177,7 @@ const game = {
       if (!was && x.dead) this.killed(x, 'blast');
     }
     const me = this.player; if (!me.dead && !this.over) { const f = me.points(); hurt(me.capsules(f), f.hips.clone().lerp(f.neck, 0.5), (kPa, d) => me.blown(kPa, d), (h, d, v, bit) => me.shot(h, bit, v, d, f)); }
-    this.range?.blast(from, tnt, bits);
+    this.range?.blast(from, tnt, bits); this.boomed?.(from, tnt);
     for (let i = 0; i < 9; i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }
     for (const e of me.loose) if (e.bomb === 'c4' && e.o.position.distanceTo(p) < 1.5) e.boom = true; // one charge sets off the next
   },
@@ -190,7 +191,7 @@ game.kit = { ...copy(DEFAULT), ...JSON.parse(localStorage.getItem('shooter-kit')
 const saved = JSON.parse(localStorage.getItem('shooter-gear') ?? '{}'); game.wear = { ...copy(WEAR), ...saved, mags: { ...WEAR.mags, ...saved.mags }, bombs: { ...WEAR.bombs, ...saved.bombs } }; for (const k in GEAR) if (!GEAR[k][game.wear[k]]) game.wear[k] = WEAR[k];
 for (const s in game.kit) if (game.kit[s] && !GUNS[game.kit[s].id]) game.kit[s] = copy(DEFAULT[s]);
 game.world = new World(renderer, scene); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ui = new UI(game);
-window.game = game;
+Object.assign(game, MISSIONS); window.game = game;
 
 // red edges when hit, vision closing in as blood runs out, white when flashed, black when dead
 const veil = new THREE.Mesh(new THREE.SphereGeometry(0.12, 24, 16), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, side: THREE.BackSide, uniforms: { red: { value: 0 }, white: { value: 0 }, dark: { value: 0 }, tunnel: { value: 0 } }, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'uniform float red,white,dark,tunnel; varying vec3 vP; void main(){ float z=-normalize(vP).z, e=smoothstep(.95,.62,z)*red, k=smoothstep(mix(.6,1.02,tunnel),mix(.3,.86,tunnel),z)*min(1.,tunnel*2.5); gl_FragColor=vec4(mix(mix(vec3(.35,0.,0.),vec3(0.),max(dark,k)),vec3(1.),white),max(max(max(e,k),white),dark)); }' }));
@@ -238,11 +239,11 @@ game.tick = (dt, frame) => {
   if (playing) {
     if (!game.over) game.stats.time += dt;
     game.squad.update(dt); game.fx.update(dt);
-    game.range?.update(dt); game.tutorial?.update(dt);
+    game.range?.update(dt); game.tutorial?.update(dt); game.everyFrame?.(dt);
     if (game.leaving && !game.over && p.feet.distanceTo(game.exit) < 7) game.won();
     for (const t of game.targets) { t.speed += -t.swing * 160 * dt; t.speed *= Math.exp(-dt * 2.2); t.swing += t.speed * dt; t.plate.rotation.x = -t.swing; }
   }
-  game.ui.update(dt);
+  game.ui.update(dt); game.world.sea?.update(dt, game.ui.flat ? pageCam.position : p.head);
   game.blind = Math.max(0, (game.blind ?? 0) - dt * 0.6);
   const U = veil.material.uniforms; p.jolt = Math.max(0, p.jolt - dt * 0.7); U.red.value = p.dead ? 1 : clamp(p.jolt + p.life.pain * 0.25, 0, 1); U.tunnel.value = p.dead ? 0 : clamp(Math.max(p.life.weak * 0.75, 1 - p.life.air / 0.8, p.life.sleep > 0 ? 1 : 0, p.life.daze * 0.12), 0, 1); U.white.value = Math.min(1, game.blind); U.dark.value = p.dead && !game.ui.open ? 0.85 : 0;
   veil.visible = !game.ui.flat && (U.red.value > 0.02 || U.tunnel.value > 0.02 || U.white.value > 0 || U.dark.value > 0); veil.position.copy(p.head); p.eyes.getWorldQuaternion(veil.quaternion);
