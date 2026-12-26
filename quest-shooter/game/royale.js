@@ -120,7 +120,8 @@ export class Royale {
 
   // ---------- Who is left ----------
   killed(x, part) {
-    if (x.counted) return; x.counted = true; const g = this.game, mine = !x.by && (x.body.wounds.length > 0 || x.body.cause && x.body.cause !== 'Lung collapsed'); // not the gas, and not another bot if (mine) { g.stats.kills++; if (part === 'head') g.stats.heads++; } if (g.over) return;
+    if (x.counted) return; x.counted = true; const g = this.game, mine = !x.by && (x.body.wounds.length > 0 || x.body.cause && x.body.cause !== 'Lung collapsed'); // not the gas, and not another bot
+    if (mine) { g.stats.kills++; if (part === 'head') g.stats.heads++; } if (g.over) return;
     this.left = this.alive.length; if (mine) g.ui.say('You got one', `${this.left} left`, 1.8); if (this.left === 1 && !g.player.dead) this.end();
   }
   fell() { // you died
