@@ -52,8 +52,8 @@ export class Squad {
   async ready() {
     if (this.kinds) return;
     this.kinds = {};
-    for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'fsb', 'swat']) (this.kinds[k] = await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) Object.assign(o.material, { roughnessMap: null, metalnessMap: null, metalness: 0, roughness: 0.82 }); }); // cloth, not plastic
-    for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4']) { // their hands come open flat: close the fingers
+    for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'suit', 'boss', 'fsb', 'swat']) (this.kinds[k] = await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) Object.assign(o.material, { roughnessMap: null, metalnessMap: null, metalness: 0, roughness: 0.82 }); }); // cloth, not plastic
+    for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'suit', 'boss']) { // their hands come open flat: close the fingers
       const M = this.kinds[k], F = {}, curl = V(); if (M.gripped) continue; M.gripped = true; M.scene.traverse(o => { if (o.isBone) F[o.name] = o; }); M.ankle = posOf(F.LeftFoot, a).y;
       for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const o = F[`${s}Hand${f}${i}`], n = F[`${s}Hand${f}${i + 1}`]; if (!n) continue; posOf(n, a).sub(posOf(o, b)).normalize(); if (i === 1) curl.crossVectors(a, d.set(0, -1, 0)).normalize(); setTurn(o, q.setFromAxisAngle(curl, i === 1 ? 0.75 : 0.95).multiply(turnOf(o, q2))); }
     }
