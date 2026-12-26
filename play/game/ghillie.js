@@ -6,7 +6,9 @@ import { lit } from './light.js';
 const COUNT = [150, 190, 150, 190, 420, 200]; // strips on: left upper arm, left forearm, right upper arm, right forearm, back, shoulders
 const SIZE = [0.076, 0.06, 0.076, 0.06, 0.185, 0.085];
 
+let drawn = null;
 function strips() { // four kinds of frayed strip side by side, drawn once
+  if (drawn) return drawn;
   const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.lineCap = 'round';
   const looks = [['#4a4630', '#565139', '#3c3928'], ['#6a5d43', '#77694c', '#554a35'], ['#3a3926', '#46452f', '#2e2d1f'], ['#584a34', '#443826', '#665840']];
   looks.forEach((colors, k) => {
@@ -15,7 +17,7 @@ function strips() { // four kinds of frayed strip side by side, drawn once
       while (y > end) { y -= rand(18, 34); x = Math.min(k * 128 + 122, Math.max(k * 128 + 6, x + rand(-7, 7))); g.lineTo(x, y); } g.stroke();
     }
   });
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return drawn = t;
 }
 
 export class Ghillie {
@@ -46,5 +48,20 @@ void hang() {
     });
     E[10].set(-0.2, -0.17, 0.08).applyMatrix4(M); E[11].set(0.2, -0.17, 0.08).applyMatrix4(M); this.refs[5].set(0, 0.8, 0.6).transformDirection(M);
     E[8].set(0, -0.2, 0.1).applyMatrix4(M); E[9].set(0, -0.68, 0.09).applyMatrix4(M); this.refs[4].set(0, 0, 1).transformDirection(M);
+  }
+}
+
+// The same suit on somebody else: arms, back, shoulders, legs and a hood, tied to the bones
+const at = (o, out) => out.setFromMatrixPosition(o.matrixWorld), v = new THREE.Vector3(), w = new THREE.Vector3(), x = new THREE.Vector3();
+export class Dressed {
+  constructor(man) { this.man = man; this.sets = [new Ghillie(man.squad.scene), new Ghillie(man.squad.scene)]; for (const s of this.sets) s.mesh.visible = true; }
+  remove() { for (const { mesh } of this.sets) { mesh.removeFromParent(); mesh.geometry.dispose(); mesh.material.dispose(); } }
+  update() {
+    const B = this.man.bones, [T, L] = this.sets; T.time.value = L.time.value = this.man.age; for (const s of this.sets) s.mesh.visible = this.man.root.visible;
+    ['Left', 'Right'].forEach((n, i) => { const k = i * 4; at(B[n + 'Arm'], T.ends[k]); at(B[n + 'ForeArm'], T.ends[k + 1]); T.ends[k + 2].copy(T.ends[k + 1]); at(B[n + 'Hand'], T.ends[k + 3]); at(B[n + 'UpLeg'], L.ends[k]); at(B[n + 'Leg'], L.ends[k + 1]); L.ends[k + 2].copy(L.ends[k + 1]); at(B[n + 'Foot'], L.ends[k + 3]); });
+    at(B.Neck, v); at(B.Hips, w); const back = x.subVectors(T.ends[4], T.ends[0]).cross(new THREE.Vector3().subVectors(v, w)).normalize(); // away from his chest
+    T.ends[8].copy(v).addScaledVector(back, -0.06); T.ends[9].copy(w).addScaledVector(back, -0.06); T.refs[4].copy(back); T.ends[10].copy(T.ends[0]); T.ends[11].copy(T.ends[4]); T.refs[5].copy(back).addScaledVector(v.sub(w).normalize(), 0.8);
+    L.ends[8].copy(w).addScaledVector(v, 0.1).addScaledVector(back, -0.06); L.ends[9].copy(w).addScaledVector(v, -0.22).addScaledVector(back, -0.06); L.refs[4].copy(back); // seat
+    at(B.Head, w); v.setFromMatrixColumn(B.Head.matrixWorld, 1).normalize(); w.addScaledVector(v, 0.13); v.setFromMatrixColumn(B.Head.matrixWorld, 0).normalize(); L.ends[10].copy(w).addScaledVector(v, -0.08); L.ends[11].copy(w).addScaledVector(v, 0.08); L.refs[5].set(0, 1, 0).addScaledVector(back, 0.7); // hood
   }
 }

@@ -8,6 +8,7 @@ import { impulse, spring } from './guns.js';
 import { Ragdoll } from './ragdoll.js';
 import { fall } from './ground.js';
 import { Wounds } from './wounds.js';
+import { Dressed } from './ghillie.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const a = V(), b = V(), c = V(), d = V(), e = V(), g = V(), q = Q(), q2 = Q(), q3 = Q(), m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0), junk = V();
@@ -29,10 +30,10 @@ function reach(top, mid, end, target, pole) {
 // thug: a gangster in street clothes. militia: a fighter with an old AK. fsb: a soldier. swat: special forces
 const LOOKS = { thug: ['gunman1', 'gunman2'], militia: ['gunman1', 'gunman3', 'gunman4', 'gunman4'], fsb: ['fsb'], swat: ['swat'], hostage: ['gunman2'] };
 const ARMS = { thug: ['m9', 'm9', 'm9', 'm9', 'mp5', 'mp5', 'r870', 'akm'], militia: ['akm'], fsb: ['ak74m'], swat: ['scarh'], hostage: ['akm'] };
-const LIGHTGUNS = ['akm', 'ak74m', 'scarh', 'mp5', 'm9', 'r870'];
+const LIGHTGUNS = ['akm', 'ak74m', 'scarh', 'mp5', 'm9', 'r870', 'svd'];
 const STYLE = { // how each gun is used: longest useful distance, shots in a row, seconds between them, how much wider than a rifle, reload time
   akm: { far: 999, row: [2, 6], gap: [0.1, 0.1], wide: 1, load: 3.1 }, ak74m: { far: 999, row: [2, 6], gap: [0.092, 0.092], wide: 1, load: 3 }, scarh: { far: 999, row: [2, 6], gap: [0.1, 0.1], wide: 1, load: 2.7 },
-  mp5: { far: 110, row: [3, 8], gap: [0.075, 0.075], wide: 1.15, load: 2.9 }, m9: { far: 55, row: [1, 4], gap: [0.2, 0.42], wide: 1.5, load: 2.2 }, r870: { far: 45, row: [1, 3], gap: [0.95, 1.4], wide: 1, load: 6.5 },
+  mp5: { far: 110, row: [3, 8], gap: [0.075, 0.075], wide: 1.15, load: 2.9 }, m9: { far: 55, row: [1, 4], gap: [0.2, 0.42], wide: 1.5, load: 2.2 }, r870: { far: 45, row: [1, 3], gap: [0.95, 1.4], wide: 1, load: 6.5 }, svd: { far: 999, row: [1, 2], gap: [0.6, 1.1], wide: 0.8, load: 3.4 },
 };
 const TIE = new THREE.TorusGeometry(0.05, 0.004, 5, 20).scale(1.25, 0.7, 2); TIE.look = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.5 }); // the cable tie round a hostage's wrists
 const WEAR = { // what each kind wears, the same gear you can pick
@@ -45,10 +46,11 @@ const WEAR = { // what each kind wears, the same gear you can pick
 const KICK = {}; for (const k of LIGHTGUNS) { const g = GUNS[k], J = impulse(CAL[g.cal], g.brake), kg = g.kg + 0.8; KICK[k] = { up: J * 0.13 / (kg * (g.m[0] / 100) ** 2 / 3 + 0.08), back: J / (kg + 1.2) }; }
 const HOLD = { akm: { grip: [0, 0.145, -0.28], front: [0, 0.2, -0.52], muzzle: [0, 0.223, -0.88] }, scarh: { grip: [0, 0.085, -0.095], front: [0, 0.145, -0.4], muzzle: [0, 0.168, -0.75] },
   ak74m: { grip: [0, 0.13, -0.282], front: [0, 0.185, -0.53], muzzle: [0, 0.207, -0.94], y: 0.135 }, mp5: { grip: [0, 0.105, -0.35], front: [0, 0.19, -0.57], muzzle: [0, 0.225, -0.68] }, r870: { grip: [-0.015, 0.071, -0.32], front: [-0.015, 0.125, -0.66], muzzle: [-0.015, 0.16, -1.02], y: 0.09 },
+  svd: { grip: [0, 0.085, -0.3], front: [0, 0.125, -0.64], muzzle: [0, 0.144, -1.25], y: 0.1 },
   m9: { grip: [0, 0.05, -0.03], front: [0, 0.055, -0.03], muzzle: [0, 0.127, -0.218], y: 0.12, pistol: true } };
 
 // where the magazine is on each of these guns: every loose piece of the model inside this box (x, y, z from and to)
-const CLIP = { akm: [-0.03, 0.05, 0, 0.225, -0.57, -0.375], ak74m: [-0.03, 0.03, -0.01, 0.21, -0.52, -0.385], scarh: [-0.03, 0.03, 0, 0.14, -0.29, -0.2], mp5: [-0.03, 0.03, -0.01, 0.19, -0.57, -0.465], m9: [-0.0105, 0.0105, 0, 0.107, -0.067, -0.012] };
+const CLIP = { akm: [-0.03, 0.05, 0, 0.225, -0.57, -0.375], ak74m: [-0.03, 0.03, -0.01, 0.21, -0.52, -0.385], scarh: [-0.03, 0.03, 0, 0.14, -0.29, -0.2], mp5: [-0.03, 0.03, -0.01, 0.19, -0.57, -0.465], svd: [-0.02, 0.02, 0, 0.14, -0.52, -0.42], m9: [-0.0105, 0.0105, 0, 0.107, -0.067, -0.012] };
 function split(mesh, box) { // the gun without its magazine, the magazine alone, and the middle of the magazine
   const G = mesh.geometry, P = G.attributes.position, I = G.index.array, ids = new Map(), weld = [], up = [], find = x => { while (up[x] !== x) x = up[x]; return x; };
   const at = i => a.fromBufferAttribute(P, i).applyMatrix4(mesh.matrixWorld);
@@ -84,7 +86,7 @@ export class Squad {
   threats() { return this.list.filter(x => !x.mate && !x.dead && !x.calm && !x.body.out && !(x.gunFall && x.body.down)); } // who your team shoots at
   clear() { for (const x of this.list) this.drop(x); this.list = []; if (this.shade) { this.shade.count = 0; for (const set of [this.guns, this.bare, this.clips]) for (const k in set) set[k].count = 0; this.fallen = []; } }
   add(kind, pos, o = {}) { const x = new Enemy(this, kind, pos, o); this.list.push(x); return x; }
-  drop(x) { this.list = this.list.filter(y => y !== x); x.root.traverse(o => o.skeleton?.dispose()); x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); x.can?.removeFromParent(); }
+  drop(x) { this.list = this.list.filter(y => y !== x); x.root.traverse(o => o.skeleton?.dispose()); x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); x.can?.removeFromParent(); x.cloak?.remove(); }
   get alive() { return this.list.filter(x => !x.dead && !x.mate); }
 
   update(dt) {
@@ -128,16 +130,16 @@ export class Squad {
       if (x.dead || x.mate) continue;
       const far = x.pos.distanceTo(pos);
       if (x.state === 'combat') { if (radius > 80 && far < radius && x.unseen > 3) { const e = far * 0.1; x.lastSeen.copy(pos).add(b.set(rand(-e, e), 0, rand(-e, e))); x.lastSeen.y = this.game.world.floor(x.lastSeen.x, pos.y + 1, x.lastSeen.z, 60) ?? pos.y - 1.4; x.unseen = 1; x.sup = 0; } continue; } // a loud shot gives you away again
-      if (far < radius) x.alert(a.copy(pos).add(b.set(rand(-1, 1) * far * 0.12, 0, rand(-1, 1) * far * 0.12)), radius > 30);
+      if (far < radius * (x.hunt && radius > 80 ? 3 : 1)) x.alert(a.copy(pos).add(b.set(rand(-1, 1) * far * 0.12, 0, rand(-1, 1) * far * 0.12)), radius > 30);
     }
   }
 }
 
 class Enemy {
-  constructor(squad, kind, pos, { post, boss, drill, watch, look: as, arms, mate, vip } = {}) {
+  constructor(squad, kind, pos, { post, boss, drill, watch, look: as, arms, mate, vip, cloak } = {}) {
     this.mate = !!mate; this.vip = !!vip; this.foe = squad.game.player; this.eyes = V();     this.watch = watch; this.drill = drill; this.calm = drill === 'standing' || drill === 'walking' || kind === 'hostage'; this.tied = kind === 'hostage'; this.wrists = V(); if (this.tied) this.tie = new THREE.Mesh(TIE, TIE.look);
     this.squad = squad; this.game = squad.game; this.kind = kind; this.pos = pos.clone(); this.home = pos.clone(); this.roam = 24; this.post = post || boss; this.boss = boss;
-    this.armsId = arms ?? pick(ARMS[kind]); this.arms = GUNS[this.armsId]; this.style = STYLE[this.armsId]; const look = as ?? pick(LOOKS[kind]), wear = WEAR[kind](look); if (vip) wear.vest = 'soft'; this.body = new Body(wear, rand(0.75, 1.35), { thug: 0.72, militia: 0.78, fsb: 0.9, swat: 1, hostage: 0.72 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: this.armsId }) + (kind === 'thug' ? 1 : 3.5); this.ammo = this.arms.pellets || this.arms.cal === '12ga' ? 'buck' : kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
+    this.armsId = arms ?? pick(ARMS[kind]); this.arms = GUNS[this.armsId]; this.style = STYLE[this.armsId]; const look = as ?? pick(LOOKS[kind]), wear = WEAR[kind](look); if (vip) wear.vest = 'soft'; if (cloak) wear.helmet = wear.vest = 'none'; this.body = new Body(wear, rand(0.75, 1.35), { thug: 0.72, militia: 0.78, fsb: 0.9, swat: 1, hostage: 0.72 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: this.armsId }) + (kind === 'thug' ? 1 : 3.5); this.ammo = this.arms.pellets || this.arms.cal === '12ga' ? 'buck' : kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
     this.up = this.vUp = this.back = this.vBack = 0; this.tilt = this.vTilt = 0; this.tiltAxis = V().set(1, 0, 0); this.slide = V(); this.sit = 0; this.lost = 0;
     const src = squad.kinds[look];
     this.ankle = src.ankle; this.root = SkeletonUtils.clone(src.scene);
@@ -146,14 +148,14 @@ class Enemy {
     this.mixer = new THREE.AnimationMixer(this.root);
     this.act = {}; for (const clip of src.animations) { const t = this.act[clip.name] = this.mixer.clipAction(clip); t.play(); t.weight = clip.name === 'idle' ? 1 : 0; t.time = rand(clip.duration); }
     this.yaw = watch ?? rand(6.28); this.state = post || boss ? 'guard' : rand() < 0.55 ? 'patrol' : 'guard';
-    this.path = []; this.speed = 0; this.aim = 0; this.wait = rand(1, 5); this.notice = 0; this.look = rand(0.2); this.shots = 0; this.burst = 0; this.cool = 1; this.crouch = 0; this.crouchTo = 0; this.skip = 0; this.fallen = 0;
+    this.path = []; this.speed = 0; this.aim = 0; this.wait = rand(1, 5); this.notice = 0; this.look = rand(0.2); this.shots = 0; this.burst = 0; this.cool = 1; this.crouch = 0; this.crouchTo = 0; this.lie = 0; this.lieTo = 0; this.hunt = null; this.skip = 0; this.fallen = 0;
     this.fear = 0; this.nerve = boss ? 0.45 : { thug: 1.45, militia: 1.2, fsb: 0.85, swat: 0.55 }[kind]; this.full = this.arms.cap; this.mag = this.full; this.spare = { thug: 1, militia: 2 }[kind] ?? 3; this.load = 0; this.peek = 0; this.sup = 0; this.stride = 0; this.frags = rand() < { thug: 0, militia: 0.35, fsb: 0.8, swat: 1 }[kind] ? 1 : 0; this.gunMatrix = new THREE.Matrix4(); this.gunTurn = Q(); this.gunPos = V(); this.lastSeen = V(); this.unseen = 99; this.target = V(); this.exposed = 0; this.age = rand(10); this.first = true;
     const h = side => { // which way the hand points and where its thumb side is, in the wrist bone's own space
       const w = this.bones[side + 'Hand'], fw = this.bones[side + 'HandMiddle1'].position.clone().normalize(), up = this.bones[side + 'HandIndex1'].position.clone().sub((this.bones[side + 'HandPinky1'] ?? this.bones[side + 'HandRing1'] ?? this.bones[side + 'HandMiddle1']).position);
       up.addScaledVector(fw, -up.dot(fw)).normalize();
       return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(fw, up), up, fw.clone().negate())).invert();
     };
-    this.handFix = { Right: h('Right'), Left: h('Left') }; this.root.position.copy(this.pos); this.root.updateMatrixWorld(true); this.marks = new Wounds([this.lod0, this.lod1], this.bones); this.twist = this.vTwist = this.buckle = 0; this.hang = { Left: V(), Right: V() };
+    this.handFix = { Right: h('Right'), Left: h('Left') }; this.root.position.copy(this.pos); this.root.updateMatrixWorld(true); this.marks = new Wounds([this.lod0, this.lod1], this.bones); this.twist = this.vTwist = this.buckle = 0; this.hang = { Left: V(), Right: V() }; if (cloak) this.cloak = new Dressed(this);
   }
   free(h) { // you cut the ties
     this.tied = false; this.tie.removeFromParent(); play('velcro', { at: this.pos, volume: 0.8 }); h.buzz?.(0.5, 60); this.drill = 'freed'; this.game.freed?.(this);
@@ -161,11 +163,11 @@ class Enemy {
   get head() { return this.eye(this.eyes); } // seen from the other side, a soldier is a target just like you
   get feet() { return this.pos; }
   get sight() { return this.mate ? 0.5 : this.vip ? 0.8 : 1.6; } // your team knows how to stay out of sight
-  eye(out) { return out.set(this.pos.x, this.pos.y + 1.6 - Math.max(this.crouch * 0.55, this.sit * 0.85), this.pos.z); }
+  eye(out) { return out.set(this.pos.x + Math.sin(this.yaw) * 0.7 * this.lie, this.pos.y + 1.6 - Math.max(this.crouch * 0.55, this.sit * 0.85, this.lie * 1.26), this.pos.z + Math.cos(this.yaw) * 0.7 * this.lie); }
 
   // ---------- Senses ----------
   snap(gap, bullet) { // a bullet just missed
-    if (this.calm || this.state === 'stun') return; const from = bullet.start; if (!bullet.cal.crack && bullet.hush && gap > 0.8) return; // slow and silenced: they only notice it right by the ear
+    if (this.calm || this.state === 'stun') return; if (this.hunt) return this.hunt.snap(bullet); const from = bullet.start; if (!bullet.cal.crack && bullet.hush && gap > 0.8) return; // slow and silenced: they only notice it right by the ear
     this.fear = Math.min(1.5, this.fear + 0.5 * (1 - gap / 2.4) * this.nerve); this.exposed *= 0.6; if (this.state === 'combat') return; if (this.mate) { this.game.team.hot = 12; this.lastSeen.copy(from); this.unseen = 1; this.fight(); return; }
     if (this.puzzled(bullet)) { this.fightBlind(from); this.crouchTo = 1; return; }
     const e = this.pos.distanceTo(from) * 0.12; this.alert(V().copy(from).add(b.set(rand(-e, e), 0, rand(-e, e))), true); this.reaction = Math.min(this.reaction ?? 0, 0.25); this.crouchTo = 1;
@@ -188,6 +190,7 @@ class Enemy {
   }
   sense(dt) {
     if (this.game.player.dead || this.state === 'stun' || this.body.out || this.calm) { this.sees = false; return; }
+    if (this.hunt) return this.hunt.look(dt);
     this.notices(); const S = this.squad; let seen = false;
     if (!S.us?.length) { this.foe = this.game.player; seen = this.spots(this.foe); }
     else { // more than one to look at: the one they are fighting first, then the nearest
@@ -231,7 +234,7 @@ class Enemy {
     for (const x of this.squad.list) if (x !== this && !x.dead && x.state !== 'combat' && x.pos.distanceTo(this.pos) < 32) setTimeout(() => !this.dead && !x.dead && x.alert(this.lastSeen, true), rand(700, 1800));
   }
   alert(pos, urgent) {
-    if (this.dead || this.calm || this.mate || this.state === 'combat' || this.state === 'stun') return;
+    if (this.dead || this.calm || this.mate || this.state === 'combat' || this.state === 'stun') return; if (this.hunt) return this.hunt.hear(pos, this.pos.distanceTo(pos) * 0.1);
     this.state = 'search'; this.goal = pos.clone(); this.urgent = urgent; this.path = null; this.wait = rand(5, 10); this.lookAt = pos.clone(); this.reaction = rand(0.3, 0.9);
   }
 
@@ -275,7 +278,7 @@ class Enemy {
     this.wait -= dt; let want = 0, aim = 0, face = null; const B = this.body, run = Math.min(B.top, 6.4);
     if (B.down) this.path = [];
     if (this.calm) { this.state = 'guard'; this.wait = 9; if (this.drill === 'walking' && !this.path.length && !B.down) { this.way = -(this.way ?? pick([-1, 1])); this.path = [V().set(this.home.x + this.way * 3.2, this.pos.y, this.home.z)]; } if (this.path.length) want = Math.min(this.drill === 'freed' ? this.hurry ?? 3.2 : 1.35, run); if (this.kind !== 'hostage') this.turnTo = Math.atan2(-this.home.x, 4 - this.home.z); }
-    const medic = this.mate && this.game.team.medic === this && this.state !== 'stun' && !B.down; if (medic) ({ want, face, aim } = this.game.team.treat(this, dt, run));
+    const medic = this.mate && this.game.team.medic === this && this.state !== 'stun' && !B.down; if (medic) ({ want, face, aim } = this.game.team.treat(this, dt, run)); else if (this.hunt && this.state !== 'stun') ({ want, face, aim } = this.hunt.think(dt, run));
     else switch (this.state) {
       case 'stun': aim = 0; this.crouchTo = 1; if (this.wait < 0) { this.state = this.mate ? 'team' : 'search'; this.goal = this.pos.clone(); this.path = []; this.wait = 4; } break;
       case 'team': ({ want, face, aim } = this.game.team.walk(this, dt, run)); break;
@@ -334,7 +337,7 @@ class Enemy {
     }
     this.speed += clamp(want - this.speed, -dt * 9, dt * 6);
     if (face !== null) { let t = (face - this.yaw) % 6.2832; if (t > Math.PI) t -= 6.2832; if (t < -Math.PI) t += 6.2832; this.yaw += clamp(t, -dt * 5, dt * 5) * (this.state === 'guard' ? 0.4 : 1); }
-    this.aim += clamp(aim - this.aim, -dt * 4, dt * 4.5); this.crouch += clamp(this.crouchTo - this.crouch, -dt * 3.2, dt * 3.2);
+    this.aim += clamp(aim - this.aim, -dt * 4, dt * 4.5); this.crouch += clamp(this.crouchTo - this.crouch, -dt * 3.2, dt * 3.2); this.lie += clamp(this.lieTo - this.lie, -dt * 1.1, dt * 0.8);
   }
   suppress(dt, far) { // you ducked: keep your head down by shooting where you were
     if (this.burst <= 0) { this.eye(a); b.set(this.lastSeen.x + rand(-0.7, 0.7), this.lastSeen.y + rand(0.9, 1.6), this.lastSeen.z + rand(-0.7, 0.7)); const l = a.distanceTo(b), w = this.game.world.hit(a, c.subVectors(b, a).normalize(), l); if (w && w.distance < Math.min(l - 3.5, l * 0.75)) { this.sup = 99; return; } this.target.copy(b); this.cool += dt * 0.55; }
@@ -356,16 +359,20 @@ class Enemy {
     if (this.burst <= 0) { if (this.blocked(far)) { this.cool = 0.25; this.wait -= 0.4; return; } this.burst = far > 70 ? 1 + Math.floor(rand(2)) : Math.floor(rand(...S.row)); }
     this.cool = rand(...S.gap); this.burst--; this.shots++; this.mag--;
     if (this.burst <= 0) this.cool = (rand(0.5, 1.5) + far * 0.004) * (this.mate ? 0.55 : 1) * (1 + this.body.arm('right'));
-    const h = HOLD[this.armsId], pos = V().fromArray(h.muzzle).applyMatrix4(this.gunMatrix), p = this.foe;
+    const pos = this.muzzle(), p = this.foe;
     const s = wide * S.wide * (1 + this.fear * 0.9) * (1 + this.body.shake * 1.6 + this.body.arm('right') * 1.2 + this.body.arm('left') * 0.6) * (this.mate ? 0.014 - Math.min(this.exposed * 0.006, 0.009) : 0.05 - Math.min(this.exposed * 0.012, 0.036)) * (p.speed > 4 ? 1.7 : p.speed > 1 ? 1.25 : 1) * (this.boss ? 0.8 : 1);
     const bell = () => (rand() + rand() + rand() - 1.5) * 1.3;
     const dir = V().subVectors(this.target, pos).normalize(); dir.x += bell() * s; dir.y += bell() * s + far * 0.000012; dir.z += bell() * s; dir.normalize();
-    const gun = this.armsId, cal = this.arms.cal, load = `${cal}/${this.ammo}`;
+    this.bang(pos, dir, `${this.arms.cal}/${this.ammo}`);
+    if (!this.mate) for (const x of this.squad.list) if (!x.dead && x.state !== 'combat' && x.state !== 'search' && x.pos.distanceTo(this.pos) < 80) x.alert(this.lastSeen, true);
+  }
+  muzzle() { return V().fromArray(HOLD[this.armsId].muzzle).applyMatrix4(this.gunMatrix); }
+  bang(pos, dir, load) { // one shot leaves the barrel
+    const gun = this.armsId, cal = this.arms.cal, bell = () => (rand() + rand() + rand() - 1.5) * 1.3;
     for (let i = 0; i < (CAL[load].pellets ?? 1); i++) this.game.fx.shoot(pos, CAL[load].pellets ? V().copy(dir).add(a.set(bell(), bell(), bell()).multiplyScalar(0.008)).normalize() : dir, load, this); if (this.mate) { this.quietShot(pos); } else { this.game.fx.flash(pos, dir, 1);
-    play('shot', { at: pos, volume: 1, far: 16, rate: { '7.62': 0.88, '12ga': 0.72, '9mm': 1.22 }[cal] ?? 0.98, reverb: 0.5, delay: Math.max(0, this.pos.distanceTo(this.game.player.head) / 343 - 0.02) }); }
+    play('shot', { at: pos, volume: 1, far: this.cloak ? 70 : 16, rate: { '7.62': 0.88, '12ga': 0.72, '9mm': 1.22 }[cal] ?? 0.98, reverb: 0.5, delay: Math.max(0, this.pos.distanceTo(this.game.player.head) / 343 - 0.02) }); }
     this.vUp += KICK[gun].up * rand(0.8, 1.2) * (1 + this.body.shake); this.vBack += KICK[gun].back;
     if (this.pos.distanceTo(this.game.player.head) < 30) this.game.fx.eject(a.copy(pos).addScaledVector(dir, -0.45), b.set(-Math.cos(this.yaw), 0, Math.sin(this.yaw)), 1, this.pos.y);
-    if (!this.mate) for (const x of this.squad.list) if (!x.dead && x.state !== 'combat' && x.state !== 'search' && x.pos.distanceTo(this.pos) < 80) x.alert(this.lastSeen, true);
   }
 
   quietShot(pos) { // your team's rifles are silenced
@@ -409,7 +416,7 @@ class Enemy {
     this.tiltAxis.crossVectors(UP, dir).normalize(); this.vTilt += push * 7; this.slide.addScaledVector(a.copy(dir).setY(0), push * 1.6); this.vBack += push * 3; this.vUp += rand(-1, 1) * push * 4;
     if (this.body.gone) { this.die(dir, r.part, r, h); r.killed = true; return r; }
     if (fallen) play('body', { at: this.pos, volume: 0.7, far: 3, delay: 0.35 });
-    if (this.state !== 'combat') { if (this.puzzled(this.shotBy)) this.fightBlind(this.shotBy.start); else { if (this.mate) this.game.team.hot = 12; this.lastSeen.copy((this.shotBy?.from ?? this.game.player).feet); this.unseen = 1; this.fight(); } } this.shotBy = null;
+    if (this.hunt) { if (this.shotBy) this.hunt.snap(this.shotBy, true); } else if (this.state !== 'combat') { if (this.puzzled(this.shotBy)) this.fightBlind(this.shotBy.start); else { if (this.mate) this.game.team.hot = 12; this.lastSeen.copy((this.shotBy?.from ?? this.game.player).feet); this.unseen = 1; this.fight(); } } this.shotBy = null;
     this.cool = Math.max(this.cool, 0.35 + push * 2.5); this.aim *= 1 - push; this.exposed *= 0.5; this.wait = Math.min(this.wait, 0.4); this.throwing = 0; this.fear = Math.min(1.5, this.fear + 0.4 * this.nerve);
     return r;
   }
@@ -431,7 +438,7 @@ class Enemy {
     this.age += dt;
     this.bleeding(dt);
     if (this.gunFall) this.gunDown(dt);
-    if (this.dead) { this.fallen += dt; if (this.doll && this.doll.update(dt)) { posOf(this.bones.Hips, a); this.pos.set(a.x, this.game.world.floor(a.x, a.y + 0.3, a.z, 40) ?? this.pos.y, a.z); if (this.doll.hit > 1.6 && !this.thud) { this.thud = true; play('body', { at: this.pos, volume: Math.min(1, this.doll.hit * 0.25), far: 3 }); } } return; }
+    if (this.dead) { this.fallen += dt; if (this.doll && this.doll.update(dt)) { posOf(this.bones.Hips, a); this.pos.set(a.x, this.game.world.floor(a.x, a.y + 0.3, a.z, 40) ?? this.pos.y, a.z); this.cloak?.update(); if (this.doll.hit > 1.6 && !this.thud) { this.thud = true; play('body', { at: this.pos, volume: Math.min(1, this.doll.hit * 0.25), far: 3 }); } } return; }
     else if (this.body.gone) { this.die(null, 'blood'); this.game.killed(this, 'blood'); return; }
     else if (this.held) { this.speed = 0; this.aim = 0; this.path = null; } // grabbed from behind
     else { this.look -= dt; if (this.look < 0) { this.sense(0.18); this.look = 0.18; } this.think(dt); }
@@ -440,7 +447,7 @@ class Enemy {
     this.skip += dt;
     if ((this.game.frame + index) % every) return;
     this.first = false;
-    this.pose(this.skip); this.skip = 0;
+    this.pose(this.skip); this.skip = 0; this.cloak?.update();
   }
   bleeding(dt) { // drops while walking, a growing pool when down
     const B = this.body; if (!this.dead) B.update(dt, this.speed);
@@ -459,7 +466,7 @@ class Enemy {
     this.mixer.update(dt);
     this.rest ??= ['Head', 'Neck', 'Spine', ...(B.Spine1 ? ['Spine1'] : []), 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'].map(n => [B[n], Q()]); for (const [o, turn] of this.rest) turn.copy(o.quaternion);
     const limp = Math.max(this.body.limbs.leftLeg.hurt, this.body.limbs.rightLeg.hurt) * (walk + run);
-    this.sit += clamp(((this.body.down || this.tied) && !this.dead ? 1 : 0) - this.sit, -dt * (this.dead ? 1.6 : 0.8), dt * 2.4); spring(this, 'tilt', 'vTilt', 9, dt); spring(this, 'twist', 'vTwist', 11, dt); const legs = this.body.limbs, bad = legs.leftLeg.broken || legs.rightLeg.broken; this.buckle = Math.max(0, this.buckle - dt * (bad ? 0.9 : 1.6)); spring(this, 'up', 'vUp', 13, dt); spring(this, 'back', 'vBack', 20, dt);
+    this.sit += clamp(((this.body.down || this.tied) && !this.dead && this.lie < 0.3 ? 1 : 0) - this.sit, -dt * (this.dead ? 1.6 : 0.8), dt * 2.4); spring(this, 'tilt', 'vTilt', 9, dt); spring(this, 'twist', 'vTwist', 11, dt); const legs = this.body.limbs, bad = legs.leftLeg.broken || legs.rightLeg.broken; this.buckle = Math.max(0, this.buckle - dt * (bad ? 0.9 : 1.6)); spring(this, 'up', 'vUp', 13, dt); spring(this, 'back', 'vBack', 20, dt);
     r.position.copy(this.pos); r.position.y -= Math.max(0, Math.sin(this.age * 7)) * 0.07 * limp; r.rotation.set(0, this.yaw, Math.sin(this.age * 7) * 0.09 * limp);
     if (!this.dead && Math.abs(this.tilt) > 0.002) r.quaternion.premultiply(q.setFromAxisAngle(this.tiltAxis, Math.min(this.tilt, 0.35)));
     const sit = this.sit * this.sit * (3 - 2 * this.sit);
@@ -473,7 +480,7 @@ class Enemy {
     if (Math.abs(lean) > 0.003) { a.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); setTurn(B.Spine, q.setFromAxisAngle(a, lean).multiply(turnOf(B.Spine, q2))); }
     r.updateMatrixWorld(true);
     if (Math.abs(this.twist) > 0.004) setTurn(B.Spine1 ?? B.Spine, q.setFromAxisAngle(UP, clamp(this.twist, -0.8, 0.8)).multiply(turnOf(B.Spine1 ?? B.Spine, q2)));
-    const still = this.ankle ? clamp(1 - (walk + run) * 1.7, 0, 1) * (1 - sit) : 0; // standing: both soles flat on the ground, feet closer together until they shoulder the rifle
+    const still = this.ankle ? clamp(1 - (walk + run) * 1.7, 0, 1) * (1 - sit) * (1 - this.lie) : 0; // standing: both soles flat on the ground, feet closer together until they shoulder the rifle
     if (still > 0.02) for (const s of ['Left', 'Right']) { const F = B[s + 'Foot'], at = posOf(F, V()), turn = turnOf(F, Q()), k = 1 - (0.42 - 0.3 * this.aim) * still; at.set(this.pos.x + (at.x - this.pos.x) * k, at.y + (this.pos.y + this.ankle - at.y) * still, this.pos.z + (at.z - this.pos.z) * k); reach(B[s + 'UpLeg'], B[s + 'Leg'], F, at, V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw))); setTurn(F, turn); }
     const knee = Math.sin(Math.min(1, (1 - this.buckle) * 3.2) * Math.PI / 2) * Math.min(1, this.buckle * 2.4) * (1 - sit), low = Math.max(this.crouch, knee * 0.8); // a shot leg folds under them
     if (low > 0.02) { // crouch: drop the hips and bend the knees
@@ -482,8 +489,15 @@ class Enemy {
       r.position.y -= 0.55 * low; if (knee > 0.02) r.rotateZ(0.2 * knee * this.weak); r.updateMatrixWorld(true);
       reach(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, L, V().copy(f).addScaledVector(side, 0.25)); reach(B.RightUpLeg, B.RightLeg, B.RightFoot, R, V().copy(f).addScaledVector(side, -0.25)); setTurn(B.LeftFoot, flat); setTurn(B.RightFoot, back);
     }
+    const stand = this.stand = (this.stand ?? Q()).copy(r.quaternion), lie = this.lie * this.lie * (3 - 2 * this.lie);
+    if (lie > 0.01) { // flat on the stomach along the slope, chest up on the elbows, feet turned out
+      const side = V().set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)), fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), H = (d => this.game.world.floor(this.pos.x + fx * d, this.pos.y + 1.2, this.pos.z + fz * d, 3) ?? this.pos.y), up = Math.atan2(H(0.8) - H(-0.8), 1.6), level = turnOf(B.Head, Q());
+      r.quaternion.premultiply(q.setFromAxisAngle(side, (Math.PI / 2 - clamp(up, -0.6, 0.6)) * lie)); r.updateMatrixWorld(true); posOf(B.Hips, a); r.position.add(b.copy(this.pos).setY(this.pos.y + 0.14).sub(a).multiplyScalar(lie)); r.updateMatrixWorld(true);
+      for (const [n, k] of [['Left', 1], ['Right', -1]]) { const F = B[n + 'Foot'], to = V().copy(this.pos).addScaledVector(side, 0.24 * k); to.x -= fx * 0.84 * Math.cos(up); to.z -= fz * 0.84 * Math.cos(up); to.y += 0.08 - 0.84 * Math.sin(up); reach(B[n + 'UpLeg'], B[n + 'Leg'], F, posOf(F, V()).lerp(to, lie), V().copy(side).multiplyScalar(k)); setTurn(B[n + 'Foot'], q.setFromAxisAngle(side, 0.8 * lie).multiply(turnOf(B[n + 'Foot'], q2))); }
+      setTurn(B.Spine, q.setFromAxisAngle(side, -0.3 * lie).multiply(turnOf(B.Spine, q2))); setTurn(B.Neck, q.setFromAxisAngle(side, -0.7 * lie).multiply(turnOf(B.Neck, q2))); setTurn(B.Head, turnOf(B.Head, Q()).slerp(level, lie));
+    }
     // where the rifle sits: against the shoulder, pointed at you or lowered
-    const shoulder = posOf(B.RightArm, V()), F = V().set(0, 0, 1).applyQuaternion(r.quaternion), S = V().set(-1, 0, 0).applyQuaternion(r.quaternion), U = V().set(0, 1, 0).applyQuaternion(r.quaternion);
+    const shoulder = posOf(B.RightArm, V()), F = V().set(0, 0, 1).applyQuaternion(stand), S = V().set(-1, 0, 0).applyQuaternion(stand), U = V().set(0, 1, 0).applyQuaternion(stand);
     const ease = this.aim * this.aim * (3 - 2 * this.aim), hold = HOLD[this.armsId];
     const lowDir = V().copy(F).multiplyScalar(0.62 - 0.2 * sit).addScaledVector(U, -0.55 + 0.6 * sit).addScaledVector(S, -0.42 - 0.5 * sit).normalize(), dir = V().subVectors(this.sees ? this.target : a.copy(this.lookAt && this.state === 'search' ? this.lookAt : this.lastSeen).setY((this.state === 'combat' || this.state === 'search' ? a.y : this.pos.y) + 1.2), shoulder).normalize();
     if (dir.dot(F) < 0.3) dir.copy(F);
@@ -522,7 +536,7 @@ class Enemy {
     if (!loose.Right) setTurn(B.RightHand, q.copy(this.gunTurn).multiply(this.handFix.Right));
     if (!loose.Left && this.clutch < 0.4) { m.makeBasis(V().crossVectors(side, dir), dir, V().copy(side).negate()); setTurn(B.LeftHand, q.setFromRotationMatrix(m).multiply(this.handFix.Left)); }
     if (this.clutch >= 0.4 && this.palm && !loose.Left) { m.makeBasis(V().crossVectors(this.fing, this.palm), this.palm, V().copy(this.fing).negate()); setTurn(B.LeftHand, q.setFromRotationMatrix(m).multiply(this.handFix.Left)); }
-    if (ease > 0.02) { // cheek down on the stock, eye behind the sights
+    if (ease > 0.02 && lie < 0.5) { // cheek down on the stock, eye behind the sights
       const level = turnOf(B.Head, Q()); setTurn(B.Neck, q.setFromAxisAngle(V().crossVectors(UP, F).normalize(), 0.42 * ease).premultiply(q2.setFromAxisAngle(F, 0.26 * ease)).multiply(turnOf(B.Neck, Q()))); setTurn(B.Head, q.setFromAxisAngle(F, 0.2 * ease).multiply(level));
       posOf(B.Head, a); a.y += 0.05; b.subVectors(this.sees ? this.foe.head : this.lastSeen, a).normalize(); if (this.sees && b.dot(F) > 0.4) { q2.setFromUnitVectors(F, b); q.identity().slerp(q2, ease * 0.8); setTurn(B.Head, q.multiply(turnOf(B.Head, q2))); } }
     if (this.held) { a.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); setTurn(B.Head, q.setFromAxisAngle(a, -0.45 * Math.min(1, this.held * 4)).multiply(turnOf(B.Head, q2))); } // head pulled back
