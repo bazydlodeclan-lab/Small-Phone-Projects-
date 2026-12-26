@@ -168,6 +168,7 @@ const game = {
     return false;
   },
   takedown(x, dir) { x.held = 0; x.body.dead = true; x.body.cause = 'Knife'; this.fx.bleed(x.frame().neck, dir.clone()); play('flesh', { at: x.pos, volume: 0.8 }); x.die(dir, 'knife'); x.body.wounds.push({ part: 'neck', side: '', bleed: 60, start: 60 }); this.killed(x, 'knife'); },
+  jammed(what, gun) { this.ui.say(what, this.phone ? 'Your hands are clearing it' : gun.bolt || gun.pump ? 'Work the action again' : `Pull the ${gun.cat === 'pistol' ? 'slide' : 'bolt'} all the way back and let go`, 2.6); },
   killed(who, part) {
     if (who.kind === 'hostage') return this.lost('A hostage died');
     if (who.mate) { this.ui.say('Teammate down', who.body.cause ?? '', 3); return; }

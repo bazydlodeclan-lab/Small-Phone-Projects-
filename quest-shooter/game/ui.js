@@ -97,8 +97,9 @@ export class UI {
     row(140, 'Gun angle in your hand', s.aim ? `${s.aim > 0 ? '+' : ''}${s.aim}°` : 'Natural', () => { s.aim -= 1; p.save(); }, () => { s.aim += 1; p.save(); });
     row(240, 'Turning speed', `${s.turn}°/s`, () => { s.turn = Math.max(40, s.turn - 15); p.save(); }, () => { s.turn = Math.min(240, s.turn + 15); p.save(); });
     row(340, 'Your height', `${(p.head.y - p.feet.y).toFixed(2)} m`, () => { p.boost -= 0.05; }, () => { p.boost += 0.05; });
-    const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}`, 60, 500, 30, INK);
-    this.label('Tell Claude these two numbers if the game feels jumpy.', 60, 545, 26);
+    s.jams ??= 1; row(440, 'Gun jams', ['Never', 'Like real life', 'Often'][s.jams], () => { s.jams = Math.max(0, s.jams - 1); p.save(); }, () => { s.jams = Math.min(2, s.jams + 1); p.save(); });
+    const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}`, 60, 600, 30, INK);
+    this.label('Tell Claude these two numbers if the game feels jumpy.', 60, 645, 26);
     this.label('Model credits are on the web page you started from.', 60, H - 60, 24);
   }
   range() {

@@ -202,7 +202,8 @@ export class Gun {
       hole.position.set(x + 0.0006, (y0 + y1) / 200, -(d0 + d1) / 200); this.shutter = new THREE.Mesh(new THREE.BoxGeometry(0.0016, h * 0.94, w * 0.98).translate(0, 0, -w * 0.49), steel); this.shutter.position.set(x + 0.0008, (y0 + y1) / 200, -d0 / 100 - w * 0.01); this.shutter.wide = w; this.group.add(hole, this.shutter);
     }
     const b = N.bolt && !this.pump && new THREE.Box3().setFromObject(N.bolt); if (b && this.cat === 'pistol') this.c = [-b.max.z * 100, this.r[1]];
-    this.brassAt = this.port ? new THREE.Vector3(0.02, (this.port[2] + this.port[3]) / 200, -(this.port[0] + this.port[1]) / 200) : b ? b.getCenter(new THREE.Vector3()).setX(0.015).setY(b.max.y - 0.01) : this.pump ? at([49.5, 16, 2]) : at([this.c[0], this.c[1] - 2, 2]);
+    this.brassAt = this.brass ? at([...this.brass, 2]) : this.port ? new THREE.Vector3(0.02, (this.port[2] + this.port[3]) / 200, -(this.port[0] + this.port[1]) / 200) : b ? b.getCenter(new THREE.Vector3()).setX(0.015).setY(b.max.y - 0.01) : this.pump ? at([49.5, 16, 2]) : at([this.c[0], this.c[1] - 2, 2]);
+    if (!this.still && !this.pump && !this.bolt && this.id !== 'p90') this.inPort();
     if (this.bolt && N.bolt) { this.knob = hang(N.bolt, new THREE.Vector3(0, this.id === 'awm' ? 0.181 : this.m[1] / 100, N.bolt.position.z)); this.moving = [{ o: this.knob, z: this.knob.position.z, fires: false }]; }
     if (this.legs) {
       const [d, y, long] = this.legs; this.bipod = new THREE.Group(); this.bipod.position.copy(at([d, y])); this.group.add(this.bipod); this.bipod.out = this.id === 'awm' ? 1 : 0; this.bipod.now = this.bipod.out;
@@ -210,6 +211,12 @@ export class Gun {
         const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.016, 0.03), black); this.bipod.add(clamp); this.bipod.pins = [-1, 1].map(k => { const g = new THREE.Group(), l = long / 100; g.position.set(k * 0.014, -0.004, 0); for (const [r, a0, a1, m] of [[0.0062, 0, 0.6, black], [0.0045, 0.55, 0.97, steel]]) g.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, l * (a1 - a0), 12).translate(0, -l * (a0 + a1) / 2, 0), m)); const foot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 12, 8), black); foot.position.y = -l; foot.scale.y = 0.6; g.add(foot); g.side = k; this.bipod.add(g); return g; });
       }
     }
+  }
+  inPort() { // what you see in the opening on the side: the round in the chamber when you pull the bolt back a little, or a shell that got stuck
+    this.shown = new THREE.Group(); this.shown.add(cartridge(this.cal)); this.shown.visible = false; this.group.add(this.shown);
+    this.casing = new THREE.Mesh(new THREE.CylinderGeometry(...[0.5, 0.5].map(k => ROUND[this.cal][1] / 100 * k), ROUND[this.cal][0] / 100 * 0.72, 12).rotateX(Math.PI / 2), this.cal === '12ga' ? plastic : brass); this.casing.visible = false; this.group.add(this.casing);
+    this.casing.position.copy(this.brassAt); this.casing.position.x += 0.006; this.casing.position.y += this.cat === 'pistol' ? 0.007 : this.id === 'm82' ? -0.02 : 0.004; this.casing.position.z += this.stroke * 0.3; this.casing.rotation.set(this.cat === 'pistol' ? 1.1 : 0.35, -0.9, 0);
+    this.shown.position.copy(this.brassAt); this.shown.position.x = Math.max(0, this.brassAt.x - 0.012); if (this.cat === 'pistol') this.shown.position.y -= 0.004;
   }
   belly() { // how low the front of the gun hangs where you would rest it, in metres
     const d = this.upright ? this.u[0] : this.f[0], h = new THREE.Raycaster(new THREE.Vector3(0, -0.2, -d / 100).applyMatrix4(this.group.matrixWorld), new THREE.Vector3(0, 1, 0).transformDirection(this.group.matrixWorld)).intersectObject(this.group, true).find(x => x.object.visible && !x.object.material.isShaderMaterial);
@@ -240,6 +247,7 @@ export class Gun {
     if (fresh) { this.pulled = false; if (mode === 'burst') this.burst = 3; }
     const want = mode === 'auto' ? down : mode === 'burst' ? this.burst > 0 : fresh;
     if (!want || this.wait > 0) return false;
+    if (mode !== 'safe' && this.chamber === 'live' && this.travel <= 0.01 && !this.locked && rand() < this.risk(game) * 0.4) { this.chamber = 'dud'; if (!fresh) play('click', { volume: 0.7 }); game.jammed('Bad round', this); } // the pin falls and nothing happens
     if (mode === 'safe' || this.chamber !== 'live' || this.travel > 0.01 || this.locked) { if (fresh) play('click', { volume: 0.5 }); this.burst = 0; return false; }
     this.wait = Math.max(this.wait, -dt) + 60 / this.rpm; this.burst--;
     this.fire(game, steady, brace);
@@ -269,11 +277,17 @@ export class Gun {
     const drift = kick * (brace.rest ? 0.06 : this.cat === 'lmg' ? 0.5 : 0.32); this.climb = Math.min(this.climb + drift * rand(0.7, 1.3), 0.4); this.drift = clamp(this.drift + drift * rand(-0.45, 0.8), -0.2, 0.2); // full auto climbs, and a little to the right, until you pull it back down
     if (this.still) { this.feed(); this.spin = (this.spin ?? 0) + 1; if (this.id === 'rpg') { const q2 = forward.clone().negate(), rear = this.world(at([0, this.m[1]])); game.fx.flash(rear, q2, 5); for (let i = 0; i < 16; i++) game.fx.smoke.add(rear, { life: rand(0.8, 2.4), size: 0.3, grow: rand(1.5, 3.4), color: [0.62, 0.6, 0.56], alpha: 0.5, v: q2.clone().multiplyScalar(rand(4, 20)).add(new THREE.Vector3(rand(-2, 2), rand(-1, 2), rand(-2, 2))) }); } }
     else if (this.bolt || this.pump) this.chamber = 'spent';
+    else if (rand() < this.risk(game, steady) * 0.6 && this.mag > 0 && !this.open) { this.chamber = null; this.stuck = true; this.cycle = 0; game.jammed('Stuck shell', this); } // the empty shell did not get out of the way
     else { this.throwBrass(game); this.feed(); this.cycle = 0; if (!this.chamber && !this.open) this.locked = true; }
     game.team.hot = 10; game.noise(pos, this.quietNow ? c.quiet : c.noise); if (!this.quietNow) for (const x of game.squad.list) x.flashed(pos, game.world.night ? 2.5 : 1);
     game.stats.shots++;
   }
+  risk(game, steady = true) { // chance of trouble with each shot. Good guns with good ammo: about one in 2,000
+    const often = [0, 1, 20][game.player.settings.jams ?? 1]; if (!often || this.still || game.tutorial) return 0;
+    return often / 2000 * (this.cal === '.22' ? 8 : 1) * (this.cap > (this.cat === 'pistol' ? 25 : 45) && this.cat !== 'lmg' ? 3 : 1) * (this.cat === 'pistol' && !steady ? 4 : 1); // cheap .22 ammo, big drums and a pistol in one loose hand all make it worse
+  }
   throwBrass(game) {
+    this.stuck = false;
     const p = this.world(this.brassAt);
     game.fx.eject(p, new THREE.Vector3(1, 0, 0).transformDirection(this.group.matrixWorld), this.cat === 'pistol' || this.cat === 'smg' ? 0.55 : this.cal === '.50' ? 2.2 : this.cal === '.22' ? 0.35 : 1.1, game.player.feet.y);
     this.chamber = null;
@@ -284,7 +298,7 @@ export class Gun {
   pull(travel, game) {
     const max = this.stroke, was = this.travel;
     this.travel = clamp(travel, 0, max);
-    if (!this.opened && this.travel > max * 0.8) { this.opened = true; this.locked = false; if (this.chamber) this.throwBrass(game); play('boltBack', { volume: 0.7, rate: this.cat === 'pistol' ? 1.25 : 1 }); return true; }
+    if (!this.opened && this.travel > max * 0.8) { this.opened = true; this.locked = false; if (this.chamber || this.stuck) this.throwBrass(game); play('boltBack', { volume: 0.7, rate: this.cat === 'pistol' ? 1.25 : 1 }); return true; }
     if (this.opened && this.travel < max * 0.3 && was >= max * 0.3) { this.shut(); return true; }
     return false;
   }
@@ -319,12 +333,13 @@ export class Gun {
     swing(this, 'up', 'vUp', w, 0.55, dt); swing(this, 'side', 'vSide', w, 0.55, dt); swing(this, 'roll', 'vRoll', w * 1.4, 0.5, dt); swing(this, 'back', 'vBack', 24, 0.75, dt);
     this.since += dt; const calm = Math.exp(-dt / (this.since < 0.16 ? 1.1 : 0.28)); this.climb *= calm; this.drift *= calm;
     const last = this.cycleTime; if (this.cycle !== undefined && (this.cycle += dt) > last) this.cycle = undefined; // the bolt or slide flying back and forth
-    const fly = this.cycle !== undefined ? this.stroke * 0.95 * Math.sin(Math.PI * Math.min(1, (this.cycle + 0.012) / last)) : 0, open = this.locked ? this.stroke * 0.9 : 0, hand = Math.max(this.travel, (this.slid ?? 0) - dt * 1.7); // let go and the spring runs it home
+    const fly = this.cycle !== undefined ? this.stroke * 0.95 * Math.sin(Math.PI * Math.min(1, (this.cycle + 0.012) / last)) : 0, open = this.locked ? this.stroke * 0.9 : this.stuck ? this.stroke * 0.5 : 0, hand = Math.max(this.travel, (this.slid ?? 0) - dt * 1.7); // let go and the spring runs it home
     this.slid = hand; const turnUp = this.knob ? clamp(hand / 0.014, 0, 1) : 0, back = this.knob ? Math.max(0, hand - 0.012) : hand;
     for (const m of this.moving) m.o.position.z = m.z + Math.max(back, m.fires ? Math.max(open, fly) : 0);
     if (this.knob) this.knob.rotation.z = turnUp * 1.05;
     if (this.shutter) this.shutter.scale.z = Math.max(0.04, 1 - Math.max(hand, open, fly) / this.shutter.wide);
     if (this.lever) { const L = this.lever, [d, , one, two, how] = this.sel, want = [0, one, two, two][this.modes[0] === 'safe' ? this.mode : 1]; L.turnNow += clamp(want - L.turnNow, -dt * (how === 'push' ? 9 : 900), dt * (how === 'push' ? 9 : 900)); if (how === 'push') { if (this.id === 'uzi' || this.id === 'm590') L.position.z = -d / 100 - L.turnNow * 0.014; else L.position.x = L.turnNow * 0.005; } else L.rotation[how === 'flat' ? 'y' : 'x'] = L.turnNow * Math.PI / 180; }
+    if (this.shown) { this.casing.visible = !!this.stuck; this.shown.visible = !!this.chamber && this.chamber !== 'spent' && hand > this.stroke * 0.1 && !this.opened; this.shown.position.z = this.brassAt.z + hand * 0.8; }
     if (this.slugs) { this.turned = (this.turned ?? 0) + clamp((this.spin ?? 0) - (this.turned ?? 0), -dt * 9, dt * 9); this.drumAt.rotation.z = -this.turned * Math.PI / 3; const n = this.mag + (this.chamber ? 1 : 0); this.slugs.forEach((o, i) => { o.visible = (i - (this.spin ?? 0) % 6 + 6) % 6 < n; }); }
     if (this.id === 'rpg') this.parts.mag.visible = !!this.chamber;
     if (this.blade) this.blade.rotation.x = -(this.squeeze ?? 0) * 0.22;
