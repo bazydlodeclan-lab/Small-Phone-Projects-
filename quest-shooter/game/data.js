@@ -150,6 +150,8 @@ export const MAPS = {
   city:     { name: 'Industrial District', text: 'A gang holds the streets: pistols, shotguns, no armor. Clear them all' },
   breach:   { name: 'Breach', text: 'Kick or blow the doors, free 2 hostages, clear all rooms' },
   beach:    { name: 'Beach Landing', text: 'Blow up 3 ammo stockpiles, then get back to the boat' },
+  estate:   { name: 'The Estate', text: 'A mob boss and his bodyguards: suits, pistols, no armor. Take him out, then get back to your car' },
+  valley:   { name: 'Overwatch', text: 'Watch a mountain camp from the ridge. Find the arms dealer, one long shot, then get out' },
   night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },
 };

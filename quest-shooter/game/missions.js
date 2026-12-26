@@ -23,6 +23,33 @@ export const MISSIONS = {
     this.objective = () => { const l = bad().length, t = tied.filter(x => x.tied).length; return [l && `${l} hostile${l > 1 ? 's' : ''}`, t && `${t} hostage${t > 1 ? 's' : ''} to free`].filter(Boolean).join(', ') || 'Clear'; };
   },
 
+  // ---------- The Estate: a mob boss at home with his bodyguards ----------
+  async estate() {
+    const w = this.world, p = this.player, B = w.map.building, v = new THREE.Vector3(), on = (x, y, z) => { const k = w.cell(v.set(x, y, z)); return k < 0 ? null : w.spot(k); }, add = (x, y, z, o = {}, kind = 'thug') => { const at = on(x, y, z); if (!at) return null; const e = this.squad.add(kind, at, { look: 'suit', ...o }); e.roam = o.roam ?? 7; return e; };
+    this.doors = await this.makeDoors(B.doors.map((d, i) => ({ ...d, locked: i === 0 ? rand() < 0.6 : d.kind === 'doorsteel' ? rand() < 0.4 : false })));
+    const [bx, by, bz, watch, where] = pick([[12, 3.5, -5, -1.57, 'study'], [-10, 3.5, -8, 1.2, 'bedroom'], [-11, 0, -15, 0.6, 'game room'], [-11, 0, -27, 0.5, 'pool'], [-10, 0, -8, 0.6, 'living room']]);
+    this.boss = add(bx, by, bz, { look: 'boss', arms: 'm9', boss: true, watch }); add(bx + 2, by, bz - 1, { arms: 'mp5', post: true, watch }); add(bx - 2, by, bz + 1, { arms: 'mp5', post: true, watch: watch + 2.5 }); // two who never leave his side
+    for (const [x, y, z, face, arms] of [[-2, 0, 34, 0, 'mp5'], [2, 0, 35, 0.3, 'm9'], [-2, 0, 4, 0, 'm9'], [3, 3.5, 2, 0.3, 'mp5'], [0, 3.5, -11, 0, 'm9']]) add(x, y, z, { post: true, watch: face, arms }); // the gate, the front door, the balcony, the top of the stairs
+    const out = shuffle([[-26, 0, 10], [26, 0, 20], [-12, 0, 24], [10, 0, 13], [-24, 0, -16], [32, 0, -12], [0, 0, -39], [12, 0, -25]]).slice(0, 6), rooms = shuffle([[-10, 0, -8], [8, 0, -8], [-7, 0, -18], [1, 0, -16], [13, 0, -14], [20, 0, -10], [0, 3.5, -16], [10, 3.5, -14], [-7, 3.5, -19], [6, 3.5, -7]]).filter(([x, y, z]) => Math.hypot(x - bx, z - bz) > 4 || y !== by).slice(0, 6);
+    for (const [x, y, z] of out) add(x, y, z, { roam: 16 }); for (const [x, y, z] of rooms) add(x, y, z, rand() < 0.5 ? { post: true, watch: rand(6.28) } : {});
+    for (const [x, z] of [[19, 9], [-7, -24]]) add(x, 0, z, { look: 'gunman1', roam: 9 }); // hired muscle in street clothes
+    const [ex, ez] = w.map.exit; this.exit = new THREE.Vector3(ex, w.floor(ex + 2, 3, ez) ?? 0, ez); const up = q => Math.abs(q.y - p.feet.y) < 2 ? '' : q.y > p.feet.y ? ', upstairs' : ', downstairs';
+    this.objective = () => this.leaving ? `Car: ${Math.round(p.feet.distanceTo(this.exit))} m ${this.bearing(this.exit)}` : `Boss: ${Math.round(p.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}${p.feet.distanceTo(this.boss.pos) < 30 ? up(this.boss.pos) : ''}`;
+  },
+
+  // ---------- Overwatch: find one man in a camp, from a ridge almost 300 metres away ----------
+  async valley() {
+    const w = this.world, p = this.player, M = w.map, v = new THREE.Vector3(), add = (x, z, kind, o = {}) => { const k = w.cell(v.set(x, w.map.height(x, z), z)); if (k < 0) return null; const e = this.squad.add(kind, w.spot(k), o); e.roam = o.roam ?? 14; return e; };
+    let at = Math.floor(rand(M.stops.length)); const [bx, bz] = M.stops[at];
+    this.boss = add(bx, bz, 'thug', { look: 'boss', arms: 'm9', boss: true, watch: rand(6.28) }); const men = [add(bx + 1.5, bz + 1.5, 'swat', { post: true }), add(bx - 1.6, bz + 1, 'swat', { post: true })]; // his two bodyguards go where he goes
+    this.guards('fsb'); for (const [x, z] of [[0, 39], [-26, 31], [28, 32], [0, 55]]) add(x, z - 125, 'fsb', { post: true, watch: 0 });
+    for (const [x, z] of shuffle([[-30, 8], [-12, 24], [10, -2], [22, 26], [-36, -10], [4, -20], [30, -14], [-16, -22], [40, 2], [18, 12]]).slice(0, 7)) add(x, z - 125, pick(['militia', 'fsb', 'fsb']));
+    for (const [x, z] of shuffle([[-44, -4], [34, -14], [70, -40], [-24, -26]]).slice(0, 2)) for (const o of [-1.5, 1.5]) add(x + o, z, 'fsb', { roam: 30 }); // two pairs walk the slope below you
+    const [ex, ez] = M.exit; this.exit = new THREE.Vector3(ex, w.floor(ex, 400, ez, 500) ?? 0, ez); let stay = rand(8, 16);
+    this.everyFrame = dt => { const b = this.boss; if (b.dead || b.state !== 'guard' || b.path?.length || (stay -= dt) > 0) return; const n = (at + 1 + Math.floor(rand(M.stops.length - 1))) % M.stops.length, to = v.set(M.stops[n][0], 0, M.stops[n][1]); if (!b.go(to)) return; at = n; stay = rand(14, 30); b.watch = rand(6.28); men.forEach((m, i) => { if (m && !m.dead && m.state === 'guard') m.path = b.path.map(q => q.clone().add(new THREE.Vector3(i ? 1.3 : -1.3, 0, 0.9))); }); };
+    this.objective = () => this.leaving ? `Pickup truck: ${Math.round(p.feet.distanceTo(this.exit))} m ${this.bearing(this.exit)}` : `Man in the suit: ${Math.round(p.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
+  },
+
   // ---------- Night Raid: steal a laptop in the dark ----------
   async night() {
     const w = this.world, p = this.player, home = new THREE.Vector3(w.spawn.x, w.spawn.y, w.spawn.z), [desk, pc] = await Promise.all([load('props/desk'), load('props/laptop')]);
@@ -32,7 +59,6 @@ export const MISSIONS = {
     this.steal = (h, near) => { if (!got) near(h.pos.distanceTo(loot.position), 0.3, () => { got = true; loot.visible = false; play('velcro', { volume: 0.8 }); h.buzz?.(0.6, 80); this.ui.say('Laptop in your pack', 'Get back to where you started', 5); }); };
     this.objective = () => got ? `Get out: ${Math.round(p.feet.distanceTo(home))} m ${this.bearing(home)}` : `Laptop: ${Math.round(p.feet.distanceTo(loot.position))} m ${this.bearing(loot.position)}${p.feet.distanceTo(loot.position) < 25 && p.feet.y < 2.4 ? ', upstairs' : ''}`;
     this.everyFrame = () => { if (got && !this.over && !p.dead && p.feet.distanceTo(home) < 7) this.won(); };
-    setTimeout(() => { if (this.mission === 'night' && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', p.wear.helmet === 'none' || p.wear.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
   },
 
   // ---------- Hold Out: waves attack the gate until you go down ----------

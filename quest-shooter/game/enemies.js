@@ -157,7 +157,7 @@ class Enemy {
     }
     if (this.state === 'combat') return;
     for (const x of this.squad.list) if (x.dead && !x.found && x.fallen > 1 && x.pos.distanceTo(this.pos) < 24) {
-      this.eye(a); b.copy(x.pos).y += 0.3; c.subVectors(b, a).normalize(); if (c.x * Math.sin(this.yaw) + c.z * Math.cos(this.yaw) < 0.35 || !this.game.world.clear(a, b)) continue;
+      this.eye(a); b.copy(x.pos).y += 0.3; c.subVectors(b, a).normalize(); if (c.x * Math.sin(this.yaw) + c.z * Math.cos(this.yaw) < 0.35 && x.pos.distanceTo(this.pos) > 6 || !this.game.world.clear(a, b)) continue;
       x.found = true; this.alert(x.pos, true); for (const y of this.squad.list) if (y !== this && !y.dead && y.pos.distanceTo(this.pos) < 25) setTimeout(() => !this.dead && y.alert(x.pos, true), rand(900, 2200)); return;
     }
   }
@@ -205,7 +205,7 @@ class Enemy {
     const w = this.game.world, k = w.cell(this.pos), p = this.game.player.head;
     let best = null, score = 1e9;
     for (let i = 0; i < 26; i++) {
-      a.set(this.pos.x + rand(-13, 13), 0, this.pos.z + rand(-13, 13));
+      a.set(this.pos.x + rand(-13, 13), this.pos.y, this.pos.z + rand(-13, 13));
       const s = w.cell(a); if (s < 0 || s === k) continue;
       w.spot(s, b); if (Math.abs(b.y - this.pos.y) > 3 || b.distanceTo(p) < 7 || this.squad.list.some(x => x !== this && !x.dead && (x.cover ?? x.pos).distanceTo(b) < 1.4)) continue;
       c.copy(b).y += 0.8; const low = !w.clear(c, p); c.y += 0.8; const high = w.clear(c, p);
@@ -241,11 +241,11 @@ class Enemy {
     if (this.calm) { this.state = 'guard'; this.wait = 9; if (this.drill === 'walking' && !this.path.length && !B.down) { this.way = -(this.way ?? pick([-1, 1])); this.path = [V().set(this.home.x + this.way * 3.2, this.pos.y, this.home.z)]; } if (this.path.length) want = Math.min(this.drill === 'freed' ? 3.2 : 1.35, run); if (this.kind !== 'hostage') this.turnTo = Math.atan2(-this.home.x, 4 - this.home.z); }
     switch (this.state) {
       case 'stun': aim = 0; this.crouchTo = 1; if (this.wait < 0) { this.state = 'search'; this.goal = this.pos.clone(); this.path = []; this.wait = 4; } break;
-      case 'guard': if (this.wait < 0) { this.wait = rand(4, 9); this.turnTo = this.watch !== undefined ? this.watch + rand(-0.8, 0.8) : this.yaw + rand(-1.6, 1.6); } if (this.turnTo !== undefined) face = this.turnTo; this.crouchTo = 0; break;
+      case 'guard': if (this.path?.length) { want = Math.min(1.35, run); break; } if (this.wait < 0) { this.wait = rand(4, 9); this.turnTo = this.watch !== undefined ? this.watch + rand(-0.8, 0.8) : this.yaw + rand(-1.6, 1.6); } if (this.turnTo !== undefined) face = this.turnTo; this.crouchTo = 0; break;
       case 'patrol':
         this.crouchTo = 0;
         if (this.path?.length) want = Math.min(1.45, run);
-        else if (this.wait < 0) { const k = this.game.world.cell(a.set(this.home.x + rand(-this.roam, this.roam), 0, this.home.z + rand(-this.roam, this.roam))); if (k >= 0 && this.go(this.game.world.spot(k, V()))) this.wait = rand(3, 8); }
+        else if (this.wait < 0) { const k = this.game.world.cell(a.set(this.home.x + rand(-this.roam, this.roam), rand() < 0.75 ? this.home.y : rand(8), this.home.z + rand(-this.roam, this.roam))); if (k >= 0 && this.go(this.game.world.spot(k, V()))) this.wait = rand(3, 8); }
         break;
       case 'search':
         this.reaction -= dt; face = Math.atan2(this.lookAt.x - this.pos.x, this.lookAt.z - this.pos.z); aim = 0.85;
@@ -289,7 +289,7 @@ class Enemy {
       const t = this.path[0], next = this.path[1] ?? t, door = this.game.doors.find(d => !d.gone && d.angle < 0.9 && d.at(this.pos) < 1.25 && (d.at(t) < 0.7 || d.at(next) < 0.7)); if (door) { door.locked = false; if (!door.hand) door.swing(this.pos, this.speed > 2.6 ? 4.5 : 2.8); this.speed = Math.min(this.speed, 0.3); } // open it, wait for it to swing
       const dx = t.x - this.pos.x, dz = t.z - this.pos.z, l = Math.hypot(dx, dz), s = Math.min(this.speed * dt, l);
       if (l > 0.01) { this.pos.x += dx / l * s; this.pos.z += dz / l * s; }
-      this.pos.y += (t.y - this.pos.y) * Math.min(1, dt * 8);
+      const low = Math.abs(t.y - this.pos.y) > 0.15 ? this.game.world.floor(this.pos.x, this.pos.y + 0.6, this.pos.z, 1.6) ?? t.y : t.y; this.pos.y += (low - this.pos.y) * Math.min(1, dt * 14); // on stairs and slopes: feet on the steps
       if (l < 0.35) this.path.shift();
       face = Math.atan2(dx, dz); this.crouchTo = 0; if ((this.stride += s) > (this.speed > 2.6 ? 1.15 : 0.74)) { this.stride = 0; if (far < 45) play('step', { at: this.pos, volume: this.speed > 2.6 ? 1.1 : 0.5, far: this.speed > 2.6 ? 3 : 1.6 }); }
     }

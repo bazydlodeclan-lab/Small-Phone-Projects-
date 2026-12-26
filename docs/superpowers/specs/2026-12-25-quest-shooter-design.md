@@ -1,6 +1,6 @@
 # Quest 3 Shooter: Design
 
-Status: Version 8. Earlier versions ran on the real Quest 3; Versions 7 and 8 are tested in a headset emulator, and the phone version in a phone-sized browser. Items marked **(my call)** were chosen by Claude and can be changed.
+Status: Version 9. Earlier versions ran on the real Quest 3; Versions 7, 8 and 9 are tested in a headset emulator, and the phone version in a phone-sized browser. Items marked **(my call)** were chosen by Claude and can be changed.
 
 ## Goal
 A single-player VR shooter for personal use on a Quest 3, as photorealistic as the headset allows. Handling follows Tactical Assault VR, with more customization. Guns are the actual guns, not lookalikes.

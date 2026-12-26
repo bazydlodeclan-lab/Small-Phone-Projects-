@@ -33,7 +33,7 @@ const copy = o => JSON.parse(JSON.stringify(o));
 
 const game = {
   renderer, scene, camera, time: 0, frame: 0, stats: { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }, fps: { now: 0, low: 0 }, targets: [], doors: [], mission: null, over: null,
-  kit: copy(DEFAULT), wear: copy(WEAR),
+  kit: copy(DEFAULT), wear: copy(WEAR), late: localStorage.getItem('shooter-late') === '1', // late: play every mission at night
   resetKit() { this.kit = copy(DEFAULT); this.wear = copy(WEAR); this.saveKit(); for (const s in this.kit) this.equip(s); },
   saveKit() { if (this.tutorial) return; localStorage.setItem('shooter-kit', JSON.stringify(this.kit)); localStorage.setItem('shooter-gear', JSON.stringify(this.wear)); },
   async equip(slot) {
@@ -48,12 +48,13 @@ const game = {
     this.loading = true; if (this.ui.open) this.ui.draw();
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.tutorial?.stop(); this.tutorial = null;
-    const on = MAPS[id].map ?? id; await this.world.build(on, MAPS[id].spawn, MAPS[id].night); await this.lights.build(this.world.group); DIM.value = MAPS[id].night ? 0.07 : 1; await this.squad.ready();
+    const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
     this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
     if (id === 'range') await this.training(); else await this[id]();
+    if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     this.ui.hide(); this.loading = false;
     if (tutorial) this.tutorial.begin(); else if (!this.ui.flat) this.ui.say(MAPS[id].name, MAPS[id].text, 6);
   },
@@ -75,7 +76,7 @@ const game = {
     this.objective = () => this.leaving ? `Truck: ${Math.round(this.player.feet.distanceTo(this.exit))} m` : `Target: ${Math.round(this.player.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
     const [ex, ez] = this.world.map.exit; this.exit = new THREE.Vector3(ex, this.world.floor(ex, 60, ez) ?? 0, ez);
   },
-  city() { this.crew(22, 26, ['thug']); this.guards('thug'); this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}`; }; },
+  city() { this.crew(22, 26, ['thug']); this.guards('thug'); this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}${n.pos.y > this.player.feet.y + 2 && n.pos.distanceTo(this.player.feet) < 25 ? ', upstairs' : ''}`; }; },
   async training() {
     const steel = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.55, metalness: 0.3 }), post = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.8 });
     const man = mergeGeometries([new THREE.BoxGeometry(0.45, 0.72, 0.012), new THREE.CylinderGeometry(0.11, 0.11, 0.012, 20).rotateX(Math.PI / 2).translate(0, 0.47, 0)]), legs = [];
@@ -161,7 +162,7 @@ const game = {
   killed(who, part) {
     if (who.kind === 'hostage') return this.lost('A hostage died');
     this.stats.kills++; if (part === 'head') this.stats.heads++;
-    if (who === this.boss) { this.leaving = true; this.ui.say('Target eliminated', 'Get to the truck outside the south gate', 6); }
+    if (who === this.boss) { this.leaving = true; this.ui.say('Target eliminated', { estate: 'Get back to your car outside the gate', valley: 'They will come up the hill. Get to the pickup truck on the ridge' }[this.mission] ?? 'Get to the truck outside the south gate', 6); }
     else if (this.mission === 'city' && !this.squad.alive.length) this.won();
   },
   // ---------- Explosions ----------
@@ -189,7 +190,7 @@ const game = {
       if (!was && x.dead) this.killed(x, 'blast');
     }
     const me = this.player; if (!me.dead && !this.over) { const f = me.points(); hurt(me.capsules(f), f.hips.clone().lerp(f.neck, 0.5), (kPa, d) => me.blown(kPa, d), (h, d, v, bit) => me.shot(h, bit, v, d, f)); }
-    for (const d of this.doors) d.blast(from, tnt); this.range?.blast(from, tnt, bits); if (this.lights.lit) this.lights.blast(from, tnt); this.boomed?.(from, tnt);
+    for (const d of this.doors) d.blast(from, tnt); this.range?.blast(from, tnt, bits); if (this.lights.lit) this.lights.blast(from, tnt); this.world.glass?.blast(this, from, tnt); this.boomed?.(from, tnt);
     for (let i = 0; i < 9; i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }
     for (const e of me.loose) if (e.bomb === 'c4' && e.o.position.distanceTo(p) < 1.5) e.boom = true; // one charge sets off the next
   },
@@ -254,7 +255,7 @@ game.tick = (dt, frame) => {
     if (!game.over) game.stats.time += dt;
     game.squad.update(dt); game.ground.update(dt); game.fx.update(dt);
     game.range?.update(dt); game.tutorial?.update(dt); for (const d of game.doors) d.update(dt); game.everyFrame?.(dt);
-    if (game.leaving && !game.over && p.feet.distanceTo(game.exit) < 7) game.won();
+    game.world.woods?.(p.head); if (game.leaving && !game.over && p.feet.distanceTo(game.exit) < 7) game.won();
     for (const t of game.targets) { t.speed += -t.swing * 160 * dt; t.speed *= Math.exp(-dt * 2.2); t.swing += t.speed * dt; t.plate.rotation.x = -t.swing; }
   }
   game.ui.update(dt); game.world.sea?.update(dt, game.ui.flat ? pageCam.position : p.head);
