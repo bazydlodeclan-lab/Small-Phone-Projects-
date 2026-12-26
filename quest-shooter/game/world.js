@@ -476,6 +476,12 @@ export class World {
         const m = c + a + b * n + f * S, up = g[m] - g[k]; if (!(Math.abs(up) >= 0.55 && Math.abs(up) < 1.05)) continue;
         const h = [0.25, 0.5, 0.75].map(t => this.floor(x + a * t, Math.max(g[m], g[k]) + 0.4, z + b * t, 2)); h.unshift(g[k]); h.push(g[m]); if (h.every((y, i) => !i || y !== null && (y - h[i - 1]) * Math.sign(up) > -0.05 && Math.abs(y - h[i - 1]) < 0.45)) { this.steep.add(k * 65536 + m % 65536); this.steep.add(m * 65536 + k % 65536); }
       } }
+    this.cut = new Set(); // no stepping from one square to the next through a handrail
+    const side = (ax, az, bx, bz, x, z) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
+    for (const [x0, y0, z0, x1, y1, z1] of map.building?.rails ?? []) for (let z = Math.floor(Math.min(z0, z1)) - 1; z <= Math.max(z0, z1) + 1; z++) for (let x = Math.floor(Math.min(x0, x1)) - 1; x <= Math.max(x0, x1) + 1; x++) for (let f = 0; f < F; f++) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+      const k = (z + half) * n + x + half + f * S, p = side(x0, z0, x1, z1, x, z), q = side(x0, z0, x1, z1, x + a, z + b); if (!(p * q < 0) || side(x, z, x + a, z + b, x0, z0) * side(x, z, x + a, z + b, x1, z1) > 0) continue;
+      const t = p / (p - q), l = Math.hypot(x1 - x0, z1 - z0), u = ((x + a * t - x0) * (x1 - x0) + (z + b * t - z0) * (z1 - z0)) / (l * l), up = g[k] - y0 - (y1 - y0) * u; if (up > -0.9 && up < 0.9) this.cut.add(k * 65536 + (z + b + half) * n + x + a + half);
+    }
     // narrow stairs fall between the squares, so they are given as a line to walk along from one floor to the next
     this.links = new Map(); const end = p => { let best = -1, far = 1.6; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = Math.round(p.x + a), z = Math.round(p.z + b), c = (z + half) * n + x + half; for (let f = 0; f < F; f++) { const d = Math.hypot(x - p.x, z - p.z); if (Math.abs(g[c + f * S] - p.y) < 0.4 && d < far) { far = d; best = c + f * S; } } } return best; };
     for (const way of this.ways) { const a = end(way[0]), b = end(way.at(-1)); if (a < 0 || b < 0) continue; const cost = way.reduce((s, p, i) => s + (i ? p.distanceTo(way[i - 1]) : 1), 0); for (const [k, to, via] of [[a, b, way], [b, a, [...way].reverse()]]) this.links.set(k, [...this.links.get(k) ?? [], { to, cost, via }]); }
@@ -494,7 +500,7 @@ export class World {
     const n = this.n, c = k % this.flat, i = c % n, j = (c - i) / n, y = this.grid[k], stairs = this.tall[c] ? k : -1;
     for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
       if (!a && !b || i + a < 0 || i + a >= n || j + b < 0 || j + b >= n) continue;
-      const m = this.at(c + a + b * n, y, a && b ? -1 : stairs); if (m < 0) continue;
+      const m = this.at(c + a + b * n, y, a && b ? -1 : stairs); if (m < 0 || this.cut.has(k * 65536 + c + a + b * n)) continue;
       if (a && b && (this.at(c + a, y, -1) < 0 || this.at(c + b * n, y, -1) < 0)) continue;
       f(m, a && b ? 1.414 : 1);
     }
