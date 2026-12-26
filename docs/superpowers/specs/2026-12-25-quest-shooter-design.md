@@ -1,6 +1,6 @@
 # Quest 3 Shooter: Design
 
-Status: Version 10. Earlier versions ran on the real Quest 3; Versions 7 to 10 are tested in a headset emulator, and the phone version in a phone-sized browser. Items marked **(my call)** were chosen by Claude and can be changed.
+Status: Version 11. Earlier versions ran on the real Quest 3; Versions 7 to 11 are tested in a headset emulator, and the phone version in a phone-sized browser. Items marked **(my call)** were chosen by Claude and can be changed.
 
 ## Goal
 A single-player VR shooter for personal use on a Quest 3, as photorealistic as the headset allows. Handling follows Tactical Assault VR, with more customization. Guns are the actual guns, not lookalikes.
@@ -71,11 +71,17 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Range:** a wall of every weapon by type (point, squeeze, it flies to your hand), clay pigeons, pop-up, drop and side-to-side targets, plate rack, bottles, cans, gas tanks and practice soldiers.
 
+**Teammates:** none to three, picked on the Missions page (`game/mates.js`). They use the same body, aim and wounds as the guards, with silenced rifles and blue armbands. Press the right stick: wait or follow. Hold it and point: they go there. They hold fire until shooting starts **(my call)**, and one of them treats you or another teammate. Their bullets cannot hit you or a hostage **(my call)**.
+
+**Wind:** `game/wind.js`. Drag pulls a bullet toward the speed of the air, so drift matches real tables. Flags stand on the range, valley, compound and beach. Scoped guns show a wind meter on the wrist. A teammate close to you reads distance and wind while you aim.
+
+**Jams:** about one shot in 2,000 goes wrong: a bad round or a stuck shell. Worse with .22, big magazines, or a pistol in one hand. Pulling the bolt clears it. The Settings page has Never, Like real life and Often.
+
 **Explosives:** frag, smoke, flash, breaching charge. Blast uses the measured pressure curve for the amount of explosive.
 
 **Bipods and rests:** the legs fold out near a surface, the gun turns around that point, and kick and sway drop.
 
-**Tutorial:** 41 steps in the headset. Any step or whole section can be skipped.
+**Tutorial:** 42 steps in the headset. Any step or whole section can be skipped.
 
 **Light:** sky light is worked out ahead of time per map (`game/light.js`, `assets/light/`), so rooms are dark and your eyes adjust. It has to be redone when buildings or big objects move.
 
@@ -84,7 +90,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 **Install:** Add to Home Screen from the same link (`manifest.webmanifest`, `sw.js`). Files are kept on the phone, so missions already played also work without internet. Change the number in `sw.js` with every version.
 
 ## Not built
-- Friends, AI teammates, vehicles, room scanning.
+- Friends, vehicles, room scanning.
 - Enemies cannot use stairs. The ones upstairs stay on their floor.
 
 ## Approaches considered
