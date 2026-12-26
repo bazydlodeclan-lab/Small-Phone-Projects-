@@ -418,7 +418,8 @@ class Enemy {
     if (h && !r.graze) { posOf(this.bones.Hips, a); b.subVectors(h.point, a).setY(0); this.vTwist += (b.z * dir.x - b.x * dir.z) * clamp(r.push ?? 0.1, 0.06, 0.8) * 60; if (/thigh|shin/.test(h.part)) { this.buckle = 1; this.weak = h.side === 'left' ? 1 : -1; } this.lastHit = h; }
     const push = clamp(r.push ?? 0, 0.05, 0.7), fallen = this.body.down && !this.sit;
     this.tiltAxis.crossVectors(UP, dir).normalize(); this.vTilt += push * 7; this.slide.addScaledVector(a.copy(dir).setY(0), push * 1.6); this.vBack += push * 3; this.vUp += rand(-1, 1) * push * 4;
-    if (this.body.gone) { this.die(dir, r.part, r, h); r.killed = true; return r; }
+    if (this.body.gone || !this.mate && this.body.sleep > 25) { this.die(dir, r.part, r, h); // out cold for minutes: out of the fight
+      r.killed = true; return r; }
     if (fallen) play('body', { at: this.pos, volume: 0.7, far: 3, delay: 0.35 });
     if (this.hunt) { if (this.shotBy) this.hunt.snap(this.shotBy, true); } else if (this.state !== 'combat') { if (this.puzzled(this.shotBy)) this.fightBlind(this.shotBy.start); else { if (this.mate) this.game.team.hot = 12; this.lastSeen.copy((this.shotBy?.from ?? this.game.player).feet); this.unseen = 1; this.fight(); } } this.shotBy = null;
     this.cool = Math.max(this.cool, 0.35 + push * 2.5); this.aim *= 1 - push; this.exposed *= 0.5; this.wait = Math.min(this.wait, 0.4); this.throwing = 0; this.fear = Math.min(1.5, this.fear + 0.4 * this.nerve);

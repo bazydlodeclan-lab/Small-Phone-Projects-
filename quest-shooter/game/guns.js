@@ -258,7 +258,7 @@ export class Gun {
     const c = this.ballistics, q = this.group.getWorldQuaternion(new THREE.Quaternion()), pos = this.world(this.muzzle);
     const e = elevation(this.round, this.sightHeight, this.zero), forward = new THREE.Vector3(0, 0, -1).applyQuaternion(q), right = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
     for (let i = 0; i < (c.pellets ?? 1); i++) {
-      const s = c.pellets ? c.spread ?? 0.022 : this.cat === 'sniper' ? 0.00012 : 0.0006;
+      const s = c.pellets ? c.spread ?? 0.014 : this.cat === 'sniper' ? 0.00012 : 0.0006;
       const dir = new THREE.Vector3(rand(-s, s), Math.sin(e) + rand(-s, s), -Math.cos(e)).applyQuaternion(q).normalize();
       game.fx.shoot(pos, dir, this.round, null, c.tracer, this.still && this.flyer(), this.quietNow);
     }

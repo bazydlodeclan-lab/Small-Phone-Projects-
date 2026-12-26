@@ -80,7 +80,8 @@ export class Effects {
   clear() { this.shards = []; this.clouds = []; this.fog.list = []; for (const e of this.bullets) e.mesh?.removeFromParent(); this.pools = []; this.bullets = []; for (const e of this.shells ?? []) e.mesh?.removeFromParent(); this.shells = []; this.holes.clear(); this.blood.clear(); }
 
   // from = the enemy who fired, or null for you
-  shoot(pos, dir, cal, from, tracer = 0, mesh, hush) { if (mesh) this.game.scene.add(mesh); this.bullets.push({ mesh, p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, hush, passed: false }); }
+  shoot(pos, dir, cal, from, tracer = 0, mesh, hush) { if (mesh) this.game.scene.add(mesh); let shell = null; if (CAL[cal].pellets) { const s = this.shell, now = this.game.time; shell = s && s.now === now && s.from === from && s.p.distanceToSquared(pos) < 1e-6 ? s : this.shell = { now, from, p: pos.clone() }; } // pellets of one shell know each other
+    this.bullets.push({ shell, mesh, p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, hush, passed: false }); }
 
   update(dt) {
     let n = 0; const wind = this.game.wind.v; // drag pulls a bullet toward the speed of the air around it, so it drifts

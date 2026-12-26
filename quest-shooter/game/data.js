@@ -33,8 +33,8 @@ export const AMMO = {
   tracer: { name: 'Tracer', text: 'See every shot fly', on: () => ({ tracer: 3 }) },
   he: { name: 'High explosive', text: 'Blows up where it hits' },
   buck: { name: 'Buckshot', text: '9 pellets' },
-  bird: { name: 'Birdshot', text: 'Wide cloud, for clays', on: () => ({ pellets: 28, g: 1, v: 400, k: .011, th: .25, pw: 1.6, spread: .018, wide: .07, dmg: 5, exp: .7, hole: .6 }) },
-  slug: { name: 'Slug', text: 'One heavy bullet', on: () => ({ pellets: undefined, g: 28, v: 475, k: .0022, th: 3.4, dmg: 110, pen: .5 }) },
+  bird: { name: 'Birdshot', text: 'Wide cloud, for clays', on: () => ({ pellets: 28, g: 1, v: 400, k: .02, th: .25, pw: 1.6, spread: .018, wide: .07, dmg: 5, exp: .7, hole: .6, fine: true }) },
+  slug: { name: 'Slug', text: 'One heavy bullet', on: () => ({ pellets: undefined, g: 28, v: 475, k: .0022, th: 2.95, dmg: 110, pen: .5 }) },
 };
 const TYPES = { '40mm': 'he', 'PG-7': 'he', '.22': 'fmj hp sub', '9mm': 'fmj hp ap sub', '.45': 'fmj hp ap', '.44': 'fmj hp', '4.6': 'fmj hp ap', '5.7': 'fmj hp ap', '5.56': 'fmj hp ap tracer', '5.45': 'fmj hp ap tracer', '7.62x39': 'fmj hp ap tracer sub', '7.62': 'fmj hp ap tracer sub', '.338': 'fmj ap sub', '.50': 'fmj ap tracer', '12ga': 'buck bird slug' };
 export const ammoFor = cal => TYPES[cal].split(' ');
