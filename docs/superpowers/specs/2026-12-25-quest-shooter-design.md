@@ -1,6 +1,6 @@
 # Quest 3 Shooter: Design
 
-Status: Version 4. Versions 2 and 3 ran on the real Quest 3; Version 4 is tested in a headset emulator. Items marked **(my call)** were chosen by Claude and can be changed.
+Status: Version 6. Earlier versions ran on the real Quest 3; Version 6 is tested in a headset emulator. Items marked **(my call)** were chosen by Claude and can be changed.
 
 ## Goal
 A single-player VR shooter for personal use on a Quest 3, as photorealistic as the headset allows. Handling follows Tactical Assault VR, with more customization. Guns are the actual guns, not lookalikes.
@@ -41,7 +41,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Fitness and weight:** 5 ft 10 and 190 lb, the measured average of US Navy and Marine special operators. Unloaded: 100 m in 12 s, 2 miles in about 11 minutes. Weight slows you as measured on soldiers: 48 lb of gear makes a sprint take 29% longer. Around 200 lb, you can only walk. Pulse and breath affect aim.
 
-**Recoil:** worked out from bullet weight, powder, speed, gun weight and muzzle device. Being shot staggers people instead of throwing them, because real bullets carry little push. Full auto climbs and drifts until you pull it down.
+**Recoil:** worked out from bullet weight, powder, speed, gun weight and muzzle device. Every shot is three pushes: the bullet leaving, the slide or bolt hitting its stop, and it slamming shut, which dips the gun. A shouldered gun turns around the shoulder, a pistol around the wrists, with a little twist, and settles like a spring. Being shot staggers people instead of throwing them, because real bullets carry little push. Full auto climbs and drifts until you pull it down.
 
 **Big and small calibers:** a .50 to the torso kills through any armor. Otherwise a plate that holds saves you, however many hits it takes, until it breaks. One hit beside the plate can end it. The brain is lethal for every caliber.
 
