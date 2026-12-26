@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import { load, tex, forget, clamp, lerp, smooth } from './core.js';
 import { daylight, lit, rough } from './light.js';
+import { Herds } from './lod.js';
 import { makeSea } from './sea.js';
 import { makeBuilding, OFFICE } from './building.js';
 import { ESTATE } from './estate.js';
@@ -177,7 +178,7 @@ const dn = new THREE.Vector3(0, -1, 0), m4 = new THREE.Matrix4(), q4 = new THREE
 
 export class World {
   constructor(renderer, scene) {
-    this.renderer = renderer; this.scene = scene; this.group = null;
+    this.renderer = renderer; this.scene = scene; this.group = null; this.herds = new Herds(renderer, scene);
     this.sun = new THREE.DirectionalLight(0xffffff, 3);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(4096, 4096);
@@ -198,7 +199,7 @@ export class World {
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
     const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys(), ...(map.ship ? ['container'] : []), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
     const files = await Promise.all([...by.keys()].map(n => n === 'shutbox' ? shutbox() : load(`props/${n}`)));
-    const prints = []; this.seats = []; this.crates = []; this.ways = (map.ways ?? []).map(w => w.map(p => new THREE.Vector3(...p)));
+    const herd = [], prints = []; this.seats = []; this.crates = []; this.ways = (map.ways ?? []).map(w => w.map(p => new THREE.Vector3(...p)));
     [...by].forEach(([name, places], k) => {
       const meshes = [];
       files[k].scene.traverse(o => o.isMesh && meshes.push(o));
@@ -211,7 +212,7 @@ export class World {
         if (COLORS[name] || map.tint?.[name]) spots.forEach((_, i) => inst.setColorAt(i, tone.setRGB(...(map.tint?.[name] ? map.tint[name] : COLORS[name][i % COLORS[name].length]))));
         if (!o.material.transparent && !o.material.alphaTest && !/^palm/.test(name)) rough(o.material); if (/^palm/.test(name) && o.material.transparent) Object.assign(o.material, { transparent: false, alphaTest: 0.42, depthWrite: true, roughness: 0.75 }); o.material.shadowSide = THREE.DoubleSide; inst.castShadow = !o.material.transparent && name !== 'fluor'; inst.receiveShadow = true;
         inst.computeBoundingSphere();
-        group.add(inst);
+        group.add(inst); herd.push(inst);
         box.expandByObject(o);
         if (!BOXES.has(name) && !SOFT.has(name) && !/^palm/.test(name)) { const g = plain(o); for (const s of spots) solid.push(g.clone().applyMatrix4(s)); }
       }
@@ -226,8 +227,9 @@ export class World {
         for (const s of spots) { solid.push(g.clone().applyMatrix4(s)); if (size.x > 0.8 && size.z > 0.8) this.crates.push([box, s.clone().invert()]); }
       }
     });
+    for (const o of herd) await this.herds.add(o);
     this.makeContact(map, group, prints); if (map.cypress) await this.makeCypress(map, group, solid); this.woods = map.forest ? await this.makeForest(map, group, solid) : null; this.glass = null;
-    if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city' && !map.ship) this.makeRocks(map, group, solid);
+    if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city' && !map.ship) await this.makeRocks(map, group, solid);
     if (map.plants) await this.makePlants(map, group);
     for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
     this.sea = map.sea ? await makeSea(map, group) : null; if (map.pool) await this.makePool(map, group);
@@ -245,7 +247,7 @@ export class World {
 
   dispose() {
     if (!this.group) return;
-    this.scene.remove(this.group);
+    this.scene.remove(this.group); this.herds.clear();
     this.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); });
   }
 
@@ -397,7 +399,7 @@ export class World {
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, normalMap: n, normalScale: new THREE.Vector2(0.22, 0.22), roughness: 0.04, transparent: true, opacity: thick, depthWrite: false, emissive: 0x0b6f86, emissiveIntensity: this.night && thick < 0.5 ? 0.55 : 0 })); m.renderOrder = 1; m.onBeforeRender = () => { const t = performance.now() / 1000; n.offset.set(t * 0.012, Math.sin(t * 0.3) * 0.02); }; m.receiveShadow = true; group.add(m);
   }
 
-  makeRocks(map, group, solid) {
+  async makeRocks(map, group, solid) {
     const g = new THREE.IcosahedronGeometry(1, 3), p = g.attributes.position, n = 70;
     for (let i = 0; i < p.count; i++) { v3.fromBufferAttribute(p, i); const k = 0.62 + noise(v3.x * 1.7 + 9, v3.y * 1.7 + v3.z * 2.3) * 0.62; p.setXYZ(i, v3.x * k, v3.y * k * 0.75, v3.z * k * 0.85); }
     g.computeVertexNormals();
@@ -418,7 +420,7 @@ export class World {
     }
     inst.count = count;
     inst.castShadow = inst.receiveShadow = true; inst.computeBoundingSphere();
-    group.add(inst);
+    group.add(inst); await this.herds.add(inst);
   }
 
   // ---------- Collision questions ----------
