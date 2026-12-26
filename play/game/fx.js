@@ -1,4 +1,5 @@
 // Bullets in flight, smoke, sparks, blood, bullet holes and ejected brass
+import { flare } from './light.js';
 import * as THREE from 'three';
 import { CAL } from './data.js';
 import { play, rand } from './core.js';
@@ -25,6 +26,7 @@ const flashShape = () => paint(128, (g, n) => {
 });
 
 // one draw call for all the little pictures that always face you
+export const DIM = { value: 1 }; // smoke is dark at night
 class Particles {
   constructor(scene, texture, additive, max = 150) {
     const g = new THREE.InstancedBufferGeometry(), p = new THREE.PlaneGeometry(1, 1);
@@ -32,9 +34,9 @@ class Particles {
     this.pos = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); this.col = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
     g.setAttribute('iPos', this.pos); g.setAttribute('iCol', this.col); g.instanceCount = 0;
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
-      uniforms: { map: { value: texture } }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      uniforms: { map: { value: texture }, dim: additive ? { value: 1 } : DIM }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: 'attribute vec4 iPos; attribute vec4 iCol; varying vec2 vUv; varying vec4 vCol; void main(){ vUv=uv; vCol=iCol; vec4 p=viewMatrix*vec4(iPos.xyz,1.); p.xy+=position.xy*iPos.w; gl_Position=projectionMatrix*p; }',
-      fragmentShader: 'uniform sampler2D map; varying vec2 vUv; varying vec4 vCol; void main(){ gl_FragColor=texture2D(map,vUv)*vCol;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+      fragmentShader: 'uniform sampler2D map; uniform float dim; varying vec2 vUv; varying vec4 vCol; void main(){ gl_FragColor=texture2D(map,vUv)*vCol*vec4(vec3(dim),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.max = max; this.list = []; scene.add(this.mesh);
   }
@@ -89,7 +91,7 @@ export class Effects {
       e.age += dt;
       d.subVectors(e.p, a);
       const len = d.length(); d.divideScalar(len);
-      const wall = this.game.world.hit(a, d, len), max = wall ? wall.distance : len;
+      const wall = this.game.world.hit(a, d, len), max = wall ? wall.distance : len; if (this.game.lights.lit) this.game.lights.shot(a, d, max);
       if (this.game.struck(e, a, d, max)) { e.mesh?.removeFromParent(); return false; }
       const door = wall?.mover?.door; if (door && !e.cal.boom) { const on = door.shot(e, wall.point, d); play(door.steel ? 'steel' : 'dirt', { at: wall.point, volume: door.steel ? 0.5 : 0.9, rate: door.steel ? 1.5 : 1.4, far: 5 }); if (door.steel) this.spark(wall.point, d); this.game.landed(e, wall.point); if (!on) return false; e.p.copy(wall.point).addScaledVector(d, 0.07); return true; }
       if (wall) { e.mesh?.removeFromParent(); if (e.cal.boom) this.game.arrived(e, wall.point.clone().addScaledVector(d, -0.05)); this.impact(wall, d, e); return false; }
@@ -146,7 +148,7 @@ export class Effects {
     this.game.landed(bullet, p);
   }
   flash(pos, dir, big, quiet) {
-    if (!quiet) { this.glow.add(pos, { life: 0.045, size: 0.26 * big, color: [2.4, 1.8, 1.1] }); this.glow.add(a.copy(pos).addScaledVector(dir, 0.12 * big), { life: 0.04, size: 0.16 * big, color: [2, 1.4, 0.8] }); }
+    if (!quiet) { flare(pos, 3.2 * big); this.glow.add(pos, { life: 0.045, size: 0.26 * big, color: [2.4, 1.8, 1.1] }); this.glow.add(a.copy(pos).addScaledVector(dir, 0.12 * big), { life: 0.04, size: 0.16 * big, color: [2, 1.4, 0.8] }); }
     this.smoke.add(pos, { life: 0.7, size: 0.05, grow: 0.5 * big, color: [0.6, 0.6, 0.6], alpha: quiet ? 0.14 : 0.22, v: dir.clone().multiplyScalar(1.6) });
   }
   bleed(pos, dir) {
@@ -163,12 +165,12 @@ export class Effects {
     if (this.shards.length > 130) this.shards.splice(0, this.shards.length - 130);
   }
   flashbang(p) {
-    this.glow.add(p, { life: 0.12, size: 5, color: [5, 5, 5] });
+    flare(p, 260); this.glow.add(p, { life: 0.12, size: 5, color: [5, 5, 5] });
     for (let i = 0; i < 14; i++) this.smoke.add(p, { life: rand(1.5, 3), size: 0.4, grow: rand(1.5, 3), color: [0.75, 0.75, 0.75], alpha: 0.5, v: new THREE.Vector3(rand(-3, 3), rand(3), rand(-3, 3)) });
   }
   explode(p, size, fire) { // flash, dirt thrown up, dark smoke and pieces. size 1 = hand grenade
     const y = this.game.world.floor(p.x, p.y + 0.3, p.z, 3) ?? p.y - 1;
-    this.glow.add(p, { life: 0.09, size: 4.5 * size, color: [7, 5.5, 3.5] }); this.glow.add(p, { life: 0.22, size: 2.6 * size, color: [4, 1.9, 0.6] });
+    flare(p, 160 * size); this.glow.add(p, { life: 0.09, size: 4.5 * size, color: [7, 5.5, 3.5] }); this.glow.add(p, { life: 0.22, size: 2.6 * size, color: [4, 1.9, 0.6] });
     if (fire) for (let i = 0; i < 12; i++) this.glow.add(a.copy(p).add(b.set(rand(-1, 1), rand(1.4), rand(-1, 1)).multiplyScalar(size * 0.8)), { life: rand(0.35, 0.9), size: size, grow: size * rand(1.6, 3), color: [2.6, rand(0.7, 1.2), 0.22], v: new THREE.Vector3(rand(-3, 3), rand(2, 6), rand(-3, 3)) });
     for (let i = 0; i < 26; i++) this.smoke.add(p, { life: rand(1.4, 4.5), size: 0.35 * size, grow: rand(1.8, 4) * size, color: i % 3 ? [0.33, 0.29, 0.24] : [0.13, 0.12, 0.11], alpha: 0.6, v: new THREE.Vector3(rand(-1, 1), rand(0.1, 1.5), rand(-1, 1)).multiplyScalar(rand(3, 11) * size) });
     if (p.y - y < 1) { for (let i = 0; i < 16; i++) { const t = i / 16 * 6.28; this.smoke.add(a.copy(p).setY(y + 0.15), { life: rand(0.8, 1.7), size: 0.3, grow: 2.2 * size, color: [0.5, 0.44, 0.36], alpha: 0.4, v: new THREE.Vector3(Math.cos(t), 0.08, Math.sin(t)).multiplyScalar(12 * size) }); } this.holes.add(a.copy(p).setY(y), new THREE.Vector3(0, 1, 0), 2.3 * size); }

@@ -23,6 +23,18 @@ export const MISSIONS = {
     this.objective = () => { const l = bad().length, t = tied.filter(x => x.tied).length; return [l && `${l} hostile${l > 1 ? 's' : ''}`, t && `${t} hostage${t > 1 ? 's' : ''} to free`].filter(Boolean).join(', ') || 'Clear'; };
   },
 
+  // ---------- Night Raid: steal a laptop in the dark ----------
+  async night() {
+    const w = this.world, p = this.player, home = new THREE.Vector3(w.spawn.x, w.spawn.y, w.spawn.z), [desk, pc] = await Promise.all([load('props/desk'), load('props/laptop')]);
+    this.crew(13, 45); this.guards(); for (const [x, z, watch] of [[8, -24, 4.6], [2, -19.5, 5.6]]) this.squad.add('swat', new THREE.Vector3(x, w.floor(x, 5.4, z) ?? 3.6, z), { post: true, watch }); // two stay upstairs with it
+    const table = desk.scene.clone(true), box = new THREE.Box3(); table.position.set(10, w.floor(10, 5.4, -27.3) ?? 3.6, -27.3); w.group.add(table); table.updateMatrixWorld(true); box.setFromObject(table); w.movers.push(new Mover(box, new THREE.Matrix4()));
+    const loot = this.loot = pc.scene.clone(true); loot.position.set(10, w.hit(new THREE.Vector3(10, 5.6, -27.3), new THREE.Vector3(0, -1, 0), 3)?.point.y ?? 4.35, -27.3); this.scene.add(loot); let got = false;
+    this.steal = (h, near) => { if (!got) near(h.pos.distanceTo(loot.position), 0.3, () => { got = true; loot.visible = false; play('velcro', { volume: 0.8 }); h.buzz?.(0.6, 80); this.ui.say('Laptop in your pack', 'Get back to where you started', 5); }); };
+    this.objective = () => got ? `Get out: ${Math.round(p.feet.distanceTo(home))} m ${this.bearing(home)}` : `Laptop: ${Math.round(p.feet.distanceTo(loot.position))} m ${this.bearing(loot.position)}${p.feet.distanceTo(loot.position) < 25 && p.feet.y < 2.4 ? ', upstairs' : ''}`;
+    this.everyFrame = () => { if (got && !this.over && !p.dead && p.feet.distanceTo(home) < 7) this.won(); };
+    setTimeout(() => { if (this.mission === 'night' && !this.over) this.ui.say('Grip at your forehead', p.wear.helmet === 'none' || p.wear.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
+  },
+
   // ---------- Hold Out: waves attack the gate until you go down ----------
   hold() {
     const p = this.player, w = this.world, S = this.stats, look = new THREE.Vector3(), eye = new THREE.Vector3(), to = new THREE.Vector3();

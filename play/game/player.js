@@ -115,7 +115,7 @@ export class Player {
 
   // ---------- Grabbing ----------
   get sight() { // how easy you are to spot: 1 = standing in plain clothes
-    const v = this.speed ?? 0, lit = Object.values(this.guns).some(g => g?.held && g.lamp > 1); return [1, 0.55, 0.3][this.stance] * (v > 4 ? 1.6 : v > 0.4 ? 1.1 : 0.75) * (this.wear.cloak === 'ghillie' ? v < 0.5 ? 0.28 : v < 2 ? 0.6 : 0.85 : 1) * (lit ? 2 : 1);
+    const v = this.speed ?? 0, lit = !this.game.goggles.on && Object.values(this.guns).some(g => g?.held && g.lamp > 1); return [1, 0.55, 0.3][this.stance] * (v > 4 ? 1.6 : v > 0.4 ? 1.1 : 0.75) * (this.wear.cloak === 'ghillie' ? v < 0.5 ? 0.28 : v < 2 ? 0.6 : 0.85 : 1) * (lit ? 2 : 1);
   }
   slot(name) { return (this.prone ? LYING : SLOTS)[name]; }
   slotPoint(name, out) {
