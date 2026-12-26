@@ -16,6 +16,7 @@ import { SHIP, makeShip, shutbox } from './ship.js';
 import { AIRPORT, makeAirport } from './airport.js';
 import { BOWL } from './bowl.js';
 import { ISLAND, SITES } from './island.js';
+import { MeshoptSimplifier } from '../vendor/addons/libs/meshopt_simplifier.module.js';
 import { WOODS } from './woods.js';
 import { TOWN, town, streets } from './town.js';
 import { tiles, paths, wood, lawn, Along } from './wide.js';
@@ -208,7 +209,7 @@ export class World {
   }
 
   async build(id, start, night = false) {
-    const map = this.map = MAPS[id];
+    for (const k in big) if (k !== id) delete big[k]; const map = this.map = MAPS[id];
     this.id = id; this.night = night;
     this.dispose();
     const group = this.group = new THREE.Group();
@@ -219,7 +220,7 @@ export class World {
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
     const by = Map.groupBy(list, p => p[0]); this.movers = []; this.folk = this.soft = null; await forget(new Set([...by.keys(), ...(map.ship ? ['container'] : []), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
     const files = await Promise.all([...by.keys()].map(n => n === 'shutbox' ? shutbox() : n.startsWith('town_') ? town(n) : load(`props/${n}`)));
-    const herd = [], prints = []; this.seats = []; this.crates = []; this.ways = (map.ways ?? []).map(w => w.map(p => new THREE.Vector3(...p)));
+    if (map.wide) await MeshoptSimplifier.ready; const herd = [], prints = []; this.seats = []; this.crates = []; this.ways = (map.ways ?? []).map(w => w.map(p => new THREE.Vector3(...p)));
     [...by].forEach(([name, places], k) => {
       const meshes = [];
       files[k].scene.traverse(o => o.isMesh && meshes.push(o));
@@ -234,7 +235,7 @@ export class World {
         inst.computeBoundingSphere(); if (map.town && /^(bookcase|couch|cabinet|mattress|fridge|dtable|desk|trash|woodbox|milbox)$/.test(name)) inst.most = 48; // furniture stands behind walls
         group.add(inst); herd.push(inst);
         box.expandByObject(o);
-        if (!BOXES.has(name) && !SOFT.has(name) && !/^palm|^pine/.test(name)) { const g = plain(o); for (const s of spots) solid.push(made(g.clone().applyMatrix4(s), stuffOf(name))); }
+        if (!BOXES.has(name) && !SOFT.has(name) && !/^palm|^pine/.test(name)) { const g = map.wide ? light(o) : plain(o); for (const s of spots) solid.push(made(g.clone().applyMatrix4(s), stuffOf(name))); }
       }
       if (/^(chair|stool|poker|billiard|sofa|dineset|sunbed|lounge|bigbed|bathtub|bchair|sedan|coupe|sports|piano|lion|taxi|police|platbench|ambulance|catering|forklift|bagcart)$/.test(name)) for (const s of spots) this.seats.push(box.clone().applyMatrix4(s)); // nobody walks over the furniture
       if (name === 'wirefence') for (const s of spots) this.movers.push(new Mover(box, s, { net: true })); // stops people, not bullets
@@ -610,6 +611,14 @@ export class Mover {
   }
 }
 
+// the same for the huge maps, with small details left out, to save memory
+function light(mesh) {
+  const G = mesh.geometry, p = G.attributes.position, pos = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) v3.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).toArray(pos, i * 3);
+  let index = new Uint32Array(G.index.array); if (G.userData.solid !== undefined) index = index.subarray(0, G.userData.solid); // a town building says itself which part you can bump into
+  else { [index] = MeshoptSimplifier.simplify(index, pos, 3, 0, 0.02, ['ErrorAbsolute']); if (index.length > 900) [index] = MeshoptSimplifier.simplifySloppy(index, pos, 3, null, 900, 0.12 / MeshoptSimplifier.getScale(pos, 3)); }
+  const out = new Float32Array(index.length * 3); index.forEach((k, i) => { for (let a = 0; a < 3; a++) out[i * 3 + a] = pos[k * 3 + a]; });
+  return new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(out, 3));
+}
 // a copy of a shape with nothing but its corner positions, used for collision
 function plain(mesh) {
   const src = mesh.geometry, p = src.attributes.position, idx = src.index, out = new Float32Array(idx.count * 3);

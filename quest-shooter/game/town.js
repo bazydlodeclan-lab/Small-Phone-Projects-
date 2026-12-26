@@ -9,12 +9,12 @@ const FLOOR = 3, BASE = 0.16; // metres from one floor to the next, and how high
 // ---------- Building shapes. Every wall lies on an even metre, because the walking squares are 2 metres wide ----------
 const LOOKS = ['concrete', 'plaster', 'planks', 'clay'], SCALE = { concrete: 4.2, plaster: 3, planks: 2.2, clay: 2.6 };
 function shape() {
-  const parts = Object.fromEntries(LOOKS.map(l => [l, { P: [], N: [], U: [], C: [], I: [] }]));
+  const parts = Object.fromEntries(LOOKS.map(l => [l, { P: [], N: [], U: [], C: [], I: [], J: [] }])); let fine = false; // fine: details you only see, so bullets and feet do not have to be checked against them
   const quad = (look, p, n, color, shade = 1) => { // p: 4 corners in order, n: the side it faces
     const o = parts[look], k = o.P.length / 3, s = SCALE[look], a = Math.abs(n[0]) > 0.7 ? 2 : 0, b = Math.abs(n[1]) > 0.7 ? 2 : 1;
     p.forEach((q, i) => { o.P.push(...q); o.N.push(...n); o.U.push(q[a] / s, q[b] / s); const f = typeof shade === 'function' ? shade(q) : shade; o.C.push(color[0] * f, color[1] * f, color[2] * f); });
     const [A, B, D] = p, cx = (B[1] - A[1]) * (D[2] - A[2]) - (B[2] - A[2]) * (D[1] - A[1]), cy = (B[2] - A[2]) * (D[0] - A[0]) - (B[0] - A[0]) * (D[2] - A[2]), cz = (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]);
-    cx * n[0] + cy * n[1] + cz * n[2] > 0 ? o.I.push(k, k + 1, k + 2, k, k + 2, k + 3) : o.I.push(k, k + 2, k + 1, k, k + 3, k + 2);
+    (fine ? o.J : o.I).push(...cx * n[0] + cy * n[1] + cz * n[2] > 0 ? [k, k + 1, k + 2, k, k + 2, k + 3] : [k, k + 2, k + 1, k, k + 3, k + 2]);
   };
   const box = (look, x0, x1, y0, y1, z0, z1, color, shade = 1, skip = '') => { // skip: sides nobody sees, like 'd' for the bottom
     if (!skip.includes('f')) quad(look, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], color, shade); if (!skip.includes('b')) quad(look, [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], [0, 0, -1], color, shade);
@@ -29,19 +29,20 @@ function shape() {
     for (let i = 0; i < cuts.length - 1; i++) {
       const a = cuts[i], b = cuts[i + 1], h = holes.find(([m, w]) => Math.abs((a + b) / 2 - m) < w / 2);
       for (const [lo, hi] of h ? [[y0, y0 + h[2]], [y0 + h[3], y1]] : [[y0, y1]]) if (hi - lo > 0.02) for (const [s, look] of [[1, plus], [-1, minus]]) if (look) quad(look[0], [at(a, lo, s), at(b, lo, s), at(b, hi, s), at(a, hi, s)], n(s), look[1], look[2]);
-      if (!h) continue; const lo = y0 + h[2], hi = y0 + h[3], r = [edge[0], edge[1], 0.8]; // the inside edges of the opening
+      if (!h) continue; fine = true; const lo = y0 + h[2], hi = y0 + h[3], r = [edge[0], edge[1], 0.8]; // the inside edges of the opening
       for (const [u, d] of [[a, 1], [b, -1]]) quad(r[0], [at(u, lo, -1), at(u, lo, 1), at(u, hi, 1), at(u, hi, -1)], X ? [d, 0, 0] : [0, 0, d], r[1], r[2]);
       if (h[2] > 0.02) quad(r[0], [at(a, lo, -1), at(b, lo, -1), at(b, lo, 1), at(a, lo, 1)], [0, 1, 0], r[1], r[2]); quad(r[0], [at(a, hi, -1), at(b, hi, -1), at(b, hi, 1), at(a, hi, 1)], [0, -1, 0], r[1], 0.6);
-      if (h[4]) { const w = X ? (u, v, y, z) => box('planks', u, v, y, z, c - 0.03, c + 0.03, [1.5, 1.45, 1.35], 1) : (u, v, y, z) => box('planks', c - 0.03, c + 0.03, y, z, u, v, [1.5, 1.45, 1.35], 1); if (h[4] === 2) w(a, b, lo, hi); else { w((a + b) / 2 - 0.03, (a + b) / 2 + 0.03, lo, hi); if (h[4] === 3) w(a, b, lo + (hi - lo) * 0.68, lo + (hi - lo) * 0.68 + 0.05); } } // what is left of the window: 1 a bar, 3 two bars, 2 boarded up
+      if (h[4] === 2) fine = false; if (h[4]) { const w = X ? (u, v, y, z) => box('planks', u, v, y, z, c - 0.03, c + 0.03, [1.5, 1.45, 1.35], 1) : (u, v, y, z) => box('planks', c - 0.03, c + 0.03, y, z, u, v, [1.5, 1.45, 1.35], 1); if (h[4] === 2) w(a, b, lo, hi); else { w((a + b) / 2 - 0.03, (a + b) / 2 + 0.03, lo, hi); if (h[4] === 3) w(a, b, lo + (hi - lo) * 0.68, lo + (hi - lo) * 0.68 + 0.05); } } // what is left of the window: 1 a bar, 3 two bars, 2 boarded up
+      fine = false;
     }
   };
   const done = far => { // one mesh per look. far: the same building from far away, everything in concrete
-    const make = o => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(o.P, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(o.N, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(o.U, 2)).setAttribute('color', new THREE.Float32BufferAttribute(o.C, 3)); g.setIndex(o.I); return g; };
-    const list = []; for (const l of LOOKS) if (parts[l].I.length) { const g = make(parts[l]); g.computeBoundingSphere(); list.push([l, g]); }
+    const make = o => { const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(o.P, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(o.N, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(o.U, 2)).setAttribute('color', new THREE.Float32BufferAttribute(o.C, 3)); g.setIndex([...o.I, ...o.J]); g.userData.solid = o.I.length; return g; };
+    const list = []; for (const l of LOOKS) if (parts[l].P.length) { const g = make(parts[l]); g.computeBoundingSphere(); list.push([l, g]); }
     if (far) { const F = far.parts; for (const [l, g] of list) { const e = make(F[l]); g.userData.far = e; g.userData.reach = 95; } let r = 0; const c = new THREE.Vector3(); const b = new THREE.Box3(); for (const [, g] of list) { g.computeBoundingBox(); b.union(g.boundingBox); } b.getCenter(c); r = b.getSize(new THREE.Vector3()).length() / 2; for (const [, g] of list) g.boundingSphere = new THREE.Sphere(c.clone(), r); } // all parts change over at the same distance
     return list;
   };
-  return { parts, quad, box, wall, done };
+  return { parts, quad, box, wall, done, only(f) { fine = true; f(); fine = false; } };
 }
 const PANEL = [1.55, 1.5, 1.4], WHITE = [0.86, 0.85, 0.8], DARK = [0.05, 0.055, 0.06], WALLPAPER = [[0.74, 0.7, 0.52], [0.5, 0.62, 0.52], [0.7, 0.55, 0.47], [0.52, 0.6, 0.68], [0.78, 0.76, 0.7]];
 const inner = (z0, z1) => q => 0.24 + 0.42 * Math.exp(-Math.min(Math.abs(q[2] - z0), Math.abs(q[2] - z1)) / 2.6); // rooms get their light from the windows at the front and the back
@@ -95,7 +96,7 @@ function flats(floors, seed) {
   s.wall('z', -2, -5.9, 0.08, top, top + 2.5, 0.16, [], ['plaster', WHITE, 0.4], ['concrete', PANEL, 0.95]); s.wall('z', 2, -5.9, 0.08, top, top + 2.5, 0.16, [], ['concrete', PANEL, 0.95], ['plaster', WHITE, 0.4]); s.wall('x', -5.9, -2, 2, top, top + 2.5, 0.16, [], ['plaster', WHITE, 0.4], ['concrete', PANEL, 0.95]); s.wall('x', 0, -2, 2, top, top + 2.5, 0.16, [[1, 1.3, 0, 2.05]], ['concrete', PANEL, 0.95], ['plaster', WHITE, 0.4]);
   s.box('concrete', -2.2, 2.2, top + 2.5, top + 2.66, -6.05, 0.4, PANEL, 0.8); f.box('concrete', -2.08, 2.08, top, top + 2.6, -5.98, 0.08, PANEL, 0.92, 'd');
   s.box('concrete', -2.2, 2.2, 2.62, 2.78, 6.1, 7.7, PANEL, 0.8, 'b'); s.box('concrete', -1.4, 1.4, 0, BASE, 6.1, 7.3, PANEL, 0.8, 'bd'); f.box('concrete', -2.2, 2.2, 2.62, 2.78, 6.1, 7.7, PANEL, 0.8, 'b'); // the entrance
-  for (const S of [s]) { for (let i = 1; i <= floors; i++) for (const [z, n] of [[6.14, 1], [-6.14, -1]]) S.quad('concrete', [[-8, BASE + i * FLOOR - 0.05, z], [8, BASE + i * FLOOR - 0.05, z], [8, BASE + i * FLOOR, z], [-8, BASE + i * FLOOR, z]], [0, 0, n], DARK, 5); for (const x of [-8, -2, 2, 8]) for (const [z, n] of [[6.14, 1], [-6.14, -1]]) S.quad('concrete', [[Math.max(-8, x - 0.03), 0, z], [Math.min(8, x + 0.03), 0, z], [Math.min(8, x + 0.03), top, z], [Math.max(-8, x - 0.03), top, z]], [0, 0, n], DARK, 5); } // the joints between the concrete panels
+  s.only(() => { const S = s; for (let i = 1; i <= floors; i++) for (const [z, n] of [[6.14, 1], [-6.14, -1]]) S.quad('concrete', [[-8, BASE + i * FLOOR - 0.05, z], [8, BASE + i * FLOOR - 0.05, z], [8, BASE + i * FLOOR, z], [-8, BASE + i * FLOOR, z]], [0, 0, n], DARK, 5); for (const x of [-8, -2, 2, 8]) for (const [z, n] of [[6.14, 1], [-6.14, -1]]) S.quad('concrete', [[Math.max(-8, x - 0.03), 0, z], [Math.min(8, x + 0.03), 0, z], [Math.min(8, x + 0.03), top, z], [Math.max(-8, x - 0.03), top, z]], [0, 0, n], DARK, 5); }); // the joints between the concrete panels
   f.box('concrete', -8.13, 8.13, 0, top, -6.13, 6.13, PANEL, 0.98, 'd'); return s.done(f);
 }
 // a school or hospital: 48 metres long, 16 deep, a corridor in the middle and rooms on both sides
