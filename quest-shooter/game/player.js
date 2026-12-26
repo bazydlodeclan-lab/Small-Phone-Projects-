@@ -335,10 +335,10 @@ export class Player {
       e.age += dt;
       if (e.fuse && e.age > e.fuse || e.boom) { e.o.removeFromParent(); this.game.blast(e.bomb, e.o.position.clone()); if (e.bomb === 'c4') this.charges--; return false; }
       if (e.age > 40 && e.bomb !== 'c4') { e.o.removeFromParent(); return false; }
-      if (e.stuck) { if (e.door && !e.door.gone) e.door.leaf.localToWorld(e.o.position.copy(e.on)); return true; }
+      if (e.stuck) { if (!e.door) return true; if (e.door.gone) { e.door = null; e.stuck = false; e.v.set(0, 0, 0); return true; } e.door.leaf.localToWorld(e.o.position.copy(e.on)); e.o.quaternion.copy(e.door.leaf.getWorldQuaternion(q)).multiply(e.onQ); return true; }
       if (e.rest) return true;
       e.v.y -= 9.8 * dt; const l = e.v.length() * dt, d = a.copy(e.v).normalize(), w = l > 0.0001 && this.game.world.hit(e.o.position, d, l + 0.03);
-      if (w && e.sticky) { const n = b.copy(w.face.normal); if (n.dot(d) > 0) n.negate(); e.stuck = true; e.door = w.mover?.door; e.o.position.copy(w.point).addScaledVector(n, 0.012); e.o.quaternion.setFromUnitVectors(UP, n); play('click', { at: e.o.position, volume: 0.8, far: 2 }); if (e.door) { e.on = e.door.leaf.worldToLocal(e.o.position.clone()); } return true; }
+      if (w && e.sticky) { const n = b.copy(w.face.normal); if (n.dot(d) > 0) n.negate(); e.stuck = true; e.door = w.mover?.door; e.o.position.copy(w.point).addScaledVector(n, 0.012); e.o.quaternion.setFromUnitVectors(UP, n); play('click', { at: e.o.position, volume: 0.8, far: 2 }); if (e.door) { e.on = e.door.leaf.worldToLocal(e.o.position.clone()); e.onQ = e.door.leaf.getWorldQuaternion(q).invert().multiply(e.o.quaternion.clone()); } return true; }
       if (w) {
         const n = b.copy(w.face.normal); if (n.dot(d) > 0) n.negate(); const s = e.v.dot(n); e.v.addScaledVector(n, -1.35 * s).multiplyScalar(0.55); if (s < -0.8) play('click', { at: e.o.position, volume: 0.5, far: 1.5, rate: 0.6 }); e.spin.multiplyScalar(0.5);
         if (e.v.length() < 0.35 && n.y > 0.5) { e.rest = !e.fuse; e.v.set(0, 0, 0); e.spin.set(0, 0, 0); e.o.position.copy(w.point).addScaledVector(n, 0.02); if (!e.fuse) e.o.rotation.set(0, e.o.rotation.y, Math.PI / 2); }
@@ -405,7 +405,7 @@ export class Player {
 
   // ---------- Your body ----------
   renew() { // a fresh, unhurt body with full pouches
-    this.wear = JSON.parse(JSON.stringify(this.game.wear)); this.life = new Body(this.wear, 1.25); this.endless = this.game.mapId === 'range'; this.ammo = {}; this.view = false; this.pick = 0;
+    this.wear = JSON.parse(JSON.stringify(this.game.wear)); Object.assign(this.wear.bombs, this.game.issued); this.life = new Body(this.wear, 1.25); this.endless = this.game.mapId === 'range'; this.ammo = {}; this.view = false; this.pick = 0;
     for (const s in this.guns) this.fill(s);
     for (const h of Object.values(this.hands)) h.treat = null;
     this.dress();

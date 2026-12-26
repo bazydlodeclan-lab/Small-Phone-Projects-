@@ -46,7 +46,7 @@ const game = {
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.tutorial?.stop(); this.tutorial = null;
     await this.world.build(id); await this.squad.ready();
-    this.mapId = id; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.fps.low = 0; this.warm = 3;
+    this.mapId = id; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.objective = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();

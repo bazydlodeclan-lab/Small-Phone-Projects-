@@ -339,6 +339,7 @@ export class World {
   makeContact(map, group, prints) { // the soft dark edge where something heavy stands on the ground
     const P = [], C = [], I = [], w = 0.42;
     for (const [b, s] of prints) {
+      v3.setFromMatrixPosition(s); if (v3.y + (b.min.y ?? 0) * s.elements[5] - map.height(v3.x, v3.z) > 0.25) continue; // hangs on a wall or stands on something else
       const at = P.length / 3, x0 = b.min.x + 0.08, x1 = b.max.x - 0.08, z0 = b.min.z + 0.08, z1 = b.max.z - 0.08;
       for (const [o, dark] of [[0, 0.62], [w * 0.4, 0.24], [w, 0]]) for (const [x, z] of [[x0 - o, z0 - o], [x1 + o, z0 - o], [x1 + o, z1 + o], [x0 - o, z1 + o]]) { v3.set(x, 0, z).applyMatrix4(s); P.push(v3.x, map.height(v3.x, v3.z) + 0.05, v3.z); C.push(0, 0, 0, dark); }
       I.push(at, at + 2, at + 1, at, at + 3, at + 2);
