@@ -7,9 +7,9 @@ import { hold, rod } from './hands.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), ONE = V(1, 1, 1), glow = new THREE.Color(), HID = new THREE.Matrix4().makeScale(0, 0, 0);
 const box = (w, h, d, x, y, z, turn = 0) => new THREE.BoxGeometry(w, h, d).rotateY(turn).translate(x, y, z).toNonIndexed(), FONT = 'system-ui, sans-serif';
-const WALL = { x: -4.3, z0: -1.75, z1: 8.45 }; // it stands on your left, facing you
+const WALL = { x: -4.3, z0: -1.75, z1: 9.51 }; // it stands on your left, facing you
 const SECTIONS = [ // from left to right as you look at it: heading, width, guns in each column
-  ['Rifles', 2.2, [['hk416', 'm4a1', 'm16', 'scarl', 'scarh'], ['akm', 'ak74m', 'ar15', 'aug']]], ['SMGs', 1.62, [['mp5', 'mp5sd', 'mp7', 'mpx'], ['p90', 'vector', 'uzi']]], ['Shotgun, machine gun', 1.14, [['r870', 'm249']]],
+  ['Rifles', 2.2, [['hk416', 'm4a1', 'm16', 'scarl', 'scarh'], ['akm', 'ak74m', 'ar15', 'aug']]], ['SMGs', 1.62, [['mp5', 'mp5sd', 'mp7', 'mpx'], ['p90', 'vector', 'uzi']]], ['Shotguns, machine gun', 2.2, [['benelli', 'spas12', 'saiga12'], ['r870', 'm590', 'm249']]],
   ['Snipers', 1.6, [['awm', 'm24', 'm82', 'svd', 'mk14']]], ['Pistols', 0.86, [['m1911', 'glock', 'm9', 'usp'], ['mk23', 'cz75', 'fn502', 'deagle']]], ['Explosives', 1.46, [['rpg', 'mgl']], ['c4']], ['Grenades', 0.72, [], ['frag', 'smoke', 'flash']]];
 const DRILLS = ['off', 'standing', 'walking', 'shooting back'];
 
@@ -121,7 +121,7 @@ export class Range {
     const gun = P.guns[slot]; if (h.item === it) { h.item = null; if (gun) { gun.held = true; h.item = { type: 'grip', gun }; h.smooth = null; P.lastLong = G.cat === 'pistol' ? P.lastLong : gun; } }
   }
   letGoGun(gun, h) { // let go close to the wall and it hangs itself back up
-    if (!this.root || Math.abs(h.pos.x - WALL.x) > 0.42 || h.pos.z < WALL.z0 - 0.2 || h.pos.z > WALL.z1 + 0.2) return; const g = this.game; g.kit[gun.slot] = null; g.saveKit(); gun.remove(); delete g.player.guns[gun.slot]; g.player.lastLong = null; g.player.fill(gun.slot); this.sync(); play('magIn', { volume: 0.5 }); g.ui.say('Hung up', gun.name, 1.5);
+    if (!this.root || Math.abs(h.pos.x - WALL.x) > 0.42 || h.pos.z < WALL.z0 - 0.2 || h.pos.z > WALL.z1 + 0.2) return false; const g = this.game; g.kit[gun.slot] = null; g.saveKit(); gun.remove(); delete g.player.guns[gun.slot]; g.player.lastLong = null; g.player.fill(gun.slot); this.sync(); play('magIn', { volume: 0.5 }); g.ui.say('Hung up', gun.name, 1.5); return true;
   }
 
   // ---------- Buttons ----------
@@ -187,7 +187,7 @@ export class Range {
   // ---------- Every frame ----------
   update(dt) {
     if (!this.root) return; const g = this.game; this.sync(); this.press(dt);
-    for (const h of Object.values(g.player.hands)) if (h.item?.type === 'carry') { const o = h.item.shape; o.quaternion.copy(h.turn); o.position.copy(h.pos).sub(a.copy(rod(hold(`${h.item.id}.grip`, h.side), h.side)).applyQuaternion(o.quaternion));
+    for (const h of Object.values(g.player.hands)) if (h.item?.type === 'carry' && !h.item.loot) { const o = h.item.shape; o.quaternion.copy(h.turn); o.position.copy(h.pos).sub(a.copy(rod(hold(`${h.item.id}.grip`, h.side), h.side)).applyQuaternion(o.quaternion));
       const f = h.item.fly; if (f) { f.t += dt; const k = Math.min(1, f.t / f.time), s = k * k * (3 - 2 * k); o.position.lerp(f.from, 1 - s); o.position.y += Math.sin(k * Math.PI) * 0.1; o.quaternion.slerp(q.identity(), 1 - s); if (k === 1) { h.item.fly = null; h.buzz(0.7, 40); play('magIn', { volume: 0.5, rate: 0.8 }); f.done(); } } }
     this.fetch(dt);
     if (this.auto && (this.nextClay -= dt) < 0) { this.throwClay(); this.nextClay = rand(3.2, 4.6); }

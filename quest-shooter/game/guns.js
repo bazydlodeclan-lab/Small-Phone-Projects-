@@ -148,10 +148,10 @@ export class Gun {
     }
     // ---- magazine ----
     let shape;
-    this.tube = this.pump || this.still;
+    this.tube = this.pump || this.still || this.tubed;
     if (this.id === 'mgl') { this.home = at([19, 7.5]); this.drumAt = new THREE.Group(); this.drumAt.position.copy(at([0, 7.1])); this.group.add(this.drumAt); this.drumAt.updateMatrixWorld(true); this.slugs = []; for (const k of ['cyl', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6']) { this.drumAt.attach(N[k]); if (k !== 'cyl') this.slugs.push(N[k]); } shape = N.r1.clone(); shape.position.sub(new THREE.Box3().setFromObject(N.r1).getCenter(v)).add(this.group.position); }
     else if (N.mag) shape = N.mag;
-    else if (this.tube) { shape = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.065, 12).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8f1a14, roughness: 0.5 })); this.home = at([44, 10.5]); }
+    else if (this.tube) { shape = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.065, 12).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8f1a14, roughness: 0.5 })); this.home = at(this.gate ?? [44, 10.5]); }
     else if (this.belt) { shape = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.15, 0.16), new THREE.MeshStandardMaterial({ color: 0x3f4632, roughness: 0.8 })); this.home = at([50, 9.5, -1.5]); shape.position.copy(this.home); this.group.add(shape); this.parts.mag = shape; }
     else { shape = (await load('acc/pmag')).scene.clone(true); this.home = at([4.5, 5]); shape.position.copy(this.home); shape.position.y -= 0.045; shape.position.z += 0.022; this.group.add(shape); this.parts.mag = shape; }
     if (this.parts.mag && !this.belt && !this.tube && this.cap !== this.stock) { // longer, shorter or drum magazine: stretch it from where it goes in
@@ -184,7 +184,7 @@ export class Gun {
       const [d, y, , , how] = this.sel; let o = N.sel;
       if (!o) { // this model has no switch of its own
         const L = side(d, y, -1), R = side(d, y, 1); o = new THREE.Group(); this.group.add(o);
-        if (how === 'push') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, Math.abs(R - L) + 0.007, 14).rotateZ(Math.PI / 2), steel); b.position.set((L + R) / 2 - 0.0025, y / 100, -d / 100); o.add(b); }
+        if (how === 'push') { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, Math.abs(R - L) + 0.007, 14).rotateZ(Math.PI / 2), black); b.position.set((L + R) / 2 - 0.0025, y / 100, -d / 100); o.add(b); }
         else for (const x of [L, R]) { const k = Math.sign(x) || 1, b = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.004, 16).rotateZ(Math.PI / 2), black), t = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.0055, 0.018), black); b.position.set(x + k * 0.0015, y / 100, -d / 100); t.position.set(x + k * 0.003, y / 100, -d / 100 - 0.009); o.add(b, t); }
       }
       this.lever = hang(o, at([d, y])); this.lever.turnNow = 0;
@@ -311,7 +311,7 @@ export class Gun {
     for (const m of this.moving) m.o.position.z = m.z + Math.max(back, m.fires ? Math.max(open, fly) : 0);
     if (this.knob) this.knob.rotation.z = turnUp * 1.05;
     if (this.shutter) this.shutter.scale.z = Math.max(0.04, 1 - Math.max(hand, open, fly) / this.shutter.wide);
-    if (this.lever) { const L = this.lever, [d, , one, two, how] = this.sel, want = [0, one, two, two][this.modes[0] === 'safe' ? this.mode : 1]; L.turnNow += clamp(want - L.turnNow, -dt * (how === 'push' ? 9 : 900), dt * (how === 'push' ? 9 : 900)); if (how === 'push') { if (this.id === 'uzi') L.position.z = -d / 100 - L.turnNow * 0.014; else L.position.x = L.turnNow * 0.005; } else L.rotation[how === 'flat' ? 'y' : 'x'] = L.turnNow * Math.PI / 180; }
+    if (this.lever) { const L = this.lever, [d, , one, two, how] = this.sel, want = [0, one, two, two][this.modes[0] === 'safe' ? this.mode : 1]; L.turnNow += clamp(want - L.turnNow, -dt * (how === 'push' ? 9 : 900), dt * (how === 'push' ? 9 : 900)); if (how === 'push') { if (this.id === 'uzi' || this.id === 'm590') L.position.z = -d / 100 - L.turnNow * 0.014; else L.position.x = L.turnNow * 0.005; } else L.rotation[how === 'flat' ? 'y' : 'x'] = L.turnNow * Math.PI / 180; }
     if (this.slugs) { this.turned = (this.turned ?? 0) + clamp((this.spin ?? 0) - (this.turned ?? 0), -dt * 9, dt * 9); this.drumAt.rotation.z = -this.turned * Math.PI / 3; const n = this.mag + (this.chamber ? 1 : 0); this.slugs.forEach((o, i) => { o.visible = (i - (this.spin ?? 0) % 6 + 6) % 6 < n; }); }
     if (this.id === 'rpg') this.parts.mag.visible = !!this.chamber;
     if (this.blade) this.blade.rotation.x = -(this.squeeze ?? 0) * 0.22;

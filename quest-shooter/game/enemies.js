@@ -6,6 +6,7 @@ import { CAL, GUNS, wearKg, gunKg } from './data.js';
 import { Body, strike, headCaps } from './body.js';
 import { impulse, spring } from './guns.js';
 import { Ragdoll } from './ragdoll.js';
+import { fall } from './ground.js';
 import { Wounds } from './wounds.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
@@ -68,7 +69,7 @@ export class Squad {
     this.list.forEach((x, i) => {
       x.update(dt, i);
       const k = GUN[x.kind], inst = this.guns[k];
-      if (x.kind !== 'hostage') inst.setMatrixAt(n[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
+      if (x.kind !== 'hostage' && !x.gunTaken) inst.setMatrixAt(n[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
       const w = x.dead ? 1.7 : 0.95;
       posOf(x.bones.Hips, a);
       this.shade.setMatrixAt(s++, m.compose(a.setY(x.pos.y + 0.03), q.identity(), b.set(w, 1, w)));
@@ -115,7 +116,7 @@ class Enemy {
     this.act = {}; for (const clip of src.animations) { const t = this.act[clip.name] = this.mixer.clipAction(clip); t.play(); t.weight = clip.name === 'idle' ? 1 : 0; t.time = rand(clip.duration); }
     this.yaw = watch ?? rand(6.28); this.state = post || boss ? 'guard' : rand() < 0.55 ? 'patrol' : 'guard';
     this.path = []; this.speed = 0; this.aim = 0; this.wait = rand(1, 5); this.notice = 0; this.look = rand(0.2); this.shots = 0; this.burst = 0; this.cool = 1; this.crouch = 0; this.crouchTo = 0; this.skip = 0; this.fallen = 0;
-    this.fear = 0; this.nerve = boss ? 0.45 : { militia: 1.2, fsb: 0.85, swat: 0.55 }[kind]; this.full = GUN[kind] === 'akm' ? 30 : 20; this.mag = this.full; this.load = 0; this.peek = 0; this.sup = 0; this.stride = 0; this.frags = rand() < { militia: 0.35, fsb: 0.8, swat: 1 }[kind] ? 1 : 0; this.gunMatrix = new THREE.Matrix4(); this.gunTurn = Q(); this.gunPos = V(); this.lastSeen = V(); this.unseen = 99; this.target = V(); this.exposed = 0; this.age = rand(10); this.first = true;
+    this.fear = 0; this.nerve = boss ? 0.45 : { militia: 1.2, fsb: 0.85, swat: 0.55 }[kind]; this.full = GUN[kind] === 'akm' ? 30 : 20; this.mag = this.full; this.armsId = GUN[kind]; this.arms = GUNS[this.armsId]; this.spare = kind === 'militia' ? 2 : 3; this.load = 0; this.peek = 0; this.sup = 0; this.stride = 0; this.frags = rand() < { militia: 0.35, fsb: 0.8, swat: 1 }[kind] ? 1 : 0; this.gunMatrix = new THREE.Matrix4(); this.gunTurn = Q(); this.gunPos = V(); this.lastSeen = V(); this.unseen = 99; this.target = V(); this.exposed = 0; this.age = rand(10); this.first = true;
     const h = side => { // which way the hand points and where its thumb side is, in the wrist bone's own space
       const w = this.bones[side + 'Hand'], fw = this.bones[side + 'HandMiddle1'].position.clone().normalize(), up = this.bones[side + 'HandIndex1'].position.clone().sub((this.bones[side + 'HandPinky1'] ?? this.bones[side + 'HandRing1'] ?? this.bones[side + 'HandMiddle1']).position);
       up.addScaledVector(fw, -up.dot(fw)).normalize();
@@ -362,10 +363,7 @@ class Enemy {
   }
   dropGun(dir) { if (this.gunFall) return; const v = V().copy(this.slide).multiplyScalar(0.5).add(a.set(rand(-0.6, 0.6), 0.3, rand(-0.6, 0.6))); if (dir) v.addScaledVector(dir, 0.5); this.gunFall = { p: this.gunPos.clone(), q: this.gunTurn.clone(), v, w: V().set(rand(-2, 2), rand(-3, 3), rand(-3, 3)) }; }
   gunDown(dt) { // the dropped rifle falls, turns onto its side and stays there
-    const G = this.gunFall; if (!G.rest) {
-      G.v.y -= 9.81 * dt; G.p.addScaledVector(G.v, dt); G.q.premultiply(q.setFromAxisAngle(a.copy(G.w).normalize(), G.w.length() * dt)); const y = this.game.world.floor(G.p.x, G.p.y + 0.5, G.p.z, 40) ?? this.pos.y;
-      if (G.p.y < y + 0.04) { G.p.y = y + 0.035; if (!G.hit) { G.hit = true; play('steel', { at: G.p, volume: 0.35, far: 2, rate: 0.55 }); a.set(0, 0, -1).applyQuaternion(G.q); G.flat = Q().setFromEuler(new THREE.Euler(0, Math.atan2(-a.x, -a.z), rand() < 0.5 ? Math.PI / 2 : -Math.PI / 2, 'YXZ')); G.t = 0; } G.v.set(0, 0, 0); G.t += dt; G.q.slerp(G.flat, Math.min(1, dt * 14)); if (G.t > 0.6) { G.q.copy(G.flat); G.rest = true; } }
-    }
+    const G = this.gunFall; if (this.gunTaken) return; fall(G, this.game.world, dt, this.pos.y);
     this.gunMatrix.compose(G.p, G.q, g.set(1, 1, 1));
   }
 

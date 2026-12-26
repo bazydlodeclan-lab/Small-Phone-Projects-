@@ -10,6 +10,7 @@ import { Squad } from './enemies.js';
 import { Player } from './player.js';
 import { UI } from './ui.js';
 import { Range } from './range.js';
+import { Ground } from './ground.js';
 import { MISSIONS } from './missions.js';
 import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
@@ -48,7 +49,7 @@ const game = {
     const on = MAPS[id].map ?? id; await this.world.build(on, MAPS[id].spawn); await this.squad.ready();
     this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
-    this.player.spawnAt(this.world.spawn); this.objective = null;
+    this.player.spawnAt(this.world.spawn); this.ground.clear(); this.objective = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
     if (id === 'range') await this.training(); else await this[id]();
     this.ui.hide(); this.loading = false;
@@ -89,8 +90,8 @@ const game = {
     this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
   },
   makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
-  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
-  letGoGun(gun, h) { this.range?.letGoGun(gun, h); },
+  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
+  letGoGun(gun, h) { if (!this.range?.letGoGun(gun, h)) this.ground.letGo(gun, h); },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
   won() { if (this.over) return; this.over = 'won'; this.ui.say('Mission complete', '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
   lost(why) { if (this.over) return; this.over = 'lost'; this.ui.say(why ?? this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
@@ -193,7 +194,7 @@ const game = {
 game.kit = { ...copy(DEFAULT), ...JSON.parse(localStorage.getItem('shooter-kit') ?? '{}') };
 const saved = JSON.parse(localStorage.getItem('shooter-gear') ?? '{}'); game.wear = { ...copy(WEAR), ...saved, mags: { ...WEAR.mags, ...saved.mags }, bombs: { ...WEAR.bombs, ...saved.bombs } }; for (const k in GEAR) if (!GEAR[k][game.wear[k]]) game.wear[k] = WEAR[k];
 for (const s in game.kit) if (game.kit[s] && !GUNS[game.kit[s].id]) game.kit[s] = copy(DEFAULT[s]);
-game.world = new World(renderer, scene); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ui = new UI(game);
+game.world = new World(renderer, scene); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ground = new Ground(game); game.ui = new UI(game);
 Object.assign(game, MISSIONS); window.game = game;
 
 // red edges when hit, vision closing in as blood runs out, white when flashed, black when dead
@@ -241,7 +242,7 @@ game.tick = (dt, frame) => {
   game.glare = (game.glare ?? 1) + (skyAt(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = 0.62 * (1 + 1.5 * (1 - clamp(game.glare * 1.15, 0, 1)) ** 1.5); // your eyes get used to a dark room
   if (playing) {
     if (!game.over) game.stats.time += dt;
-    game.squad.update(dt); game.fx.update(dt);
+    game.squad.update(dt); game.ground.update(dt); game.fx.update(dt);
     game.range?.update(dt); game.tutorial?.update(dt); for (const d of game.doors) d.update(dt); game.everyFrame?.(dt);
     if (game.leaving && !game.over && p.feet.distanceTo(game.exit) < 7) game.won();
     for (const t of game.targets) { t.speed += -t.swing * 160 * dt; t.speed *= Math.exp(-dt * 2.2); t.swing += t.speed * dt; t.plate.rotation.x = -t.swing; }

@@ -96,7 +96,7 @@ export class Player {
     if (!it) return;
     if (it.type === 'grip') { it.gun.rest = null; it.gun.squeeze = 0; const o = this.other(h); if (o.item?.gun === it.gun) o.item = null; it.gun.held = false; it.gun.travel = 0; it.gun.opened = false; it.gun.lampOff = true; play('switch', { volume: 0.4, rate: 0.6 }); this.game.letGoGun?.(it.gun, h); }
     if (it.type === 'bolt') it.gun.shut();
-    if (it.type === 'carry') it.shape.removeFromParent();
+    if (it.type === 'carry' && !it.loot) it.shape.removeFromParent();
     if (it.type === 'mag') {
       if (h.pos.distanceTo(this.slotPoint(it.gun.cat === 'pistol' ? 'pistolMag' : 'rifleMag', a)) < 0.2) { this.ammo[it.gun.slot]?.push(it.rounds); it.shape.removeFromParent(); play('switch', { volume: 0.4, rate: 0.5 }); } // back in the pouch
       else this.toss(it.shape, h.vel, null, { gun: it.gun, rounds: it.rounds });
@@ -128,7 +128,7 @@ export class Player {
     if (gun) {
       gun.group.updateMatrixWorld();
       const at = M => rod({ M }, h.side, b).applyMatrix4(gun.group.matrixWorld);
-      if (!gun.pump && !gun.still) near(Math.min(palm.distanceTo(gun.point('c')), palm.distanceTo(at(this.boltAt(gun, h.side)))), gun.cat === 'pistol' ? 0.12 : 0.13, () => { h.item = { type: 'bolt', gun, from: this.along(gun, palm) }; gun.grabBolt(); h.item.base = gun.travel; });
+      if (!gun.pump && !gun.still) near(Math.min(palm.distanceTo(gun.point('c')), palm.distanceTo(at(this.boltAt(gun, h.side)))) * (gun.locked || !gun.chamber && gun.mag ? 0.5 : 1), gun.cat === 'pistol' ? 0.12 : 0.13, () => { h.item = { type: 'bolt', gun, from: this.along(gun, palm) }; gun.grabBolt(); h.item.base = gun.travel; });
       const s = this.supportAt(gun, h.side, gun.cat === 'pistol' || gun.upright ? 0 : clamp((-this.along(gun, palm) + rod(hold(`${gun.id}.support`, h.side), h.side, c).z) * 100, -13, 13));
       near(palm.distanceTo(at(s.M)), gun.cat === 'pistol' ? 0.13 : 0.16, () => { h.item = { type: 'support', gun, slide: s.slide, from: this.along(gun, palm), base: gun.travel }; });
     }
@@ -439,7 +439,7 @@ export class Player {
     for (const h of Object.values(this.hands)) h.treat = null;
     this.dress();
   }
-  fill(s) { const g = this.guns[s]; this.ammo[s] = g ? Array(this.wear.mags[s] * (g.tube ? g.cap : 1)).fill(g.tube ? 1 : g.cap) : []; }
+  fill(s) { const g = this.guns[s]; this.ammo[s] = g ? Array((this.wear.mags[s] ?? 0) * (g.tube ? g.cap : 1)).fill(g.tube ? 1 : g.cap) : []; }
   dress() {
     const w = this.wear; for (const h of Object.values(this.hands)) if (h.arm.rigs.glove) h.arm.wear(w.gloves === 'none' ? 'skin' : 'glove');
     this.gear?.pack.scale.setScalar({ day: 0.7, ruck: 1, giant: 1.3 }[w.pack] ?? 1);

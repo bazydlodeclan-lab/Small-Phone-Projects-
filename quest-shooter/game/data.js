@@ -65,6 +65,10 @@ export const GUNS = {
   svd:   G('SVD Dragunov', 'sniper', '7.62', 200, 10, S1, { s:20.4, g:[26,8.5], m:[138,14.4], r:[42,18], f:[70,13], c:[44,14.7,2.6], quiet:1, open:1 }),
   mk14:  G('Mk 14 EBR', 'sniper', '7.62', 300, 20, S1, { s:18.9, g:[23,7.5], m:[98,16.3], r:[46,18.2], u:[60,11], l:[68,18.3], f:[60,12], c:[41.5,16.2,4.2] }),
   r870:  G('Remington 870', 'shotgun', '12ga', 80, 7, S1, { s:17.6, g:[29,10.5], m:[102,16], r:[44,17], f:[74,12.5], c:[74,12.5], pump:1 }),
+  benelli: G('Benelli M4', 'shotgun', '12ga', 260, 7, S1, { s:18.6, g:[29.5,8.5], m:[101,15.7], r:[43,18.3], l:[46.5,18.2], f:[65,13], c:[51.2,15.4,2.4], gate:[47,11], tubed:1 }),
+  spas12: G('SPAS-12', 'shotgun', '12ga', 220, 8, S1, { s:19.7, g:[27.7,8.5], m:[104.1,16.3], r:[42,18.1], f:[72,12.9], c:[48.1,15.5,2.3], gate:[47,11.6], tubed:1 }),
+  m590:  G('Mossberg 590', 'shotgun', '12ga', 80, 8, S1, { s:20, g:[26,11], m:[98,18.3], r:[40,20.1], l:[62,19.5], f:[71,15.7], c:[71,15.7], dot:[38.5,22.7], builtin:'Red dot', gate:[43.5,14], pump:1 }),
+  saiga12: G('Saiga-12', 'shotgun', '12ga', 300, 10, S1, { s:37.4, g:[34.8,24], m:[87,30], r:[64,35.8], u:[77,25.3], l:[72,35.7], f:[72,28], c:[56.6,31.2,3.6], dot:[69.2,39.2,1.6], builtin:'Red dot', full:20, open:1 }),
   m249:  G('M249 SAW', 'lmg', '5.56', 800, 200, ['safe', 'auto'], { s:30.5, g:[31,9], m:[104,21.6], r:[43,28.3], f:[62,14.5], c:[41,20.2,3], lens:[24.4,32.3,1.5], zoom:[3.4,3.4], builtin:'ELCAN 3.4x', belt:1 }),
   mgl:   G('Milkor MGL', 'launcher', '40mm', 160, 5, S1, { s:19.6, g:[2,4], m:[54.6,11], r:[20,16.4], f:[39,4], c:[20,7], dot:[21,19.4,1.1], builtin:'Red dot', drum:1, open:1, still:1 }),
   rpg:   G('RPG-7', 'launcher', 'PG-7', 30, 0, ['semi'], { s:21.6, g:[80.5,6], m:[95,14.3], r:[67,20], f:[56,11.2], c:[60,14], drum:1, open:1, still:1 }),
@@ -81,25 +85,25 @@ export const GUNS = {
 for (const [k, sel] of Object.entries({
   hk416: [34.7, 15.8, 90, 180], ar15: [32.4, 18.9, 90, 180], m4a1: [25, 16.4, 90, 180], m16: [39.5, 12.8, 90, 180], mpx: [27.5, 16.9, 90, 180], scarl: [29.8, 16.4, 45, 90], scarh: [14.6, 14.6, 45, 90],
   akm: [30.4, 21.4, -25, -12], ak74m: [30, 20.2, -25, -12], mp5: [38.3, 18.6, 30, 60], mp5sd: [33.5, 17.4, 30, 60], mp7: [40.8, 20.4, 40, 80], p90: [31.4, 4.3, 45, 90, 'flat'], vector: [27.5, 26, 40, 80], uzi: [24.2, 20.3, 0.5, 1, 'push'],
-  aug: [40, 17.3, 0.5, 1, 'push'], awm: [32.6, 18.4, 50, 50], m24: [34.6, 14.4, 40, 40], m82: [36.4, 12.7, 90, 90], svd: [34.1, 12.3, -15, -15], mk14: [28.7, 13.9, 50, 50], r870: [35.6, 11.4, 1, 1, 'push'], m249: [34.4, 13.4, 1, 1, 'push'],
+  aug: [40, 17.3, 0.5, 1, 'push'], awm: [32.6, 18.4, 50, 50], m24: [34.6, 14.4, 40, 40], m82: [36.4, 12.7, 90, 90], svd: [34.1, 12.3, -15, -15], mk14: [28.7, 13.9, 50, 50], r870: [35.6, 11.4, 1, 1, 'push'], benelli: [33.6, 11.6, 1, 1, 'push'], spas12: [31.8, 12.4, 1, 1, 'push'], m590: [29, 18.4, 1, 1, 'push'], saiga12: [36.3, 28.2, -14, -14], m249: [34.4, 13.4, 1, 1, 'push'],
   m1911: [3, 10.3, -18, -18], usp: [1.8, 11.1, -20, -20], mk23: [1.6, 10.2, -20, -20], cz75: [6, 11.2, 15, 15], fn502: [3.7, 11.3, 20, 20], m9: [3.8, 12.3, 30, 30], deagle: [5.4, 13.2, 30, 30],
 })) GUNS[k].sel = sel;
 // Openings painted shut on the model: a steel bolt is drawn there so you see it move [from, to, bottom, top]
 for (const [k, port] of Object.entries({ m4a1: [30.2, 40, 19.3, 21.9], scarl: [34.4, 43.2, 18.8, 20.4], scarh: [18.6, 28, 16.2, 18], mp5: [47, 53, 22, 23.6] })) GUNS[k].port = port;
-for (const k of ['akm', 'ak74m', 'svd', 'mk14', 'm82', 'scarl', 'scarh']) GUNS[k].rides = true; // the handle flies back and forth with every shot
+for (const k of ['saiga12', 'akm', 'ak74m', 'svd', 'mk14', 'm82', 'scarl', 'scarh']) GUNS[k].rides = true; // the handle flies back and forth with every shot
 // Folding legs: where they hang from and how long they are
 for (const [k, legs] of Object.entries({ awm: [80, 14.5, 14.5], m24: [88, 11, 23], m82: [94, 12.5, 24], svd: [84, 11.5, 24], mk14: [71, 11.5, 22], m249: [86, 12.5, 24] })) GUNS[k].legs = legs;
 // Whole cartridges, length and width in cm
 export const ROUND = { '.22': [2.5, .57], '9mm': [2.95, .98], '.45': [3.2, 1.2], '.44': [4.1, 1.3], '4.6': [3.85, .8], '5.7': [4.05, .79], '5.56': [5.74, .96], '5.45': [5.7, 1], '7.62x39': [5.6, 1.13], '7.62': [7.1, 1.19], '40mm': [9.9, 4], 'PG-7': [60, 8], '.338': [9.35, 1.49], '.50': [13.8, 2.04], '12ga': [7, 2.05] };
 // Real weights in kilograms with no magazine. brake = share of the kick left by a muzzle brake
-for (const [k, kg, brake = 1] of [['mgl', 5.3, .75], ['rpg', 6.3, .012], ['hk416', 3.5], ['ar15', 3.2], ['m4a1', 3.1], ['m16', 3.4], ['scarl', 3.5], ['scarh', 3.9, .85], ['akm', 3.3], ['ak74m', 3.4, .6], ['aug', 3.6], ['mp5', 2.9], ['mp5sd', 3.1], ['mp7', 1.9], ['mpx', 2.7], ['p90', 2.6], ['vector', 2.7, .7], ['uzi', 3.5], ['awm', 6.9, .7], ['m24', 5.5], ['m82', 14, .45], ['svd', 4.3, .85], ['mk14', 5.1, .85], ['r870', 3.2], ['m249', 7.5], ['m1911', 1.1], ['glock', .63], ['m9', .95], ['usp', .67], ['mk23', 1.2], ['cz75', 1.3, .7], ['deagle', 2], ['fn502', .68]]) Object.assign(GUNS[k], { kg, brake });
+for (const [k, kg, brake = 1] of [['mgl', 5.3, .75], ['rpg', 6.3, .012], ['hk416', 3.5], ['ar15', 3.2], ['m4a1', 3.1], ['m16', 3.4], ['scarl', 3.5], ['scarh', 3.9, .85], ['akm', 3.3], ['ak74m', 3.4, .6], ['aug', 3.6], ['mp5', 2.9], ['mp5sd', 3.1], ['mp7', 1.9], ['mpx', 2.7], ['p90', 2.6], ['vector', 2.7, .7], ['uzi', 3.5], ['awm', 6.9, .7], ['m24', 5.5], ['m82', 14, .45], ['svd', 4.3, .85], ['mk14', 5.1, .85], ['r870', 3.2], ['benelli', 3.8, .85], ['spas12', 4.4, .9], ['m590', 3.4], ['saiga12', 3.6, .85], ['m249', 7.5], ['m1911', 1.1], ['glock', .63], ['m9', .95], ['usp', .67], ['mk23', 1.2], ['cz75', 1.3, .7], ['deagle', 2], ['fn502', .68]]) Object.assign(GUNS[k], { kg, brake });
 
 // Magazines you can pick, by rounds. A 'd' means a drum
 const M = (list, ...ids) => { for (const i of ids) GUNS[i].mags = list.split(' ').map(x => ({ cap: parseInt(x), drum: x.endsWith('d') })); };
 M('10 20 30 40 60d 100d', 'hk416', 'ar15', 'm4a1', 'm16', 'scarl'); M('10 30 42', 'aug'); M('10 20 25 50d', 'scarh', 'mk14'); M('10 30 40 75d', 'akm'); M('10 30 45 95d', 'ak74m');
-M('15 30 40 50d', 'mp5', 'mp5sd', 'mpx'); M('20 40', 'mp7'); M('30 50', 'p90'); M('13 25 30 40', 'vector'); M('20 25 32 40', 'uzi'); M('5 10', 'awm'); M('5', 'm24'); M('5 10', 'm82'); M('10 20', 'svd'); M('7', 'r870'); M('100 200', 'm249'); M('5', 'mgl'); M('0', 'rpg');
+M('15 30 40 50d', 'mp5', 'mp5sd', 'mpx'); M('20 40', 'mp7'); M('30 50', 'p90'); M('13 25 30 40', 'vector'); M('20 25 32 40', 'uzi'); M('5 10', 'awm'); M('5', 'm24'); M('5 10', 'm82'); M('10 20', 'svd'); M('7', 'r870', 'benelli'); M('8', 'spas12', 'm590'); M('5 10 20', 'saiga12'); M('100 200', 'm249'); M('5', 'mgl'); M('0', 'rpg');
 M('7 8 10 15', 'm1911'); M('10 17 24 33 50d', 'glock'); M('10 15 20 30', 'm9'); M('10 13', 'usp'); M('10 12', 'mk23'); M('10 20 26', 'cz75'); M('8 10', 'deagle'); M('10 15 20', 'fn502');
-export const magKg = (g, cap) => CAL[g.cal].rd * cap * (g.pump || g.bolt ? 1.05 : 1.35) / 1000;
+export const magKg = (g, cap) => CAL[g.cal].rd * cap * (g.pump || g.tubed || g.bolt ? 1.05 : 1.35) / 1000;
 export const gunKg = kit => { if (!kit) return 0; const g = GUNS[kit.id]; return g.kg + (kit.optic && kit.optic !== 'irons' ? 0.35 : 0) + (kit.supp ? g.cat === 'pistol' ? 0.25 : 0.45 : 0) + (kit.grip ? 0.1 : 0) + (kit.laser ? 0.2 : 0) + magKg(g, kit.mag ?? g.cap); };
 
 export const OPTICS = {
