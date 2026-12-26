@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { load, play, rand, pick, shuffle } from './core.js';
 import { Mover } from './world.js';
 import { FULL } from './body.js';
+import { Course } from './course.js';
 
 export const MISSIONS = {
   // ---------- Breach: clear the building and bring the hostages out ----------
@@ -21,6 +22,13 @@ export const MISSIONS = {
     this.freed = x => { const left = tied.filter(t => t.tied).length; this.ui.say('Hostage free', left ? `${left} to go` : bad().length ? `${bad().length} hostile${bad().length > 1 ? 's' : ''} left` : '', 3); x.running = true; };
     this.everyFrame = () => { for (const x of tied) if (x.running && !x.body.down && bad().length === 0 && this.squad.pathsLeft > 0) { x.running = false; x.go(new THREE.Vector3(way[0] + rand(-3, 3), 0, way[1])); } if (!this.over && !bad().length && !tied.some(t => t.tied)) this.won(); }; // they stay down until it is quiet, then run outside
     this.objective = () => { const l = bad().length, t = tied.filter(x => x.tied).length; return [l && `${l} hostile${l > 1 ? 's' : ''}`, t && `${t} hostage${t > 1 ? 's' : ''} to free`].filter(Boolean).join(', ') || 'Clear'; };
+  },
+
+  // ---------- Shoot House: the same building with printed targets, against the clock ----------
+  async house() {
+    const B = this.world.map.building; this.doors = await this.makeDoors(B.doors.map(d => ({ ...d, locked: false }))); const C = this.course = new Course(this);
+    await C.build(B.rooms, (r, gap) => { for (let i = 0; i < 60; i++) { const v = new THREE.Vector3(rand(r.x[0] + gap, r.x[1] - gap), 0, rand(r.z[0] + gap, r.z[1] - gap)), y = this.world.floor(v.x, B.floor + 1.2, v.z, 3); if (y === null || Math.abs(y - B.floor) > 0.1 || this.doors.some(d => d.at(v) < 1.4) || this.world.push(v.setY(B.floor), 1.9, 0.42)) continue; return v; } return null; });
+    this.everyFrame = dt => C.update(dt); this.objective = () => C.clock < 0 ? 'The first door or shot starts the clock' : `${C.left} left. ${C.clock.toFixed(1)} s`;
   },
 
   // ---------- The Estate: a mob boss at home with his bodyguards ----------

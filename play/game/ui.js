@@ -66,12 +66,12 @@ export class UI {
     const game = this.game; let y = 130;
     if (game.over) {
       const s = game.stats, acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0;
-      this.label((s.wave ? `Wave ${s.wave}, best ${localStorage.getItem('shooter-best') ?? s.wave}. ` : '') + (game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed'), 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
-      this.label(`${s.kills} kills    ${s.heads} headshots    ${acc}% accuracy    ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`, 40, 222, 30, INK); y = 262;
+      this.label(s.course ? `${s.course.total.toFixed(1)} seconds. ${s.course.record ? 'Your best so far' : `Best ${s.course.best.toFixed(1)}`}` : (s.wave ? `Wave ${s.wave}, best ${localStorage.getItem('shooter-best') ?? s.wave}. ` : '') + (game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed'), 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
+      this.label(s.course ? `Time ${s.course.time.toFixed(1)}    bad or missing hits +${s.course.points}    hostages +${s.course.bad}    ${acc}% accuracy` : `${s.kills} kills    ${s.heads} headshots    ${acc}% accuracy    ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`, 40, 222, 30, INK); y = 262;
     }
-    [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(W - 400 + i * 185, y - (game.over ? 76 : 14), 175, 56, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true })); this.label('Teammates', 40, y + (game.over ? -36 : 26), 30, INK);
-    ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - (game.over ? 76 : 14), 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); if (!game.over) y += 62;
-    const fresh = !localStorage.getItem('shooter-tutorial'), list = [...this.game.phone ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 70 - y) / Math.ceil(list.length / 2)), wide = W / 2 - 50;
+    [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(W - 400 + i * 185, y - 14, 175, 56, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true })); this.label('Teammates', 40, y + 26, 30, INK);
+    ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); y += 62;
+    const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 70 - y) / Math.ceil(list.length / 2)), wide = W / 2 - 50;
     list.forEach(([id, m], i) => this.button(40 + (i % 2) * (wide + 20), y + (i >> 1) * tall, wide, tall - 18, m.name, () => id === 'tutorial' ? game.start('range', true) : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER);
   }
