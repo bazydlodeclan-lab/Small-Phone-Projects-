@@ -28,7 +28,7 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 4000), pageCam = camera.clone();
 addEventListener('resize', () => { if (renderer.xr.isPresenting || game.phone) return; pageCam.aspect = innerWidth / innerHeight; pageCam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
-const a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Quaternion();
+const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Quaternion();
 const copy = o => JSON.parse(JSON.stringify(o));
 
 const game = {
@@ -64,6 +64,7 @@ const game = {
       if (used.length >= count) break;
       const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
       if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < 7)) continue;
+      if (p.distanceTo(me) < 80 && w.clear(b.copy(p).setY(p.y + 1.6), c.copy(me).setY(me.y + 1.6))) continue; // nobody is already looking at you when you arrive
       used.push(p); this.squad.add(pick(kinds), p);
     }
   },

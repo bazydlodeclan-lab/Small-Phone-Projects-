@@ -77,7 +77,7 @@ const MAPS = {
   },
   city: {
     height(x, z) { const r = Math.max(Math.abs(x), Math.abs(z)); return smooth(r, 120, 420) * hills(x * 0.006, z * 0.006) * 60; },
-    inner: 90, reach: [-700, 700, -700, 700], nav: 70, gravel: [0, 0, 70, 70], yard: 'paving', plants: 130, spawn: [0, 61, 0],
+    inner: 90, reach: [-700, 700, -700, 700], nav: 70, gravel: [0, 0, 70, 70], yard: 'paving', plants: 130, spawn: [9, 61, 20],
     sun: [34, 128], light: 5.5, env: 0.42, back: 0.6, sky: { cover: 0.55, density: 0.5 }, fog: [0x9fa9b3, 0.0032],
     roads: [[0, 0, 9, 132, 0], [0, -30, 9, 132, 90], [0, 30, 9, 132, 90]],
     props: [
@@ -195,7 +195,7 @@ export class World {
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
     const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys(), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
     const files = await Promise.all([...by.keys()].map(n => load(`props/${n}`)));
-    const prints = [];
+    const prints = []; this.seats = [];
     [...by].forEach(([name, places], k) => {
       const meshes = [];
       files[k].scene.traverse(o => o.isMesh && meshes.push(o));
@@ -211,6 +211,7 @@ export class World {
         box.expandByObject(o);
         if (!BOXES.has(name) && !SOFT.has(name) && !/^palm/.test(name)) { const g = plain(o); for (const s of spots) solid.push(g.clone().applyMatrix4(s)); }
       }
+      if (/^(chair|stool|poker|billiard|sofa|dineset|sunbed|lounge|bigbed|bathtub|bchair|sedan|coupe|sports|piano|lion)$/.test(name)) for (const s of spots) this.seats.push(box.clone().applyMatrix4(s)); // nobody walks over the furniture
       if (name === 'wirefence') for (const s of spots) this.movers.push(new Mover(box, s, { net: true })); // stops people, not bullets
       if (!/fence|plaster|house|shack|tower|streetlight|pier|zodiac|bchair|pillbox|hedgehog|boat|huey|barn|tent|crag|fountain|chandelier|gate|lamp/.test(name)) for (const s of spots) prints.push([/^palm/.test(name) || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
       if (BOXES.has(name) || /^palm/.test(name)) {
@@ -265,7 +266,7 @@ export class World {
     this.background = target;
     this.scene.background = target.texture;
     this.scene.environment = this.env.texture;
-    this.scene.fog = night ? new THREE.FogExp2(0x0a0f18, 0.0035) : new THREE.FogExp2(map.fog[0], map.fog[1]);
+    this.scene.fog = night ? new THREE.FogExp2(0x0a0f18, map.alp ? 0.0011 : 0.0035) : new THREE.FogExp2(map.fog[0], map.fog[1]);
     this.sun.color.set(night ? 0xa9bfe6 : map.warm ? 0xffd7a3 : 0xfff3e2);
     this.sun.intensity = night ? 0.62 : map.light;
     this.scene.environmentIntensity = night ? 1.7 : map.env; this.scene.backgroundIntensity = night ? 1 : map.back;
@@ -306,6 +307,7 @@ export class World {
           ${map.sea ? 'float up = smoothstep(3.6, 9.0, vSpot.y + (patchy - 1.9) * 3.0); vec3 scrub = texture2D(uStone, vMapUv * 0.37).rgb * mix(vec3(0.62, 0.55, 0.4), vec3(0.3, 0.36, 0.17), smoothstep(1.7, 2.1, patchy + dot(texture2D(map, vMapUv.yx * 0.031).rgb, vec3(0.5)) - 0.9)) * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, scrub, up);\n float wet = 1.0 - smoothstep(0.1, 0.42, vSpot.y + (wide.r - 0.6) * 0.5); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.4, 0.38, 0.36), wet);' : ''}`);
       if (map.sea) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.24, wet);').replace('#include <normal_fragment_maps>', 'vec3 smoothSand = normal;\n#include <normal_fragment_maps>\nnormal = normalize(mix(normal, smoothSand, wet * 0.75));'); // wet sand is dark, flat and shiny
     };
+    mat.customProgramCacheKey = () => `ground ${this.id}`; // every map has its own ground
     const mesh = new THREE.Mesh(g, mat); this.soil = mat;
     mesh.receiveShadow = true;
     group.add(mesh);
@@ -459,6 +461,7 @@ export class World {
         const y = this.floor(x, low + 1.3 + f * 3.45 + (f ? 0.15 : 0), z, f ? 3.58 : 3);
         if (y === null || y < (map.pool ? map.pool[4] - 0.23 : map.sea ? -0.35 : -1e4) || f && y < low + 1.31 || map.caches?.some(c => Math.hypot(x - c[0], z - c[1]) < 1.6) || this.movers.some(m => m.net && m.near(x, y, z, 0.35))) continue;
         if (f && !(Math.abs(g[k + (f - 1) * S] - y) > 1.7) && !Number.isNaN(g[k + (f - 1) * S])) continue;
+        if (busy && this.seats.some(b => y > b.min.y + 0.2 && y < b.max.y + 0.1 && x > b.min.x - 0.1 && x < b.max.x + 0.1 && z > b.min.z - 0.1 && z < b.max.z + 0.1)) continue;
         box.min.set(x - 0.32, y + 0.45, z - 0.32); box.max.set(x + 0.32, y + 1.75, z + 0.32);
         if (!busy || !this.bvh.intersectsBox(box, id)) g[k + f * S] = y;
       }

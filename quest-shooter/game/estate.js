@@ -59,7 +59,7 @@ VILLA.doors = VILLA.levels.flatMap(l => l.doors.map(d => ({ ...d, floor: l.floor
 const G = 0.07, F = UP + 0.02; // how high furniture stands on each floor
 export const ESTATE = hills => ({
   height(x, z) { const r = Math.max(Math.abs(x), Math.abs(z)), t = Math.min(1, Math.max(0, (r - 72) / 260)); return t * t * (3 - 2 * t) * hills(x * 0.006 + 9, z * 0.006) * 64; },
-  inner: 90, reach: [-800, 800, -800, 800], nav: 66, gravel: [0, 900, 0, 0], spawn: [9, 62, 20], building: VILLA, hole: [-8, 8, -36, -28], pool: [-8, 8, -36, -28, -0.12], lawn: true, field: [-42, 42, -48, 42], clean: [-42, 42, -48, 56],
+  inner: 90, reach: [-800, 800, -800, 800], nav: 66, gravel: [0, 900, 0, 0], spawn: [21, 47, 65], building: VILLA, hole: [-8, 8, -36, -28], pool: [-8, 8, -36, -28, -0.12], lawn: true, field: [-42, 42, -48, 42], clean: [-42, 42, -48, 56],
   sun: [33, 42], light: 7.4, env: 0.34, back: 0.64, plants: 900, sky: { cover: 0.36, density: 0.32 }, fog: [0xa8bccb, 0.0011],
   roads: [[0, 50, 7, 220, 90]],
   cypress: [...[20, 24, 28, 32, 36].flatMap(z => [[-8, z, 5.6], [8, z, 5.6]]), ...[-36, -29, -22, 22, 29, 36].map(x => [x, 36, 6.4]), ...[-40, -34, -28, -22, 24, 31, 37].map((z, i) => [i % 2 ? 38 : -38, z, 6.8]), [-17, 3, 5], [27.5, 4, 5], [-17, -21, 5.4], [18, -21, 5.4], [-38, 10, 6], [38, -4, 6.2]],

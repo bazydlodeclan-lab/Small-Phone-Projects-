@@ -67,9 +67,9 @@ export class Squad {
     this.shade = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), 60);
     this.shade.frustumCulled = false; this.shade.count = 0; this.scene.add(this.shade);
   }
-  clear() { for (const x of this.list) { x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); } this.list = []; if (this.shade) { this.shade.count = 0; for (const k in this.guns) this.guns[k].count = 0; } }
+  clear() { for (const x of this.list) this.drop(x); this.list = []; if (this.shade) { this.shade.count = 0; for (const k in this.guns) this.guns[k].count = 0; } }
   add(kind, pos, o = {}) { const x = new Enemy(this, kind, pos, o); this.list.push(x); return x; }
-  drop(x) { this.list = this.list.filter(y => y !== x); x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); }
+  drop(x) { this.list = this.list.filter(y => y !== x); x.root.traverse(o => o.skeleton?.dispose()); x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); }
   get alive() { return this.list.filter(x => !x.dead); }
 
   update(dt) {

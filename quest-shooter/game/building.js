@@ -94,7 +94,7 @@ export async function makeBuilding(B, group, solid) {
 
   for (const [look, o] of Object.entries(parts)) {
     const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', o.P, 3], ['normal', o.N, 3], ['uv', o.U, 2], ['color', o.C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, n)); g.setIndex(o.I);
-    const [name, , tint, roughness] = LOOK[look], mat = new THREE.MeshStandardMaterial({ map: await tex(name, 1), normalMap: name === 'concrete' ? null : await tex(name === 'paint' ? 'plaster_n' : `${name}_n`), color: new THREE.Color(...tint), roughness, vertexColors: true, shadowSide: THREE.DoubleSide }); if (name === 'concrete') rough(mat); if (mat.normalMap) mat.normalScale.setScalar(/plaster|paint/.test(name) ? 1.2 : 1);
+    const [name, , tint0, roughness] = LOOK[look], clean = B.glass && name === 'paint', tint = clean ? tint0.map(c => c * 0.72) : tint0, mat = new THREE.MeshStandardMaterial({ map: clean ? null : await tex(name, 1), normalMap: name === 'concrete' ? null : await tex(name === 'paint' ? 'plaster_n' : `${name}_n`), color: new THREE.Color(...tint), roughness, vertexColors: true, shadowSide: THREE.DoubleSide }); if (name === 'concrete') rough(mat); if (mat.normalMap) mat.normalScale.setScalar(clean ? 0.35 : /plaster|paint/.test(name) ? 1.2 : 1);
     const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; group.add(m);
   }
   const join = list => mergeGeometries(list.map(g => g.index ? g.toNonIndexed() : g));
