@@ -1,7 +1,7 @@
 // The cargo ship: a 120 m container carrier at anchor. The main deck is at height 0, the water lies 5.5 m below it, and the bow points to +z
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { tex } from './core.js';
+import { tex, load } from './core.js';
 import { rough } from './light.js';
 
 const WIDE = 10, STERN = -60, FORE = 47, UP = 2.2, WATER = -5.5; // half the width, the back end, where the raised bow deck starts, how high it is
@@ -55,7 +55,7 @@ TOWER.doors = TOWER.levels.flatMap(l => l.doors.map(d => ({ ...d, floor: l.floor
 
 // ---------- Containers: seven stacks across. Each number is how many stand on top of each other, 0 leaves a gap to walk through ----------
 const BAYS = [[42.4, '3202312', '2302130'], [27.8, '2130322', '3120213'], [11.2, '1302203', '2302203'], [-3.4, '3120321', '2310230'], [-18, '2023102', '1023202']];
-const boxes = BAYS.flatMap(([z, ...rows], k) => rows.flatMap((row, r) => [...row].flatMap((n, i) => Array.from({ length: +n }, (_, up) => ['container', (i - 3) * 2.46, z - 3.05 - r * 6.1, r ? 270 : 90, [0.932, 0.996, 0.744], 0.02 + up * 2.6]))));
+const boxes = BAYS.flatMap(([z, ...rows], k) => rows.flatMap((row, r) => [...row].flatMap((n, i) => Array.from({ length: +n }, (_, up) => ['shutbox', (i - 3) * 2.46, z - 3.05 - r * 6.1, (i + r + up + k) % 2 ? 90 : 270, [0.932, 0.996, 0.744], 0.02 + up * 2.6]))));
 const D = 0.02, at = (y, list) => list.map(([n, x, z, turn = 0, size = 1, up = 0]) => [n, x, z, turn, size, y + 0.02 + up]);
 
 const flights = [ // steps of steel grating outside: from and to, seen along x or z
@@ -79,6 +79,25 @@ export const SHIP = {
   posts: [],
 };
 
+// a container with all its doors closed: the open one swings back on its hinge
+let closed;
+export async function shutbox() {
+  if (closed) return closed;
+  const scene = (await load('props/container')).scene.clone(true), v = new THREE.Vector3(), turn = new THREE.Matrix4().makeTranslation(2.6, 0, 0.74).multiply(new THREE.Matrix4().makeRotationY(2.55)).multiply(new THREE.Matrix4().makeTranslation(-2.6, 0, -0.74));
+  scene.updateMatrixWorld(true); scene.traverse(o => {
+    if (!o.isMesh) return; const g = o.geometry = plainer(o), p = g.attributes.position, n = p.count, up = Array.from({ length: n }, (_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, seen = {}, far = {}; o.position.set(0, 0, 0); o.scale.set(1, 1, 1); o.quaternion.identity();
+    for (let i = 0; i < n; i++) { const k = v.fromBufferAttribute(p, i).toArray().map(q => Math.round(q * 1000)).join(); if (k in seen) up[top(i)] = top(seen[k]); else seen[k] = i; if (i % 3) up[top(i)] = top(i - 1); } // which points hang together
+    for (let i = 0; i < n; i++) { const k = top(i); far[k] = Math.max(far[k] ?? 0, p.getX(i) > 2 ? Math.max(p.getX(i) - 2.66, p.getZ(i) - 0.86) : 0); }
+    for (let i = 0; i < n; i++) if (far[top(i)] > 0) { v.fromBufferAttribute(p, i).applyMatrix4(turn); p.setXYZ(i, v.x, v.y, v.z); v.fromBufferAttribute(g.attributes.normal, i).transformDirection(turn); g.attributes.normal.setXYZ(i, v.x, v.y, v.z); }
+  });
+  scene.updateMatrixWorld(true); return closed = { scene };
+}
+// every corner written out in plain numbers, in metres
+function plainer(o) {
+  const src = o.geometry.toNonIndexed(), g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(src.attributes)) { const out = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) out[i * a.itemSize + c] = a.getComponent(i, c); g.setAttribute(k, new THREE.BufferAttribute(out, a.itemSize)); }
+  g.applyMatrix4(o.matrixWorld); return g;
+}
+
 export async function makeShip(map, group, solid) {
   const nets = [], hit = [], shell = () => ({ P: [], U: [], C: [], I: [] }), hull = shell(), deck = shell();
   const strip = (rows, tint, up) => { const { P, U, C, I } = up ? deck : hull, k = P.length / 3, w = rows[0].length; for (const row of rows) { let run = 0; row.forEach((p, i) => { if (i) run += Math.hypot(p[0] - row[i - 1][0], p[2] - row[i - 1][2]); P.push(...p); U.push(...(up ? [p[0] / 3, p[2] / 3] : [run / 4, p[1] / 4])); C.push(...tint); }); }
@@ -101,7 +120,7 @@ export async function makeShip(map, group, solid) {
   const WHITE = 0xd9dcd8, GREY = 0x6d7273, DARK = 0x2a2d2f, YELLOW = 0xd9a520, ORANGE = 0xd8480f;
   const rail = (x0, y0, z0, x1, y1, z1, h = 1.1) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 1.6)), turn = Math.atan2(x1 - x0, z1 - z0), tilt = -Math.atan2(y1 - y0, l);
     for (let i = 0; i <= n; i++) add(thin, tube(0.024, h, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, z0 + (z1 - z0) * i / n, 6), WHITE, false);
-    for (const k of [1, 0.66, 0.33]) add(thin, new THREE.CylinderGeometry(k === 1 ? 0.024 : 0.014, k === 1 ? 0.024 : 0.014, Math.hypot(l, y1 - y0), 6).rotateX(Math.PI / 2 + tilt).rotateY(turn).translate((x0 + x1) / 2, (y0 + y1) / 2 + h * k, (z0 + z1) / 2), WHITE, false);
+    for (const k of [1, 0.66, 0.33]) add(thin, new THREE.CylinderGeometry(k === 1 ? 0.024 : 0.014, k === 1 ? 0.024 : 0.014, Math.hypot(l, y1 - y0), 6, Math.ceil(l / 5)).rotateX(Math.PI / 2 + tilt).rotateY(turn).translate((x0 + x1) / 2, (y0 + y1) / 2 + h * k, (z0 + z1) / 2), WHITE, false);
     const m = y0 === y1 ? 1 : Math.ceil(l / 1.2); for (let i = 0; i < m; i++) { const t = (i + 0.5) / m; nets.push([0.05, h, l / m, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + h / 2, z0 + (z1 - z0) * t, turn]); } };
   for (const s of [-1, 1]) { rail(s * 9.85, 0.05, -59.85, s * 9.85, 0.05, 42); rail(s * 9.85, 0.05, 42, s * 9.64, 0.05, 46.9); }
   rail(-9.85, 0.05, -59.85, 9.85, 0.05, -59.85); rail(-6.2, UP, 47.05, 6.2, UP, 47.05); for (const s of [-1, 1]) rail(s * 7.4, UP, 47.05, s * 9.6, UP, 47.05);
@@ -117,7 +136,8 @@ export async function makeShip(map, group, solid) {
     const boat = new THREE.CapsuleGeometry(1.05, 3.9, 10, 20).rotateX(Math.PI / 2); boat.scale(0.95, 1, 1); add(parts, boat.translate(s * 9.3, 5.35, -47.5), ORANGE); add(parts, box(s * 9.3 - 0.55, s * 9.3 + 0.55, 6.2, 6.75, -46.9, -45.6), ORANGE); add(parts, box(s * 9.3 - 0.08, s * 9.3 + 0.08, 4.1, 4.4, -50, -45), DARK, false);
     for (const z of [-49.4, -45.6]) { add(parts, box(s * 8.2 - 0.12, s * 8.2 + 0.12, 3.6, 7.4, z - 0.1, z + 0.1), WHITE); add(parts, box(Math.min(s * 8.2, s * 9.4), Math.max(s * 8.2, s * 9.4), 7.2, 7.4, z - 0.1, z + 0.1), WHITE); add(parts, tube(0.015, 0.9, s * 9.3, 6.35, z, 5), DARK, false); } }
   // the deck crane, laid down toward the bow
-  add(parts, tube(1.1, 11.6, 0, 0, 13.4, 28), YELLOW); for (const r of [0.75, 0.4, 0.1]) hit.push(tube(r, 2.5, 0, 0, 13.4, 8)); // the inside is solid too add(parts, tube(1.5, 0.35, 0, 11.6, 13.4, 28), DARK); add(parts, box(-1.5, 1.5, 11.95, 14.3, 12, 14.9), YELLOW); add(parts, box(-1.52, -0.3, 12.9, 13.9, 14.7, 14.93), DARK, false);
+  // the crane. The inside of its foot is solid too, so nobody can stand in it
+  add(parts, tube(1.1, 11.6, 0, 0, 13.4, 28), YELLOW); for (const r of [0.75, 0.4, 0.1]) hit.push(tube(r, 2.5, 0, 0, 13.4, 8)); add(parts, tube(1.5, 0.35, 0, 11.6, 13.4, 28), DARK); add(parts, box(-1.5, 1.5, 11.95, 14.3, 12, 14.9), YELLOW); add(parts, box(-1.52, -0.3, 12.9, 13.9, 14.7, 14.93), DARK, false);
   for (const s of [-1, 1]) add(parts, box(s * 0.75 - 0.14, s * 0.75 + 0.14, 13.3, 13.95, 14.9, 40), YELLOW); for (let i = 0; i < 13; i++) add(parts, box(-0.75, 0.75, 13.5, 13.7, 15.6 + i * 2, 15.75 + i * 2), YELLOW, false); add(parts, box(-0.9, 0.9, 13.25, 14.05, 39.6, 40.4), DARK); for (const x of [-0.12, 0.12]) add(parts, tube(0.012, 1.6, x, 11.7, 39.8, 5), DARK, false); add(parts, box(-0.25, 0.25, 11, 11.7, 39.6, 40), YELLOW);
   // on the bow: anchor winch, mast, air vents, mooring posts, rope
   for (const x of [-2.6, 2.6]) { add(parts, lying(0.5, 1.5, x, UP + 0.75, 57), GREY); for (const o of [-0.8, 0.8]) add(parts, lying(0.72, 0.08, x + o, UP + 0.75, 57), DARK); add(parts, box(x - 1.1, x + 1.1, UP, UP + 0.22, 56.3, 57.7), DARK); add(parts, box(x + (x > 0 ? 0.95 : -1.45), x + (x > 0 ? 1.45 : -0.95), UP, UP + 1.05, 56.5, 57.5), GREY); }

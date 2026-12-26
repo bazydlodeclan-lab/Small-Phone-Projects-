@@ -10,7 +10,7 @@ import { makeSea } from './sea.js';
 import { makeBuilding, OFFICE } from './building.js';
 import { ESTATE } from './estate.js';
 import { VALLEY } from './valley.js';
-import { SHIP, makeShip } from './ship.js';
+import { SHIP, makeShip, shutbox } from './ship.js';
 
 // ---------- Smooth random hills ----------
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -162,7 +162,7 @@ const MAPS = {
   estate: ESTATE(hills),
   valley: VALLEY({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }),
 };
-const BOXES = new Set(['container', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash', 'rifleboxes', 'milcrate', 'sink', 'toilet', 'desk', 'workbench', 'bookcase']), SOFT = new Set(['wirefence', 'bchair']);
+const BOXES = new Set(['container', 'shutbox', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash', 'rifleboxes', 'milcrate', 'sink', 'toilet', 'desk', 'workbench', 'bookcase']), SOFT = new Set(['wirefence', 'bchair']);
 
 // tints so copies of the same building or container do not look identical
 const COLORS = {
@@ -171,6 +171,7 @@ const COLORS = {
   tower: [[1.35, 1.2, 1.05], [1.1, 1.1, 1.1], [1.5, 1.35, 1.1], [0.9, 0.95, 1]],
   house: [[1, 1, 1], [0.85, 0.95, 0.9]], hesco: [[1.15, 1.05, 0.9], [1, 0.95, 0.82], [1.25, 1.12, 0.95]], pickup: [[1, 1, 1]],
 };
+COLORS.shutbox = COLORS.container;
 const tone = new THREE.Color();
 const dn = new THREE.Vector3(0, -1, 0), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v3 = new THREE.Vector3();
 
@@ -195,8 +196,8 @@ export class World {
     const solid = [await this.makeGround(map, group)];
     await daylight(id, this.grain ??= await tex('grain'));
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
-    const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys(), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
-    const files = await Promise.all([...by.keys()].map(n => load(`props/${n}`)));
+    const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys(), ...(map.ship ? ['container'] : []), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
+    const files = await Promise.all([...by.keys()].map(n => n === 'shutbox' ? shutbox() : load(`props/${n}`)));
     const prints = []; this.seats = []; this.crates = []; this.ways = (map.ways ?? []).map(w => w.map(p => new THREE.Vector3(...p)));
     [...by].forEach(([name, places], k) => {
       const meshes = [];

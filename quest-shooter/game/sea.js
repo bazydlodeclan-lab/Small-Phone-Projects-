@@ -14,6 +14,7 @@ export async function makeSea(map, group) {
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)).setAttribute('deep', new THREE.Float32BufferAttribute(D, 1)).setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I);
   const [waves, foam] = await Promise.all([tex('sea_n'), tex('foam')]), clock = { value: 0 };
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, depthWrite: false });
+  if (open) mat.defines.OPEN = '';
   mat.onBeforeCompile = s => {
     lit(s); Object.assign(s.uniforms, { uTime: clock, uSwell: { value: open ? 0.34 : 0.1 }, uWaves: { value: waves }, uFoam: { value: foam } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -21,6 +22,10 @@ export async function makeSea(map, group) {
       float swell(vec2 p, float d) { // height of the water at a spot
         float bend = sin(p.x * 0.045) * 1.4 + sin(p.x * 0.17 + 2.0) * 0.5;
         float roll = 0.5 + 0.5 * sin(p.y * 0.42 + uTime * 0.95 + bend), far = sin(p.y * 0.16 + p.x * 0.05 + uTime * 0.6);
+        #ifdef OPEN
+          far = far * 0.6 + 0.4 * sin(p.x * 0.11 - p.y * 0.07 + uTime * 0.7 + 1.3) + 0.22 * sin(p.y * 0.27 + p.x * 0.31 + uTime * 1.05); // swells from different sides
+          far *= 1.0 - smoothstep(60.0, 330.0, distance(p, cameraPosition.xz)); // far away they are smaller than the net of points
+        #endif
         float breaker = 0.42 * smoothstep(0.05, 0.75, d) * (1.0 - smoothstep(1.5, 4.5, d));
         return pow(roll, 5.0) * breaker + far * uSwell * smoothstep(0.6, 4.0, d) + 0.07 * sin(uTime * 0.95 + bend + 24.0) + 0.02;
       }`).replace('#include <beginnormal_vertex>', `float seaY = swell(position.xz, deep);
@@ -33,6 +38,11 @@ export async function makeSea(map, group) {
         float edge = 1.0 - smoothstep(0.02, 0.16, d + (lace - 0.5) * 0.09), trail = (1.0 - smoothstep(0.08, 0.7, d)) * smoothstep(0.2, 0.9, lace * (0.45 + lace2)) * 0.7;
         float crest = smoothstep(0.55, 0.95, vDeep.y) * smoothstep(0.15, 0.5, d) * (1.0 - smoothstep(0.9, 1.7, d)) * smoothstep(0.12, 0.55, lace + lace2 * 0.7);
         froth = clamp(edge * 0.75 + trail + crest * 1.1, 0.0, 1.0) * smoothstep(0.0, 0.02, d);
+        #ifdef OPEN
+          float bow = clamp((at.y - 34.7) / 24.2, 0.0, 1.0), side = max(abs(at.x) - 10.0 * pow(1.0 - bow * bow, 0.45), -60.0 - at.y); // foam where the water slaps the hull, and a few whitecaps
+          float wash = (1.0 - smoothstep(0.0, 1.1 + 0.6 * sin(at.y * 0.35 + uTime * 0.7), side)) * step(at.y, 60.5);
+          froth = clamp(wash * smoothstep(0.25, 0.95, lace * 0.7 + lace2 * 0.5 + wash * 0.25) * 0.75 + smoothstep(9.2, 9.42, d) * smoothstep(0.62, 0.95, lace + lace2 * 0.6) * 0.7, 0.0, 0.9);
+        #endif
         vec3 water = mix(vec3(0.055, 0.17, 0.165), vec3(0.006, 0.045, 0.07), smoothstep(0.2, 5.5, d));
         diffuseColor.rgb = mix(water, vec3(0.82, 0.86, 0.86), froth);
         diffuseColor.a = max(froth, smoothstep(0.0, 1.5, d) * 0.72 + smoothstep(0.0, 0.03, d) * 0.22);`)
