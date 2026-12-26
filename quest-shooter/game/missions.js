@@ -1,13 +1,31 @@
 // What you have to do on each of the newer maps. These are added to the game object
 import * as THREE from 'three';
-import { load, play, rand, pick } from './core.js';
+import { load, play, rand, pick, shuffle } from './core.js';
 import { Mover } from './world.js';
 
 export const MISSIONS = {
+  // ---------- Breach: clear the building and bring the hostages out ----------
+  async breach() {
+    const p = this.player, B = this.world.map.building, y = B.floor; p.wear.bombs = { ...p.wear.bombs, bomb1: 4, bomb1Kind: 'c4', bomb2: 3, bomb2Kind: 'flash' }; // breaching charges and flashbangs
+    this.doors = await this.makeDoors(B.doors.map((d, i) => ({ ...d, locked: i === 0 ? rand() < 0.5 : rand() < (d.kind === 'doorsteel' ? 0.7 : 0.35) })));
+    const spot = (r, gap = 0.9) => { for (let i = 0; i < 60; i++) { const v = new THREE.Vector3(Math.round(rand(r.x[0] + gap, r.x[1] - gap)), 0, Math.round(rand(r.z[0] + gap, r.z[1] - gap))), k = this.world.cell(v); if (k < 0) continue; this.world.spot(k, v); if (v.x < r.x[0] || v.x > r.x[1] || v.z < r.z[0] || v.z > r.z[1] || Math.abs(v.y - y) > 0.2 || this.squad.list.some(x => x.pos.distanceTo(v) < 1.5) || this.doors.some(d => d.at(v) < 1.3)) continue; return v; } return null; };
+    const rooms = shuffle(B.rooms.filter(r => !/lobby|corridor/.test(r.name))), held = rooms.filter(r => r.z[1] < -10).slice(0, 2); // hostages are kept at the back
+    for (const r of held) { const v = spot(r, 1.2); if (v) this.squad.add('hostage', v, { watch: rand(6.28) }); }
+    for (const r of [...B.rooms, rooms[0], rooms[1], rooms[2]]) { // everyone waits in their room, most of them facing a door
+      if (rand() < (held.includes(r) ? 0 : 0.18)) continue; const v = spot(r); if (!v) continue; const near = this.doors.reduce((m, d) => d.at(v) < m.at(v) ? d : m);
+      const stay = rand() < 0.6, x = this.squad.add(rand() < 0.65 ? 'fsb' : 'swat', v, stay ? { post: true, watch: Math.atan2(near.x - v.x, near.z - v.z) } : {}); x.roam = 7;
+    }
+    for (const [x, z] of [[-17, -12], [17, -9]]) { const k = this.world.cell(new THREE.Vector3(x, 0, z)); if (k >= 0) { const e = this.squad.add('fsb', this.world.spot(k), {}); e.roam = 8; } } // two outside
+    const tied = this.squad.list.filter(x => x.kind === 'hostage'), bad = () => this.squad.alive.filter(x => x.kind !== 'hostage'), way = this.world.map.spawn;
+    this.freed = x => { const left = tied.filter(t => t.tied).length; this.ui.say('Hostage free', left ? `${left} to go` : bad().length ? `${bad().length} hostile${bad().length > 1 ? 's' : ''} left` : '', 3); x.running = true; };
+    this.everyFrame = () => { for (const x of tied) if (x.running && !x.body.down && bad().length === 0 && this.squad.pathsLeft > 0) { x.running = false; x.go(new THREE.Vector3(way[0] + rand(-3, 3), 0, way[1])); } if (!this.over && !bad().length && !tied.some(t => t.tied)) this.won(); }; // they stay down until it is quiet, then run outside
+    this.objective = () => { const l = bad().length, t = tied.filter(x => x.tied).length; return [l && `${l} hostile${l > 1 ? 's' : ''}`, t && `${t} hostage${t > 1 ? 's' : ''} to free`].filter(Boolean).join(', ') || 'Clear'; };
+  },
+
   // ---------- Beach landing: blow up three stockpiles, then back to the boat ----------
   async beach() {
     const p = this.player; p.wear.bombs = { ...p.wear.bombs, bomb1: 3, bomb1Kind: 'c4' }; // everyone on this boat carries three breaching charges
-    this.crew(18, 34); this.guards();
+    this.crew(13, 34); this.guards();
     const [boxes, crate] = await Promise.all([load('props/rifleboxes'), load('props/milcrate')]); this.caches = [];
     for (const [x, z, turn] of this.world.map.caches) {
       const group = new THREE.Group(), y = this.world.floor(x, 3.2, z) ?? 0; group.position.set(x, y, z); group.rotation.y = turn * Math.PI / 180;

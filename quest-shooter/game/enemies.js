@@ -25,11 +25,12 @@ function reach(top, mid, end, target, pole) {
   setTurn(mid, q.setFromUnitVectors(C.sub(B).normalize(), a.subVectors(b, B).normalize()).multiply(turnOf(mid, q2)));
 }
 
-const LOOKS = { militia: ['gunman1', 'gunman2', 'gunman3', 'gunman4'], fsb: ['fsb'], swat: ['swat'] };
-const GUN = { militia: 'akm', fsb: 'akm', swat: 'scarh' };
+const LOOKS = { militia: ['gunman1', 'gunman2', 'gunman3', 'gunman4'], fsb: ['fsb'], swat: ['swat'], hostage: ['gunman2'] };
+const GUN = { militia: 'akm', fsb: 'akm', swat: 'scarh', hostage: 'akm' };
 const WEAR = { // what each kind wears, the same gear you can pick
   militia: look => ({ clothes: 'uniform', shoes: 'boots', helmet: look === 'gunman3' ? 'light' : 'none', vest: look === 'gunman3' ? 'soft' : 'none', pack: 'none', med: rand() < 0.5 ? 'basic' : 'none' }),
   fsb: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'light', vest: rand() < 0.75 ? 'iii' : 'soft', pack: 'none', med: 'basic' }),
+  hostage: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'none', vest: 'none', pack: 'none', med: 'none' }),
   swat: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'heavy', vest: 'iv', pack: 'none', med: 'basic' }),
 };
 const KICK = {}; for (const k of ['akm', 'scarh']) { const g = GUNS[k], J = impulse(CAL[g.cal], g.brake), kg = g.kg + 0.8; KICK[k] = { up: J * 0.13 / (kg * (g.m[0] / 100) ** 2 / 3 + 0.08), back: J / (kg + 1.2) }; }
@@ -65,7 +66,7 @@ export class Squad {
     this.list.forEach((x, i) => {
       x.update(dt, i);
       const k = GUN[x.kind], inst = this.guns[k];
-      inst.setMatrixAt(n[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
+      if (x.kind !== 'hostage') inst.setMatrixAt(n[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
       const w = x.dead ? 1.7 : 0.95;
       posOf(x.bones.Hips, a);
       this.shade.setMatrixAt(s++, m.compose(a.setY(x.pos.y + 0.03), q.identity(), b.set(w, 1, w)));
@@ -99,9 +100,9 @@ export class Squad {
 
 class Enemy {
   constructor(squad, kind, pos, { post, boss, drill, watch } = {}) {
-    this.watch = watch; this.drill = drill; this.calm = drill === 'standing' || drill === 'walking';
-    this.squad = squad; this.game = squad.game; this.kind = kind; this.pos = pos.clone(); this.home = pos.clone(); this.post = post || boss; this.boss = boss;
-    const look = pick(LOOKS[kind]), wear = WEAR[kind](look); this.body = new Body(wear, rand(0.75, 1.35), { militia: 0.78, fsb: 0.9, swat: 1 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: GUN[kind] }) + 3.5; this.ammo = kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
+    this.watch = watch; this.drill = drill; this.calm = drill === 'standing' || drill === 'walking' || kind === 'hostage'; this.tied = kind === 'hostage'; this.wrists = V();
+    this.squad = squad; this.game = squad.game; this.kind = kind; this.pos = pos.clone(); this.home = pos.clone(); this.roam = 24; this.post = post || boss; this.boss = boss;
+    const look = pick(LOOKS[kind]), wear = WEAR[kind](look); this.body = new Body(wear, rand(0.75, 1.35), { militia: 0.78, fsb: 0.9, swat: 1, hostage: 0.78 }[kind] * rand(0.94, 1.04)); this.body.kg = wearKg(wear) + gunKg({ id: GUN[kind] }) + 3.5; this.ammo = kind === 'swat' && rand() < 0.3 ? 'ap' : 'fmj';
     this.up = this.vUp = this.back = this.vBack = 0; this.tilt = this.vTilt = 0; this.tiltAxis = V().set(1, 0, 0); this.slide = V(); this.sit = 0; this.lost = 0;
     const src = squad.kinds[look];
     this.ankle = src.ankle; this.root = SkeletonUtils.clone(src.scene);
@@ -118,6 +119,9 @@ class Enemy {
       return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(fw, up), up, fw.clone().negate())).invert();
     };
     this.handFix = { Right: h('Right'), Left: h('Left') }; this.root.position.copy(this.pos); this.root.updateMatrixWorld(true); this.marks = new Wounds([this.lod0, this.lod1], this.bones); this.twist = this.vTwist = this.buckle = 0; this.hang = { Left: V(), Right: V() };
+  }
+  free(h) { // you cut the ties
+    this.tied = false; play('velcro', { at: this.pos, volume: 0.8 }); h.buzz?.(0.5, 60); this.drill = 'freed'; this.game.freed?.(this);
   }
   eye(out) { return out.set(this.pos.x, this.pos.y + 1.6 - Math.max(this.crouch * 0.55, this.sit * 0.85), this.pos.z); }
 
@@ -211,14 +215,14 @@ class Enemy {
     const far = this.pos.distanceTo(this.game.player.head);
     this.wait -= dt; let want = 0, aim = 0, face = null; const B = this.body, run = Math.min(B.top, 6.4);
     if (B.down) this.path = [];
-    if (this.calm) { this.state = 'guard'; this.wait = 9; if (this.drill === 'walking' && !this.path.length && !B.down) { this.way = -(this.way ?? pick([-1, 1])); this.path = [V().set(this.home.x + this.way * 3.2, this.pos.y, this.home.z)]; } if (this.path.length) want = Math.min(1.35, run); this.turnTo = Math.atan2(-this.home.x, 4 - this.home.z); }
+    if (this.calm) { this.state = 'guard'; this.wait = 9; if (this.drill === 'walking' && !this.path.length && !B.down) { this.way = -(this.way ?? pick([-1, 1])); this.path = [V().set(this.home.x + this.way * 3.2, this.pos.y, this.home.z)]; } if (this.path.length) want = Math.min(this.drill === 'freed' ? 3.2 : 1.35, run); if (this.kind !== 'hostage') this.turnTo = Math.atan2(-this.home.x, 4 - this.home.z); }
     switch (this.state) {
       case 'stun': aim = 0; this.crouchTo = 1; if (this.wait < 0) { this.state = 'search'; this.goal = this.pos.clone(); this.path = []; this.wait = 4; } break;
       case 'guard': if (this.wait < 0) { this.wait = rand(4, 9); this.turnTo = this.watch !== undefined ? this.watch + rand(-0.8, 0.8) : this.yaw + rand(-1.6, 1.6); } if (this.turnTo !== undefined) face = this.turnTo; this.crouchTo = 0; break;
       case 'patrol':
         this.crouchTo = 0;
         if (this.path?.length) want = Math.min(1.45, run);
-        else if (this.wait < 0) { const k = this.game.world.cell(a.set(this.home.x + rand(-24, 24), 0, this.home.z + rand(-24, 24))); if (k >= 0 && this.go(this.game.world.spot(k, V()))) this.wait = rand(3, 8); }
+        else if (this.wait < 0) { const k = this.game.world.cell(a.set(this.home.x + rand(-this.roam, this.roam), 0, this.home.z + rand(-this.roam, this.roam))); if (k >= 0 && this.go(this.game.world.spot(k, V()))) this.wait = rand(3, 8); }
         break;
       case 'search':
         this.reaction -= dt; face = Math.atan2(this.lookAt.x - this.pos.x, this.lookAt.z - this.pos.z); aim = 0.85;
@@ -259,7 +263,8 @@ class Enemy {
     if (this.slide.lengthSq() > 0.0004) { this.pos.addScaledVector(this.slide, dt); this.game.world.push(this.pos, 1.7, 0.25); this.slide.multiplyScalar(Math.exp(-dt * 7)); }
     // walking
     if (want && this.path?.length) {
-      const t = this.path[0], dx = t.x - this.pos.x, dz = t.z - this.pos.z, l = Math.hypot(dx, dz), s = Math.min(this.speed * dt, l);
+      const t = this.path[0], next = this.path[1] ?? t, door = this.game.doors.find(d => !d.gone && d.angle < 0.9 && d.at(this.pos) < 1.25 && (d.at(t) < 0.7 || d.at(next) < 0.7)); if (door) { door.locked = false; if (!door.hand) door.swing(this.pos, this.speed > 2.6 ? 4.5 : 2.8); this.speed = Math.min(this.speed, 0.3); } // open it, wait for it to swing
+      const dx = t.x - this.pos.x, dz = t.z - this.pos.z, l = Math.hypot(dx, dz), s = Math.min(this.speed * dt, l);
       if (l > 0.01) { this.pos.x += dx / l * s; this.pos.z += dz / l * s; }
       this.pos.y += (t.y - this.pos.y) * Math.min(1, dt * 8);
       if (l < 0.35) this.path.shift();
@@ -385,7 +390,7 @@ class Enemy {
     this.mixer.update(dt);
     this.rest ??= ['Head', 'Spine', ...(B.Spine1 ? ['Spine1'] : []), 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'].map(n => [B[n], Q()]); for (const [o, turn] of this.rest) turn.copy(o.quaternion);
     const limp = Math.max(this.body.limbs.leftLeg.hurt, this.body.limbs.rightLeg.hurt) * (walk + run);
-    this.sit += clamp((this.body.down && !this.dead ? 1 : 0) - this.sit, -dt * (this.dead ? 1.6 : 0.8), dt * 2.4); spring(this, 'tilt', 'vTilt', 9, dt); spring(this, 'twist', 'vTwist', 11, dt); const legs = this.body.limbs, bad = legs.leftLeg.broken || legs.rightLeg.broken; this.buckle = Math.max(0, this.buckle - dt * (bad ? 0.9 : 1.6)); spring(this, 'up', 'vUp', 13, dt); spring(this, 'back', 'vBack', 20, dt);
+    this.sit += clamp(((this.body.down || this.tied) && !this.dead ? 1 : 0) - this.sit, -dt * (this.dead ? 1.6 : 0.8), dt * 2.4); spring(this, 'tilt', 'vTilt', 9, dt); spring(this, 'twist', 'vTwist', 11, dt); const legs = this.body.limbs, bad = legs.leftLeg.broken || legs.rightLeg.broken; this.buckle = Math.max(0, this.buckle - dt * (bad ? 0.9 : 1.6)); spring(this, 'up', 'vUp', 13, dt); spring(this, 'back', 'vBack', 20, dt);
     r.position.copy(this.pos); r.position.y -= Math.max(0, Math.sin(this.age * 7)) * 0.07 * limp; r.rotation.set(0, this.yaw, Math.sin(this.age * 7) * 0.09 * limp);
     if (!this.dead && Math.abs(this.tilt) > 0.002) r.quaternion.premultiply(q.setFromAxisAngle(this.tiltAxis, Math.min(this.tilt, 0.35)));
     const sit = this.sit * this.sit * (3 - 2 * this.sit);
@@ -431,6 +436,7 @@ class Enemy {
       const top = posOf(B[n + 'Arm'], V()), want = V().copy(top).addScaledVector(UP, -0.53).addScaledVector(S, 0.1 * k).addScaledVector(F, 0.05), was = this.hang[n]; if (!was.x) was.copy(want); was.lerp(want, 1 - Math.exp(-dt * 7));
       if (this.body.arm(n.toLowerCase()) > 1) { w.copy(was); loose[n] = 1; } else if (this.gunFall && n === 'Right') { w.copy(was); loose[n] = 1; }
     }
+    if (this.kind === 'hostage' && !this.dead && !this.body.out) { const hip = posOf(B.Hips, V()).addScaledVector(U, 0.06); if (this.tied) { wr.copy(hip).addScaledVector(F, -0.2).addScaledVector(S, 0.05); wl.copy(hip).addScaledVector(F, -0.2).addScaledVector(S, -0.05).addScaledVector(U, 0.03); this.wrists.copy(hip).addScaledVector(F, -0.2); } else for (const [k, w] of [[1, wr], [-1, wl]]) w.copy(posOf(B[k > 0 ? 'RightArm' : 'LeftArm'], a)).addScaledVector(U, -0.49).addScaledVector(S, 0.12 * k).addScaledVector(F, 0.06 + Math.sin(this.age * 6 + k * 1.57) * 0.16 * Math.min(1, this.speed / 2)); loose.Right = loose.Left = 1; }
     const hurt = this.last && this.last.wound && !this.last.wound.treated ? this.last : null, since = hurt ? this.age - hurt.at : 99, hold2 = hurt && !loose.Left && (this.tend || this.gunFall || this.sit > 0.7 && !this.sees || since < 1.6) ? Math.min(1, since * 4) * (this.tend || this.gunFall || this.sit > 0.7 ? 1 : clamp((1.6 - since) * 3, 0, 1)) : 0; this.clutch = (this.clutch ?? 0) + clamp(hold2 - (this.clutch ?? 0), -dt * 4, dt * 5);
     if (this.clutch > 0.01 && hurt) { this.marks.where(hurt, a); const N = V().copy(hurt.bone === B.LeftUpLeg || hurt.bone === B.RightUpLeg || hurt.bone === B.LeftLeg || hurt.bone === B.RightLeg ? UP : F).negate(), along = V().copy(a).sub(posOf(B.LeftArm, c)); along.addScaledVector(N, -along.dot(N)).normalize(); this.palm = V().crossVectors(N, along); this.fing = along; wl.lerp(V().copy(a).addScaledVector(along, -0.085).addScaledVector(N, -0.035), this.clutch); }
     reach(B.RightArm, B.RightForeArm, B.RightHand, wr, V().copy(S).multiplyScalar(0.8).addScaledVector(U, -1));

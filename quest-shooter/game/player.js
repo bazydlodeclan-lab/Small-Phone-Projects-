@@ -187,7 +187,7 @@ export class Player {
       if (!h.live) continue;
       const o = this.other(h);
       if (h.pressed(1) && !h.item) this.grab(h);
-      if (h.released(1)) this.letGo(h);
+      if (h.released(1)) { h.door?.letGo(); this.letGo(h); }
       this.medical(h, dt);
       const it = h.item, gun = it?.gun;
       if (it?.type === 'grip') {
@@ -335,10 +335,10 @@ export class Player {
       e.age += dt;
       if (e.fuse && e.age > e.fuse || e.boom) { e.o.removeFromParent(); this.game.blast(e.bomb, e.o.position.clone()); if (e.bomb === 'c4') this.charges--; return false; }
       if (e.age > 40 && e.bomb !== 'c4') { e.o.removeFromParent(); return false; }
-      if (e.stuck) return true;
+      if (e.stuck) { if (e.door && !e.door.gone) e.door.leaf.localToWorld(e.o.position.copy(e.on)); return true; }
       if (e.rest) return true;
       e.v.y -= 9.8 * dt; const l = e.v.length() * dt, d = a.copy(e.v).normalize(), w = l > 0.0001 && this.game.world.hit(e.o.position, d, l + 0.03);
-      if (w && e.sticky) { const n = b.copy(w.face.normal); if (n.dot(d) > 0) n.negate(); e.stuck = true; e.o.position.copy(w.point).addScaledVector(n, 0.012); e.o.quaternion.setFromUnitVectors(UP, n); play('click', { at: e.o.position, volume: 0.8, far: 2 }); return true; }
+      if (w && e.sticky) { const n = b.copy(w.face.normal); if (n.dot(d) > 0) n.negate(); e.stuck = true; e.door = w.mover?.door; e.o.position.copy(w.point).addScaledVector(n, 0.012); e.o.quaternion.setFromUnitVectors(UP, n); play('click', { at: e.o.position, volume: 0.8, far: 2 }); if (e.door) { e.on = e.door.leaf.worldToLocal(e.o.position.clone()); } return true; }
       if (w) {
         const n = b.copy(w.face.normal); if (n.dot(d) > 0) n.negate(); const s = e.v.dot(n); e.v.addScaledVector(n, -1.35 * s).multiplyScalar(0.55); if (s < -0.8) play('click', { at: e.o.position, volume: 0.5, far: 1.5, rate: 0.6 }); e.spin.multiplyScalar(0.5);
         if (e.v.length() < 0.35 && n.y > 0.5) { e.rest = !e.fuse; e.v.set(0, 0, 0); e.spin.set(0, 0, 0); e.o.position.copy(w.point).addScaledVector(n, 0.02); if (!e.fuse) e.o.rotation.set(0, e.o.rotation.y, Math.PI / 2); }
@@ -364,7 +364,7 @@ export class Player {
     this.dropTo = this.boost + (fell ? Math.min(0, 0.42 - real) : 0); this.drop += clamp(this.dropTo - this.drop, -dt * 2.6, dt * 2.6);
     const tall = this.eyes.position.y + this.drop; this.stance = tall < 0.72 ? 2 : tall < 1.22 ? 1 : 0; // you crouch and lie down for real
     let x = dead(L.stick[0]), z = dead(L.stick[1]); const size = Math.min(1, Math.hypot(x, z));
-    if (L.pressed(3) && size > 0.2 && life.canSprint) this.sprint = true; if (size < 0.2 || !life.canSprint || busy) this.sprint = false;
+    if (L.pressed(3) && !this.dead && this.bootDoor()) this.booted = this.game.time; else if (L.pressed(3) && size > 0.2 && life.canSprint) this.sprint = true; if (size < 0.2 || !life.canSprint || busy) this.sprint = false;
     const fast = this.sprint && z < 0.3, top = fast ? life.top * GEAR.shoes[this.wear.shoes].quick : Math.min([3.4, 1.9, 0.9][this.stance] * life.speed ** (this.stance === 2 ? 0.5 : 0.8), life.top) * (busy ? 0.45 : 1);
     const wade = w.map.sea ? clamp(-(this.feet.y + 0.05) / 0.9, 0, 1) : 0;
     const p = headNow(), yaw = new THREE.Euler().setFromQuaternion(this.eyes.getWorldQuaternion(q), 'YXZ').y;
@@ -381,6 +381,11 @@ export class Player {
     this.stride += this.go.length() * dt;
     const loud = GEAR.shoes[this.wear.shoes].loud * (0.8 + life.kg / 90);
     if (this.stride > (this.sprint ? 0.9 + this.go.length() * 0.13 : 0.95)) { this.stride = 0; if (this.go.length() > 0.6) { play(wade > 0.05 ? 'splash' : 'step', { volume: (this.sprint ? 0.55 : 0.28) * loud }); this.game.noise(this.feet, (this.sprint ? 13 : this.stance ? 1.5 : 5) * loud); } }
+  }
+  bootDoor() { // pressing the left stick in front of a door kicks it
+    const e = this.eyes.getWorldQuaternion(q), f = V().set(0, 0, -1).applyQuaternion(e).setY(0).normalize(), door = this.game.doors?.find(d => !d.gone && d.at(this.feet) < 1.35 && (d.x - this.head.x) * f.x + (d.z - this.head.z) * f.z > 0.25);
+    if (!door || this.stance || this.game.time - (this.booted ?? -9) < 0.75 || Math.max(this.life.limbs.leftLeg.hurt, this.life.limbs.rightLeg.hurt) > 1) return false;
+    const what = door.kick(this.feet); if (what) this.game.ui.say(what, '', 2.5); for (const h of Object.values(this.hands)) h.buzz(0.5, 60); return true;
   }
   landed(v) { // a hard landing, about 1.5 m and up
     const r = this.life.land(v); play('body', { volume: 1 }); this.jolt = Math.min(1, this.jolt + v / 14); for (const h of Object.values(this.hands)) h.buzz(1, 150);

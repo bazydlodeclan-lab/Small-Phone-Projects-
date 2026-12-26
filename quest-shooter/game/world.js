@@ -6,6 +6,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { load, tex, forget, clamp, lerp, smooth } from './core.js';
 import { daylight, lit, rough } from './light.js';
 import { makeSea } from './sea.js';
+import { makeBuilding, OFFICE } from './building.js';
 
 // ---------- Smooth random hills ----------
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -108,8 +109,8 @@ const MAPS = {
     roads: [[0, -14, 7, 128, 90], [1, 9, 5, 40, 0]],
     props: [
       // down on the sand
-      ['zodiac', 5.5, 59.5, 172], ['zodiac', -8, 60.5, 190], ...[[-34, 47], [-26, 50], [-19, 46], [-11, 49], [-4, 45], [9, 47], [16, 50], [23, 46], [30, 49], [38, 45], [-30, 40], [-15, 39], [4, 38], [19, 40], [34, 38]].map(([x, z], i) => ['hedgehog', x, z, i * 67, 1 + (i % 3) * 0.12]),
-      ['rowboat', -22, 41, 40], ['fishboat', 13.5, 43, 70], ['rowboat', 29, 34, 200], ['fishboat', -40, 52, 15], ['guardtower', -29, 32, 270], ['bchair', -24, 37, 160], ['bchair', -22.3, 36.6, 185], ['bchair', 21, 36, 170], ['trash', -26.5, 28.4, 0],
+      ['zodiac', 5.5, 59.5, 172], ['zodiac', -8, 60.5, 190], ...[[-34, 47], [-26, 50], [-19, 46], [-13, 49], [-6, 45], [10.5, 47.5], [16, 50], [24, 47], [30, 49], [38, 45], [-30, 40], [-19, 39], [5.5, 37], [19, 40], [34, 38]].map(([x, z], i) => ['hedgehog', x, z, i * 67, 1 + (i % 3) * 0.12]),
+      ['rowboat', -22, 41, 40], ['fishboat', 13.5, 43, 70], ['rowboat', 29, 34, 200], ['fishboat', -40, 52, 15], ['guardtower', -29, 32, 270], ['container', -2.2, 51.4, 7, 1, -0.35], ['container', 5.2, 51, -9, 1, -0.55], ['container', -13.5, 41.5, 55, 1, -0.4], ['container', 24.5, 40, -48, 1, -0.5], ...stack(1.5, 40.5, 35), ['bchair', -24, 37, 160], ['bchair', -22.3, 36.6, 185], ['bchair', 21, 36, 170], ['trash', -26.5, 28.4, 0],
       ...row('pier', 47, 50, 0, 6.05, 7, 0, 1).map(p => [...p, 0.15, true]), ['rowboat', 51, 76, 30, 1, -0.25, true], ['pallet', 47, 46, 10], ['barrel', 45.2, 46.5, 0], ['barrel', 44.7, 47.2, 50], ...stack(50, 43, 20),
       ...stack(-9, 34, 25), ...stack(10, 30, 80), ['jersey', -3.5, 31, 80], ['jersey', 6, 26, 100], ['sandbagpile', -17, 30, 0], ['sandbagpile', 22, 29, 40],
       // the line of bunkers on the dunes
@@ -127,6 +128,31 @@ const MAPS = {
     ],
     posts: [[-18.8, 16.3, 0.3, 0], [19.2, 16.3, 0.3, 0], [-47, 4, 9.4, 0.4], [48, 6, 9.4, -0.4], [-26, -30], [25, -39]],
     caches: [[-33, -26, 20], [34, -30, 100], [3, -45.5, 60]], exit: [2, 56],
+  },
+  breach: {
+    height(x, z) { const r = Math.max(Math.abs(x), Math.abs(z + 8)); return smooth(r, 48, 240) * hills(x * 0.007 + 3, z * 0.007) * 46 + smooth(r, 30, 60) * (noise(x * 0.15, z * 0.15) - 0.5) * 0.7; },
+    inner: 50, reach: [-700, 700, -700, 700], nav: 40, gravel: [0, -6, 27, 25], spawn: [1, 14, 0], building: OFFICE,
+    sun: [30, 118], light: 6.4, env: 0.34, back: 0.6, plants: 700, sky: { cover: 0.5, density: 0.45 }, fog: [0xa3adb6, 0.0014],
+    roads: [[0, 19, 7, 110, 90]],
+    props: [
+      // the yard
+      ...row('hesco', -26, 12.2, 1.55, 0, 13, 0), ...row('hesco', 7, 12.2, 1.55, 0, 13, 0), ...row('hesco', -27, -31, 1.55, 0, 36, 0), ...row('hesco', -27.4, -30, 0, 1.55, 28, 0), ...row('hesco', 27.4, -30, 0, 1.55, 28, 0),
+      ['truck', -9, 6.6, 82], ['pickup', 9.5, 5.4, 100], ['pickup', 5.5, 18.2, 88], ['wreck2', 21, -6, 12], ['container', -20.5, -6, 90], ['container', -20.5, -14.5, 84], ['container', 20, -18, 90], ['container', 6, -26, 0], ['generator', 16, -4, 90], ['dumpster', -15.4, -12.5, 90], ['trash', -15.3, -14.4, 20], ['jersey', -3.4, 8, 80], ['jersey', 3.2, 8.6, 100], ['container', 1, 10.6, 0], ...stack(17, 2, 20), ...stack(-17, 1, 60), ['pallet', 15.6, -16.5, 10], ['barrel', 15.2, -18, 0], ['barrel', 15.4, -18.7, 40], ['sandbagpile', -4, 2.4, 0], ['pole', -18, 15, 90], ['pole', 14, 15, 90],
+      ...[[-23, 6], [23, 7], [-22, -26], [22, -27], [-40, 24], [36, 30], [-44, -10], [42, -24]].map(([x, z], i) => ['palm', x, z, i * 67, 0.85 + (i % 4) * 0.1]),
+      // lobby
+      ['desk', 1.7, -5.7, 180, 1.1, 0.06], ['cabinet', 3.55, -1.4, 0, 1, 0.06], ['couch', -2.6, -1.1, 0, 1, 0.06], ['radio', 1.4, -5.7, 200, 0.8, 0.9], ['trash', -3.3, -7.3, 30, 0.8, 0.06],
+      // offices
+      ['desk', -7.4, -1.6, 0, 1, 0.06], ['bookcase', -8.66, -5.6, 90, 1, 0.06], ['bookcase', -8.66, -6.55, 90, 1, 0.06], ['cabinet', -4.5, -7.1, 180, 1, 0.06], ['desk', -12.6, -2.2, 270, 1, 0.06], ['lounge', -10.7, -1.6, 0, 1, 0.06], ['cabinet', -13.6, -6.9, 0, 1, 0.06],
+      // store and workshop
+      ['woodbox', 5, -6.9, 4, 1, 0.06], ['woodbox', 6.1, -7, 80, 0.86, 0.06], ['woodbox', 5.2, -6.9, 30, 0.7, 1.06], ['pallet', 7.8, -6.6, 0, 1, 0.06], ['barrel', 8.4, -0.8, 0, 1, 0.06], ['barrel', 7.7, -0.7, 50, 1, 0.06], ['workbench', 13.4, -4.4, 270, 1, 0.06], ['milbox', 10, -7.2, 0, 1, 0.06], ['generator', 12.6, -1.1, 0, 0.8, 0.06],
+      // bunk room, washroom
+      ['mattress', -12.9, -18.9, 0, 1, 0.06], ['mattress', -12.9, -16.6, 0, 1, 0.06], ['mattress', -12.9, -13.6, 3, 1, 0.06], ['mattress', -8.2, -19, 0, 1, 0.06], ['cabinet', -7.4, -17.4, 180, 1, 0.06], ['fridge', -13.4, -11.7, 0, 1, 0.06],
+      ['toilet', -6.5, -19, 0, 1, 0.06], ['toilet', -6.5, -17.6, 0, 1, 0.06], ...[-14, -15.2, -16.4].map(z => ['sink', -2.45, z, 180, 1, 0.62]),
+      // hall and armory
+      ['couch', 0.4, -18.9, 0, 1, 0.06], ['dtable', 2.4, -15, 0, 1, 0.06], ['cabinet', 6.6, -12.4, 180, 1, 0.06], ['bookcase', -1.66, -14, 90, 1, 0.06], ['radio', 2.1, -15, 0, 0.8, 0.84],
+      ['rifleboxes', 13.2, -19.2, 0, 1, 0.06], ['rifleboxes', 11.8, -19.3, 3, 1, 0.06], ['milcrate', 13.2, -12.2, 80, 1, 0.06], ['ammobox', 8, -11.6, 0, 1, 0.06], ['ammobox', 7.6, -19.6, 0, 1, 0.06], ['workbench', 9.6, -19.5, 0, 1, 0.06], ['milbox', 13.3, -16, 90, 1, 0.06],
+    ],
+    posts: [],
   },
 };
 const BOXES = new Set(['container', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash', 'rifleboxes', 'milcrate', 'sink', 'toilet', 'desk', 'workbench', 'bookcase']), SOFT = new Set(['wirefence', 'bchair']);
@@ -162,7 +188,7 @@ export class World {
     const solid = [await this.makeGround(map, group)];
     await daylight(id, this.grain ??= await tex('grain'));
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
-    const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys()].map(n => `props/${n}`)));
+    const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys(), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
     const files = await Promise.all([...by.keys()].map(n => load(`props/${n}`)));
     const prints = [];
     [...by].forEach(([name, places], k) => {
@@ -194,7 +220,7 @@ export class World {
     if (id !== 'city') this.makeRocks(map, group, solid);
     await this.makePlants(map, group);
     for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
-    this.sea = map.sea ? await makeSea(map, group) : null;
+    this.sea = map.sea ? await makeSea(map, group) : null; if (map.building) await makeBuilding(map.building, group, solid);
     this.bvh = new MeshBVH(mergeGeometries(solid));
     this.makeNav(map);
     // the shadow picture is drawn once because buildings never move
@@ -301,7 +327,7 @@ export class World {
       for (let i = 0; made < count && i < count * 30; i++) {
         const [sx, sz] = map.spawn, near = i % 3 === 0, x = near ? sx + (hash(i, n) - 0.5) * 60 : (hash(i, n) - 0.5) * 2.5 * map.nav, z = near ? sz + (hash(n, i) - 0.7) * 60 : (hash(n, i) - 0.5) * 2.5 * map.nav;
         if (noise(x * 0.13 + 40, z * 0.13) < 0.42) continue; if (map.sea && z > -8 && hash(i, 12) > smooth(map.height(x, z), 1.75, 2.9) + 0.06) continue;
-        if (Math.abs(x - map.gravel[0]) < map.gravel[2] - 4 && Math.abs(z - map.gravel[1]) < map.gravel[3] - 4 && (map.sea || hash(i, 9) < 0.86)) continue;
+        if (Math.abs(x - map.gravel[0]) < map.gravel[2] - 4 && Math.abs(z - map.gravel[1]) < map.gravel[3] - 4 && (map.sea || map.building && x > -15 && x < 15 && z > -21 && z < 1 || hash(i, 9) < 0.86)) continue;
         const y = map.height(x, z); if (map.sea && (y < 1.7 || y > 9)) continue;
         const s = (0.6 + hash(i, 3) * 0.9) * (map.sea ? 1.35 : 1); m4.compose(new THREE.Vector3(x, y, z), q4.setFromEuler(new THREE.Euler(0, i, 0)), v3.setScalar(s));
         inst.setMatrixAt(made, m4); const k = 0.75 + hash(i, 4) * 0.5; inst.setColorAt(made++, map.sea ? tone.setRGB(0.85 * k, 0.84 * k, 0.72 * k) : map.warm ? tone.setRGB(0.95 * k, 0.6 * k, 0.36 * k) : tone.setRGB(0.72 * k, 0.55 * k, 0.32 * k));
@@ -335,7 +361,7 @@ export class World {
       const a = hash(i, 1) * 6.28, r = map.nav * 0.72 + hash(i, 2) * 150, [sx, sz] = map.spawn;
       let x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (i < 9) { x = sx + (hash(i, 5) - 0.5) * 34; z = sz - 5 - hash(i, 6) * 14; }
-      if (this.id === 'range' && Math.abs(x) < 25 || Math.hypot(x - sx, z - sz) < 3 || map.sea && (i < 9 || Math.abs(x) < 70 && z > -62)) continue;
+      if (this.id === 'range' && Math.abs(x) < 25 || Math.hypot(x - sx, z - sz) < 3 || map.building && Math.abs(x) < 32 && Math.abs(z + 8) < 32 || map.sea && (i < 9 || Math.abs(x) < 70 && z > -62)) continue;
       const s = 0.3 + hash(i, 3) ** 3 * 2.4 + (i < 9 ? 0.25 : 0);
       m4.compose(new THREE.Vector3(x, map.height(x, z) + s * 0.12, z), q4.setFromEuler(new THREE.Euler(hash(i, 7) - 0.5, a * 5, 0)), v3.setScalar(s));
       inst.setMatrixAt(count++, m4);
