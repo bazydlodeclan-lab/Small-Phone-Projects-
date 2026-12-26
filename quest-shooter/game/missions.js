@@ -32,6 +32,37 @@ export const MISSIONS = {
     this.everyFrame = dt => C.update(dt); this.objective = () => C.clock < 0 ? 'The first door or shot starts the clock' : `${C.left} left. ${C.clock.toFixed(1)} s`;
   },
 
+  // ---------- Bomb Threat: one of four rooms has a bomb. Find it and pull the detonators out before the clock runs out ----------
+  async bomb() {
+    const w = this.world, p = this.player, tmp = new THREE.Vector3(), eye = new THREE.Vector3(), spots = [], [crate, block] = await Promise.all([load('props/rifleboxes'), load('acc/c4')]);
+    for (const apart of [28, 18, 10]) for (const k of shuffle([...w.free])) { // rooms far from you and from each other, with space around
+      if (spots.length > 3) break; if (!w.tall[k % w.flat]) continue; const v = w.spot(k); if (v.distanceTo(p.feet) < 40 || w.clear(tmp.copy(v).setY(v.y + 1), eye.copy(v).setY(v.y + 4)) || spots.some(s => s.distanceTo(v) < apart) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, z]) => w.cell(tmp.set(v.x + x, v.y, v.z + z)) < 0) || !w.path(p.feet, v).length) continue; spots.push(v);
+    }
+    this.crew(12, 30, ['thug'], 9); this.guards('thug'); for (const s of spots) for (let i = 0; i < 2; i++) { const k = w.cell(tmp.set(s.x + rand(-4, 4), s.y, s.z + rand(-4, 4))); if (k >= 0) { const v = w.spot(k); if (Math.abs(v.y - s.y) < 1 && v.distanceTo(s) > 1.2) this.squad.add('thug', v, { post: i === 0, watch: rand(6.28) }).roam = 5; } }
+    const at = pick(spots), left = new Set(spots), bomb = new THREE.Group(), box = new THREE.Box3(), base = crate.scene.clone(true); let clock = 480, beep = 0, found = false, over = false;
+    bomb.position.copy(at); bomb.rotation.y = rand(6.28); bomb.add(base); w.group.add(bomb); bomb.updateMatrixWorld(true); box.setFromObject(base); const top = box.max.y - at.y; w.movers.push(new Mover(new THREE.Box3().setFromObject(crate.scene), bomb.matrixWorld));
+    for (let i = 0; i < 4; i++) { const o = block.scene.clone(true); o.position.set((i % 2 - 0.5) * 0.075, top + 0.001, (i >> 1) * 0.17 - 0.12); bomb.add(o); }
+    const face = document.createElement('canvas'), g = face.getContext('2d'), skin = new THREE.CanvasTexture(face); face.width = 256; face.height = 96; skin.colorSpace = THREE.SRGBColorSpace;
+    const dark = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.6 }), silver = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.25, metalness: 0.9 }), put = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); bomb.add(o); return o; };
+    put(new THREE.BoxGeometry(0.15, 0.035, 0.07), dark, 0, top + 0.018, 0.17); const glass = put(new THREE.PlaneGeometry(0.12, 0.045).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: skin }), 0, top + 0.0365, 0.17);
+    const show = () => { g.fillStyle = '#120202'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#ff2a1a'; g.font = '700 82px monospace'; g.textAlign = 'center'; g.fillText(over ? '--:--' : `${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`, 128, 76); skin.needsUpdate = true; }; show();
+    this.wires = [[-0.0375, -0.12, 0xb01818], [0.0375, -0.12, 0x1d4fb0], [-0.0375, 0.05, 0xc9a21a]].map(([x, z, color], i) => {
+      const cap = put(new THREE.CylinderGeometry(0.004, 0.004, 0.05, 10), silver, x, top + 0.06, z), wire = put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[x, 0.085, z], [x * 1.3, 0.13, z + 0.04], [x * 1.6, 0.07, (z + 0.15) / 2 + 0.03], [x * 0.8, 0.03, 0.137]].map(q => new THREE.Vector3(...q))), 24, 0.0016, 6), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }), 0, top, 0);
+      const W = { at: cap.localToWorld(new THREE.Vector3(0, 0.02, 0)), out: false, pull: h => {
+        if (W.out || over) return; W.out = true; cap.visible = false; wire.position.y -= 0.045; wire.scale.y = 0.5; play('switch', { volume: 0.9 }); h?.buzz?.(0.6, 60); const n = this.wires.filter(o => !o.out).length;
+        if (n) this.ui.say(`${n} detonator${n > 1 ? 's' : ''} left`, '', 2); else { over = true; show(); this.won(); }
+      } }; return W;
+    });
+    this.steal = (h, near) => { for (const W of this.wires) if (!W.out) near(h.pos.distanceTo(W.at), 0.1, () => W.pull(h)); };
+    const boom = () => { if (over) return; over = true; this.blast('barrel', at.clone().setY(at.y + top)); this.fx.explode(at.clone().setY(at.y + 1), 3.2, 1); bomb.visible = false; this.wires = this.steal = null; this.lost('The bomb went off'); };
+    this.boomed = (from, tnt) => { if (!over && from.distanceTo(tmp.copy(at).setY(at.y + top)) < 0.9 + 0.7 * Math.cbrt(tnt)) setTimeout(() => this.mission === 'bomb' && boom(), 60); }; // a grenade next to it sets it off
+    this.everyFrame = dt => {
+      if (over || this.over) return; clock -= dt; if ((beep -= dt) < 0) { beep += clock > 60 ? 1 : clock > 10 ? 0.5 : 0.2; play('beep', { at: tmp.copy(at).setY(at.y + top), volume: 1.6, far: 2.5 }); show(); } if (clock <= 0) return boom();
+      for (const s of left) if (Math.hypot(s.x - p.feet.x, s.z - p.feet.z) < 5 && Math.abs(s.y - p.feet.y) < 1.6 && w.clear(p.head, eye.copy(s).setY(s.y + top + 0.3))) { if (s === at) { if (!found) { found = true; this.ui.say('Bomb found', this.phone ? 'Pull the 3 detonators: orange button' : 'Pull the 3 silver detonators out of the blocks with your hand', 5); } } else { left.delete(s); this.ui.say('Nothing here', `${left.size} place${left.size > 1 ? 's' : ''} left`, 2.5); } }
+    };
+    this.objective = () => { const t = `${Math.floor(Math.max(0, clock) / 60)}:${String(Math.floor(Math.max(0, clock) % 60)).padStart(2, '0')}`, s = found ? at : [...left].reduce((x, y) => x.distanceTo(p.feet) < y.distanceTo(p.feet) ? x : y), up = Math.abs(s.y - p.feet.y) < 2 ? '' : s.y > p.feet.y ? ', upstairs' : ', downstairs'; return `${t}. ${found ? `Bomb, ${this.wires?.filter(W => !W.out).length ?? 0} to pull` : `${left.size} place${left.size > 1 ? 's' : ''} to check`}: ${Math.round(s.distanceTo(p.feet))} m ${this.bearing(s)}${up}`; };
+  },
+
   // ---------- Custom Battle: everything as you picked it on the menu ----------
   async battle() {
     const B = this.world.map.building, kinds = FOES[BATTLE.foes].slice(1); if (B?.doors) this.doors = await this.makeDoors(B.doors.map(d => ({ ...d, locked: rand() < 0.15 })));

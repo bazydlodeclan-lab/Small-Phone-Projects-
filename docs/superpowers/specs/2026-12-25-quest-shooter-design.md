@@ -95,6 +95,8 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 - **Hijacked Ship (version 13):** `game/ship.js` holds the whole ship. The hull, decks, rails and crane are built in code; the crew tower uses the same builder as the other buildings. The water sits 5.5 m below the deck and `sea.js` draws an open sea with crossing swells. Handrails now also block the walking grid, in every building. If a mission's files fail to load, `start()` goes back to the last mission and says so.
 - **Custom Battle (version 14):** you pick the map, 5 to 25 enemies, who they are, day or night and teammates. The choices are kept in `BATTLE` in `game/data.js`; about 40% of the enemies wait inside buildings.
 - **Speed (version 14):** `game/lod.js` draws only the copies of an object you can see, and uses a simpler shape (at most 1.5 cm off) from 14 m away.
+- **Bomb Threat (version 15):** four rooms in the Industrial District, one with a bomb that beeps. Pull its three detonators within 8 minutes. A grenade next to it sets it off.
+- **Reloading guards (version 15):** `split()` in `game/enemies.js` separates the magazine from each guard's gun model. Empty magazines are dropped, part-full ones go back to the pouch. Racking a loaded gun throws out the whole round.
 
 ## Not built
 - Friends, vehicles, room scanning.

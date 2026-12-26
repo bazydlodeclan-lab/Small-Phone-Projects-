@@ -175,6 +175,7 @@ export class Phone {
     for (const d of g.doors) if (!d.gone && d.angle < 1.2) { d.handle(at); if (d.shut && d.locked) add(d.steel ? 'Locked' : 'Kick door', at, 1.35, () => d.grab(p.hands.left), { kick: !d.steel }); else add(d.shut ? 'Open door' : 'Push door', at, 1.35, () => d.swing(p.head, 4.4)); }
     for (const x of g.squad.list) if (x.tied && !x.dead) add('Free hostage', x.wrists, 1.5, h => x.free(h));
     if (g.loot?.visible) add('Take laptop', g.loot.position, 1.6, h => { g.steal({ side: 'left', pos: g.loot.position, buzz: h.buzz }, (d, r, f) => f()); });
+    for (const w of g.wires ?? []) if (!w.out) add('Pull detonator', w.at, 1.5, h => w.pull(h));
     if (g.crate) add('Restock', g.crate, 1.8, h => g.restock(h));
     if (g.lights.lit) for (const e of g.lights.power) if (!e.broken) add(e.on ? 'Switch off' : 'Switch on', e.at, 2, () => g.lights.flip(e));
     const probe = { side: 'right', pos: V(p.feet.x + look.x * 0.7, p.feet.y + 0.1, p.feet.z + look.z * 0.7) }; let best = null, k = 1.2; g.ground.reach(probe, (d, r, f) => { if (d < k) { k = d; best = f; } });
