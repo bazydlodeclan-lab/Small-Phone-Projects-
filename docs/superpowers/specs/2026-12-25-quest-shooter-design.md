@@ -77,6 +77,10 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Jams:** about one shot in 2,000 goes wrong: a bad round or a stuck shell. Worse with .22, big magazines, or a pistol in one hand. Pulling the bolt clears it. The Settings page has Never, Like real life and Often.
 
+**Shoot House:** `game/course.js`. The office building with 12 armed and 5 unarmed paper targets in new spots every run. Bullets go through paper. The clock starts at the first door or shot and stops when every armed target has two hits. Scoring follows IDPA: time, plus one second per point dropped, plus five per bullet in an unarmed one. The best total is kept on the device. No teammates here, so times compare **(my call)**.
+
+**Stairs:** the plaster building's flights are narrower than a walking square, so `world.js` lists each flight as a line and joins the squares at both ends. Guards and teammates follow that line.
+
 **Explosives:** frag, smoke, flash, breaching charge. Blast uses the measured pressure curve for the amount of explosive.
 
 **Bipods and rests:** the legs fold out near a surface, the gun turns around that point, and kick and sway drop.
@@ -91,7 +95,6 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 ## Not built
 - Friends, vehicles, room scanning.
-- Enemies cannot use stairs. The ones upstairs stay on their floor.
 
 ## Approaches considered
 - **WebXR (chosen):** opens from a link and updates by refreshing. Lower performance ceiling.
