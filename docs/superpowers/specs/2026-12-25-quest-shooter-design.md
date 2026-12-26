@@ -92,6 +92,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 **Phone:** the same game with touch controls (`game/phone.js`). The left thumb moves, the right thumb looks, and buttons do the rest. The buttons drive the same two hands as the headset, so reloading, bolts, doors and first aid follow the same rules. An orange button appears when something is in reach. Crouch and lie down are buttons here, since a phone cannot see you do it. The tutorial is headset only **(my call)**.
 
 **Install:** Add to Home Screen from the same link (`manifest.webmanifest`, `sw.js`). Files are kept on the phone, so missions already played also work without internet. Change the number in `sw.js` with every version.
+- **Hijacked Ship (version 13):** `game/ship.js` holds the whole ship. The hull, decks, rails and crane are built in code; the crew tower uses the same builder as the other buildings. The water sits 5.5 m below the deck and `sea.js` draws an open sea with crossing swells. Handrails now also block the walking grid, in every building. If a mission's files fail to load, `start()` goes back to the last mission and says so.
 
 ## Not built
 - Friends, vehicles, room scanning.
