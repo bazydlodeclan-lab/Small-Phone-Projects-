@@ -45,6 +45,20 @@ export const MISSIONS = {
     this.objective = () => this.leaving ? `Car: ${Math.round(p.feet.distanceTo(this.exit))} m ${this.bearing(this.exit)}` : `Boss: ${Math.round(p.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}${p.feet.distanceTo(this.boss.pos) < 30 ? up(this.boss.pos) : ''}`;
   },
 
+  // ---------- Hijacked Ship: pirates with old rifles and no armor hold the crew of a cargo ship ----------
+  async ship() {
+    const w = this.world, p = this.player, B = w.map.building, v = new THREE.Vector3(), add = (x, y, z, o = {}, kind = 'thug') => { const k = w.cell(v.set(x, y, z)); if (k < 0) return null; const at = w.spot(k); if (Math.abs(at.y - y) > 1.5) return null; const e = this.squad.add(kind, at, o); e.roam = o.roam ?? 7; return e; };
+    this.issued = { bomb1: 2, bomb1Kind: 'c4', bomb2: 3, bomb2Kind: 'flash' }; p.renew(); this.doors = await this.makeDoors(B.doors.map(d => ({ ...d, locked: d.kind === 'doorsteel' ? rand() < 0.35 : rand() < 0.15 })));
+    const [mess, up] = [pick([[-5, 0, -42], [-5, 0, -47]]), pick([[-5, 3.5, -44], [5, 3.5, -38], [-5, 3.5, -49], [5, 7, -42], [-5, 7, -48]])]; for (const [x, y, z] of [mess, [mess[0] - 1.6, mess[1], mess[2]], up, [-5, 10.4, -47]]) add(x, y, z, { watch: rand(6.28) }, 'hostage'); // four of the crew
+    const arms = () => pick(['akm', 'akm', 'akm', undefined]);
+    for (const [x, z] of shuffle([[-9, 20], [9, 24], [0, 29], [-3, 14], [4, 14], [9, 5], [-9, 2], [2, -2], [-5, -17], [5, -17], [9, -14], [-9, -24]]).slice(0, 7)) add(x, 0, z, { arms: arms(), roam: 16 }); // on deck, between the containers
+    for (const [x, y, z, watch, post] of [[2, 0, -33, 0, 1], [-3, 0, -34, 0.4, 0], [0, 0, -39, 0, 1], [mess[0] + 1.5, mess[1], mess[2] + 1.6, 1.6, 1], [5, 0, -41, -1.6, 0], [1, 3.5, -41, 0, 1], [up[0], up[1], up[2] + 1.8, rand(6.28), 1], [1, 7, -50, 3.1, 1], [9, 10.4, -38, 0, 1], [-9, 10.4, -39, 0, 1], [3, 10.4, -41, 3.1, 0], [-3, 10.4, -39, 0, 0], [4, 0, -55, 3.1, 0]]) if (rand() < 0.9) add(x, y, z, { arms: y > 0 && rand() < 0.3 ? 'm9' : arms(), ...post && { post: true, watch } });
+    const crew = this.squad.list.filter(x => x.kind === 'hostage'), bad = () => this.squad.alive.filter(x => x.kind !== 'hostage'), near = l => l.reduce((x, y) => x.pos.distanceTo(p.feet) < y.pos.distanceTo(p.feet) ? x : y), where = x => `${Math.round(x.pos.distanceTo(p.feet))} m ${this.bearing(x.pos)}${x.pos.y > p.feet.y + 2 ? ', above you' : x.pos.y < p.feet.y - 2 ? ', below you' : ''}`;
+    this.freed = () => { const left = crew.filter(t => t.tied).length; this.ui.say('Crew member free', left ? `${left} to go` : '', 3); };
+    this.everyFrame = () => { if (!this.over && !bad().length && !crew.some(t => t.tied)) this.won(); };
+    this.objective = () => { const b = bad(), t = crew.filter(x => x.tied); return b.length ? `${b.length} pirate${b.length > 1 ? 's' : ''}, ${t.length} crew. Nearest ${where(near(b))}` : t.length ? `${t.length} crew to free. ${where(near(t))}` : 'Clear'; };
+  },
+
   // ---------- Overwatch: find one man in a camp, from a ridge almost 300 metres away ----------
   async valley() {
     const w = this.world, p = this.player, M = w.map, v = new THREE.Vector3(), add = (x, z, kind, o = {}) => { const k = w.cell(v.set(x, w.map.height(x, z), z)); if (k < 0) return null; const e = this.squad.add(kind, w.spot(k), o); e.roam = o.roam ?? 14; return e; };

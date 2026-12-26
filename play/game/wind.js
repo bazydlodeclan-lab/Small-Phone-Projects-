@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rand } from './core.js';
 
 const DAYS = { // usual wind in m/s, and where the flags stand
-  range: [3.6, [[-9.6, -195.9], [-11.8, -395.9], [14.2, -595.9], [19, -995.8], [27, -1604.8]]], valley: [3.4, [[22, -92], [-30, -130]]], compound: [2.6, [[2, -8]]], beach: [4.2, [[-8, -7]]],
+  range: [3.6, [[-9.6, -195.9], [-11.8, -395.9], [14.2, -595.9], [19, -995.8], [27, -1604.8]]], valley: [3.4, [[22, -92], [-30, -130]]], compound: [2.6, [[2, -8]]], beach: [4.2, [[-8, -7]]], ship: [4.6, [[3.6, 59], [0, -59.3]]],
 };
 const LONG = 1.5, TALL = 0.9, N = 14, MPH = 2.237;
 

@@ -47,7 +47,13 @@ const game = {
   // ---------- Missions ----------
   async start(id, tutorial) {
     if (this.loading) return;
-    this.loading = true; if (this.ui.open) this.ui.draw();
+    const before = this.mission ?? 'range'; this.loading = true; this.failed = false; if (this.ui.open) this.ui.draw();
+    try { await this.load(id, tutorial); } catch (e) { // the internet dropped: back to where you were, whose files are already here
+      console.error(e); for (;;) try { await this.load(before); break; } catch { await new Promise(go => setTimeout(go, 3000)); }
+      this.failed = true; this.ui.show('missions');
+    }
+  },
+  async load(id, tutorial) {
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.tutorial?.stop(); this.tutorial = null;
     const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
