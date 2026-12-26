@@ -89,12 +89,13 @@ export class Squad {
     if (k >= 0 && x.go(this.game.world.spot(k, V())) && x.path.length) { x.cover = null; x.crouchTo = 0; x.flank = true; x.wait = rand(3, 6); }
   }
   near(bullet, from, dir, max) { // your bullets snapping past make them duck
-    for (const x of this.list) { if (x.dead) continue; a.set(x.pos.x, x.pos.y + 1.2 - x.crouch * 0.5, x.pos.z).sub(from); const t = a.dot(dir); if (t < 0 || t > max) continue; const gap = a.addScaledVector(dir, -t).length(); if (gap < 2) x.snap(gap, bullet.start); }
+    for (const x of this.list) { if (x.dead) continue; a.set(x.pos.x, x.pos.y + 1.2 - x.crouch * 0.5, x.pos.z).sub(from); const t = a.dot(dir); if (t < 0 || t > max) continue; const gap = a.addScaledVector(dir, -t).length(); if (gap < 2) x.snap(gap, bullet); }
   }
   hear(pos, radius) {
     for (const x of this.list) {
-      if (x.dead || x.state === 'combat') continue;
+      if (x.dead) continue;
       const far = x.pos.distanceTo(pos);
+      if (x.state === 'combat') { if (radius > 80 && far < radius && x.unseen > 3) { const e = far * 0.1; x.lastSeen.copy(pos).add(b.set(rand(-e, e), 0, rand(-e, e))); x.lastSeen.y = this.game.world.floor(x.lastSeen.x, pos.y + 1, x.lastSeen.z, 60) ?? pos.y - 1.4; x.unseen = 1; x.sup = 0; } continue; } // a loud shot gives you away again
       if (far < radius) x.alert(a.copy(pos).add(b.set(rand(-1, 1) * far * 0.12, 0, rand(-1, 1) * far * 0.12)), radius > 30);
     }
   }
@@ -128,9 +129,16 @@ class Enemy {
   eye(out) { return out.set(this.pos.x, this.pos.y + 1.6 - Math.max(this.crouch * 0.55, this.sit * 0.85), this.pos.z); }
 
   // ---------- Senses ----------
-  snap(gap, from) { // a bullet just missed
-    if (this.calm || this.state === 'stun') return; this.fear = Math.min(1.5, this.fear + 0.5 * (1 - gap / 2.4) * this.nerve); this.exposed *= 0.6;
-    if (this.state !== 'combat') { const e = this.pos.distanceTo(from) * 0.12; this.alert(V().copy(from).add(b.set(rand(-e, e), 0, rand(-e, e))), true); this.reaction = Math.min(this.reaction ?? 0, 0.25); this.crouchTo = 1; }
+  snap(gap, bullet) { // a bullet just missed
+    if (this.calm || this.state === 'stun') return; const from = bullet.start; if (!bullet.cal.crack && bullet.hush && gap > 0.8) return; // slow and silenced: they only notice it right by the ear
+    this.fear = Math.min(1.5, this.fear + 0.5 * (1 - gap / 2.4) * this.nerve); this.exposed *= 0.6; if (this.state === 'combat') return;
+    if (this.puzzled(bullet)) { this.fightBlind(from); this.crouchTo = 1; return; }
+    const e = this.pos.distanceTo(from) * 0.12; this.alert(V().copy(from).add(b.set(rand(-e, e), 0, rand(-e, e))), true); this.reaction = Math.min(this.reaction ?? 0, 0.25); this.crouchTo = 1;
+  }
+  puzzled(bullet) { return bullet?.hush && this.pos.distanceTo(bullet.start) > Math.max(30, bullet.cal.quiet); } // too far away to hear a silenced shot
+  fightBlind(from) { // shot at from somewhere: the crack of the bullet only tells them roughly which way, not how far
+    const far = Math.max(12, this.pos.distanceTo(from) * rand(0.35, 1.05)), turn = Math.atan2(from.x - this.pos.x, from.z - this.pos.z) + (rand() + rand() - 1) * 1.3, L = this.lastSeen.set(this.pos.x + Math.sin(turn) * far, this.pos.y, this.pos.z + Math.cos(turn) * far); L.y = this.game.world.floor(L.x, this.pos.y + 6, L.z, 60) ?? this.pos.y;
+    this.unseen = 3; this.notice = 0; this.fight();
   }
   notices() { // a grenade at their feet, or one of their own on the ground
     for (const g of this.game.player.loose) if (g.bomb === 'frag' && g.fuse && g.age > 0.7 && !this.body.down && this.ran !== g && g.o.position.distanceTo(this.pos) < 6 && this.game.world.clear(this.eye(a), g.o.position)) {
@@ -159,15 +167,17 @@ class Enemy {
         if (seen) this.target.copy(headClear && !this.game.world.clear(a, d) ? b : d);
       }
     }
+    if (seen && !(this.state === 'combat' && this.unseen < 2.5)) { // being in view is not the same as being noticed: distance, posture, movement, clothes, and whether they look your way
+      const fighting = this.state === 'combat', want = fighting ? this.lastSeen : this.state === 'search' ? this.lookAt : null, off = want ? Math.abs(Math.atan2(Math.sin(Math.atan2(c.x, c.z) - Math.atan2(want.x - a.x, want.z - a.z)), Math.cos(Math.atan2(c.x, c.z) - Math.atan2(want.x - a.x, want.z - a.z)))) : 0;
+      this.notice += dt * clamp(2.4 - far / 26, 0.13, 2.4) * Math.min(1, 95 / far) * p.sight * (fighting ? 4 : this.state === 'search' ? 1.8 : 1) * (off > 0.5 ? 0.35 : 1);
+      if (this.notice > 1) { if (fighting) this.notice = 0; else this.fight(); } else seen = false;
+    } else if (!seen) this.notice = Math.max(0, this.notice - dt * 0.25);
     this.sees = seen;
-    if (seen) {
-      this.unseen = 0; this.sup = 0; this.lastSeen.copy(p.feet);
-      if (this.state !== 'combat') {
-        const low = p.head.y - p.feet.y < 1.15 ? 0.45 : 1;
-        this.notice += dt * clamp(2.4 - far / 26, 0.13, 2.4) * low * (p.speed > 4 ? 1.6 : p.speed > 0.4 ? 1.1 : 0.75) * (this.state === 'search' ? 1.8 : 1);
-        if (this.notice > 1) this.fight();
-      }
-    } else { this.notice = Math.max(0, this.notice - dt * 0.25); this.unseen += dt; }
+    if (seen) { this.unseen = 0; this.sup = 0; this.lastSeen.copy(p.feet); } else this.unseen += dt;
+  }
+  flashed(from) { // they saw the flash of an unsilenced shot
+    if (this.dead || this.calm || this.body.out || this.state === 'stun') return; this.eye(a); c.subVectors(from, a); const far = c.length(); if (far > 400) return; c.divideScalar(far);
+    if (c.x * Math.sin(this.yaw) + c.z * Math.cos(this.yaw) > 0.4 && this.game.world.clear(a, b.copy(from))) this.notice += 0.4;
   }
   fight() {
     if (this.calm) return;
@@ -321,7 +331,7 @@ class Enemy {
   }
   hit(h, cal, speed, dir) {
     if (this.dead) { this.mark(h, dir, cal, { bleed: 1.5 }, {}); this.doll?.push(h.point, dir, clamp(cal.g * speed / 9000, 0.15, 1.2)); return {}; } // hitting a body on the ground
-    const r = this.body.hit(h, cal, speed, dir, this.frame()); this.mark(h, dir, cal, r.wound ?? (r.dead ? { bleed: 40 } : null), r, speed); return this.react(r, dir, h);
+    const r = this.body.hit(h, cal, speed, dir, this.frame()); this.mark(h, dir, cal, r.wound ?? (r.dead ? { bleed: r.huge ? 120 : 40 } : null), r, speed); return this.react(r, dir, h);
   }
   cut(h, dir, kind) { const r = this.body.cut(h, dir, this.frame(), kind); if (!r.stopped) this.mark(h, dir, null, r.wound, r); return this.react(r, dir, h); }
   mark(h, dir, cal, wound, r, speed = 700) { // a hole where it went in, a bigger one where it came out
@@ -329,7 +339,7 @@ class Enemy {
     if (!bone) { let near = 9; for (const n of ['Hips', 'Spine', 'Spine1', 'Spine2']) if (B[n]) { const d = posOf(B[n], a).distanceTo(h.point); if (d < near) { near = d; bone = B[n]; } } }
     const size = cal ? clamp(0.0035 + (cal.hole ?? 1) * 0.0022, 0.004, 0.011) : 0.012; this.last = this.marks.add(bone, h.point, dir, r.stopped ? 0.006 : size, r.stopped ? null : wound); this.last.at = this.age; if (r.stopped) this.last = null;
     const E = cal ? 0.0005 * cal.g * speed * speed : 0, wide = h.edge > 0.05 ? h.gap / h.edge : 0.1; if (r.stopped || !cal || E < 380 || r.graze) return;
-    const out = V().copy(h.point).addScaledVector(dir, 2 * Math.sqrt(Math.max(wide * wide - (h.gap ?? 0) ** 2, 0.0004))); this.marks.add(bone, out, dir, clamp(size * (1.2 + E / 1400), 0.006, 0.022), wound, 1.3); if (E > 900 || h.part === 'head') this.game.fx.bleed(out, dir.clone());
+    const out = V().copy(h.point).addScaledVector(dir, 2 * Math.sqrt(Math.max(wide * wide - (h.gap ?? 0) ** 2, 0.0004))); this.marks.add(bone, out, dir, clamp(size * (1.2 + E / 1400), 0.006, E > 6000 ? 0.06 : 0.022), wound, 1.3); if (E > 900 || h.part === 'head') this.game.fx.bleed(out, dir.clone());
   }
   get unaware() { return this.state !== 'combat' || this.body.out; }
   react(r, dir, h) { // flinch, stagger, and decide whether this one is out of the fight
@@ -339,13 +349,13 @@ class Enemy {
     this.tiltAxis.crossVectors(UP, dir).normalize(); this.vTilt += push * 7; this.slide.addScaledVector(a.copy(dir).setY(0), push * 1.6); this.vBack += push * 3; this.vUp += rand(-1, 1) * push * 4;
     if (this.body.gone) { this.die(dir, r.part, r, h); r.killed = true; return r; }
     if (fallen) play('body', { at: this.pos, volume: 0.7, far: 3, delay: 0.35 });
-    if (this.state !== 'combat') { this.lastSeen.copy(this.game.player.feet); this.unseen = 1; this.fight(); }
+    if (this.state !== 'combat') { if (this.puzzled(this.shotBy)) this.fightBlind(this.shotBy.start); else { this.lastSeen.copy(this.game.player.feet); this.unseen = 1; this.fight(); } } this.shotBy = null;
     this.cool = Math.max(this.cool, 0.35 + push * 2.5); this.aim *= 1 - push; this.exposed *= 0.5; this.wait = Math.min(this.wait, 0.4); this.throwing = 0; this.fear = Math.min(1.5, this.fear + 0.4 * this.nerve);
     return r;
   }
   die(dir, part, r = {}, h) { // the body goes limp. A hit to the brain or spine drops them at once, otherwise the legs give way over a moment
     this.dead = true; this.state = 'dead'; this.throwing = 0; this.held2?.removeFromParent(); this.fallen = 0; this.path = []; dir ??= V().set(rand(-1, 1), 0, rand(-1, 1)).normalize();
-    this.root.updateMatrixWorld(true); const go = V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(this.speed).add(this.slide), cut = part === 'head' || part === 'neck' || part === 'spine' || part === 'blast' || r.blast;
+    this.root.updateMatrixWorld(true); const go = V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(this.speed).add(this.slide), cut = r.huge || part === 'head' || part === 'neck' || part === 'spine' || part === 'blast' || r.blast;
     this.doll = new Ragdoll(this.bones, this.game.world, go, cut ? 0 : rand(0.5, 1.1)); const push = clamp(r.push ?? 0.15, 0.1, 0.8); if (h) this.doll.push(h.point, dir, 0.7 + push * 3.2); else if (r.blast) this.doll.blast(V().copy(this.pos).addScaledVector(dir, -2), push * 7); else this.doll.push(posOf(this.bones.Neck, a).clone(), dir, 0.5 + push);
     if (!cut) { const s = rand() < 0.5 ? 'Left' : 'Right'; this.doll.push(posOf(this.bones[s + 'Leg'], a).clone(), V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), 1.2); } // one knee goes first
     this.dropGun(dir);

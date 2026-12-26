@@ -117,7 +117,7 @@ const game = {
     for (const x of this.squad.list) { if (bullet.skip === x) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
     if (who) {
       if (bullet.cal.boom) { this.arrived(bullet, best.point.clone()); return true; }
-      const at = best.point, r = who.hit(best, bullet.cal, bullet.v.length(), dir);
+      who.shotBy = bullet; const at = best.point, r = who.hit(best, bullet.cal, bullet.v.length(), dir);
       if (r.stopped) { this.fx.spark(at, dir); play('armor', { at, volume: 1, far: 7 }); } else { this.fx.bleed(at, dir.clone()); play('flesh', { at, volume: 1, far: 6 }); }
       if (r.push) this.stats.hits++; if (r.killed) this.killed(who, r.part);
       this.squad.hear(at, 5); const on = () => { bullet.skip = who; const l = max - best.at; return l > 0.01 && this.struck(bullet, at.clone(), dir, l); }; if (r.graze) return on(); // still flying: is anyone behind them?

@@ -115,14 +115,14 @@ export class UI {
   }
   totals(x, y) { const kg = this.weight(), top = FIT.top * pace(kg) * GEAR.shoes[this.game.wear.shoes].quick; this.label(`${Math.round(kg * 2.205)} lb (${Math.round(kg)} kg)`, x, y, 34, AMBER, 700); this.label(`Sprint ${(top * 2.237).toFixed(1)} mph, all-day pace ${(FIT.steady * pace(kg) ** 1.2 * 2.237).toFixed(1)} mph`, x + 260, y, 26, INK); }
   gear() {
-    const w = this.game.wear, names = { clothes: 'Clothes', shoes: 'Shoes', helmet: 'Helmet', vest: 'Armor', gloves: 'Hands', pack: 'Backpack', med: 'First aid' };
+    const w = this.game.wear, names = { clothes: 'Clothes', shoes: 'Shoes', helmet: 'Helmet', vest: 'Armor', cloak: 'Camouflage', gloves: 'Hands', pack: 'Backpack', med: 'First aid' };
     Object.entries(GEAR).forEach(([k, list], i) => {
-      const y = 108 + i * 73; this.label(names[k], 40, y + 41, 25, INK);
-      Object.entries(list).forEach(([id, o], j) => this.button(180 + j * 176, y, 168, 65, o.name, () => { w[k] = id; this.wearNow(); }, { on: w[k] === id, small: true, sub: [o.kg ? `${Math.round(o.kg * 2.205)} lb` : '', o.text].filter(Boolean).join('. ') }));
+      const y = 108 + i * 67; this.label(names[k], 40, y + 39, 25, INK);
+      Object.entries(list).forEach(([id, o], j) => this.button(180 + j * 176, y, 168, 61, o.name, () => { w[k] = id; this.wearNow(); }, { on: w[k] === id, small: true, sub: [o.kg ? `${Math.round(o.kg * 2.205)} lb` : '', o.text].filter(Boolean).join('. ') }));
     });
     [['bomb1', 'Right chest'], ['bomb2', 'Left chest']].forEach(([k, name], i) => {
-      const y = 108 + (Object.keys(GEAR).length + i) * 73; this.label(name, 40, y + 41, 25, INK); ['none', 'frag', 'flash', 'smoke', 'c4'].forEach((id, j) => this.button(180 + j * 143, y, 135, 65, id === 'c4' ? 'Charge' : id === 'none' ? 'Empty' : BOMBS[id].name.split(' ')[0], () => { w.bombs[k + 'Kind'] = id; w.bombs[k] = id === 'none' ? 0 : w.bombs[k] || 2; this.wearNow(); }, { on: (w.bombs[k + 'Kind'] ?? 'none') === id, small: true }));
-      const add = n => { w.bombs[k] = Math.max(0, Math.min(6, w.bombs[k] + n)); this.wearNow(); }; this.button(900, y, 50, 65, '-', () => add(-1)); this.label(`${w.bombs[k]}`, 966, y + 43, 30, AMBER, 700); this.button(1000, y, 50, 65, '+', () => add(1));
+      const y = 108 + (Object.keys(GEAR).length + i) * 67; this.label(name, 40, y + 39, 25, INK); ['none', 'frag', 'flash', 'smoke', 'c4'].forEach((id, j) => this.button(180 + j * 143, y, 135, 61, id === 'c4' ? 'Charge' : id === 'none' ? 'Empty' : BOMBS[id].name.split(' ')[0], () => { w.bombs[k + 'Kind'] = id; w.bombs[k] = id === 'none' ? 0 : w.bombs[k] || 2; this.wearNow(); }, { on: (w.bombs[k + 'Kind'] ?? 'none') === id, small: true }));
+      const add = n => { w.bombs[k] = Math.max(0, Math.min(6, w.bombs[k] + n)); this.wearNow(); }; this.button(900, y, 50, 61, '-', () => add(-1)); this.label(`${w.bombs[k]}`, 966, y + 41, 30, AMBER, 700); this.button(1000, y, 50, 61, '+', () => add(1));
     });
     this.totals(40, 798);
     const preset = (i, name, sub, set) => this.button(1066, 554 + i * 73, 190, 65, name, () => { set(); this.wearNow(true); }, { sub, small: true }), g = this.game;

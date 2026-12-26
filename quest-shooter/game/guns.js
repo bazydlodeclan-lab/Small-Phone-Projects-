@@ -98,7 +98,7 @@ export class Gun {
     this.group = new THREE.Group();
     this.mag = this.cap; this.chamber = 'live'; this.locked = false;
     this.mode = this.modes.length > 1 ? 1 : 0; this.wait = 0; this.pulled = true; this.burst = 0;
-    this.up = 0; this.back = 0; this.side = 0; this.vUp = 0; this.vBack = 0; this.vSide = 0; this.travel = 0; this.lamp = 0;
+    this.up = 0; this.climb = 0; this.drift = 0; this.since = 9; this.ease = 14; this.back = 0; this.side = 0; this.vUp = 0; this.vBack = 0; this.vSide = 0; this.travel = 0; this.lamp = 0;
     this.quietNow = !!(this.quiet || kit.supp);
     this.stroke = this.pump ? 0.09 : this.bolt ? 0.085 : this.cat === 'pistol' ? 0.032 : 0.07;
   }
@@ -244,21 +244,23 @@ export class Gun {
     for (let i = 0; i < (c.pellets ?? 1); i++) {
       const s = c.pellets ? c.spread ?? 0.022 : this.cat === 'sniper' ? 0.00012 : 0.0006;
       const dir = new THREE.Vector3(rand(-s, s), Math.sin(e) + rand(-s, s), -Math.cos(e)).applyQuaternion(q).normalize();
-      game.fx.shoot(pos, dir, this.round, null, c.tracer, this.still && this.flyer());
+      game.fx.shoot(pos, dir, this.round, null, c.tracer, this.still && this.flyer(), this.quietNow);
     }
     game.fx.flash(pos, forward, 0.7 + c.kick * 0.35, this.quietNow);
     if (this.quietNow) play('quiet', { volume: 0.4 + c.quiet / 110, rate: c.pitch, reverb: 0.12 });
     else play('shot', { volume: 0.95, rate: c.pitch, reverb: 0.9 });
-    // recoil from the real numbers: the kick, the gun's weight, how far the barrel sits above your grip and how well you hold it
+    // recoil from the real numbers: the push of the bullet and powder, the gun's weight and how well you hold it. Small guns turn in your wrists, long guns shove your shoulder back and climb
     const J = impulse(c, this.brake, this.quietNow), pistol = this.cat === 'pistol', kg = this.weight, loose = 1 + (brace.shake ?? 0) * 0.7;
-    const turnMass = pistol ? kg * 0.013 + 0.012 : kg * this.length ** 2 / 3 + 0.08, hold = (pistol ? steady ? 0.55 : 1 : (steady ? 0.5 : 1.5) * (brace.shoulder ? 1 : 1.5) * (this.upright ? 0.85 : 1)) * (brace.rest ? 0.3 : brace.low ? 0.65 : 1) * loose;
-    const rock = pistol ? 0 : J * 0.45 / 12 * (brace.low || brace.rest ? 0.3 : 1); // the push at your shoulder rocks your upper body back too
-    const rise = Math.min(J * (pistol ? 0.05 : 0.13) / turnMass * hold + rock, 9);
-    this.vUp += rise * rand(0.85, 1.15); this.vSide += rise * rand(-0.35, 0.35); this.vBack += Math.min(J / ((kg + (pistol ? 0.5 : 1.2)) * (steady ? 1.5 : 1) * (brace.shoulder || pistol ? 1 : 0.7)), 5);
+    const hold = (pistol ? steady ? 1 : 1.75 : (steady ? 1 : 2) * (brace.shoulder ? 1 : 1.5) * (this.upright ? 0.85 : 1)) * (brace.rest ? 0.36 : brace.low ? 0.75 : 1) * loose;
+    const kick = Math.min((pistol ? 0.042 * J * (J / 3) ** 0.6 / (kg + 0.9) : 0.0092 * J * (J / 8) ** 0.25 / kg ** 0.3) * hold, 0.6); // how far one shot turns the gun, in radians
+    this.ease = pistol ? 19 : clamp(15 - J * 0.28, 8, 14); this.since = 0; // a big kick takes longer to come back from
+    this.vUp += kick * this.ease * Math.E * rand(0.85, 1.15); this.vSide += kick * this.ease * Math.E * rand(-0.45, 0.45);
+    const drift = kick * (brace.rest ? 0.06 : this.cat === 'lmg' ? 0.32 : 0.17); this.climb = Math.min(this.climb + drift * rand(0.7, 1.3), 0.4); this.drift = clamp(this.drift + drift * rand(-0.45, 0.8), -0.2, 0.2); // full auto climbs, and a little to the right, until you pull it back down
+    this.vBack += Math.min(J * 0.3 / kg ** 0.25 * (pistol ? 1.3 : steady ? 1 : 1.3) * (brace.shoulder || pistol ? 1 : 1.3), 5.5);
     if (this.still) { this.feed(); this.spin = (this.spin ?? 0) + 1; if (this.id === 'rpg') { const q2 = forward.clone().negate(), rear = this.world(at([0, this.m[1]])); game.fx.flash(rear, q2, 5); for (let i = 0; i < 16; i++) game.fx.smoke.add(rear, { life: rand(0.8, 2.4), size: 0.3, grow: rand(1.5, 3.4), color: [0.62, 0.6, 0.56], alpha: 0.5, v: q2.clone().multiplyScalar(rand(4, 20)).add(new THREE.Vector3(rand(-2, 2), rand(-1, 2), rand(-2, 2))) }); } }
     else if (this.bolt || this.pump) this.chamber = 'spent';
     else { this.throwBrass(game); this.feed(); this.cycle = 0; if (!this.chamber && !this.open) this.locked = true; }
-    game.noise(pos, this.quietNow ? c.quiet : c.noise);
+    game.noise(pos, this.quietNow ? c.quiet : c.noise); if (!this.quietNow) for (const x of game.squad.list) x.flashed(pos);
     game.stats.shots++;
   }
   throwBrass(game) {
@@ -301,7 +303,8 @@ export class Gun {
   adjustZero(step) { const max = this.cat === 'sniper' ? 1700 : 600; this.zero = clamp(Math.round((this.zero + step) / 100) * 100, 100, max); play('switch', { volume: 0.6 }); }
 
   settle(dt) { // recoil fades and moving parts slide back
-    const w = this.cat === 'pistol' ? 19 : 14; spring(this, 'up', 'vUp', w, dt); spring(this, 'side', 'vSide', w, dt); spring(this, 'back', 'vBack', 22, dt);
+    const w = this.ease; spring(this, 'up', 'vUp', w, dt); spring(this, 'side', 'vSide', w, dt); spring(this, 'back', 'vBack', 22, dt);
+    this.since += dt; const calm = Math.exp(-dt / (this.since < 0.16 ? 1.1 : 0.28)); this.climb *= calm; this.drift *= calm;
     const last = Math.min(this.cat === 'pistol' ? 0.095 : 0.085, 52 / this.rpm); if (this.cycle !== undefined && (this.cycle += dt) > last) this.cycle = undefined; // the bolt or slide flying back and forth
     const fly = this.cycle !== undefined ? this.stroke * 0.95 * Math.sin(Math.PI * Math.min(1, (this.cycle + 0.012) / last)) : 0, open = this.locked ? this.stroke * 0.9 : 0, hand = Math.max(this.travel, (this.slid ?? 0) - dt * 1.7); // let go and the spring runs it home
     this.slid = hand; const turnUp = this.knob ? clamp(hand / 0.014, 0, 1) : 0, back = this.knob ? Math.max(0, hand - 0.012) : hand;
