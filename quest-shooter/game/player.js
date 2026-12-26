@@ -104,7 +104,7 @@ export class Player {
     }
     if (it.type === 'bomb') this.throwBomb(h, it);
   }
-  toss(shape, vel, fuse, mag, bomb) { this.game.scene.add(shape); const e = { mag, bomb, o: shape, v: vel.clone(), spin: V().set(Math.random() * 5, Math.random() * 3, 0), age: 0, fuse }; this.loose.push(e); return e; }
+  toss(shape, vel, fuse, mag, bomb) { this.game.scene.add(shape); const e = { mag, bomb, o: shape, v: vel.clone(), spin: V().set(Math.random() * 5, Math.random() * 3, 0), age: 0, fuse }; this.loose.push(e); if (bomb && !this.ghost) this.game.match?.tossed?.(bomb, shape.position, vel); return e; }
   throwBomb(h, it) { // the lever flies off when you let go, then the fuse burns
     const B = BOMBS[it.kind], back = this.slotPoint(it.slot, a).distanceTo(h.pos) < 0.14;
     if (back && !it.armed) { it.shape.removeFromParent(); this.wear.bombs[it.slot]++; play('switch', { volume: 0.4 }); return; }
@@ -146,7 +146,7 @@ export class Player {
     near(palm.distanceTo(this.slotPoint('knife', a)), this.slot('knife').reach, () => { if (![h, o].some(k => k.item?.type === 'knife')) { h.item = { type: 'knife' }; play('knife', { volume: 0.6 }); } });
     for (const s of ['bomb1', 'bomb2']) { const kind = this.wear.bombs?.[s + 'Kind']; if (kind && kind !== 'none') near(palm.distanceTo(this.slotPoint(s, a)), this.slot(s).reach, () => this.takeBomb(h, s, kind)); }
     this.game.reach?.(h, near); // things lying around on this map, such as the weapon wall
-    for (const e of this.loose) if (e.bomb && !e.stuck) near(palm.distanceTo(e.o.position), 0.2, () => { this.loose = this.loose.filter(x => x !== e); h.item = { type: 'bomb', kind: e.bomb, shape: e.o, slot: 'bomb1', armed: !!e.fuse, age: e.age }; }); // quick enough to throw it back
+    for (const e of this.loose) if (e.bomb && !e.stuck && !e.ghost) near(palm.distanceTo(e.o.position), 0.2, () => { this.loose = this.loose.filter(x => x !== e); h.item = { type: 'bomb', kind: e.bomb, shape: e.o, slot: 'bomb1', armed: !!e.fuse, age: e.age }; }); // quick enough to throw it back
     for (const e of this.loose) if (e.mag && !h.item) near(palm.distanceTo(e.o.position), 0.22, () => { this.loose = this.loose.filter(x => x !== e); h.item = { type: 'mag', gun: e.mag.gun, rounds: e.mag.rounds, shape: e.o }; play('switch', { volume: 0.4 }); }); // pick it up off the ground
     if (found.length) { found.sort((x, y) => x[0] - y[0])[0][1](); h.buzz(0.4, 25); if (h.item?.type === 'grip' && h.item.gun.cat !== 'pistol') this.lastLong = h.item.gun; }
   }
@@ -366,7 +366,7 @@ export class Player {
   moveLoose(dt) { // dropped magazines and thrown flashbangs
     this.loose = this.loose.filter(e => {
       e.age += dt;
-      if (e.fuse && e.age > e.fuse || e.boom) { e.o.removeFromParent(); this.game.blast(e.bomb, e.o.position.clone()); if (e.bomb === 'c4') this.charges--; return false; }
+      if (e.fuse && e.age > e.fuse || e.boom && !e.ghost) { e.o.removeFromParent(); this.game.blast(e.bomb, e.o.position.clone()); if (e.bomb === 'c4') this.charges--; return false; }
       if (e.age > 40 && e.bomb !== 'c4') { e.o.removeFromParent(); return false; }
       if (e.stuck) { if (!e.door) return true; if (e.door.gone) { e.door = null; e.stuck = false; e.v.set(0, 0, 0); return true; } e.door.leaf.localToWorld(e.o.position.copy(e.on)); e.o.quaternion.copy(e.door.leaf.getWorldQuaternion(q)).multiply(e.onQ); return true; }
       if (e.rest) return true;
@@ -466,7 +466,7 @@ export class Player {
   }
   living(dt) {
     const L = this.life, g = this.game; this.showGear();
-    L.kg = this.kg; if (this.dead || g.over || g.ui.open) return;
+    L.kg = this.kg; if (this.dead || g.over || g.ui.open && !g.match?.live) return;
     L.update(dt, this.go?.length() ?? 0);
     if (L.gone && !this.dead) { this.dead = true; this.cause = L.dead ? L.cause : 'Passed out'; g.lost(); return; }
     // breathing and heartbeat you can hear
@@ -492,9 +492,9 @@ export class Player {
     for (const s of ['left', 'right']) list.push(['thigh', s, p[s + 'Hip'], p[s + 'Knee'], 0.085], ['shin', s, p[s + 'Knee'], p[s + 'Foot'], 0.065], ['upperArm', s, p[s + 'Shoulder'], p[s + 'Elbow'], 0.06], ['foreArm', s, p[s + 'Elbow'], p[s + 'Hand'], 0.05]);
     return list;
   }
-  shot(h, cal, speed, dir, p) { // a bullet arrived
+  shot(h, cal, speed, dir, p, blade) { // a bullet or a friend's blade arrived
     if (this.dead || this.game.tutorial) return;
-    const L = this.life, was = L.down, r = L.hit(h, cal, speed, dir, p), push = clamp(r.push ?? 0.1, 0.05, 0.8); this.hurtAt = this.game.time; this.jolt = Math.min(1, this.jolt + 0.35 + push);
+    const L = this.life, was = L.down, r = blade ? L.cut(h, dir, p, blade) : L.hit(h, cal, speed, dir, p), push = clamp(r.push ?? 0.1, 0.05, 0.8); this.hurtAt = this.game.time; this.jolt = Math.min(1, this.jolt + 0.35 + push);
     this.game.fx[r.stopped ? 'spark' : 'bleed'](h.point, dir.clone()); play(r.stopped ? 'armor' : 'flesh', { volume: 1 });
     this.go?.addScaledVector(a.copy(dir).setY(0), push * 1.4); // a stagger, not a throw: bullets weigh a few grams
     for (const k of Object.values(this.hands)) k.buzz(0.9, 90);

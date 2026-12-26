@@ -4,7 +4,7 @@ import { play, pick, rand, shuffle } from './core.js';
 import { VERSUS, SKILL, MODES } from './data.js';
 import { bands } from './mates.js';
 
-const V = () => new THREE.Vector3(), a = V(), b = V(), RED = new THREE.MeshStandardMaterial({ color: 0xc2201a, roughness: 0.7, side: THREE.DoubleSide, emissive: 0x7a0d08, emissiveIntensity: 0.6 });
+const V = () => new THREE.Vector3(), a = V(), b = V(); export const RED = new THREE.MeshStandardMaterial({ color: 0xc2201a, roughness: 0.7, side: THREE.DoubleSide, emissive: 0x7a0d08, emissiveIntensity: 0.6 });
 const time = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, '0')}`;
 
 export class Match {
