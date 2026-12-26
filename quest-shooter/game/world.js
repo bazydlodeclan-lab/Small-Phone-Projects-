@@ -1,4 +1,5 @@
 // Builds each map: sky, ground, buildings, collision and the walking grid used by enemies
+import { MOON, nightSky, moonDisc, stars } from './night.js';
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -178,9 +179,9 @@ export class World {
     this.ray0 = new THREE.Ray();
   }
 
-  async build(id, start) {
+  async build(id, start, night = false) {
     const map = this.map = MAPS[id];
-    this.id = id;
+    this.id = id; this.night = night;
     this.dispose();
     const group = this.group = new THREE.Group();
     this.scene.add(group);
@@ -238,15 +239,15 @@ export class World {
   }
 
   makeSky(map) {
-    const sky = new Sky();
-    sky.scale.setScalar(1000);
-    const [up, side] = map.sun.map(a => a * Math.PI / 180);
+    const night = this.night, sky = night ? null : new Sky();
+    const [up, side] = (night ? MOON : map.sun).map(a => a * Math.PI / 180);
     const dir = new THREE.Vector3(Math.sin(side) * Math.cos(up), Math.sin(up), Math.cos(side) * Math.cos(up));
-    const U = sky.material.uniforms;
+    const s = new THREE.Scene();
+    if (night) { s.add(nightSky(dir)); this.group.add(moonDisc(dir), stars()); } else {
+    sky.scale.setScalar(1000); const U = sky.material.uniforms;
     U.sunPosition.value.copy(dir); U.rayleigh.value = map.warm ? 2 : 1.2; U.mieCoefficient.value = 0.004; U.mieDirectionalG.value = 0.8;
     U.cloudCoverage.value = map.sky.cover; U.cloudDensity.value = map.sky.density;
-    U.showSunDisc.value = false;
-    const s = new THREE.Scene(); s.add(sky);
+    U.showSunDisc.value = false; s.add(sky); }
     this.background?.dispose(); this.env?.dispose();
     const target = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType });
     const cam = new THREE.CubeCamera(1, 5000, target);
@@ -258,10 +259,10 @@ export class World {
     this.background = target;
     this.scene.background = target.texture;
     this.scene.environment = this.env.texture;
-    this.scene.fog = new THREE.FogExp2(map.fog[0], map.fog[1]);
-    this.sun.color.set(map.warm ? 0xffd7a3 : 0xfff3e2);
-    this.sun.intensity = map.light;
-    this.scene.environmentIntensity = map.env; this.scene.backgroundIntensity = map.back;
+    this.scene.fog = night ? new THREE.FogExp2(0x0a0f18, 0.0035) : new THREE.FogExp2(map.fog[0], map.fog[1]);
+    this.sun.color.set(night ? 0xa9bfe6 : map.warm ? 0xffd7a3 : 0xfff3e2);
+    this.sun.intensity = night ? 0.62 : map.light;
+    this.scene.environmentIntensity = night ? 1.7 : map.env; this.scene.backgroundIntensity = night ? 1 : map.back;
     this.sun.position.copy(dir).multiplyScalar(220);
   }
 

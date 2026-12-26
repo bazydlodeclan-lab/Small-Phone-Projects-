@@ -117,6 +117,9 @@ export function startAudio() {
   sounds.can = make(0.4, (t, w) => (sin(t * 8800) + sin(t * 13900) * 0.7) * e(-t * 24) * 0.3 + w * e(-t * 90) * 0.5);
   sounds.hiss = make(1.6, (t, w, l) => (w - l) * 0.35 * Math.min(1, t * 12) * Math.min(1, (1.6 - t) * 2));
   sounds.thrower = make(0.4, (t, w, l) => l * 2 * e(-t * 20) + click(t, 0, 2300, 22) * 0.4 + sin(t * 900 * (1 + t)) * e(-t * 14) * 0.2);
+  sounds.motor = make(1.1, (t, w, l, l2) => (sin(t * 330) * 0.35 + sin(t * 660 + 1) * 0.2 + l * 0.7 + l2 * 1.5) * (0.65 + 0.35 * Math.abs(sin(t * 82))) * Math.min(1, t * 8, (1.1 - t) * 8) * 0.5);
+  sounds.winddown = make(2.2, (t, w, l, l2) => { const f = 1 - t / 2.4; return (sin(330 * (t - t * t / 4.8)) * 0.4 + l * 0.8) * (0.5 + 0.5 * Math.abs(sin(82 * (t - t * t / 4.6)))) * f * 0.6; });
+  sounds.whine = make(0.9, t => sin(t * (9000 + 34000 * (1 - e(-t * 3.5)))) * 0.06 * Math.min(1, t * 9) * e(-t * 2.4));
   sounds.boom = make(2, (t, w, l, l2) => w * e(-t * 26) * 1.6 + l * 5 * e(-t * 8) + l2 * 9 * e(-t * 2.6));
   // outdoor echo
   echo = ctx.createConvolver();

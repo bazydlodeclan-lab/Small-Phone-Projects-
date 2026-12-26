@@ -1,6 +1,6 @@
 # Quest 3 Shooter: Design
 
-Status: Version 6. Earlier versions ran on the real Quest 3; Version 6 is tested in a headset emulator. Items marked **(my call)** were chosen by Claude and can be changed.
+Status: Version 7. Earlier versions ran on the real Quest 3; Version 7 is tested in a headset emulator. Items marked **(my call)** were chosen by Claude and can be changed.
 
 ## Goal
 A single-player VR shooter for personal use on a Quest 3, as photorealistic as the headset allows. Handling follows Tactical Assault VR, with more customization. Guns are the actual guns, not lookalikes.
@@ -13,6 +13,10 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 **Breach:** a 28 x 20 m office block with 10 rooms and 17 doors (`game/building.js`, `game/doors.js`). Pull a door by its handle, kick it by pressing the left stick, shoot the lock, or stick a charge on it. Some doors are locked, and which ones changes each run. Free two hostages by grabbing the tie on their wrists and clear the building. If a hostage dies the mission is lost **(my call)**.
 
 **Hold Out:** endless waves at the compound gate, each bigger than the last. From wave 3 some come from behind. An ammo box restocks you once after every wave. The best wave is remembered in the headset.
+
+**Night Raid:** the compound after dark. Steal a laptop upstairs in the big house and get back to where you started **(my call)**. Moonlight, stars and 16 lamps (`game/night.js`). Lamps can be shot out. Two generators and a light tower feed them: grip switches one off, bullets or a blast wreck it. Two guards walk over to restart a generator that was only switched off.
+
+**Night vision:** grip at your forehead flips the goggles down. Two green tubes see 40° wide, four white tubes 97°, like the real ones. They need a helmet. While they are down, the weapon light and laser are infrared, so guards do not see them.
 
 **Guns:** 37 real models: 9 rifles, 7 SMGs, 5 snipers and marksman rifles, 5 shotguns (Benelli M4, SPAS-12, Saiga-12, Remington 870, Mossberg 590), a machine gun, 8 pistols, a six-shot grenade launcher and an RPG-7. Any can take the sights and attachments that fit it: iron sights, micro red dot, EOTech, ACOG 4x, Vudu 1-6x, suppressor, foregrip, laser and light. Each also has a choice of bullets (FMJ, hollow point, armor piercing, subsonic, tracer, buckshot, slug, depending on the caliber) and magazine sizes, including drums.
 
@@ -49,7 +53,7 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Lying down:** the back gun, pouches and pistol move to where a lying person can reach them, and the next magazines lie on the ground at your left.
 
-**Being seen:** enemies must notice you: distance, movement, stance, light and the ghillie suit count. A silenced shot from far away tells them only that they are under fire, and they search in the wrong direction.
+**Being seen:** enemies must notice you: distance, movement, stance, light and the ghillie suit count. A silenced shot from far away tells them only that they are under fire, and they search in the wrong direction. At night the light falling on you counts: in moonlight a guard 25 m away needs about 4 seconds instead of 1. A white weapon light gives you away at once.
 
 **Knife:** the trigger attacks and the hand moves by itself. Someone unaware, from behind: a neck stab with your free hand over the mouth. Otherwise blade forward slashes, blade down stabs (B or Y turns it), and pushing forward or a longer reach also stabs. It hits the body part nearest to where the hand points. Plates and helmets stop it, a soft vest stops a slash. Real swings with your hand work too.
 
@@ -63,13 +67,13 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 
 **Bipods and rests:** the legs fold out near a surface, the gun turns around that point, and kick and sway drop.
 
-**Tutorial:** 39 steps in the headset. Any step or whole section can be skipped.
+**Tutorial:** 41 steps in the headset. Any step or whole section can be skipped.
 
 **Light:** sky light is worked out ahead of time per map (`game/light.js`, `assets/light/`), so rooms are dark and your eyes adjust. It has to be redone when buildings or big objects move.
 
 ## Not built
 - Friends, AI teammates, vehicles, room scanning.
-- Upstairs floors cannot be reached; only rooftop guards are up there.
+- Enemies cannot use stairs. The ones upstairs stay on their floor.
 
 ## Approaches considered
 - **WebXR (chosen):** opens from a link and updates by refreshing. Lower performance ceiling.

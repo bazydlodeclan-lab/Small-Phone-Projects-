@@ -156,7 +156,7 @@ class Enemy {
     const p = this.game.player;
     if (p.dead || this.state === 'stun' || this.body.out || this.calm) { this.sees = false; return; }
     this.notices(); this.eye(a); b.copy(p.head);
-    const far = a.distanceTo(b), range = this.state === 'combat' ? 260 : 130;
+    const far = a.distanceTo(b), dark = this.game.seen, range = (this.state === 'combat' ? 260 : 130) * (0.2 + 0.8 * dark);
     let seen = false;
     if (far < range) {
       c.subVectors(b, a).normalize();
@@ -170,15 +170,15 @@ class Enemy {
     }
     if (seen && !(this.state === 'combat' && this.unseen < 2.5)) { // being in view is not the same as being noticed: distance, posture, movement, clothes, and whether they look your way
       const fighting = this.state === 'combat', want = fighting ? this.lastSeen : this.state === 'search' ? this.lookAt : null, off = want ? Math.abs(Math.atan2(Math.sin(Math.atan2(c.x, c.z) - Math.atan2(want.x - a.x, want.z - a.z)), Math.cos(Math.atan2(c.x, c.z) - Math.atan2(want.x - a.x, want.z - a.z)))) : 0;
-      this.notice += dt * clamp(2.4 - far / 26, 0.13, 2.4) * Math.min(1, 95 / far) * p.sight * (fighting ? 4 : this.state === 'search' ? 1.8 : 1) * (off > 0.5 ? 0.35 : 1);
+      this.notice += dt * clamp(2.4 - far / 26, 0.13, 2.4) * Math.min(1, 95 / far) * p.sight * dark * (fighting ? 4 : this.state === 'search' ? 1.8 : 1) * (off > 0.5 ? 0.35 : 1);
       if (this.notice > 1) { if (fighting) this.notice = 0; else this.fight(); } else seen = false;
     } else if (!seen) this.notice = Math.max(0, this.notice - dt * 0.25);
     this.sees = seen;
     if (seen) { this.unseen = 0; this.sup = 0; this.lastSeen.copy(p.feet); } else this.unseen += dt;
   }
-  flashed(from) { // they saw the flash of an unsilenced shot
+  flashed(from, much = 1) { // they saw the flash of an unsilenced shot
     if (this.dead || this.calm || this.body.out || this.state === 'stun') return; this.eye(a); c.subVectors(from, a); const far = c.length(); if (far > 400) return; c.divideScalar(far);
-    if (c.x * Math.sin(this.yaw) + c.z * Math.cos(this.yaw) > 0.4 && this.game.world.clear(a, b.copy(from))) this.notice += 0.4;
+    if (c.x * Math.sin(this.yaw) + c.z * Math.cos(this.yaw) > 0.4 && this.game.world.clear(a, b.copy(from))) this.notice += 0.4 * much;
   }
   fight() {
     if (this.calm) return;

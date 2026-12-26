@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const one = new THREE.Data3DTexture(new Uint8Array([255]), 1, 1, 1);
-const U = { skyMap: { value: one }, skyLow: { value: new THREE.Vector3(-1e4, -1e4, -1e4) }, skySize: { value: new THREE.Vector3(1, 1, 1) }, grain: { value: null } };
+const U = { skyMap: { value: one }, skyLow: { value: new THREE.Vector3(-1e4, -1e4, -1e4) }, skySize: { value: new THREE.Vector3(1, 1, 1) }, grain: { value: null }, burst: { value: new THREE.Vector4(0, 0, 0, 0) }, lampTint: { value: new THREE.Vector3(1, 0.98, 0.88) } };
 let field = null;
 
 const L = THREE.ShaderLib.physical;
@@ -22,7 +22,7 @@ L.vertexShader = L.vertexShader.replace('#include <common>', '#include <common>\
   #ifndef USE_SKINNING
     vSkyAt += normalize(skyWay) * 0.45;
   #endif`);
-L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkyAt;\nuniform mediump sampler3D skyMap;\nuniform vec3 skyLow;\nuniform vec3 skySize;\n#ifdef GRAIN\nvarying vec3 vFace;\nuniform sampler2D grain;\n#endif')
+L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkyAt;\nuniform mediump sampler3D skyMap;\nuniform vec3 skyLow;\nuniform vec3 skySize;\nuniform vec4 burst;\nuniform vec3 lampTint;\n#ifdef GRAIN\nvarying vec3 vFace;\nuniform sampler2D grain;\n#endif')
   .replace('#include <map_fragment>', `#include <map_fragment>
   #ifdef GRAIN
     vec3 face = abs(vFace);
@@ -38,7 +38,8 @@ L.fragmentShader = L.fragmentShader.replace('#include <common>', '#include <comm
   float sky = mix(skyLamp.r, 1.0, skyEdge), lamp = skyLamp.g * skyLamp.g * (1.0 - skyEdge);
   reflectedLight.indirectDiffuse *= sky;
   reflectedLight.indirectSpecular *= sky + lamp * 0.35;
-  reflectedLight.indirectDiffuse += lamp * 3.1 * vec3(1.0, 0.98, 0.88) * BRDF_Lambert(diffuseColor.rgb) * (0.82 + 0.18 * (vec4(normal, 0.0) * viewMatrix).y);`);
+  reflectedLight.indirectDiffuse += lamp * 3.1 * lampTint * BRDF_Lambert(diffuseColor.rgb) * (0.82 + 0.18 * (vec4(normal, 0.0) * viewMatrix).y);
+  if (burst.w > 0.0) { vec3 fire = burst.xyz - vSkyAt; float far = dot(fire, fire); reflectedLight.indirectDiffuse += burst.w / (0.6 + far) * vec3(1.0, 0.72, 0.4) * max(0.0, dot((vec4(normal, 0.0) * viewMatrix).xyz, fire / sqrt(far + 0.01)) * 0.8 + 0.2) * BRDF_Lambert(diffuseColor.rgb); }`);
 
 export const lit = s => { Object.assign(s.uniforms, U); };
 THREE.MeshStandardMaterial.prototype.onBeforeCompile = lit;
@@ -62,3 +63,20 @@ export function skyAt(p) { // 1 out in the open, near 0 deep inside a building
   const i = Math.floor((p.x - f.x) / f.step), j = Math.floor((p.y - f.y) / f.up), k = Math.floor((p.z - f.z) / f.step);
   return i < 0 || j < 0 || k < 0 || i >= f.nx || j >= f.ny || k >= f.nz ? 1 : f.two ? Math.min(1, f.data[(i + f.nx * (j + f.ny * k)) * 2] / 240 + (f.data[(i + f.nx * (j + f.ny * k)) * 2 + 1] / 240) ** 2 * 0.8) : f.data[i + f.nx * (j + f.ny * k)] / 240;
 }
+
+export const cells = () => field;
+// the light of lamps at night: how bright each spot is. Leave out to go back to the map's own lamps
+export function lampLevels(sum) {
+  const f = field; U.lampTint.value.set(1, sum ? 0.84 : 0.98, sum ? 0.6 : 0.88); if (!f || !sum) return; const n = f.nx * f.ny * f.nz;
+  if (!f.two) { const d = new Uint8Array(n * 2); for (let i = 0; i < n; i++) d[i * 2] = f.data[i]; const t = new THREE.Data3DTexture(d, f.nx, f.ny, f.nz); t.format = THREE.RGFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; U.skyMap.value.dispose(); U.skyMap.value = t; f.data = d; f.two = 1; }
+  f.own ??= f.data.slice(); for (let i = 0; i < n; i++) { const own = f.own[i * 2 + 1] / 240; f.data[i * 2 + 1] = Math.min(255, Math.sqrt(own * own + (sum ? sum[i] : 0) / 3) * 240); }
+  U.skyMap.value.needsUpdate = true;
+}
+export function lampAt(p) { // lamp light at a spot: 0 dark, 1 right under a lamp
+  const f = field; if (!f?.two) return 0; const i = Math.floor((p.x - f.x) / f.step), j = Math.floor((p.y - f.y) / f.up), k = Math.floor((p.z - f.z) / f.step);
+  return i < 0 || j < 0 || k < 0 || i >= f.nx || j >= f.ny || k >= f.nz ? 0 : (f.data[(i + f.nx * (j + f.ny * k)) * 2 + 1] / 240) ** 2;
+}
+// gunfire and explosions light up what is around them for a moment
+export function flare(p, strength) { U.burst.value.set(p.x, p.y, p.z, Math.max(U.burst.value.w, strength)); }
+export const burning = () => U.burst.value.w;
+export function fade(dt) { const b = U.burst.value; b.w = b.w > 0.02 ? b.w * Math.exp(-dt * 42) : 0; }

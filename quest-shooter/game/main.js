@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { DEFAULT, GUNS, MAPS, WEAR, GEAR } from './data.js';
 import { strike } from './body.js';
 import { World } from './world.js';
-import { Effects } from './fx.js';
+import { Effects, DIM } from './fx.js';
+import { Lights, Goggles } from './night.js';
 import { Gun, scopePicture, SCOPE_VIEW } from './guns.js';
 import { Squad } from './enemies.js';
 import { Player } from './player.js';
@@ -14,7 +15,7 @@ import { Ground } from './ground.js';
 import { MISSIONS } from './missions.js';
 import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
-import { skyAt } from './light.js';
+import { skyAt, lampAt, fade, flare } from './light.js';
 import { setup, play, startAudio, setEars, rand, shuffle, pick, clamp } from './core.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -46,10 +47,10 @@ const game = {
     this.loading = true; if (this.ui.open) this.ui.draw();
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.tutorial?.stop(); this.tutorial = null;
-    const on = MAPS[id].map ?? id; await this.world.build(on, MAPS[id].spawn); await this.squad.ready();
+    const on = MAPS[id].map ?? id; await this.world.build(on, MAPS[id].spawn, MAPS[id].night); await this.lights.build(this.world.group); DIM.value = MAPS[id].night ? 0.07 : 1; await this.squad.ready();
     this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
-    this.player.spawnAt(this.world.spawn); this.ground.clear(); this.objective = null;
+    this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
     if (id === 'range') await this.training(); else await this[id]();
     this.ui.hide(); this.loading = false;
@@ -90,15 +91,17 @@ const game = {
     this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
   },
   makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
-  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
+  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.goggles.reach(h, near); this.steal?.(h, near); if (this.lights.lit) this.lights.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
   letGoGun(gun, h) { if (!this.range?.letGoGun(gun, h)) this.ground.letGo(gun, h); },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
   won() { if (this.over) return; this.over = 'won'; this.ui.say('Mission complete', '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
   lost(why) { if (this.over) return; this.over = 'lost'; this.ui.say(why ?? this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
 
   // ---------- Hits and noise ----------
+  glow(p) { return this.world.night ? 1.9 - 0.95 * clamp(lampAt(p) * 3, 0, 1) : 1 + 1.5 * (1 - clamp(skyAt(p) * 1.15, 0, 1)) ** 1.5; }, // your eyes get used to a dark room
+  dark(e) { const l = this.squad.alive.filter(x => !x.post && x.state !== 'combat' && x.pos.distanceTo(e.at) < 70).sort((x, y) => x.pos.distanceTo(e.at) - y.pos.distanceTo(e.at)); l.slice(0, 2).forEach(x => x.alert(e.at, false)); }, // the power went out: two of them go and look
   noise(pos, radius) { this.squad.hear(pos, radius); },
-  landed(bullet, p) { if (bullet.from) { const d = p.distanceTo(this.player.head); if (d < 3) play('crack', { at: p, volume: 0.7, far: 2 }); } else this.squad.hear(p, 7); },
+  landed(bullet, p) { if (this.lights.lit) this.lights.hitPower(p, bullet.cal.dmg > 60 ? 1 : 0.5); if (bullet.from) { const d = p.distanceTo(this.player.head); if (d < 3) play('crack', { at: p, volume: 0.7, far: 2 }); } else this.squad.hear(p, 7); },
   trace(from, dir, max) { const w = this.world.hit(from, dir, max); let best = w ? w.distance : Infinity; for (const x of this.squad.list) { const h = x.test(from, dir, Math.min(best, max)); if (h && h.at < best) best = h.at; } return best < Infinity ? best : null; },
   struck(bullet, from, dir, max) { // did this bullet hit a person or a target on this step?
     const p = this.player;
@@ -181,7 +184,7 @@ const game = {
       if (!was && x.dead) this.killed(x, 'blast');
     }
     const me = this.player; if (!me.dead && !this.over) { const f = me.points(); hurt(me.capsules(f), f.hips.clone().lerp(f.neck, 0.5), (kPa, d) => me.blown(kPa, d), (h, d, v, bit) => me.shot(h, bit, v, d, f)); }
-    for (const d of this.doors) d.blast(from, tnt); this.range?.blast(from, tnt, bits); this.boomed?.(from, tnt);
+    for (const d of this.doors) d.blast(from, tnt); this.range?.blast(from, tnt, bits); if (this.lights.lit) this.lights.blast(from, tnt); this.boomed?.(from, tnt);
     for (let i = 0; i < 9; i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }
     for (const e of me.loose) if (e.bomb === 'c4' && e.o.position.distanceTo(p) < 1.5) e.boom = true; // one charge sets off the next
   },
@@ -194,7 +197,7 @@ const game = {
 game.kit = { ...copy(DEFAULT), ...JSON.parse(localStorage.getItem('shooter-kit') ?? '{}') };
 const saved = JSON.parse(localStorage.getItem('shooter-gear') ?? '{}'); game.wear = { ...copy(WEAR), ...saved, mags: { ...WEAR.mags, ...saved.mags }, bombs: { ...WEAR.bombs, ...saved.bombs } }; for (const k in GEAR) if (!GEAR[k][game.wear[k]]) game.wear[k] = WEAR[k];
 for (const s in game.kit) if (game.kit[s] && !GUNS[game.kit[s].id]) game.kit[s] = copy(DEFAULT[s]);
-game.world = new World(renderer, scene); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ground = new Ground(game); game.ui = new UI(game);
+game.world = new World(renderer, scene); game.lights = new Lights(game); game.goggles = new Goggles(game); game.fx = new Effects(scene, game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ground = new Ground(game); game.ui = new UI(game);
 Object.assign(game, MISSIONS); window.game = game;
 
 // red edges when hit, vision closing in as blood runs out, white when flashed, black when dead
@@ -239,7 +242,8 @@ game.tick = (dt, frame) => {
   const p = game.player, playing = game.mission && !game.loading && !game.ui.open;
   if (!game.world.bvh || game.loading) return;
   if (!game.ui.flat) p.update(dt, frame);
-  game.glare = (game.glare ?? 1) + (skyAt(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = 0.62 * (1 + 1.5 * (1 - clamp(game.glare * 1.15, 0, 1)) ** 1.5); // your eyes get used to a dark room
+  game.glare = (game.glare ?? 1) + (game.glow(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = game.goggles.update(dt, 0.62 * game.glare); fade(dt); if (game.lights.lit) game.lights.update(dt);
+  const white = !game.goggles.on && Object.values(p.guns).some(g => g?.held && g.lamp > 1); game.seen = game.world.night ? white ? 1 : clamp((skyAt(p.head) > 0.5 ? 0.22 : 0.12) + lampAt(p.head) * 2.5, 0, 1) : 1; // how much light falls on you
   if (playing) {
     if (!game.over) game.stats.time += dt;
     game.squad.update(dt); game.ground.update(dt); game.fx.update(dt);
@@ -253,6 +257,7 @@ game.tick = (dt, frame) => {
   veil.visible = !game.ui.flat && (U.red.value > 0.02 || U.tunnel.value > 0.02 || U.white.value > 0 || U.dark.value > 0); veil.position.copy(p.head); p.eyes.getWorldQuaternion(veil.quaternion);
   const lit = Object.values(p.guns).find(g => g.held && (g.lamp & 2)); torch.intensity = lit ? 90 : 0;
   if (lit) { lit.world(lit.emitter, torch.position); torch.target.position.copy(a.set(0, 0, -5).applyQuaternion(lit.group.quaternion)).add(torch.position); }
+  if (game.ui.open && !game.ui.flat && game.world.night) flare(a.copy(game.ui.main.mesh.position).lerp(p.head, 0.75), 2.2); // the menu lights up what it shows
   setEars(game.ui.flat ? pageCam : p.eyes);
 };
 function loop(now, frame) {
