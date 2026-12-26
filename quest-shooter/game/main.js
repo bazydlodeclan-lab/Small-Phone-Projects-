@@ -67,14 +67,15 @@ const game = {
     this.ui.hide(); this.loading = false;
     if (tutorial) this.tutorial.begin(); else if (!this.ui.flat) this.ui.say(MAPS[id].name, MAPS[id].text, 6);
   },
-  crew(count, minAway, kinds) { // spreads soldiers over the map, away from you and each other
-    const w = this.world, cells = shuffle([...w.free]), used = [], me = this.player.feet;
+  crew(count, minAway, kinds, gap = 7, indoors = false) { // spreads soldiers over the map, away from you and each other
+    const w = this.world, cells = shuffle([...w.free]), used = this.squad.list.map(x => x.pos), me = this.player.feet, [hx, hz] = w.map.heart ?? [0, 0];
     for (const k of cells) {
-      if (used.length >= count) break;
-      const p = w.spot(k); if (Math.abs(p.x) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z) > (this.mapId === 'compound' ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
-      if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < 7)) continue;
+      if (indoors && !w.tall[k % w.flat]) continue;
+      if (count <= 0) break;
+      const p = w.spot(k); if (Math.abs(p.x - hx) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z - hz) > (this.mapId === 'compound' ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
+      if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < gap)) continue;
       if (p.distanceTo(me) < 80 && w.clear(b.copy(p).setY(p.y + 1.6), c.copy(me).setY(me.y + 1.6))) continue; // nobody is already looking at you when you arrive
-      used.push(p); this.squad.add(pick(kinds), p);
+      used.push(p); count--; this.squad.add(pick(kinds), p);
     }
   },
   guards(kind) { for (const [x, z, top = 60, watch] of this.world.map.posts) { const y = this.world.floor(x, this.world.map.height(x, z) + top, z); if (y !== null) this.squad.add(kind, a.set(x, y, z), { post: true, watch, arms: kind === 'thug' ? 'akm' : undefined }); } }, // lookouts always have a rifle
@@ -86,7 +87,8 @@ const game = {
     this.objective = () => this.leaving ? `Truck: ${Math.round(this.player.feet.distanceTo(this.exit))} m` : `Target: ${Math.round(this.player.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
     const [ex, ez] = this.world.map.exit; this.exit = new THREE.Vector3(ex, this.world.floor(ex, 60, ez) ?? 0, ez);
   },
-  city() { this.crew(22, 26, ['thug']); this.guards('thug'); this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}${n.pos.y > this.player.feet.y + 2 && n.pos.distanceTo(this.player.feet) < 25 ? ', upstairs' : ''}`; }; },
+  city() { this.crew(22, 26, ['thug']); this.guards('thug'); this.hunt(); },
+  hunt() { this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}${n.pos.y > this.player.feet.y + 2 && n.pos.distanceTo(this.player.feet) < 25 ? ', upstairs' : ''}`; }; },
   async training() {
     const steel = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.55, metalness: 0.3 }), post = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.8 });
     const man = mergeGeometries([new THREE.BoxGeometry(0.45, 0.72, 0.012), new THREE.CylinderGeometry(0.11, 0.11, 0.012, 20).rotateX(Math.PI / 2).translate(0, 0.47, 0)]), legs = [];
@@ -181,7 +183,7 @@ const game = {
     if (who.mate) { this.ui.say('Teammate down', who.body.cause ?? '', 3); return; }
     if (!who.by?.mate) { this.stats.kills++; if (part === 'head') this.stats.heads++; }
     if (who === this.boss) { this.leaving = true; this.ui.say('Target eliminated', { estate: 'Get back to your car outside the gate', valley: 'They will come up the hill. Get to the pickup truck on the ridge' }[this.mission] ?? 'Get to the truck outside the south gate', 6); }
-    else if (this.mission === 'city' && !this.squad.alive.length) this.won();
+    else if ((this.mission === 'city' || this.mission === 'battle') && !this.squad.alive.length) this.won();
   },
   // ---------- Explosions ----------
   arrived(bullet, p) { // a grenade or rocket hit something
