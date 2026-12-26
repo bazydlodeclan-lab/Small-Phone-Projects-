@@ -39,7 +39,7 @@ export class BodyView {
     line(`Blood ${left}%`, 24, 50, 36, left > 85 ? '#c9f2c0' : left > 70 ? AMBER : '#ff6a50'); line(`Pulse ${Math.round(L.pulse)}`, 300, 50, 32, INK);
     g.fillStyle = '#2b352d'; g.fillRect(24, 64, W - 48, 14); g.fillStyle = left > 70 ? '#c2412f' : '#ff5a40'; g.fillRect(24, 64, (W - 48) * clamp((1 - L.loss - 0.5) * 2, 0, 1), 14);
     line(end < 1200 ? `You pass out in ${Math.floor(end / 60)}:${String(Math.floor(end % 60)).padStart(2, '0')}` : L.wounds.length ? 'Bleeding is under control' : 'No wounds', 24, 116, 28, end < 90 ? '#ff6a50' : end < 1200 ? AMBER : '#c9f2c0');
-    const jobs = L.jobs(); if (jobs.length) line('Hold Y or B to treat. Trigger: next one', 24, 152, 22, DIM, 500);
+    const jobs = L.jobs(); if (jobs.length) line(p.game.phone ? 'Hold Heal to treat' : 'Hold Y or B to treat. Trigger: next one', 24, 152, 22, DIM, 500);
     const start = Math.max(0, Math.min(jobs.indexOf(job), jobs.length - 3));
     jobs.slice(start, start + 3).forEach((j, i) => {
       const y = 170 + i * 66, on = j === job, k = L.done(j); g.fillStyle = on ? '#3b463c' : '#1b221c'; g.beginPath(); g.roundRect(18, y, W - 36, 58, 10); g.fill();

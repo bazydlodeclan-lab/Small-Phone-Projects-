@@ -2,14 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><link rel="icon" href="../icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shooter"><meta name="theme-color" content="#1d2420">
 <title>VR Shooter</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; background: #1d2420; color: #f1efe6; font: 17px/1.5 system-ui, sans-serif; }
   canvas { position: fixed; inset: 0; }
   main { position: relative; z-index: 1; box-sizing: border-box; width: min(400px, 100% - 32px); margin: 16px; padding: 24px; background: #1d2420f0; border-radius: 12px; }
-  .playing main { display: none; }
+  .playing main, .thumbs, .phone .vr { display: none; } .phone .thumbs { display: block; }
   h1 { margin: 0 0 16px; font-size: 30px; line-height: 1.1; }
   button { width: 100%; font: 600 20px system-ui, sans-serif; padding: 16px; border: 0; border-radius: 8px; background: #f0a23a; color: #191d1a; cursor: pointer; }
   button:disabled { background: #4a544c; color: #c6ccc3; cursor: default; }
@@ -21,11 +23,12 @@
 <body>
 <main>
   <h1>VR Shooter</h1>
-  <p>Put the headset on and press Enter VR. Missions, guns, armor, settings and the tutorial are all inside.</p>
+  <p class="thumbs">Hold your phone sideways and press Play. Missions, guns, armor and controls are all in the menu.</p>
+  <p class="vr">Put the headset on and press Enter VR. Missions, guns, armor, settings and the tutorial are all inside.</p>
   <button id="enter" disabled>Loading</button>
   <p id="status" role="status"></p>
   <button id="backup" hidden>Black screen? Start the backup way</button>
-  <p><a href="./credits.html">Who made the 3D models</a> · Version 7</p>
+  <p><a href="./credits.html">Who made the 3D models</a> · Version 8</p>
 </main>
 <script type="module" src="./main.js"></script>
 </body>

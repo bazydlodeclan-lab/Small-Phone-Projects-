@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Shooter"><meta name="theme-color" content="#1d2420">
 <title>VR Shooter</title>
 <script>if (/OculusBrowser/i.test(navigator.userAgent)) location.replace('game/index.html'); // already on the headset: straight to the game</script>
 <style>
@@ -11,7 +13,8 @@
   main { box-sizing: border-box; width: min(440px, 100%); margin: 0 auto; padding: 32px 20px; }
   h1 { margin: 0 0 20px; font-size: 32px; line-height: 1.1; }
   a { color: #f5bd72; }
-  #send { display: block; padding: 20px; border-radius: 8px; background: #f0a23a; color: #191d1a; font-size: 22px; font-weight: 600; text-align: center; text-decoration: none; }
+  .big { display: block; box-sizing: border-box; width: 100%; border: 0; font-family: inherit; margin: 0 0 12px; padding: 20px; border-radius: 8px; background: #f0a23a; color: #191d1a; font-size: 22px; font-weight: 600; text-align: center; text-decoration: none; }
+  .big.calm { background: #2c352f; color: #f1efe6; } [hidden] { display: none !important; }
   ol { padding-left: 24px; } li { margin: 8px 0; }
   h2 { margin: 32px 0 8px; font-size: 20px; } code { font-size: 17px; overflow-wrap: anywhere; color: #f5bd72; } code span { display: inline-block; }
 </style>
@@ -19,7 +22,17 @@
 <body>
 <main>
   <h1>VR Shooter</h1>
-  <a id="send" href="game/index.html">Send to my headset</a>
+  <section id="phone" hidden>
+    <a class="big" href="game/index.html">Play on this phone</a>
+    <button class="big calm" id="install" hidden>Install the app</button>
+    <div id="how" hidden>
+      <h2>Put it on your home screen</h2>
+      <ol id="iphone" hidden><li>Open this page in Safari.</li><li>Tap the Share button, the square with an arrow pointing up.</li><li>Scroll down and tap Add to Home Screen, then Add.</li><li>Open Shooter from your home screen and hold the phone sideways.</li></ol>
+      <ol id="android" hidden><li>Open this page in Chrome.</li><li>Tap the three dots at the top right.</li><li>Tap Add to Home screen, then Install.</li><li>Open Shooter from your home screen and hold the phone sideways.</li></ol>
+    </div>
+    <h2>In your headset</h2>
+  </section>
+  <a class="big" id="send" href="game/index.html">Send to my headset</a>
   <ol>
     <li>Turn your Quest on and connect it to Wi-Fi.</li>
     <li>Press the button. Sign in with the same Meta account your headset uses.</li>
@@ -32,6 +45,10 @@
   <p><a href="game/index.html">Already on the headset? Open the game</a></p>
 </main>
 <script>
+  const phone = matchMedia('(pointer: coarse)').matches, apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent), $ = id => document.getElementById(id);
+  if (phone) { $('phone').hidden = $('how').hidden = false; $(apple ? 'iphone' : 'android').hidden = false; $('send').classList.add('calm'); }
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('install').hidden = false; $('how').hidden = true; $('install').onclick = () => e.prompt(); }); // Android can do it with one button
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
   // Meta's own link for sending a web page to a Quest
   document.getElementById('send').href = 'https://www.oculus.com/open_url/?url=' + encodeURIComponent(new URL('game/index.html', location.href).href);
   // each part of the address stays in one piece so it is easy to copy by eye

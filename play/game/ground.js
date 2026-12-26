@@ -43,7 +43,7 @@ export class Ground {
   }
   own(h, gun) { // it is yours now, but only in your hand
     const P = this.game.player; this.move(gun, `hand ${h.side}`); gun.held = true; h.item = { type: 'grip', gun }; h.smooth = null; if (gun.cat !== 'pistol') P.lastLong = gun; play('switch', { volume: 0.5, rate: 0.7 });
-    if (!this.told) { this.told = true; this.game.ui.say(gun.name, 'Let go at your chest or shoulder to sling it. Spare magazines are on their belts', 5); }
+    if (!this.told) { this.told = true; this.game.ui.say(gun.name, `${this.game.phone ? '' : 'Let go at your chest or shoulder to sling it. '}Spare magazines are on their belts`, 5); }
   }
   move(gun, to) { // into a hand, or onto your body. Its magazines come along
     const P = this.game.player; if (P.guns[gun.slot] === gun) { gun.pouch = P.ammo[gun.slot]; delete P.guns[gun.slot]; delete P.ammo[gun.slot]; }
