@@ -91,7 +91,7 @@ export class Effects {
       e.age += dt;
       d.subVectors(e.p, a);
       const len = d.length(); d.divideScalar(len);
-      const wall = this.game.world.hit(a, d, len), max = wall ? wall.distance : len; if (this.game.lights.lit) this.game.lights.shot(a, d, max);
+      const wall = this.game.world.hit(a, d, len), max = wall ? wall.distance : len; if (this.game.lights.lit) this.game.lights.shot(a, d, max); this.game.world.glass?.shot(this.game, a, d, max);
       if (this.game.struck(e, a, d, max)) { e.mesh?.removeFromParent(); return false; }
       const door = wall?.mover?.door; if (door && !e.cal.boom) { const on = door.shot(e, wall.point, d); play(door.steel ? 'steel' : 'dirt', { at: wall.point, volume: door.steel ? 0.5 : 0.9, rate: door.steel ? 1.5 : 1.4, far: 5 }); if (door.steel) this.spark(wall.point, d); this.game.landed(e, wall.point); if (!on) return false; e.p.copy(wall.point).addScaledVector(d, 0.07); return true; }
       if (wall) { e.mesh?.removeFromParent(); if (e.cal.boom) this.game.arrived(e, wall.point.clone().addScaledVector(d, -0.05)); this.impact(wall, d, e); return false; }

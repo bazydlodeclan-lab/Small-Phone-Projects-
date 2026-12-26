@@ -24,7 +24,7 @@ export class Door {
   // which side of the wall is this? + means the side it swings into, so you would have to pull
   side(p) { b.copy(p); this.base.worldToLocal(b); return Math.sign(-b.z * this.way) || 1; }
   get closed() { return this.shut && !this.gone; }
-  at(p) { return Math.hypot(p.x - this.x, p.z - this.z); }
+  at(p) { const up = p.y - this.base.position.y; return up > 2.6 || up < -1.2 ? 99 : Math.hypot(p.x - this.x, p.z - this.z); } // 99: it is on another floor
 
   shove(p, way, len) { // someone walks into it: an unlatched door gives way
     if (this.shut) return false;
@@ -99,5 +99,5 @@ export class Door {
 
 export async function makeDoors(game, list, floor) {
   const files = Object.fromEntries(await Promise.all([...new Set(list.map(d => d.kind))].map(async k => [k, (await load(`props/${k}`)).scene])));
-  return list.map(d => new Door(game, d, files[d.kind], floor));
+  return list.map(d => new Door(game, d, files[d.kind], d.floor ?? floor));
 }
