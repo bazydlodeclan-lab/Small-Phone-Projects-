@@ -28,7 +28,7 @@ export class Ground {
   reach(h, near) {
     const P = this.game.player; if (P.life.arm(h.side) > 1) return; // a broken arm can't lift a rifle
     for (const e of this.list) near(reachTo(h.pos, e.G.p, e.G.q, e.gun.length), 0.3, () => { this.list = this.list.filter(x => x !== e); this.own(h, e.gun); });
-    for (const x of this.game.squad.list) {
+    for (const x of [...this.game.squad.list, ...this.game.squad.loot ?? []]) {
       if (x.gunFall && !x.gunTaken) near(reachTo(h.pos, x.gunFall.p, x.gunFall.q, x.arms.m[0] / 100), 0.3, () => this.take(h, x));
       const gun = x.dead && x.spare > 0 && Object.values(P.guns).find(g => g.id === x.armsId); // his magazines fit only the same gun
       if (gun) near(h.pos.distanceTo(x.bones.Hips.getWorldPosition(a)), 0.32, () => { x.spare--; const n = Math.min(x.full, gun.cap); h.item = { type: 'mag', gun, rounds: n, shape: gun.roundsOn(gun.magShape.clone(true), n) }; this.game.scene.add(h.item.shape); play('switch', { volume: 0.4, rate: 0.5 }); });
@@ -38,7 +38,7 @@ export class Ground {
     const g = this.game, id = x.armsId, era = this.era, shape = new THREE.Group(), copy = new THREE.Mesh(g.squad.guns[id].geometry, g.squad.guns[id].material); copy.applyMatrix4(g.squad.guns[id].userData.base); copy.frustumCulled = false; shape.add(copy); g.scene.add(shape); shape.position.copy(x.gunFall.p); shape.quaternion.copy(x.gunFall.q);
     x.gunTaken = true; const it = h.item = { type: 'carry', id, shape, loot: true }; play('switch', { volume: 0.5, rate: 0.7 });
     const gun = await new Gun(id, { id, optic: 'irons' }, `hand ${h.side}`).build(); shape.removeFromParent(); if (era !== this.era) { gun.remove(); return; }
-    gun.pouch = []; gun.mag = Math.max(0, Math.min(x.mag, gun.cap) - 1); gun.chamber = x.mag > 0 ? 'live' : null; gun.roundsOn(gun.parts.mag, gun.mag); g.scene.add(gun.group); gun.group.position.copy(shape.position); gun.group.quaternion.copy(shape.quaternion);
+    gun.pouch = x.matrix ? Array(gun.tube ? x.spare * 4 : x.spare).fill(gun.tube ? 1 : gun.cap) : []; gun.mag = Math.max(0, Math.min(x.mag, gun.cap) - 1); gun.chamber = x.mag > 0 ? 'live' : null; if (gun.parts.mag) gun.roundsOn(gun.parts.mag, gun.mag); g.scene.add(gun.group); gun.group.position.copy(shape.position); gun.group.quaternion.copy(shape.quaternion);
     if (h.item === it) { h.item = null; this.own(h, gun); } else this.put(gun);
   }
   own(h, gun) { // it is yours now, but only in your hand

@@ -15,6 +15,7 @@ import { METRO, makeMetro } from './metro.js';
 import { SHIP, makeShip, shutbox } from './ship.js';
 import { AIRPORT, makeAirport } from './airport.js';
 import { BOWL } from './bowl.js';
+import { ISLAND, SITES } from './island.js';
 
 // ---------- Smooth random hills ----------
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -166,6 +167,7 @@ const MAPS = {
   metro: METRO(hills),
   airport: AIRPORT(hills),
   bowl: BOWL(hills, noise),
+  island: ISLAND({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE, FLATS }),
   estate: ESTATE(hills),
   valley: VALLEY({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }),
 };
@@ -233,12 +235,12 @@ export class World {
         for (const s of spots) { solid.push(g.clone().applyMatrix4(s)); if (size.x > 0.8 && size.z > 0.8) this.crates.push([box, s.clone().invert()]); }
       }
     });
-    for (const o of herd) await this.herds.add(o); Object.assign(this.herds, { hide: map.hide, tops });
+    for (const o of herd) await this.herds.add(o); Object.assign(this.herds, { hide: map.hide, tops, tiny: map.isle ? 0.009 : 0 });
     this.makeContact(map, group, prints); if (map.cypress) await this.makeCypress(map, group, solid); this.woods = map.forest ? await this.makeForest(map, group, solid) : null; this.glass = null;
     if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city' && !map.ship && !map.metro && !map.airport) await this.makeRocks(map, group, solid);
     if (map.plants) await this.makePlants(map, group);
     for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
-    this.sea = map.sea ? await makeSea(map, group) : null; if (map.pool) await this.makePool(map, group);
+    this.sea = map.sea || map.isle ? await makeSea(map, group) : null; if (map.pool) await this.makePool(map, group);
     if (map.building) { const { nets, glass } = await makeBuilding(map.building, group, solid); this.glass = glass; if (map.ship) nets.push(...await makeShip(map, group, solid)); if (map.metro) await makeMetro(map, group, solid); for (const [w, h, d, x, y, z, turn] of nets) this.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, d / 2)), new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z), { net: true })); }
     if (map.airport) await makeAirport(this, group, solid);
     this.busy = new Uint8Array((map.nav * 2 + 1) ** 2); for (let i = 1; i < solid.length; i++) { solid[i].computeBoundingBox(); const b = solid[i].boundingBox, h = map.nav, n = h * 2 + 1; for (let z = Math.max(0, Math.floor(b.min.z - 1) + h); z <= Math.min(n - 1, Math.ceil(b.max.z + 1) + h); z++) for (let x = Math.max(0, Math.floor(b.min.x - 1) + h); x <= Math.min(n - 1, Math.ceil(b.max.x + 1) + h); x++) this.busy[z * n + x] = 1; } // squares with something on them
@@ -299,12 +301,12 @@ export class World {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
     const [dirt, dirtN, stone, road, roadN] = await Promise.all([tex(map.sea ? 'sand' : map.lawn ? 'lawn' : 'dirt', 1), tex(map.sea ? 'sand_n' : map.lawn ? 'lawn_n' : 'dirt_n'), tex(map.yard ?? 'gravel', 1), tex('road', 1), tex('road_n')]);
-    const mat = new THREE.MeshStandardMaterial({ map: dirt, normalMap: dirtN, roughness: 0.96, normalScale: new THREE.Vector2(1.1, 1.1) });
+    const sand = map.isle ? await tex('sand', 1) : null, mat = new THREE.MeshStandardMaterial({ map: dirt, normalMap: dirtN, roughness: 0.96, normalScale: new THREE.Vector2(1.1, 1.1) });
     const tint = new THREE.Color(...(map.sea ? [0.76, 0.74, 0.71] : map.warm ? [1.55, 1.42, 1.2] : map.lawn ? [1.05, 1, 0.95] : id2tint(this.id)));
     mat.onBeforeCompile = s => { lit(s); // mixes dirt and gravel and breaks up the repeating pattern
-      Object.assign(s.uniforms, { uStone: { value: stone }, uTint: { value: tint }, uYard: { value: new THREE.Vector4(...map.gravel) } });
+      Object.assign(s.uniforms, { uStone: { value: stone }, uTint: { value: tint }, uYard: { value: new THREE.Vector4(...map.gravel) }, uSand: { value: sand } });
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;\nvarying vec3 vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSpot = position; vUp = normal;');
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;\nvarying vec3 vUp;\nuniform sampler2D uStone;\nuniform vec3 uTint;\nuniform vec4 uYard;')
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;\nvarying vec3 vUp;\nuniform sampler2D uStone;\nuniform sampler2D uSand;\nuniform vec3 uTint;\nuniform vec4 uYard;')
         .replace('#include <map_fragment>', `
           vec3 near = texture2D(map, vMapUv).rgb;
           vec3 wide = texture2D(map, vMapUv * 0.083 + 0.37).rgb;${map.alp ? ' near = mix(near, wide, smoothstep(25.0, 140.0, length(vViewPosition)) * 0.85);' : ''}
@@ -317,7 +319,7 @@ export class World {
           float yard = (1.0 - smoothstep(-5.0, 3.0, max(e.x, e.y) + (wide.r - 0.3) * 22.0)) * 0.8;
           ${map.alp ? 'float tall = vSpot.y + (patchy - 0.5) * 60.0; float bare = max(smoothstep(0.2, 0.36, 1.0 - normalize(vUp).y + (wide.g - 0.25) * 0.2), smoothstep(125.0, 175.0, tall)); vec3 rock = vec3(0.2, 0.2, 0.205) * (0.35 + 1.9 * texture2D(uStone, vMapUv * 0.011).g) * (0.45 + 1.7 * texture2D(uStone, vec2((vSpot.x + vSpot.z) * 0.021, vSpot.y * 0.004)).g); ground = mix(ground, rock, bare); ground = mix(ground, vec3(0.86, 0.9, 0.96), smoothstep(210.0, 250.0, tall) * smoothstep(0.62, 0.8, normalize(vUp).y));' : ''}
           diffuseColor.rgb *= mix(ground, stones, clamp(yard${map.yard || map.sea || map.lawn ? '' : ' + smoothstep(0.62, 0.75, patchy * 1.1) * 0.35'}, 0.0, 1.0));
-          ${map.sea ? 'float up = smoothstep(3.6, 9.0, vSpot.y + (patchy - 1.9) * 3.0); vec3 scrub = texture2D(uStone, vMapUv * 0.37).rgb * mix(vec3(0.62, 0.55, 0.4), vec3(0.3, 0.36, 0.17), smoothstep(1.7, 2.1, patchy + dot(texture2D(map, vMapUv.yx * 0.031).rgb, vec3(0.5)) - 0.9)) * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, scrub, up);\n float wet = 1.0 - smoothstep(0.1, 0.42, vSpot.y + (wide.r - 0.6) * 0.5); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.4, 0.38, 0.36), wet);' : ''}`);
+          ${map.sea ? 'float up = smoothstep(3.6, 9.0, vSpot.y + (patchy - 1.9) * 3.0); vec3 scrub = texture2D(uStone, vMapUv * 0.37).rgb * mix(vec3(0.62, 0.55, 0.4), vec3(0.3, 0.36, 0.17), smoothstep(1.7, 2.1, patchy + dot(texture2D(map, vMapUv.yx * 0.031).rgb, vec3(0.5)) - 0.9)) * 1.1; diffuseColor.rgb = mix(diffuseColor.rgb, scrub, up);\n float wet = 1.0 - smoothstep(0.1, 0.42, vSpot.y + (wide.r - 0.6) * 0.5); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.4, 0.38, 0.36), wet);' : ''}${map.isle ? 'float shore = smoothstep(1.75, 1.2, vSpot.y + (patchy - 0.6) * 0.9); vec3 beach = mix(texture2D(uSand, vMapUv).rgb, texture2D(uSand, vMapUv * 0.083).rgb, 0.4) * vec3(0.76, 0.74, 0.71) * mix(vec3(0.42, 0.4, 0.38), vec3(1.0), smoothstep(0.1, 0.42, vSpot.y + (wide.r - 0.3) * 0.4)); diffuseColor.rgb = mix(diffuseColor.rgb, beach, shore);' : ''}`);
       if (map.sea) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.24, wet);').replace('#include <normal_fragment_maps>', 'vec3 smoothSand = normal;\n#include <normal_fragment_maps>\nnormal = normalize(mix(normal, smoothSand, wet * 0.75));'); // wet sand is dark, flat and shiny
     };
     mat.customProgramCacheKey = () => `ground ${this.id}`; // every map has its own ground
@@ -352,7 +354,7 @@ export class World {
         const [sx, sz] = map.spawn, near = i % 3 === 0, x = near ? sx + (hash(i, n) - 0.5) * 60 : (hash(i, n) - 0.5) * 2.5 * map.nav, z = near ? sz + (hash(n, i) - 0.7) * 60 : (hash(n, i) - 0.5) * 2.5 * map.nav;
         if (map.clean && x > map.clean[0] && x < map.clean[1] && z > map.clean[2] && z < map.clean[3]) continue; if (noise(x * 0.13 + 40, z * 0.13) < 0.42) continue; if (map.sea && z > -8 && hash(i, 12) > smooth(map.height(x, z), 1.75, 2.9) + 0.06) continue;
         if (Math.abs(x - map.gravel[0]) < map.gravel[2] - 4 && Math.abs(z - map.gravel[1]) < map.gravel[3] - 4 && (map.sea || map.building && x > -15 && x < 15 && z > -21 && z < 1 || hash(i, 9) < 0.86)) continue;
-        const y = map.height(x, z); if (map.sea && (y < 1.7 || y > 9) || map.pool && y < map.pool[4] + 0.2) continue;
+        const y = map.height(x, z); if (map.sea && (y < 1.7 || y > 9) || map.pool && y < map.pool[4] + 0.2 || map.isle && (y < 2 || map.props.some(p => (p[0] === 'plaster' || p[0] === 'house' || p[0] === 'barn') && Math.hypot(p[1] - x, p[2] - z) < (p[0] === 'plaster' ? 13 : 9)))) continue;
         const s = (0.6 + hash(i, 3) * 0.9) * (map.sea ? 1.35 : 1); m4.compose(new THREE.Vector3(x, y, z), q4.setFromEuler(new THREE.Euler(0, i, 0)), v3.setScalar(s));
         inst.setMatrixAt(made, m4); const k = 0.75 + hash(i, 4) * 0.5; inst.setColorAt(made++, map.sea ? tone.setRGB(0.85 * k, 0.84 * k, 0.72 * k) : map.warm ? tone.setRGB(0.95 * k, 0.6 * k, 0.36 * k) : tone.setRGB(0.72 * k, 0.55 * k, 0.32 * k));
       }
@@ -394,10 +396,10 @@ export class World {
     const make = (geo, mat, max) => { const o = new THREE.InstancedMesh(geo, mat, max); o.setColorAt(0, all[0].c); o.count = 0; o.frustumCulled = false; o.receiveShadow = true; group.add(o); return o; };
     const far = make(g, new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: 0.35, color: 0xb4cce6 }), n), full = near.map(({ o, m }) => Object.assign(make(o.geometry, m, 90), { at: o.matrixWorld.clone() }));
     const shade = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ map: rt.texture, alphaTest: 0.35, side: THREE.DoubleSide, colorWrite: false, depthWrite: false }), n); all.forEach((t, i) => shade.setMatrixAt(i, t.m)); shade.castShadow = true; shade.computeBoundingSphere(); group.add(shade); let frames = 0; // only there for the shadow picture, which is drawn once
-    const last = new THREE.Vector3(1e9, 0, 0);
+    const last = new THREE.Vector3(1e9, 0, 0), [most, reach] = map.isle ? [44, 34] : [90, 48];
     return p => { // called every frame, does something only when you have walked a few metres
       if (shade.parent && ++frames > 3) { shade.removeFromParent(); shade.dispose(); } if (Math.hypot(p.x - last.x, p.z - last.z) < 5) return; last.copy(p); all.forEach(t => { t.d = Math.hypot(t.x - p.x, t.z - p.z); }); const by = [...all].sort((x, y) => x.d - y.d); let k = 0, f = 0;
-      for (const t of by) if (k < 90 && t.d < 48) { for (const o of full) { o.setMatrixAt(k, m4.multiplyMatrices(t.m, o.at)); o.setColorAt(k, o.material.transparent || o.material.alphaTest ? t.c : tone.setRGB(1, 1, 1)); } k++; } else { far.setMatrixAt(f, t.m); far.setColorAt(f++, t.c); }
+      for (const t of by) if (k < most && t.d < reach) { for (const o of full) { o.setMatrixAt(k, m4.multiplyMatrices(t.m, o.at)); o.setColorAt(k, o.material.transparent || o.material.alphaTest ? t.c : tone.setRGB(1, 1, 1)); } k++; } else { far.setMatrixAt(f, t.m); far.setColorAt(f++, t.c); }
       far.count = f; for (const o of full) o.count = k; for (const o of [far, ...full]) { o.instanceMatrix.needsUpdate = true; o.instanceColor.needsUpdate = true; }
     };
   }
@@ -419,7 +421,7 @@ export class World {
       const a = hash(i, 1) * 6.28, r = map.nav * 0.72 + hash(i, 2) * 150, [sx, sz] = map.spawn;
       let x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (i < 9) { x = sx + (hash(i, 5) - 0.5) * 34; z = sz - 5 - hash(i, 6) * 14; }
-      if (this.id === 'range' && Math.abs(x) < 25 || Math.hypot(x - sx, z - sz) < 3 || map.building && Math.abs(x) < 32 && Math.abs(z + 8) < 32 || map.sea && (i < 9 || Math.abs(x) < 70 && z > -62) || map.clean && Math.abs(x) < 52 && Math.abs(z) < 60) continue;
+      if (this.id === 'range' && Math.abs(x) < 25 || Math.hypot(x - sx, z - sz) < 3 || map.building && Math.abs(x) < 32 && Math.abs(z + 8) < 32 || map.sea && (i < 9 || Math.abs(x) < 70 && z > -62) || map.clean && Math.abs(x) < 52 && Math.abs(z) < 60 || map.isle && SITES.some(s => Math.hypot(x - s[1], z - s[2]) < s[3])) continue;
       const s = 0.3 + hash(i, 3) ** 3 * 2.4 + (i < 9 ? 0.25 : 0);
       m4.compose(new THREE.Vector3(x, map.height(x, z) + s * 0.12, z), q4.setFromEuler(new THREE.Euler(hash(i, 7) - 0.5, a * 5, 0)), v3.setScalar(s));
       inst.setMatrixAt(count++, m4);
@@ -472,7 +474,7 @@ export class World {
       const x = i - half, z = j - half, low = map.height(x, z), k = j * n + i, busy = this.busy[k], top = busy ? this.floor(x, low + 40, z, 60) ?? low : low; this.tall[k] = top > low + 2.6 ? 1 : 0;
       for (let f = 0; f < (this.tall[k] ? F : 1); f++) {
         const y = this.floor(x, low + 1.3 + f * 3.45 + (f ? 0.15 : 0), z, f ? 3.58 : 3);
-        if (y === null || y < (map.pool ? map.pool[4] - 0.23 : map.sea ? -0.35 : -1e4) || f && y < low + 1.31 || map.caches?.some(c => Math.hypot(x - c[0], z - c[1]) < 1.6) || this.movers.some(m => m.net && m.near(x, y, z, 0.35))) continue;
+        if (y === null || y < (map.pool ? map.pool[4] - 0.23 : map.sea || map.isle ? -0.35 : -1e4) || f && y < low + 1.31 || map.caches?.some(c => Math.hypot(x - c[0], z - c[1]) < 1.6) || this.movers.some(m => m.net && m.near(x, y, z, 0.35))) continue;
         if (f && !(Math.abs(g[k + (f - 1) * S] - y) > 1.7) && !Number.isNaN(g[k + (f - 1) * S])) continue;
         if (busy && this.crates.some(([b, inv]) => b.containsPoint(v3.set(x, y + 0.8, z).applyMatrix4(inv)))) continue; // inside a container
         if (busy && this.seats.some(b => y > b.min.y + 0.2 && y < b.max.y + 0.1 && x > b.min.x - 0.1 && x < b.max.x + 0.1 && z > b.min.z - 0.1 && z < b.max.z + 0.1)) continue;

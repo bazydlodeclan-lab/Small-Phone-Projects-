@@ -39,6 +39,7 @@ const game = {
   resetKit() { this.kit = copy(DEFAULT); this.wear = copy(WEAR); this.saveKit(); for (const s in this.kit) this.equip(s); },
   saveKit() { if (this.tutorial) return; localStorage.setItem('shooter-kit', JSON.stringify(this.kit)); localStorage.setItem('shooter-gear', JSON.stringify(this.wear)); },
   async equip(slot) {
+    if (this.match?.free && slot !== 'side') return; // Battle Royale: only what you find
     const turn = (this.order ??= {})[slot] = (this.order[slot] ?? 0) + 1, kit = this.kit[slot], gun = kit && await new Gun(kit.id, kit, slot).build(), p = this.player; if (this.order[slot] !== turn) return; // a newer choice came in while loading
     p.guns[slot]?.remove(); delete p.guns[slot]; p.lastLong = null; if (gun) { p.guns[slot] = gun; gun.group.visible = !this.ui.flat; scene.add(gun.group); } p.fill(slot);
   },
@@ -57,11 +58,11 @@ const game = {
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.tutorial?.stop(); this.tutorial = null;
     const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
-    this.wind.start(on); this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.vip = this.match = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
+    this.wind.start(on); this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.match?.stop?.(); this.vip = this.match = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || id === 'duel' || id === 'versus' ? 0 : this.mates); }
+    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || id === 'duel' || id === 'versus' || id === 'royale' ? 0 : this.mates); }
     if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     if (this.team.men.length && !localStorage.getItem('shooter-team')) setTimeout(() => { if (this.mission === id && !this.over) { localStorage.setItem('shooter-team', 1); this.ui.say(this.phone ? 'Team button, on the left' : 'Press the right stick in', 'Your team waits or follows. Hold it and point: they go there', 7); } }, night ? 14000 : 7500);
     this.ui.hide(); this.loading = false;
@@ -105,7 +106,7 @@ const game = {
     this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
   },
   makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
-  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.goggles.reach(h, near); this.steal?.(h, near); if (this.lights.lit) this.lights.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
+  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.goggles.reach(h, near); this.steal?.(h, near); this.match?.reach?.(h, near); if (this.lights.lit) this.lights.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
   letGoGun(gun, h) { if (!this.range?.letGoGun(gun, h)) this.ground.letGo(gun, h); },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
   won() { if (this.over) return; this.over = 'won'; const c = this.stats.course; this.ui.say(c ? `${c.total.toFixed(1)} seconds` : 'Mission complete', c?.record ? 'Your best so far' : '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
@@ -125,7 +126,7 @@ const game = {
     if (this.match?.wait > 0) return false;
     const p = this.player;
     if (bullet.from && !bullet.from.mate) {
-      if (this.squad.us?.length) { if (bullet.near !== this.frame) { bullet.near = this.frame; this.squad.near(bullet, from, dir, max); } if (this.person(bullet, from, dir, max)) return true; }
+      if (this.squad.us?.length || this.match?.free) { if (bullet.near !== this.frame) { bullet.near = this.frame; this.squad.near(bullet, from, dir, max); } if (this.person(bullet, from, dir, max)) return true; }
       if (p.dead || this.over || bullet.skip === p) return false;
       a.set(p.head.x, clamp(from.y + dir.y * p.head.distanceTo(from), p.feet.y, p.head.y + 0.1), p.head.z);
       const t = b.subVectors(a, from).dot(dir); if (t < -1 || t > max + 1) return false;
@@ -151,7 +152,7 @@ const game = {
   },
   person(bullet, from, dir, max) { // everyone except you. Guards' bullets only look for your team, and your team's only for guards
     let best = null, who = null; const by = bullet.from;
-    for (const x of this.squad.list) { if (bullet.skip === x || by && (x.vip && !x.tied ? by.mate : x.mate === by.mate || x.kind === 'hostage')) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
+    for (const x of this.squad.list) { if (bullet.skip === x || by && (this.match?.free ? x === by : x.vip && !x.tied ? by.mate : x.mate === by.mate || x.kind === 'hostage')) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
     const sat = this.world.folk?.test(from, dir, best?.at ?? max); if (sat) { this.fx.bleed(sat.point, dir.clone()); play('flesh', { at: sat.point, volume: 1, far: 6 }); if (!by) this.lost('You hit a passenger'); return true; }
     if (who) {
       if (bullet.cal.boom) { this.arrived(bullet, best.point.clone()); return true; }
@@ -316,7 +317,7 @@ function touch() { // no headset: play with your thumbs
   game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
   game.phone = new Phone(game); 
   navigator.serviceWorker?.register('../sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage([location.href, ...performance.getEntriesByType('resource').map(e => e.name)])).catch(() => {}); // keeps the files on the phone, also those that came in before the keeper was awake
-  game.phone.update(0.01); game.player.update(0.01); game.player.spawnAt(game.world.spawn); game.phone.stats = null; document.body.classList.add('playing');
+  game.phone.update(0.01); game.player.update(0.01); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.world.spawn); game.phone.stats = null; document.body.classList.add('playing');
   if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions');
 }
 backup.onclick = () => { if (window.XRWebGLBinding) delete XRWebGLBinding.prototype.createProjectionLayer; enter(); }; // the older way of sending pictures to a headset
@@ -332,7 +333,7 @@ async function enter() {
     if (session.supportedFrameRates?.includes(72)) session.updateTargetFrameRate(72).catch(() => {}); // never wait for this: some headsets don't answer
     game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
     let waiting = 8; // give the headset a few frames to find you, then stand you on the start point
-    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); game.player.spawnAt(game.world.spawn); if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions'); }; // everything else is chosen in the menu inside VR
+    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.world.spawn); if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions'); }; // everything else is chosen in the menu inside VR
     session.requestAnimationFrame(settle);
     document.body.classList.add('playing');
   } catch (e) { status.textContent = `Could not start VR: ${e.message}`; backup.hidden = false; }

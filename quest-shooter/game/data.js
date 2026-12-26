@@ -160,6 +160,7 @@ export const MAPS = {
   metro:    { name: 'Subway Escort', text: 'Find the witness on the train and walk them out alive' },
   airport:  { name: 'Hijacked Airliner', text: 'Storm the plane. The passengers are still in their seats' },
   bomb:     { name: 'Bomb Threat', text: 'Follow the beeping and pull 3 detonators in time', map: 'city' },
+  royale:   { name: 'Battle Royale', text: '20 people on an island. Find guns, stay out of the gas, be the last', map: 'island' },
   versus:   { name: 'Versus', text: 'Team Deathmatch, 1v1, 2v2 and 3v3 against bots' },
   battle:   { name: 'Custom Battle', text: 'You pick the map, how many enemies and how good they are' },
 };

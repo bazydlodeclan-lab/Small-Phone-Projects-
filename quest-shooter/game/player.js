@@ -405,13 +405,15 @@ export class Player {
     let x = dead(L.stick[0]), z = dead(L.stick[1]); const size = Math.min(1, Math.hypot(x, z));
     if (L.pressed(3) && !this.dead && this.bootDoor()) this.booted = this.game.time; else if (L.pressed(3) && size > 0.2 && life.canSprint) this.sprint = true; if (size < 0.2 || !life.canSprint || busy) this.sprint = false;
     const fast = this.sprint && z < 0.3, top = fast ? life.top * GEAR.shoes[this.wear.shoes].quick : Math.min([3.4, 1.9, 0.9][this.stance] * life.speed ** (this.stance === 2 ? 0.5 : 0.8), life.top) * (busy ? 0.45 : 1);
-    const wade = w.map.sea ? clamp(-(this.feet.y + 0.05) / 0.9, 0, 1) : 0;
+    const wade = w.map.sea || w.map.isle ? clamp(-(this.feet.y + 0.05) / 0.9, 0, 1) : 0;
     const p = headNow(), yaw = new THREE.Euler().setFromQuaternion(this.eyes.getWorldQuaternion(q), 'YXZ').y;
     const v = V().set(x, 0, z).applyAxisAngle(UP, yaw).multiplyScalar(this.dead || this.game.match?.wait > 0 ? 0 : top * (1 - wade * 0.65) * (1 - 0.45 * sag));
     this.go ??= V(); const now = this.go.length(), light = FIT.mass / (FIT.mass + life.kg); // more weight takes longer to get moving and to stop
     this.go.lerp(v, 1 - Math.exp(-dt * (fast && now > 3 ? 1.1 : 10) * light));
     const floorY = rig.position.y - this.drop, f = V().set(p.x, floorY, p.z), steps = Math.ceil(Math.max(this.go.length() * dt / 0.12, 1));
     for (let i = 0; i < steps; i++) { f.addScaledVector(this.go, dt / steps); w.push(f, Math.max(p.y - floorY, 0.45), 0.23); if (w.map.sea && f.z > this.feet.z && w.map.height(f.x, f.z) < -1 && (w.floor(f.x, f.y + 0.62, f.z, 60) ?? 0) < -0.95) f.z = Math.min(f.z, this.feet.z); } // chest deep: no further out
+    if (w.map.isle && w.map.height(f.x, f.z) < -1 && f.y < 0.2) { const k = Math.hypot(this.feet.x, this.feet.z) / Math.hypot(f.x, f.z); if (k < 1) { f.x *= k; f.z *= k; } }
+    if (this.chute) { this.glide(f, x, z, yaw, dt); rig.position.x += f.x - p.x; rig.position.z += f.z - p.z; rig.position.y = f.y + this.drop; return; }
     this.speed = Math.hypot(f.x - this.lastHead.x, f.z - this.lastHead.z) / Math.max(dt, 0.004); this.lastHead.copy(f);
     const ground = w.floor(f.x, f.y + 0.62, f.z, 60);
     if (ground === null || f.y - ground > 0.35) { this.fallSpeed += 9.8 * dt; f.y = Math.max(f.y - this.fallSpeed * dt, ground ?? this.game.world.spawn.y); }
@@ -420,6 +422,12 @@ export class Player {
     this.stride += this.go.length() * dt;
     const loud = GEAR.shoes[this.wear.shoes].loud * (0.8 + life.kg / 90);
     if (this.stride > (this.sprint ? 0.9 + this.go.length() * 0.13 : 0.95 - 0.4 * short)) { this.stride = 0; this.foot = !this.foot; if (this.go.length() > 0.6) { play(wade > 0.05 ? 'splash' : 'step', { volume: (this.sprint ? 0.55 : 0.28) * loud * (1 + 0.8 * short), rate: 1 - 0.2 * short }); this.game.noise(this.feet, (this.sprint ? 13 : this.stance ? 1.5 : 5) * loud); } }
+  }
+  glide(f, x, z, yaw, dt) { // hanging under a parachute: down at 5.6 m/s, and up to 9 m/s sideways
+    const w = this.game.world, land = w.map.height(f.x, f.z), ground = w.floor(f.x, f.y + 2, f.z, 300) ?? land, roof = ground - land > 1.2 && f.y - ground < 7;
+    f.sub(this.go.clone().multiplyScalar(dt)); this.air ??= V(); b.set(x, 0, z).applyAxisAngle(UP, yaw).multiplyScalar(9); if (land < 0.6) b.set(-f.x, 0, -f.z).normalize().multiplyScalar(9); if (roof && b.length() < 4) (this.air.lengthSq() > 0.1 ? b.copy(this.air).setY(0) : b.set(1, 0, 0.3)).normalize().multiplyScalar(5); // the wind never leaves you over the sea or on a roof
+    this.air.lerp(b, 1 - Math.exp(-dt * 1.1)); f.addScaledVector(this.air, dt); f.y -= (roof && f.y - ground < 2 ? 0 : 5.6) * dt; w.push(f, 1.7, 0.4); this.go.set(0, 0, 0); this.lastHead.copy(f); this.speed = this.air.length();
+    if (f.y > ground + 0.15 || roof) return; f.y = ground; this.chute = false; this.fallSpeed = 0; this.air = null; this.game.match?.landed?.(); for (const h of Object.values(this.hands)) h.buzz(0.7, 120);
   }
   bootDoor() { // pressing the left stick in front of a door kicks it
     const e = this.eyes.getWorldQuaternion(q), f = V().set(0, 0, -1).applyQuaternion(e).setY(0).normalize(), door = this.game.doors?.find(d => !d.gone && d.at(this.feet) < 1.35 && (d.x - this.head.x) * f.x + (d.z - this.head.z) * f.z > 0.25);
