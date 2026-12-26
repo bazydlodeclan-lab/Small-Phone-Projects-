@@ -4,6 +4,7 @@ import { GUNS, OPTICS, CATS, MAPS, FOES, BATTLE, VERSUS, MODES, SKILL, AMMO, GEA
 import { FIT } from './body.js';
 import { BodyView } from './bodyview.js';
 import { play } from './core.js';
+import { FORM, TOPICS, note, send, type } from './feedback.js';
 
 const W = 1280, H = 860, FONT = 'system-ui, sans-serif', AMBER = '#f0a23a', INK = '#f1efe6', DIM = '#9aa39a', PANEL = '#1d2420', CARD = '#2c352f';
 const CATNAME = { rifle: 'Rifles', smg: 'SMGs', shotgun: 'Shotgun', lmg: 'MG', sniper: 'Snipers', pistol: 'Pistols', launcher: 'Launchers' };
@@ -58,7 +59,7 @@ export class UI {
   draw() {
     const { g, t } = this.main, game = this.game; this.buttons = [];
     g.clearRect(0, 0, W, H); g.fillStyle = PANEL + 'f2'; g.beginPath(); g.roundRect(0, 0, W, H, 26); g.fill();
-    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus/.test(this.page) }));
+    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus|feedback/.test(this.page) }));
     if (this.page === 'range' && !game.range) this.page = 'missions'; if (game.mission && !game.over) this.button(W - 200, 28, 170, 64, 'Resume', () => this.hide());
     this[this.page](); t.needsUpdate = true;
   }
@@ -70,10 +71,17 @@ export class UI {
       this.label(s.course ? `Time ${s.course.time.toFixed(1)}    bad or missing hits +${s.course.points}    hostages +${s.course.bad}    ${acc}% accuracy` : `${s.kills} kills    ${s.heads} headshots    ${acc}% accuracy    ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`, 40, 222, 30, INK); y = 262;
     }
     [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(W - 400 + i * 185, y - 14, 175, 56, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true })); this.label('Teammates', 40, y + 26, 30, INK);
-    ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); y += 62;
+    ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); if (FORM.url) this.button(650, y - 14, 215, 56, 'Give feedback', () => { note.state = ''; this.page = 'feedback'; }, { small: true }); y += 62;
     const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 50 - y) / Math.ceil(list.length / 3)), wide = (W - 80) / 3 - 10;
     list.forEach(([id, m], i) => this.button(40 + (i % 3) * (wide + 15), y + Math.floor(i / 3) * tall, wide, tall - (tall < 90 ? 9 : 14), m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' || id === 'versus' ? this.page = id : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER); else if (game.failed) this.label('That mission did not load. Check the internet and try again', 40, H - 30, 30, AMBER);
+  }
+  feedback() { // what players like and don't like
+    this.label('How is it?', 40, 170, 30, INK, 600); [1, 2, 3, 4, 5].forEach(n => this.button(230 + (n - 1) * 94, 124, 84, 68, `${n}`, () => { note.stars = n; }, { on: note.stars === n })); this.label('1 is bad, 5 is great', 720, 170, 26);
+    TOPICS.forEach((t, i) => { const x = 40 + (i % 2) * 610, y = 216 + (i >> 1) * 68, says = v => () => { note.says[t] = note.says[t] === v ? 0 : v; }; this.label(t, x, y + 38, 27, INK); this.button(x + 230, y, 130, 58, 'Like', says(1), { on: note.says[t] === 1, small: true }); this.button(x + 370, y, 180, 58, "Don't like", says(-1), { on: note.says[t] === -1, small: true }); });
+    const can = this.game.phone || this.game.renderer.xr.getSession()?.isSystemKeyboardSupported; if (can) this.button(40, 636, 1160, 68, note.text ? note.text.length > 80 ? '...' + note.text.slice(-77) : note.text : 'Write a comment', () => type(this.game), { small: true });
+    this.button(230, 722, 500, 84, note.state === 'Sending...' ? note.state : 'Send', () => send(this.game), { on: true, off: note.state === 'Sending...' || !(note.stars || note.text || Object.values(note.says).some(Boolean)) }); this.button(750, 722, 270, 84, 'Back', () => { this.page = 'missions'; });
+    this.label(note.state && note.state !== 'Sending...' ? note.state : "Sent without your name. Please don't write names or anything personal", 40, 842, 26, note.state ? AMBER : DIM);
   }
   versus() { // you and bots against bots
     const game = this.game, V = VERSUS, set = (k, v) => () => { V[k] = v; MAPS.versus.map = V.map; localStorage.setItem('shooter-versus', JSON.stringify(V)); }, maps = ['bowl', 'city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate'], tdm = V.mode === 'tdm', goal = tdm ? 'kills' : 'rounds';
@@ -118,7 +126,7 @@ export class UI {
     row(340, 'Your height', `${(p.head.y - p.feet.y).toFixed(2)} m`, () => { p.boost -= 0.05; }, () => { p.boost += 0.05; });
     s.jams ??= 1; row(440, 'Gun jams', ['Never', 'Like real life', 'Often'][s.jams], () => { s.jams = Math.max(0, s.jams - 1); p.save(); }, () => { s.jams = Math.min(2, s.jams + 1); p.save(); });
     const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}. Sharpness ${Math.round((this.game.sharp?.now ?? 1) * 100)}%${this.game.sharp?.stuck ? ' (S)' : ''}`, 60, 600, 30, INK);
-    this.label('Tell Claude everything on this line if the game feels jumpy.', 60, 645, 26);
+    this.label(FORM.url ? 'If the game feels jumpy, press Give feedback on the Missions page. This line is sent with it.' : 'Tell Claude everything on this line if the game feels jumpy.', 60, 645, 26);
     this.label('Model credits are on the web page you started from.', 60, H - 60, 24);
   }
   range() {
