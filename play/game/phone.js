@@ -1,6 +1,6 @@
 // Playing on a phone. Thumbs on the glass move the same two hands the headset does, so guns, reloads, recoil and wounds are the same game
 import * as THREE from 'three';
-import { clamp, startAudio } from './core.js';
+import { clamp, startAudio, hush } from './core.js';
 import { BOMBS } from './data.js';
 import { rod, hold } from './hands.js';
 
@@ -11,7 +11,7 @@ const LOW = {
   long: { hip: [V(0.13, -0.2, -0.34), Q(0.01, 0.005, 0)], run: [V(0.12, -0.27, -0.32), Q(-0.55, 0.75, 0)], load: [V(0.1, -0.19, -0.38), Q(0.28, 0.12, -0.35)] },
   pistol: { hip: [V(0.085, -0.15, -0.44), Q(0, 0.003, 0)], run: [V(0.13, -0.27, -0.3), Q(-0.6, 0.2, 0)], load: [V(0.06, -0.12, -0.36), Q(0.35, 0.15, -0.3)] },
 };
-const REST = { left: V(-0.24, -0.5, -0.2), right: V(0.24, -0.5, -0.2) }, EMPTY = Q(-0.5, 0, 0);
+const REST = { left: V(-0.24, -0.5, -0.2), right: V(0.24, -0.5, -0.2) }, EMPTY = Q(-0.5, 0, 0), REACH = Q(0.5, 0, 0); // reaching like that keeps your elbow low, out of your view
 
 const PAGE = `
 <style>
@@ -59,7 +59,7 @@ export class Phone {
     game.player.told = Object.fromEntries(Object.keys(BOMBS).map(k => [k, true])); // those hints are about headset buttons
     this.page();
     addEventListener('resize', () => this.fit()); this.fit();
-    document.addEventListener('visibilitychange', () => { if (document.hidden && !game.ui.open && !game.loading) game.ui.show('missions'); });
+    document.addEventListener('visibilitychange', () => { hush(document.hidden); if (document.hidden && !game.ui.open && !game.loading) game.ui.show('missions'); });
   }
   fit() { const c = this.game.camera; c.aspect = innerWidth / innerHeight; c.updateProjectionMatrix(); this.game.renderer.setSize(innerWidth, innerHeight); }
 
@@ -231,7 +231,7 @@ export class Phone {
     p.rig.updateMatrixWorld(true);
     for (const side of ['right', 'left']) {
       const S = this.side[side], h = p.hands[side], to = V(), q = Q(); let quick = 16;
-      if (S.go) { to.copy(p.rig.worldToLocal(S.go().clone())).sub(cam.position).applyQuaternion(this.base.clone().invert()); q.copy(h.item?.type === 'knife' ? Q(-0.35, 0.1) : h.item?.type === 'bolt' && gun ? turn : EMPTY); }
+      if (S.go) { to.copy(p.rig.worldToLocal(S.go().clone())).sub(cam.position).applyQuaternion(this.base.clone().invert()); q.copy(h.item?.type === 'knife' ? Q(-0.35, 0.1) : h.item?.type === 'bolt' && gun ? turn : side === 'left' && !h.item ? REACH : EMPTY); }
       else if (side === 'right' && gun) { to.copy(held); q.copy(turn); quick = 30; }
       else if (side === 'left' && gun && h.item?.type === 'support') { to.copy(rod(p.supportAt(gun, 'left', h.item.slide), 'left')); if (gun.pump) to.z += S.pull - (gun.slid ?? 0); to.sub(G).applyQuaternion(turn).add(held); q.copy(turn); quick = 1e3; }
       else { to.copy(REST[side]); q.copy(EMPTY); }

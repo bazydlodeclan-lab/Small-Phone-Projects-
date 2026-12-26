@@ -1,9 +1,10 @@
 // Daylight in every spot of a map: rooms are darker than the street and brighter near windows and doors.
 // The amounts are worked out once per map and saved in assets/light. Also adds fine grain to walls seen up close.
 import * as THREE from 'three';
+import { LOOK } from './looks.js';
 
 const one = new THREE.Data3DTexture(new Uint8Array([255]), 1, 1, 1);
-const U = { skyMap: { value: one }, skyLow: { value: new THREE.Vector3(-1e4, -1e4, -1e4) }, skySize: { value: new THREE.Vector3(1, 1, 1) }, skyDeep: { value: -1e4 }, deepLit: { value: 0 }, grain: { value: null }, burst: { value: new THREE.Vector4(0, 0, 0, 0) }, lampTint: { value: new THREE.Vector3(1, 0.98, 0.88) } };
+const U = { look: LOOK, skyMap: { value: one }, skyLow: { value: new THREE.Vector3(-1e4, -1e4, -1e4) }, skySize: { value: new THREE.Vector3(1, 1, 1) }, skyDeep: { value: -1e4 }, deepLit: { value: 0 }, grain: { value: null }, burst: { value: new THREE.Vector4(0, 0, 0, 0) }, lampTint: { value: new THREE.Vector3(1, 0.98, 0.88) } };
 let field = null;
 
 const L = THREE.ShaderLib.physical;

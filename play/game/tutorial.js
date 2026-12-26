@@ -1,6 +1,6 @@
 // The tutorial: teaches every feature on the range, one step at a time, and waits until you have done it
 import * as THREE from 'three';
-import { DEFAULT, WEAR } from './data.js';
+import { DEFAULT, WEAR, myRules, useRules } from './data.js';
 import { play, clamp } from './core.js';
 import { rod } from './hands.js';
 
@@ -13,9 +13,9 @@ export class Tutorial {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; this.g = cv.getContext('2d'); this.map = new THREE.CanvasTexture(cv); this.map.colorSpace = THREE.SRGBColorSpace; this.map.anisotropy = 4;
     this.board = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE * H / W), new THREE.MeshBasicMaterial({ map: this.map, transparent: true, toneMapped: false, fog: false })); this.board.renderOrder = 12; this.board.frustumCulled = false; this.board.visible = false;
     this.arrow = new THREE.Mesh(mergeArrow(), new THREE.MeshBasicMaterial({ color: 0xffb02e, toneMapped: false, depthTest: false, transparent: true, opacity: 0.92 })); this.arrow.renderOrder = 18; this.arrow.visible = false; this.arrow.frustumCulled = false; game.scene.add(this.board, this.arrow);
-    this.steps = this.lessons();
+    this.steps = this.lessons(); if (myRules().health === 'points') this.steps = this.steps.filter(x => x.s !== 'First aid'); // nothing to bandage when health comes in points
   }
-  stop() { this.board.removeFromParent(); this.arrow.removeFromParent(); this.map.dispose(); Object.assign(this.game, this.kept); this.game.tutorial = null; }
+  stop() { this.board.removeFromParent(); this.arrow.removeFromParent(); this.map.dispose(); Object.assign(this.game, this.kept); this.game.tutorial = null; useRules(null); }
   begin() { this.i = 0; this.enter(); }
 
   lessons() {
