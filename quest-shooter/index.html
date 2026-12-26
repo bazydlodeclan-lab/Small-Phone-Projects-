@@ -48,7 +48,7 @@
   const phone = matchMedia('(pointer: coarse)').matches, apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent), $ = id => document.getElementById(id);
   if (phone) { $('phone').hidden = $('how').hidden = false; $(apple ? 'iphone' : 'android').hidden = false; $('send').classList.add('calm'); }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('install').hidden = false; $('how').hidden = true; $('install').onclick = () => e.prompt(); }); // Android can do it with one button
-  navigator.serviceWorker?.register('sw.js').catch(() => {});
+  if (phone && !/OculusBrowser/.test(navigator.userAgent)) navigator.serviceWorker?.register('sw.js').catch(() => {});
   // Meta's own link for sending a web page to a Quest
   document.getElementById('send').href = 'https://www.oculus.com/open_url/?url=' + encodeURIComponent(new URL('game/index.html', location.href).href);
   // each part of the address stays in one piece so it is easy to copy by eye

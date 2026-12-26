@@ -286,7 +286,8 @@ button.onclick = () => thumbs ? touch() : enter();
 function touch() { // no headset: play with your thumbs
   startAudio(); document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => {}); navigator.wakeLock?.request('screen').catch(() => {});
   game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
-  game.phone = new Phone(game); navigator.serviceWorker?.register('../sw.js').catch(() => {}); // keeps the files on the phone
+  game.phone = new Phone(game); 
+  navigator.serviceWorker?.register('../sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage([location.href, ...performance.getEntriesByType('resource').map(e => e.name)])).catch(() => {}); // keeps the files on the phone, also those that came in before the keeper was awake
   game.phone.update(0.01); game.player.update(0.01); game.player.spawnAt(game.world.spawn); game.phone.stats = null; document.body.classList.add('playing');
   if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions');
 }

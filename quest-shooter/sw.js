@@ -3,6 +3,8 @@
 const BOX = 'shooter-8';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(k => k.startsWith('shooter-') && k !== BOX).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+// the page tells us what it loaded before we were awake
+self.addEventListener('message', e => e.waitUntil(self.clients.claim().then(() => caches.open(BOX)).then(box => Promise.all(e.data.map(u => u.split(/[?#]/)[0]).filter(u => u.startsWith(self.registration.scope)).map(async u => await box.match(u) || box.add(u).catch(() => {}))))));
 self.addEventListener('fetch', e => {
   const q = e.request, url = new URL(q.url); if (q.method !== 'GET' || url.origin !== location.origin) return;
   const code = q.mode === 'navigate' || /\.(html|js|webmanifest)$/.test(url.pathname) && !/vendor/.test(url.pathname); // code: always the newest when there is internet
