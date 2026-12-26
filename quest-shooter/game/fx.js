@@ -66,6 +66,7 @@ class Decals {
   }
 }
 
+const V = new THREE.Vector3();
 export class Effects {
   constructor(scene, game) {
     this.game = game; this.pools = []; this.bullets = []; this.shells = [];
@@ -96,6 +97,7 @@ export class Effects {
       if (this.game.struck(e, a, d, max)) { e.mesh?.removeFromParent(); return false; }
       const door = wall?.mover?.door; if (door && !e.cal.boom) { const on = door.shot(e, wall.point, d); play(door.steel ? 'steel' : 'dirt', { at: wall.point, volume: door.steel ? 0.5 : 0.9, rate: door.steel ? 1.5 : 1.4, far: 5 }); if (door.steel) this.spark(wall.point, d); this.game.landed(e, wall.point); if (!on) return false; e.p.copy(wall.point).addScaledVector(d, 0.07); return true; }
       if (wall && !e.cal.boom && this.game.world.soft?.(wall.point)) { this.impact(wall, d, e); e.v.multiplyScalar(0.9); e.p.copy(wall.point).addScaledVector(d, 0.03); return e.v.length() > 60; }
+      if (wall && !e.cal.boom && this.pierce(wall, d, e)) return true;
       if (wall) { e.mesh?.removeFromParent(); if (e.cal.boom) this.game.arrived(e, wall.point.clone().addScaledVector(d, -0.05)); this.impact(wall, d, e); return false; }
       if (e.mesh) { e.mesh.position.copy(e.p); e.mesh.quaternion.setFromUnitVectors(FRONT, d); if (e.cal.boom === 'pg7') { this.smoke.add(e.p, { life: rand(1, 2), size: 0.15, grow: 0.9, color: [0.72, 0.72, 0.72], alpha: 0.35 }); this.glow.add(b.copy(e.p).addScaledVector(d, -0.3), { life: 0.05, size: 0.5, color: [4, 2.4, 1] }); } if (e.age > 4.5) { e.mesh.removeFromParent(); return false; } }
       if (n < 80 && e.tracer && e.age > 0.012) {
@@ -140,6 +142,17 @@ export class Effects {
   spark(pos, dir) { // a bullet stopped by armor
     for (let i = 0; i < 3; i++) this.smoke.add(pos, { life: rand(0.3, 0.6), size: 0.04, grow: 0.35, color: [0.5, 0.47, 0.4], alpha: 0.6, v: dir.clone().multiplyScalar(-rand(0.5, 2)).add(new THREE.Vector3(rand(-0.8, 0.8), rand(0.8), rand(-0.8, 0.8))) });
     this.glow.add(pos, { life: 0.06, size: 0.2, color: [2, 1.6, 0.9] });
+  }
+  toll(wall, c, v) { return this.game.world.thick(wall) * 35 * (c.cm ?? 1) ** 2 * (v / 400) ** 0.6 * (v > 550 ? 1.4 : 1) * c.exp ** 1.5; }
+  through(from, dir, far, c) { // could this kind of bullet still hurt someone behind what is in the way?
+    const p = V.copy(from); let v = c.v; for (let i = 0; i < 8; i++) { const w = this.game.world.hit(p, dir, far); if (!w) return true; const E = 0.0005 * c.g * v * v, left = E - this.toll(w, c, v); if (left < 200) return false; v *= Math.sqrt(left / E); far -= w.distance + 0.03; if (far <= 0) return true; p.copy(w.point).addScaledVector(dir, 0.03); }
+    return false;
+  }
+  // Does it come out the other side? A bullet loses energy to its width, its speed and what is in the way (measured in centimetres of pine)
+  pierce(wall, dir, bullet) {
+    const c = bullet.cal, v = bullet.v.length(), E = 0.0005 * c.g * v * v, lost = this.toll(wall, c, v), left = E - lost; if (left < 45) return false;
+    this.impact(wall, dir, bullet); const out = wall.face.normal.clone(); if (out.dot(dir) < 0) out.negate(); this.holes.add(wall.point, out, 0.09); this.smoke.add(wall.point, { life: 0.6, size: 0.05, grow: 0.8, color: [0.42, 0.37, 0.3], alpha: 0.4, v: dir.clone().multiplyScalar(2.5) });
+    const off = 0.05 * lost / E; bullet.v.multiplyScalar(Math.sqrt(left / E)).addScaledVector(a.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)), off * v); bullet.p.copy(wall.point).addScaledVector(dir, 0.03); return true;
   }
   impact(wall, dir, bullet) {
     const normal = wall.face.normal.clone(); if (normal.dot(dir) > 0) normal.negate();

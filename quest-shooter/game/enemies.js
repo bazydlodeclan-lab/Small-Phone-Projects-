@@ -249,8 +249,8 @@ class Enemy {
       a.set(this.pos.x + rand(-13, 13), this.pos.y, this.pos.z + rand(-13, 13));
       const s = w.cell(a); if (s < 0 || s === k) continue;
       w.spot(s, b); if (Math.abs(b.y - this.pos.y) > 2.5 || b.distanceTo(p) < 7 || this.squad.list.some(x => x !== this && !x.dead && (x.cover ?? x.pos).distanceTo(b) < 1.4)) continue;
-      c.copy(b).y += 0.8; const low = !w.clear(c, p); c.y += 0.8; const high = w.clear(c, p);
-      const v = b.distanceTo(this.pos) + (low ? 0 : 30) + (high ? 0 : 8);
+      c.copy(b).y += 0.8; const wall = w.hit(c, V().subVectors(p, c).normalize(), c.distanceTo(p) - 0.05), low = !!wall; c.y += 0.8; const high = w.clear(c, p);
+      const v = b.distanceTo(this.pos) + (low ? w.thick(wall) < 8 ? 5 : 0 : 30) + (high ? 0 : 8); // better behind concrete than behind a crate
       if (v < score) { score = v; best = b.clone(); }
     }
     return score < 30 ? best : null;
@@ -343,7 +343,9 @@ class Enemy {
     this.aim += clamp(aim - this.aim, -dt * 4, dt * 4.5); this.crouch += clamp(this.crouchTo - this.crouch, -dt * 3.2, dt * 3.2); this.lie += clamp(this.lieTo - this.lie, -dt * 1.1, dt * 0.8);
   }
   suppress(dt, far) { // you ducked: keep your head down by shooting where you were
-    if (this.burst <= 0) { this.eye(a); b.set(this.lastSeen.x + rand(-0.7, 0.7), this.lastSeen.y + rand(0.9, 1.6), this.lastSeen.z + rand(-0.7, 0.7)); const l = a.distanceTo(b), w = this.game.world.hit(a, c.subVectors(b, a).normalize(), l); if (w && w.distance < Math.min(l - 3.5, l * 0.75)) { this.sup = 99; return; } this.target.copy(b); this.cool += dt * 0.55; }
+    if (this.burst <= 0) { this.eye(a); b.set(this.lastSeen.x + rand(-0.7, 0.7), this.lastSeen.y + rand(0.9, 1.6), this.lastSeen.z + rand(-0.7, 0.7)); const l = a.distanceTo(b), w = this.game.world.hit(a, c.subVectors(b, a).normalize(), l); if (w && w.distance < Math.min(l - 3.5, l * 0.75)) { this.sup = 99; return; }
+      if (w) { b.y = this.lastSeen.y + rand(0.4, 1.3); if (!this.game.fx.through(a, c.subVectors(b, a).normalize(), a.distanceTo(b), CAL[`${this.arms.cal}/${this.ammo}`])) { this.cool = 0.6; this.sup++; return; } } // thin cover: they shoot straight through it at you
+      this.target.copy(b); this.cool += dt * 0.55; }
     const n = this.shots; this.fireAt(dt, far, 1.3); if (this.shots !== n) this.sup++;
   }
   closer() { // too far for this gun: run nearer, from one spot to the next
