@@ -42,6 +42,7 @@ const PAGE = `
 <button data-do="bomb2" style="right:calc(150px + var(--r));bottom:calc(144px + var(--b))">Frag</button>
 <button data-do="knife" style="right:calc(86px + var(--r));bottom:calc(152px + var(--b))">Knife</button>
 <button data-do="heal" style="left:calc(12px + var(--l));top:138px">Heal</button>
+<button data-do="team" style="left:calc(12px + var(--l));top:192px" hidden>Team</button>
 <button data-do="use" class="use" hidden></button>
 <div id="turn">Turn your phone sideways</div>`;
 
@@ -215,7 +216,7 @@ export class Phone {
 
     // sticks and buttons
     const L = this.side.left.pad, R = this.side.right.pad; [L.axes[2], L.axes[3]] = this.moveBy; const run = !!this.run && !p.sprint; if (run !== this.ran) { this.ran = run; this.press('left', 3, run); } else if (run && (this.again = (this.again ?? 0) + dt) > 0.8) { this.again = 0; this.press('left', 3, false); this.ran = false; }
-    R.axes[3] = this.scoped ? (this.down.near ? 1 : 0) - (this.down.far ? 1 : 0) : 0; const fire = !!this.down.fire && !!gun && !this.loading; if (fire && !R.buttons[0].pressed) this.shot = g.time; this.press('right', 0, fire && !(p.sprint && this.run));
+    this.press('right', 3, !!this.down.team && !open); R.axes[3] = this.scoped ? (this.down.near ? 1 : 0) - (this.down.far ? 1 : 0) : 0; const fire = !!this.down.fire && !!gun && !this.loading; if (fire && !R.buttons[0].pressed) this.shot = g.time; this.press('right', 0, fire && !(p.sprint && this.run));
 
     // hands
     const way = gun?.cat === 'pistol' ? LOW.pistol : LOW.long, held = V(), turn = Q(); let G = null;
@@ -244,6 +245,7 @@ export class Phone {
     B.fire.hidden = B.aim.hidden = B.load.hidden = dead; say(B.mode, cap(gun?.modeName)); B.mode.hidden = !gun; B.light.hidden = !gun?.canLaser; B.goggles.hidden = !g.goggles.kind; B.goggles.classList.toggle('on', g.goggles.want); B.near.hidden = B.far.hidden = !this.scoped; B.aim.classList.toggle('on', !!this.aim);
     say(B.low, ['Crouch', 'Lie down', 'Stand up'][this.low]); const s = ['primary', 'side', 'back'].filter(x => p.guns[x]), nextGun = s[(s.indexOf(this.want) + 1) % s.length]; B.swap.hidden = s.length < 2; if (nextGun) say(B.swap, nextGun === 'side' ? 'Pistol' : cap(p.guns[nextGun].cat));
     for (const x of ['bomb1', 'bomb2']) { const kind = p.wear?.bombs?.[x + 'Kind'], n = p.wear?.bombs?.[x], out = kind === 'c4' && p.charges > 0; B[x].hidden = !kind || kind === 'none' || !(p.endless || n > 0 || out); if (BOMBS[kind]) say(B[x], out ? 'Set it off' : `${kind === 'c4' ? 'Charge' : BOMBS[kind].name.split(' ')[0].replace('bang', '')}${p.endless ? '' : ` ${n}`}`); }
+    B.team.hidden = !g.team.men.length; say(B.team, g.team.order === 'follow' ? 'Team: wait' : 'Team: come');
     B.heal.hidden = !p.life.jobs().length; this.dot.hidden = this.aiming > 0.5 || !gun || p.sprint; this.dot.style.display = this.dot.hidden ? 'none' : '';
     this.stick.classList.toggle('run', !!p.sprint);
   }

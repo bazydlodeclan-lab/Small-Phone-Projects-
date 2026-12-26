@@ -194,6 +194,7 @@ export class Player {
       h.turn.copy(h.aimQ).multiply(q.setFromAxisAngle(a.set(1, 0, 0), (tip + this.settings.aim) * Math.PI / 180));
       h.vel.lerp(a.subVectors(h.pos, h.last).divideScalar(Math.max(dt, 0.004)), 0.4);
     }
+    const sent = this.hands.right; if (!g.ui.open && sent.live) g.team.button(!!sent.buttons[3], dt, sent.pos, a.set(0, 0, -1).applyQuaternion(sent.turn));
     if (this.hands.left.live && this.hands.left.pressed(7) || this.hands.left.pressed(8)) g.ui.open ? g.mission && !g.over && g.ui.hide() : g.ui.show();
     if (!this.dead && !g.ui.open) this.act(dt);
     else for (const h of Object.values(this.hands)) if (h.live && !h.item?.gun && h.released(1)) this.letGo(h);
@@ -247,7 +248,7 @@ export class Player {
   attack(h) {
     const g = this.game, it = h.item, ahead = V().set(0, 0, -1).applyQuaternion(h.turn), aim = V().copy(h.pos).addScaledVector(ahead, 0.35), look = V().set(0, 0, -1).applyQuaternion(this.eyes.getWorldQuaternion(q)).setY(0).normalize(); let who = null, near = 1.3;
     for (const x of g.squad.list) {
-      if (x.dead) continue; const to = V().subVectors(x.pos, this.feet), up = Math.abs(to.y), l = to.setY(0).length(); if (l > near || up > 1 || l > 0.3 && to.normalize().dot(look) < 0.4) continue;
+      if (x.dead || x.mate) continue; const to = V().subVectors(x.pos, this.feet), up = Math.abs(to.y), l = to.setY(0).length(); if (l > near || up > 1 || l > 0.3 && to.normalize().dot(look) < 0.4) continue;
       if (g.world.clear(V().copy(this.head), V().copy(x.frame().neck))) { near = l; who = x; }
     }
     const S = h.strike = { t: 0, who, from: V().copy(h.pos), side: V().crossVectors(look, UP).multiplyScalar(h.side === 'right' ? 1 : -1), look }; play('knife', { volume: 0.4 });

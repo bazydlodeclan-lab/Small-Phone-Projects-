@@ -270,7 +270,7 @@ export class Gun {
     if (this.still) { this.feed(); this.spin = (this.spin ?? 0) + 1; if (this.id === 'rpg') { const q2 = forward.clone().negate(), rear = this.world(at([0, this.m[1]])); game.fx.flash(rear, q2, 5); for (let i = 0; i < 16; i++) game.fx.smoke.add(rear, { life: rand(0.8, 2.4), size: 0.3, grow: rand(1.5, 3.4), color: [0.62, 0.6, 0.56], alpha: 0.5, v: q2.clone().multiplyScalar(rand(4, 20)).add(new THREE.Vector3(rand(-2, 2), rand(-1, 2), rand(-2, 2))) }); } }
     else if (this.bolt || this.pump) this.chamber = 'spent';
     else { this.throwBrass(game); this.feed(); this.cycle = 0; if (!this.chamber && !this.open) this.locked = true; }
-    game.noise(pos, this.quietNow ? c.quiet : c.noise); if (!this.quietNow) for (const x of game.squad.list) x.flashed(pos, game.world.night ? 2.5 : 1);
+    game.team.hot = 10; game.noise(pos, this.quietNow ? c.quiet : c.noise); if (!this.quietNow) for (const x of game.squad.list) x.flashed(pos, game.world.night ? 2.5 : 1);
     game.stats.shots++;
   }
   throwBrass(game) {
