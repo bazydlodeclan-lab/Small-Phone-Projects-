@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { load, play, pick, rand, shuffle, clamp } from './core.js';
 import { GUNS, BOMBS } from './data.js';
 import { SITES } from './island.js';
+import { Gun } from './guns.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), UP = V(0, 1, 0), N = 20, HIGH = 105;
 const STAGES = [[75, 45, 112], [50, 40, 64], [40, 35, 32], [30, 30, 13], [20, 30, 0]]; // seconds before the gas moves, seconds it moves, how wide the safe place is after that
@@ -20,7 +21,7 @@ export class Royale {
     // the others: spread out, nobody next to anybody
     const used = [], start = k => { const q = w.spot(k, V()); return used.some(u => u.distanceTo(q) < 32) ? null : q; };
     for (const k of shuffle([...this.places.flatMap(q => shuffle([...q.cells]).slice(0, 40)), ...this.land.slice(0, 160)])) { if (used.length >= N - 1) break; const at = start(k); if (!at || Math.hypot(at.x, at.z) > 158) continue; used.push(at); this.bot(at); }
-    this.boxes(); this.wall(); this.drop(); this.out = []; this.left = this.alive.length;
+    this.drops = []; this.boxes(); this.wall(); this.drop(); this.out = []; this.left = this.alive.length;
   }
   get alive() { const p = this.game.player; return [...p.dead ? [] : [p], ...this.game.squad.alive]; }
   get eyes() { return this.game.stats.time < 60 ? 0.2 : this.game.stats.time < 150 ? 0.3 : this.left > 6 ? 0.42 : 0.6; } // how far they look around: at first everyone is busy searching
@@ -41,19 +42,21 @@ export class Royale {
     const g = this.game, p = g.player, turn = rand(6.28), x = Math.sin(turn) * 105, z = Math.cos(turn) * 105, y = g.world.map.height(x, z) + HIGH;
     this.pack(); p.spawnAt({ x, y, z, turn: turn * 180 / Math.PI }); this.strip(); p.chute = true; this.canopy();
   }
-  canopy() { // an old round army parachute
-    const G = this.chute = new THREE.Group(), n = 28, dome = new THREE.SphereGeometry(4.6, n, 9, 0, Math.PI * 2, 0, 1.35), P = dome.attributes.position, C = []; // the cloth bulges between the lines
+  canopy() { this.chute = this.silk(); this.game.scene.add(this.chute); }
+  silk() { // an old round army parachute
+    const G = new THREE.Group(), n = 28, dome = new THREE.SphereGeometry(4.6, n, 9, 0, Math.PI * 2, 0, 1.35), P = dome.attributes.position, C = []; // the cloth bulges between the lines
     for (let i = 0; i < P.count; i++) { const t = Math.atan2(P.getZ(i), P.getX(i)), low = 1 - Math.max(0, P.getY(i)) / 4.6, k = 1 + 0.045 * low * Math.abs(Math.sin(t * n / 2)); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); P.setY(i, P.getY(i) * 0.72); const c = Math.floor((t / (Math.PI * 2) + 1) * n + 0.001) % 2 ? 1 : 0.86; C.push(c, c, c); } dome.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); dome.computeVertexNormals(); dome.translate(0, 5.6, 0);
     G.add(new THREE.Mesh(dome, new THREE.MeshStandardMaterial({ color: 0x6d7350, vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x2c3020, emissiveIntensity: 0.8 })));
     const L = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2, s = Math.cos(t) < 0 ? -1 : 1; L.push(Math.cos(t) * 4.6, 6.35, Math.sin(t) * 4.6, 0.2 * s, 0.35, 0.02); } for (const s of [-1, 1]) L.push(0.2 * s, 0.35, 0.02, 0.17 * s, -0.25, 0);
-    G.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(L, 3)), new THREE.LineBasicMaterial({ color: 0xb9b7a4 }))); G.traverse(o => { o.frustumCulled = false; }); this.game.scene.add(G);
+    G.add(new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(L, 3)), new THREE.LineBasicMaterial({ color: 0xb9b7a4 }))); G.traverse(o => { o.frustumCulled = false; }); return G;
   }
   fly(dt) {
     const p = this.game.player, G = this.chute; if (!G) return;
     if (p.chute) { const t = this.game.time; G.position.set(p.head.x, p.head.y, p.head.z); G.rotation.set(Math.sin(t * 0.9) * 0.05, G.rotation.y + dt * 0.03, Math.cos(t * 0.7) * 0.05); return; }
     G.age = (G.age ?? 0) + dt; G.position.y -= dt * 2.4; G.position.addScaledVector(this.game.wind.v ?? a.set(1, 0, 0), dt * 0.7); G.scale.set(1 + G.age * 0.05, Math.max(0.06, 1 - G.age * 0.42), 1 + G.age * 0.05); if (G.age > 3.4) this.pack(); // it folds up behind you
   }
-  pack() { this.chute?.removeFromParent(); this.chute?.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); this.chute = null; }
+  toss(G) { G?.removeFromParent(); G?.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
+  pack() { this.toss(this.chute); this.chute = null; }
   landed() { play('body', { volume: 0.7 }); play('step', { volume: 1, rate: 0.7 }); this.game.ui.say('Find a gun', `${this.alive.length} people left. Boxes with a green light have armor and first aid`, 6); }
 
   // ---------- Boxes with supplies ----------
@@ -61,14 +64,35 @@ export class Royale {
     const g = this.game, w = g.world; this.crates = w.map.crates.map(([x, z]) => { const k = w.cell(a.set(x, w.map.height(x, z), z)), at = k < 0 ? V(x, w.map.height(x, z), z) : w.spot(k, V()); return { at, turn: rand(6.28), full: true }; });
     const G = this.boxGroup = new THREE.Group(), glow = new THREE.MeshBasicMaterial({ color: 0x35ff6a }), stick = new THREE.CapsuleGeometry(0.012, 0.13, 3, 6).rotateZ(Math.PI / 2);
     for (const c of this.crates) { c.light = new THREE.Mesh(stick, glow); c.light.position.copy(c.at).y += 1.12; c.light.rotation.y = c.turn + 0.6; G.add(c.light); } g.scene.add(G);
-    this.box(G);
+    this.box(G); load('props/woodbox').then(o => { const c = o.scene.clone(true), s = new THREE.Box3().setFromObject(c), m = s.getCenter(V()); c.position.sub(m.setY(s.min.y)); this.crate = new THREE.Group().add(c); this.crate.lid = s.max.y - s.min.y; });
   }
   async box(G) { const s = (await load('props/milcrate')).scene; if (!this.boxGroup) return; for (const c of this.crates) { const o = s.clone(true); o.position.copy(c.at); o.rotation.y = c.turn; o.traverse(m => { m.castShadow = false; m.receiveShadow = true; }); G.add(o); } }
   reach(h, near) { for (const c of this.crates) if (c.full && Math.abs(c.at.y - this.game.player.feet.y) < 2) near(h.pos.distanceTo(a.copy(c.at).setY(c.at.y + 1)), 0.6, () => this.open(c, h)); }
   close(add) { for (const c of this.crates) if (c.full) add('Open box', a.copy(c.at).setY(c.at.y + 1), 1.9, h => this.open(c, h)); }
+  // ---------- The supply drop: a crate under a parachute, somewhere inside the next safe place, with the best gear there is ----------
+  airdrop() {
+    const w = this.game.world, c = this.goal, open = this.land.filter(k => { w.spot(k, a); return !w.tall[k % w.flat] && Math.hypot(a.x - c.x, a.z - c.z) < c.r * 0.7 && a.distanceTo(this.game.player.feet) > 25 && w.map.forest.every(([x, z]) => Math.hypot(a.x - x, a.z - z) > 5); }); if (!open.length || !this.crate) return;
+    const at = w.spot(pick(open), V()), G = new THREE.Group(), box = this.crate.clone(true), silk = this.silk(), light = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.16, 3, 6).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a1a })); light.position.set(0.3, this.crate.lid + 0.01, 0.3); silk.position.y = this.crate.lid + 0.2; G.add(box, silk, light); G.position.copy(at).y += 120; G.rotation.y = rand(6.28); this.boxGroup.add(G);
+    const d = { G, silk, at, puff: 0, smoke: 60, c: { at, light, full: false, big: true } }; this.drops.push(d); this.crates.push(d.c); d.id = pick(['awm', 'm249', 'mk14']); d.gun = new Gun(d.id, { id: d.id }, 'drop').build();
+    this.game.ui.say('Supply drop', `${Math.round(at.distanceTo(this.game.player.feet))} m ${this.game.bearing(at)}. Look for the parachute`, 5); play('beep', { volume: 0.5, rate: 1.2 });
+  }
+  falling(dt) {
+    for (const d of this.drops) {
+      const P = d.G.position, t = this.game.time;
+      if (P.y > d.at.y) { P.y = Math.max(d.at.y, P.y - 7 * dt); d.G.rotation.z = Math.sin(t * 0.8) * 0.06 * Math.min(1, (P.y - d.at.y) / 8); if (P.y === d.at.y) this.touch(d); }
+      else if (d.silk) { d.age = (d.age ?? 0) + dt; d.silk.position.y -= dt * 2.4; d.silk.position.x += dt * 0.9; d.silk.scale.set(1 + d.age * 0.05, Math.max(0.04, 1 - d.age * 0.42), 1 + d.age * 0.05); if (d.age > 3) { this.toss(d.silk); d.silk = null; } }
+      else if (d.smoke > 0) { d.smoke -= dt; if ((d.puff -= dt) < 0) { d.puff = 0.13; this.game.fx.smoke.add(a.copy(d.at).add(b.set(0.3, this.crate.lid, 0.3)), { life: 5, size: 0.12, grow: 0.5, color: [0.95, 0.36, 0.08], alpha: 0.42, v: V(rand(-0.15, 0.15), 1.5, rand(-0.15, 0.15)) }); } } // orange smoke marks the spot
+    }
+  }
+  async touch(d) { // on the ground: anyone near heard it, and there is a gun on the lid
+    const g = this.game; d.G.rotation.z = 0; d.c.full = true; play('body', { at: d.at, volume: 1, rate: 0.6, far: 12 }); for (const x of g.squad.alive) if (x.pos.distanceTo(d.at) < 70) this.hear(x, d.at);
+    const gun = await d.gun; if (g.match !== this) return gun.remove(); gun.pouch = Array(gun.cap > 50 ? 2 : 5).fill(gun.cap); g.scene.add(gun.group); g.ground.put(gun);
+    const e = g.ground.list.at(-1).G, turn = d.G.rotation.y + Math.PI / 2; e.q.setFromEuler(new THREE.Euler(0, turn, Math.PI / 2, 'YXZ')); e.p.copy(d.at).add(a.set(0, this.crate.lid + 0.035, gun.length / 2).applyAxisAngle(UP, turn)); e.rest = true; gun.group.position.copy(e.p); gun.group.quaternion.copy(e.q);
+  }
   open(c, h) {
     const p = this.game.player, w = p.wear, got = []; c.full = false; c.light.visible = false; h.buzz?.(0.5, 80); play('velcro', { volume: 0.9 });
-    if (w.vest === 'none') { w.vest = pick(['soft', 'iii', 'iii', 'iv']); got.push(w.vest === 'soft' ? 'soft vest' : 'armor plates'); } else if (w.vest !== 'iv') { w.vest = 'iv'; got.push('level 4 plates'); }
+    if (c.big) { w.vest = 'iv'; w.helmet = 'heavy'; got.push('level 4 plates', 'rifle helmet'); }
+    else if (w.vest === 'none') { w.vest = pick(['soft', 'iii', 'iii', 'iv']); got.push(w.vest === 'soft' ? 'soft vest' : 'armor plates'); } else if (w.vest !== 'iv') { w.vest = 'iv'; got.push('level 4 plates'); }
     if (w.helmet !== 'heavy' && Math.random() < 0.5) { w.helmet = 'heavy'; got.push('rifle helmet'); }
     const kind = pick(['frag', 'smoke', 'flash']), slot = ['bomb1', 'bomb2'].find(s => w.bombs[s + 'Kind'] === kind || w.bombs[s + 'Kind'] === 'none' || !w.bombs[s]); if (slot) { w.bombs[slot] = (w.bombs[slot + 'Kind'] === kind ? w.bombs[slot] : 0) + 1; w.bombs[slot + 'Kind'] = kind; got.push(BOMBS[kind].name.toLowerCase()); }
     for (const s in p.guns) { const g = p.guns[s]; p.ammo[s] ??= []; for (let i = 0; i < (g.tube ? g.cap : 2); i++) p.ammo[s].push(g.tube ? 1 : g.cap); } got.push('ammo', 'first aid'); this.armor(); p.showGear();
@@ -95,7 +119,7 @@ export class Royale {
   gas(dt) {
     const g = this.game, p = g.player, S = STAGES[this.stage];
     if (S) { this.clock -= dt;
-      if (this.moving) { const k = 1 - clamp(this.clock / S[1], 0, 1); for (const c of ['x', 'z', 'r']) this.safe[c] = this.from[c] + (this.goal[c] - this.from[c]) * k; if (this.clock <= 0) { this.moving = false; this.stage++; this.from = { ...this.goal }; const n = STAGES[this.stage]; if (n) { this.clock = n[0]; this.goal = this.inside(this.safe, n[2]); } } }
+      if (this.moving) { const k = 1 - clamp(this.clock / S[1], 0, 1); for (const c of ['x', 'z', 'r']) this.safe[c] = this.from[c] + (this.goal[c] - this.from[c]) * k; if (this.clock <= 0) { this.moving = false; this.stage++; this.from = { ...this.goal }; const n = STAGES[this.stage]; if (n) { this.clock = n[0]; this.goal = this.inside(this.safe, n[2]); if (this.stage < 3) this.airdrop(); } } }
       else if (this.clock <= 0) { this.moving = true; this.clock = S[1]; this.from = { ...this.safe }; g.ui.say('The gas is moving', this.toward() , 4); play('beep', { volume: 0.5, rate: 0.7 }); } }
     this.time.value += dt; this.width.value = this.safe.r; this.fog.position.set(this.safe.x, -6, this.safe.z); this.fog.scale.set(Math.max(0.01, this.safe.r), 44, Math.max(0.01, this.safe.r));
     const bite = dt * (1 / 60 + 1 / 26); for (const x of g.squad.alive) if (this.far(x.pos) > 0) { x.slow += dt; x.body.air -= bite; } else x.slow = 0;
@@ -120,7 +144,8 @@ export class Royale {
 
   // ---------- Who is left ----------
   killed(x, part) {
-    if (x.counted) return; x.counted = true; const g = this.game, mine = !x.by && (x.body.wounds.length > 0 || x.body.cause && x.body.cause !== 'Lung collapsed'); // not the gas, and not another bot if (mine) { g.stats.kills++; if (part === 'head') g.stats.heads++; } if (g.over) return;
+    if (x.counted) return; x.counted = true; const g = this.game, mine = !x.by && (x.body.wounds.length > 0 || x.body.cause && x.body.cause !== 'Lung collapsed'); // not the gas, and not another bot
+    if (mine) { g.stats.kills++; if (part === 'head') g.stats.heads++; } if (g.over) return;
     this.left = this.alive.length; if (mine) g.ui.say('You got one', `${this.left} left`, 1.8); if (this.left === 1 && !g.player.dead) this.end();
   }
   fell() { // you died
@@ -128,9 +153,9 @@ export class Royale {
   }
   end() { const g = this.game; g.over = 'won'; this.clearAir(); g.stats.versus = `Winner. Last one of ${N} alive`; g.ui.say('You won', `The last one of ${N} alive`, 5); setTimeout(() => g.match === this && g.ui.show('missions'), 5000); }
   clearAir() { this.haze.visible = false; this.game.scene.fog.density = this.thin; }
-  stop() { const g = this.game; this.pack(); this.fog.removeFromParent(); this.fog.geometry.dispose(); this.fog.material.dispose(); this.haze.removeFromParent(); this.haze.geometry.dispose(); this.haze.material.dispose(); this.boxGroup.removeFromParent(); this.boxGroup = null; g.squad.loot = null; g.player.chute = false; }
+  stop() { const g = this.game; this.pack(); for (const d of this.drops) this.toss(d.silk); this.fog.removeFromParent(); this.fog.geometry.dispose(); this.fog.material.dispose(); this.haze.removeFromParent(); this.haze.geometry.dispose(); this.haze.material.dispose(); this.boxGroup.removeFromParent(); this.boxGroup = null; g.squad.loot = null; g.player.chute = false; }
   update(dt) {
-    const g = this.game; this.fly(dt); if (g.over) return; if (g.player.chute && !this.told && g.stats.time > 5.5) { this.told = true; g.ui.say('Parachute', 'Steer with the left stick. Land where you see houses', 6); } this.gas(dt);
+    const g = this.game; this.fly(dt); this.falling(dt); if (g.over) return; if (g.player.chute && !this.told && g.stats.time > 5.5) { this.told = true; g.ui.say('Parachute', 'Steer with the left stick. Land where you see houses', 6); } this.gas(dt);
     for (const x of g.squad.list) if (!x.dead) { x.idle = x.body.out ? x.idle + dt : x.gunFall ? x.idle + dt * 0.24 : 0; if (x.idle > 6 || x.body.gone) { x.body.dead = true; x.die(null, 'blood'); this.killed(x); } }
   }
   text() { const S = STAGES[this.stage]; return `${this.left} left. ${!S ? 'Last stand' : this.moving ? `Gas moving! ${this.toward()}` : `Gas in ${time(this.clock)}`}`; }
@@ -140,6 +165,7 @@ export class Royale {
     g.save(); g.beginPath(); g.roundRect(x, y, s, s, 8); g.clip(); g.drawImage(this.chart, x, y, s, s);
     g.fillStyle = 'rgba(196,176,60,.5)'; g.beginPath(); g.rect(x, y, s, s); g.arc(...at(this.safe.x, this.safe.z), this.safe.r * k, 0, Math.PI * 2, true); g.fill('evenodd');
     if (STAGES[this.stage]) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(...at(this.goal.x, this.goal.z), Math.max(2, this.goal.r * k), 0, 7); g.stroke(); }
+    g.fillStyle = '#ff8a2a'; for (const d of this.drops) if (d.c.full || d.silk) { const [u, v] = at(d.at.x, d.at.z); g.fillRect(u - 3, v - 3, 6, 6); }
     const e = new THREE.Euler().setFromQuaternion(p.eyes.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y; g.translate(...at(p.feet.x, p.feet.z)); g.rotate(-e); g.fillStyle = '#ff5a40'; g.strokeStyle = '#000'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -8); g.lineTo(5.5, 6); g.lineTo(0, 3); g.lineTo(-5.5, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
 }
