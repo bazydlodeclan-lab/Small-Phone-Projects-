@@ -30,10 +30,10 @@ const LOOKS = { militia: ['gunman1', 'gunman2', 'gunman3', 'gunman4'], fsb: ['fs
 const GUN = { militia: 'akm', fsb: 'akm', swat: 'scarh', hostage: 'akm' };
 const TIE = new THREE.TorusGeometry(0.05, 0.004, 5, 20).scale(1.25, 0.7, 2); TIE.look = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.5 }); // the cable tie round a hostage's wrists
 const WEAR = { // what each kind wears, the same gear you can pick
-  militia: look => ({ clothes: 'uniform', shoes: 'boots', helmet: look === 'gunman3' ? 'light' : 'none', vest: look === 'gunman3' ? 'soft' : 'none', pack: 'none', med: rand() < 0.5 ? 'basic' : 'none' }),
-  fsb: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'light', vest: rand() < 0.75 ? 'iii' : 'soft', pack: 'none', med: 'basic' }),
-  hostage: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'none', vest: 'none', pack: 'none', med: 'none' }),
-  swat: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'heavy', vest: 'iv', pack: 'none', med: 'basic' }),
+  militia: look => ({ clothes: 'uniform', shoes: 'boots', helmet: look === 'gunman3' ? 'light' : 'none', vest: look === 'gunman3' ? 'soft' : 'none', med: rand() < 0.5 ? 'basic' : 'none' }),
+  fsb: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'light', vest: rand() < 0.75 ? 'iii' : 'soft', med: 'basic' }),
+  hostage: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'none', vest: 'none', med: 'none' }),
+  swat: () => ({ clothes: 'uniform', shoes: 'boots', helmet: 'heavy', vest: 'iv', med: 'basic' }),
 };
 const KICK = {}; for (const k of ['akm', 'scarh']) { const g = GUNS[k], J = impulse(CAL[g.cal], g.brake), kg = g.kg + 0.8; KICK[k] = { up: J * 0.13 / (kg * (g.m[0] / 100) ** 2 / 3 + 0.08), back: J / (kg + 1.2) }; }
 const HOLD = { akm: { grip: [0, 0.145, -0.28], front: [0, 0.2, -0.52], muzzle: [0, 0.223, -0.88] }, scarh: { grip: [0, 0.085, -0.095], front: [0, 0.145, -0.4], muzzle: [0, 0.168, -0.75] } };
@@ -323,7 +323,7 @@ class Enemy {
     const B = this.bones, P = n => posOf(B[n], V()), head = P('Head'), hips = P('Hips'), chest = P('Neck'), f = this.frame();
     chest.lerp(hips, 0.17 / chest.distanceTo(hips)); // stops at the neck so a face shot is a headshot
     const caps = [...headCaps(f.head, f.up, f.look, this.body.helmet > 0), ['neck', '', chest, head, 0.075], ['torso', '', hips, chest, 0.2]];
-    for (const s of ['Left', 'Right']) { const k = P(s + 'Leg'), n = s.toLowerCase(), el = P(s + 'ForeArm'); caps.push(['thigh', n, P(s + 'UpLeg'), k, 0.095], ['shin', n, k, P(s + 'Foot'), 0.075], ['upperArm', n, P(s + 'Arm'), el, 0.065], ['foreArm', n, el, P(s + 'Hand'), 0.05]); }
+    for (const s of ['Left', 'Right']) { const k = P(s + 'Leg'), n = s.toLowerCase(), el = P(s + 'ForeArm'); caps.push(['upperArm', n, V().lerpVectors(chest, P(s + 'Arm'), 0.45), P(s + 'Arm'), 0.07], ['thigh', n, P(s + 'UpLeg'), k, 0.095], ['shin', n, k, P(s + 'Foot'), 0.075], ['upperArm', n, P(s + 'Arm'), el, 0.065], ['foreArm', n, el, P(s + 'Hand'), 0.05]); }
     return caps;
   }
   frame() {

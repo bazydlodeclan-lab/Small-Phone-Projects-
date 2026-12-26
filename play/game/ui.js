@@ -115,7 +115,7 @@ export class UI {
   }
   totals(x, y) { const kg = this.weight(), top = FIT.top * pace(kg) * GEAR.shoes[this.game.wear.shoes].quick; this.label(`${Math.round(kg * 2.205)} lb (${Math.round(kg)} kg)`, x, y, 34, AMBER, 700); this.label(`Sprint ${(top * 2.237).toFixed(1)} mph, all-day pace ${(FIT.steady * pace(kg) ** 1.2 * 2.237).toFixed(1)} mph`, x + 260, y, 26, INK); }
   gear() {
-    const w = this.game.wear, names = { clothes: 'Clothes', shoes: 'Shoes', helmet: 'Helmet', nvg: 'Night vision', vest: 'Armor', cloak: 'Camouflage', gloves: 'Hands', pack: 'Backpack', med: 'First aid' };
+    const w = this.game.wear, names = { clothes: 'Clothes', shoes: 'Shoes', helmet: 'Helmet', nvg: 'Night vision', vest: 'Armor', cloak: 'Camouflage', gloves: 'Hands', med: 'First aid' };
     Object.entries(GEAR).forEach(([k, list], i) => {
       const y = 108 + i * 61; this.label(names[k], 40, y + 36, 25, INK);
       Object.entries(list).forEach(([id, o], j) => this.button(180 + j * 176, y, 168, 55, o.name, () => { w[k] = id; this.wearNow(); }, { on: w[k] === id, small: true, sub: [o.kg ? `${Math.round(o.kg * 2.205)} lb` : '', o.text].filter(Boolean).join('. ') }));
@@ -127,7 +127,7 @@ export class UI {
     this.totals(40, 798);
     const preset = (i, name, sub, set) => this.button(1066, 554 + i * 73, 190, 65, name, () => { set(); this.wearNow(true); }, { sub, small: true }), g = this.game;
     preset(0, 'Light', 'Pistol, shirt', () => { g.wear = JSON.parse(JSON.stringify(LIGHT)); g.kit.primary = g.kit.back = null; }); preset(1, 'Delta', 'Plates, rifle', () => g.resetKit());
-    preset(2, 'Everything', 'About 200 lb', () => { g.resetKit(); g.wear = { ...g.wear, helmet: 'heavy', vest: 'full', pack: 'giant', med: 'medic', mags: { primary: 8, back: 4, side: 4 }, bombs: { bomb1: 4, bomb2: 4, bomb1Kind: 'smoke', bomb2Kind: 'frag' } }; });
+    preset(2, 'Everything', 'About 100 lb', () => { g.resetKit(); g.wear = { ...g.wear, helmet: 'heavy', vest: 'full', med: 'medic', mags: { primary: 8, back: 4, side: 4 }, bombs: { bomb1: 4, bomb2: 4, bomb1Kind: 'smoke', bomb2Kind: 'frag' } }; });
     this.label('In a mission, gear changes at the next start.', 40, 838, 22);
   }
   async wearNow(guns) { const g = this.game; g.saveKit(); if (guns) for (const s in g.kit) await g.equip(s); if (g.mapId === 'range') g.player.renew(); this.draw(); }

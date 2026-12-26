@@ -104,6 +104,10 @@ const game = {
   noise(pos, radius) { this.squad.hear(pos, radius); },
   landed(bullet, p) { if (this.lights.lit) this.lights.hitPower(p, bullet.cal.dmg > 60 ? 1 : 0.5); if (bullet.from) { const d = p.distanceTo(this.player.head); if (d < 3) play('crack', { at: p, volume: 0.7, far: 2 }); } else this.squad.hear(p, 7); },
   trace(from, dir, max) { const w = this.world.hit(from, dir, max); let best = w ? w.distance : Infinity; for (const x of this.squad.list) { const h = x.test(from, dir, Math.min(best, max)); if (h && h.at < best) best = h.at; } return best < Infinity ? best : null; },
+  behindArm(h, r, bullet, dir, caps, hit) { // an arm in front of the chest does not stop a bullet: it goes on into the body, slower
+    if (!/Arm/.test(h.part) || r.stopped || bullet.cal.exp > 1.2) return null; const v = bullet.v.length() * (r.broke ? 0.65 : 0.85), next = 0.0005 * bullet.cal.g * v * v > 90 && strike(h.point, dir, 1, caps.filter(c => !/Arm/.test(c[0])));
+    return next ? hit(next, v) : null;
+  },
   struck(bullet, from, dir, max) { // did this bullet hit a person or a target on this step?
     const p = this.player;
     if (bullet.from) {
@@ -112,7 +116,7 @@ const game = {
       const t = b.subVectors(a, from).dot(dir); if (t < -1 || t > max + 1) return false;
       const gap = b.copy(from).addScaledVector(dir, clamp(t, 0, max)).distanceTo(a);
       if (bullet.cal.boom && gap < 0.4) { this.blast(bullet.cal.boom, b.clone()); return true; }
-      if (gap < 1.3) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { if (p.shot(h, bullet.cal, bullet.v.length(), dir, f)?.graze) { bullet.skip = p; return false; } return true; } } // a bullet that only skims you keeps flying
+      if (gap < 1.3) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { const r = p.shot(h, bullet.cal, bullet.v.length(), dir, f); if (r) this.behindArm(h, r, bullet, dir, p.capsules(f), (n, v) => p.shot(n, bullet.cal, v, dir, f)); if (r?.graze) { bullet.skip = p; return false; } return true; } } // a bullet that only skims you keeps flying
       if (!bullet.passed && gap < 2.5 && t >= 0 && t <= max) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); }
       return false;
     }
@@ -122,7 +126,7 @@ const game = {
     for (const x of this.squad.list) { if (bullet.skip === x) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
     if (who) {
       if (bullet.cal.boom) { this.arrived(bullet, best.point.clone()); return true; }
-      who.shotBy = bullet; const at = best.point, r = who.hit(best, bullet.cal, bullet.v.length(), dir);
+      who.shotBy = bullet; const at = best.point, caps = who.caps(); let r = who.hit(best, bullet.cal, bullet.v.length(), dir); if (!who.dead) { const on = this.behindArm(best, r, bullet, dir, caps, (n, v) => who.hit(n, bullet.cal, v, dir)); if (on?.killed) r = on; }
       if (r.stopped) { this.fx.spark(at, dir); play('armor', { at, volume: 1, far: 7 }); } else { this.fx.bleed(at, dir.clone()); play('flesh', { at, volume: 1, far: 6 }); }
       if (r.push) this.stats.hits++; if (r.killed) this.killed(who, r.part);
       this.squad.hear(at, 5); const on = () => { bullet.skip = who; const l = max - best.at; return l > 0.01 && this.struck(bullet, at.clone(), dir, l); }; if (r.graze) return on(); // still flying: is anyone behind them?
