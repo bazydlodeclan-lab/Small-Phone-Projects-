@@ -22,7 +22,8 @@ const FACTS = {
   '.22': [2.6, .1, 3.4, 1], '9mm': [8, .4, 12, 2], '.45': [14.9, .4, 21, 1.8], '.44': [15.6, 1.5, 24, 3], '4.6': [2.6, .45, 6.5, 3.6], '5.7': [2, .4, 6, 3.6],
   '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6], '40mm': [230, 1, 230, 1], 'PG-7': [2200, 5, 2200, 1],
 };
-for (const k in FACTS) { const [g, pw, rd, th] = FACTS[k]; Object.assign(CAL[k], { g, pw, rd, th, exp: 1, hole: 1, crack: CAL[k].v > 343, small: k === '.22' }); }
+const WIDE = { '.22': .56, '9mm': .9, '.45': 1.14, '.44': 1.09, '4.6': .46, '5.7': .57, '5.56': .557, '5.45': .545, '7.62x39': .79, '7.62': .78, '.338': .86, '.50': 1.29, '12ga': .84 }; // bullet width in centimetres
+for (const k in FACTS) { CAL[k].cm = WIDE[k] ?? 4; const [g, pw, rd, th] = FACTS[k]; Object.assign(CAL[k], { g, pw, rd, th, exp: 1, hole: 1, crack: CAL[k].v > 343, small: k === '.22' }); }
 
 // Bullet types. exp = how hard it hits a body, hole = how much it bleeds
 export const AMMO = {
@@ -34,7 +35,7 @@ export const AMMO = {
   he: { name: 'High explosive', text: 'Blows up where it hits' },
   buck: { name: 'Buckshot', text: '9 pellets' },
   bird: { name: 'Birdshot', text: 'Wide cloud, for clays', on: () => ({ pellets: 28, g: 1, v: 400, k: .02, th: .25, pw: 1.6, spread: .018, wide: .07, dmg: 5, exp: .7, hole: .6, fine: true }) },
-  slug: { name: 'Slug', text: 'One heavy bullet', on: () => ({ pellets: undefined, g: 28, v: 475, k: .0022, th: 2.95, dmg: 110, pen: .5 }) },
+  slug: { name: 'Slug', text: 'One heavy bullet', on: () => ({ pellets: undefined, g: 28, v: 475, k: .0022, th: 2.95, cm: 1.85, dmg: 110, pen: .5 }) },
 };
 const TYPES = { '40mm': 'he', 'PG-7': 'he', '.22': 'fmj hp sub', '9mm': 'fmj hp ap sub', '.45': 'fmj hp ap', '.44': 'fmj hp', '4.6': 'fmj hp ap', '5.7': 'fmj hp ap', '5.56': 'fmj hp ap tracer', '5.45': 'fmj hp ap tracer', '7.62x39': 'fmj hp ap tracer sub', '7.62': 'fmj hp ap tracer sub', '.338': 'fmj ap sub', '.50': 'fmj ap tracer', '12ga': 'buck bird slug' };
 export const ammoFor = cal => TYPES[cal].split(' ');
