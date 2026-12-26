@@ -1,6 +1,6 @@
 // One set of rules for every body, yours and the enemies': armor, wounds, blood, breath, bones, tiredness and first aid
 import * as THREE from 'three';
-import { GEAR, pace } from './data.js';
+import { GEAR, pace, RULES, LEVELS } from './data.js';
 import { rand, clamp } from './core.js';
 
 // The person: a top special operations soldier. Size is the measured average of US Navy and Marine special operators: 5 ft 10 (1.78 m), 190 lb (86 kg)
@@ -66,7 +66,7 @@ export class Body {
     this.wear = wear; this.grit = grit; this.blood = FULL; this.wounds = []; this.air = 1; this.pain = 0; this.shock = 0; this.fallen = 0; this.daze = 0; this.sleep = 0; this.energy = 1; this.kg = 20; this.dead = false; this.cause = '';
     this.limbs = {}; for (const s of ['left', 'right']) { this.limbs[s + 'Leg'] = { hurt: 0 }; this.limbs[s + 'Arm'] = { hurt: 0 }; }
     const v = GEAR.vest[wear.vest]; this.plates = { front: v.plate ?? 0, back: v.plate ?? 0 }; this.soft = v.soft ?? 0; this.helmet = GEAR.helmet[wear.helmet].stop ?? 0;
-    this.restock(); this.progress = {};
+    this.restock(); this.progress = {}; if (RULES.health === 'points') { this.hp = 100; this.shield = this.most = Math.round(10 * Math.max(v.plate ?? 0, v.soft ?? 0)); this.calm = 9; }
   }
   restock() { this.supplies = {}; for (const k in ITEMS) this.supplies[k] = ITEMS[k].n * GEAR.med[this.wear.med].n; }
   limb(part, side) { return LEG.includes(part) ? this.limbs[side + 'Leg'] : ARM.includes(part) ? this.limbs[side + 'Arm'] : null; }
@@ -84,7 +84,7 @@ export class Body {
 
   // ---------- Getting shot. Returns what happened ----------
   hit(h, cal, speed, dir, f) {
-    if (this.dead) return {};
+    if (this.dead) return {}; if (this.hp !== undefined) return this.score(h, dir, f, 0.8 * Math.sqrt(0.0005 * cal.g * speed * speed * cal.exp) * (cal.fine ? 0.5 : cal.g > 30 && !cal.boom ? 2.5 : 1), cal);
     if (cal.g > 30 && !cal.boom && speed > 250 && /torso|neck|head/.test(h.part) && (h.edge ?? 0) < 0.94) { // a .50: no armor saves you, the body takes more than it can live through
       this.dead = true; this.cause = 'Killed by a .50'; return { dead: true, huge: true, push: 0.8, part: h.part === 'torso' ? this.level(h, f) > 0.4 ? 'chest' : 'belly' : h.part };
     }
@@ -113,6 +113,15 @@ export class Body {
     this.wound(h, dir, f, E, hole, h.shell ? T.E : energy, exp, out, h.shell && T.n > 4);
     return out;
   }
+  // Health points: a simple number instead of a real body. Harder hits still take more, and the head and neck count more
+  score(h, dir, f, harm, cal) {
+    const guard = h.part === 'head' && this.cover(h, dir, f), held = guard && (!cal || cal.th <= guard[1]), k = h.part === 'head' ? held ? 1.4 : 2.6 : h.part === 'neck' ? 1.8 : h.part === 'torso' ? 1 : h.part === 'ear' ? 0.5 : 0.75, part = h.part === 'torso' ? this.level(h, f) > 0.5 ? 'chest' : this.level(h, f) > 0.12 ? 'belly' : 'pelvis' : h.part;
+    return this.lose(harm * k * ((h.edge ?? 0) > 0.86 ? 0.5 : 1), part, { push: Math.min(0.5, harm / 130), part, ring: h.part === 'head' }, h.part === 'head' || cal?.g > 30, `Shot in the ${NAMES[part]}`);
+  }
+  lose(harm, part, out, bare, cause) { // armor takes it first, except on the head
+    if (this.tough) harm *= LEVELS.harm[RULES.level] ?? 1; const soak = bare ? 0 : Math.min(this.shield, harm); this.shield -= soak; this.hp -= harm - soak; this.calm = 0; out.harm = Math.round(harm); if (soak >= harm) out.stopped = 'vest'; else out.wound = { part, bleed: 2 };
+    if (this.hp <= 0) { this.hp = 0; this.dead = true; this.cause = cause; out.dead = true; } return out;
+  }
   tally(h, energy, push, where) { // pellets of one shell that land close together hit like one big bullet
     let t = this.shell; if (!h.shell || t?.shell !== h.shell || t.where !== where) t = this.shell = { shell: h.shell, where, E: 0, p: 0, n: 0, u: rand(0.001, 0.999), at: h.point.clone() };
     const near = clamp(1.25 - t.at.distanceTo(h.point) / 0.1, 0, 1); t.E = Math.max(energy, t.E + energy * near); t.p = Math.max(push, t.p + push * near); t.n += near; return t;
@@ -129,6 +138,7 @@ export class Body {
     if (limb) limb.hurt = Math.min(1, limb.hurt + 0.05 * k); out.push *= 0.3; this.add({ part, side: limb ? h.side : '', bleed: 0.35 * k, start: 0.35 * k, shell: h.shell }, 0.03 * k, out);
   }
   land(v) { // hitting the ground at v metres a second. A heavy load makes it worse. Returns what to tell you
+    if (this.hp !== undefined) { if (v < 7.5) return ''; this.lose((v - 6.5) * 14, 'belly', {}, true, 'Fell too far'); return this.dead ? '' : 'Hard landing'; }
     const hard = v * Math.sqrt((FIT.mass + this.kg) / (FIT.mass + 10)), { leftLeg: l, rightLeg: r } = this.limbs; if (hard < 6.5) return '';
     this.pain = Math.min(1, this.pain + hard * 0.04); for (const k of [l, r]) k.hurt = Math.min(1, k.hurt + (hard - 6) * 0.09);
     if (rand(15, 21) < hard) { this.dead = true; this.cause = 'Fell too far'; return ''; }
@@ -139,7 +149,7 @@ export class Body {
   level(h, f) { const span = a.subVectors(f.neck, f.hips); return b.subVectors(h.point, f.hips).dot(span) / span.lengthSq(); } // 0 at the hips, 1 at the neck
   // A blade. A stab goes deep in one spot, a slash opens the surface. Returns what happened
   cut(h, dir, f, kind) {
-    if (this.dead) return {};
+    if (this.dead) return {}; if (this.hp !== undefined) return { ...this.score(h, dir, f, kind === 'stab' ? 70 : 45), blade: true };
     const guard = this.cover(h, dir, f), deep = kind === 'stab', cloth = this.wear.clothes === 'uniform' ? 0.7 : 1; let part = h.part, bleed = 0, shock = 0, open = false;
     if (guard && (guard[0] !== 'vest' || !deep)) return { stopped: guard[0], push: 0.08 }; // plates and helmets stop a knife, a soft vest only stops a slash
     const limb = this.limb(part, h.side), front = -dir.dot(f.look) > 0.2, out = { push: deep ? 0.22 : 0.1, blade: true };
@@ -153,7 +163,7 @@ export class Body {
   }
   // The pressure wave of an explosion, in kilopascals: 35 hurts ears, 100 knocks you down, 200 and up tears lungs
   blast(kPa) {
-    const out = { push: Math.min(0.8, kPa / 260), blast: true }; if (this.dead || kPa < 14) return kPa < 14 ? {} : out;
+    const out = { push: Math.min(0.8, kPa / 260), blast: true }; if (this.dead || kPa < 14) return kPa < 14 ? {} : out; if (this.hp !== undefined) { this.lose(kPa * 0.6, 'chest', out, false, 'Killed by the blast'); delete out.stopped; out.part = 'chest'; out.ring = kPa > 30; return out; }
     out.ring = kPa > 30; this.daze = Math.max(this.daze, Math.min(14, kPa / 22)); this.pain = Math.min(1, this.pain + kPa / 400); this.shock += kPa / 210; if (kPa > 80) this.fallen = Math.max(this.fallen, rand(3, 7)); if (kPa > 160) this.sleep = Math.max(this.sleep, rand(2, 8));
     if (kPa > 700 * rand(0.75, 1.3)) { this.dead = true; this.cause = 'Killed by the blast'; out.dead = true; out.part = 'chest'; return out; }
     if (kPa > 200) { const bleed = (kPa - 200) / 45; this.add({ part: 'chest', side: '', bleed, start: bleed, inside: true }, kPa / 500, out); this.air = Math.max(0.36, this.air - kPa / 900); }
@@ -223,6 +233,11 @@ export class Body {
   // ---------- Time passing. pace = how fast this body is moving, in metres a second ----------
   update(dt, moving = 0) {
     if (this.dead) return;
+    if (this.hp !== undefined) { // nothing bleeds or breaks
+      this.calm += dt; if (RULES.heal && this.calm > 5) this.hp = Math.min(100, this.hp + dt * 18); this.fallen = Math.max(0, this.fallen - dt); this.daze = Math.max(0, this.daze - dt); this.sleep = Math.max(0, this.sleep - dt); this.shock = this.pain = 0;
+      if (this.air < 1) { this.hp -= (1 - this.air) * 90; this.air = 1; this.calm = 0; if (this.hp <= 0) { this.hp = 0; this.dead = true; this.cause = 'Choked by the gas'; } }
+      return this.breathe(dt, moving);
+    }
     const effort = clamp(moving / Math.max(this.top, 1), 0, 1);
     const pressure = this.blood / FULL; let flow = 0;
     const cut = this.wounds.some(w => w.part === 'neck' && w.bleed > 30 && !(w.pressed > 0)); this.starved = clamp((this.starved ?? 0) + (cut ? dt : -dt), 0, 99); // a cut neck artery starves the brain in seconds unless you press on it
@@ -232,11 +247,13 @@ export class Body {
     this.pain = Math.max(Math.min(0.6, this.wounds.length * 0.12 + (this.broken ? 0.2 : 0)) * (this.numb > 0 ? 0.2 : 1), this.pain - dt * (this.numb > 0 ? 0.3 : 0.03)); this.numb = Math.max(0, (this.numb ?? 0) - dt);
     this.shock = Math.max(0, this.shock - dt * 0.12); this.fallen = Math.max(0, this.fallen - dt); this.daze = Math.max(0, this.daze - dt); this.sleep = Math.max(0, this.sleep - dt);
     if (this.tough) { this.fallen = Math.min(this.fallen, 15); this.sleep = Math.min(this.sleep, 8); if (this.spine) this.spine = Math.max(0, this.spine - dt); } // you always get another chance to stand
-    // breath: weight, blood loss and a hurt lung make you tire faster
-    const over = moving - this.steady; this.energy = clamp(this.energy - over * dt * (over > 0 ? 1 : 0.55) / FIT.reserve, 0, 1);
+    this.breathe(dt, moving);
+    if (this.loss > 0.5 || this.air < 0.2) { this.dead = true; this.cause = this.loss > 0.5 ? 'Bled to death' : 'Lung collapsed'; }
+  }
+  breathe(dt, moving) { // weight, blood loss and a hurt lung make you tire faster
+    if (!RULES.tired) this.energy = 1; const over = moving - this.steady; this.energy = clamp(this.energy - over * dt * (over > 0 ? 1 : 0.55) / FIT.reserve, 0, 1);
     const beat = FIT.rest + (FIT.max - FIT.rest) * clamp(moving / Math.max(this.steady, 0.5) * 0.62 + (1 - this.energy) * 0.45 + this.loss * 1.6 + this.pain * 0.25, 0, 1);
     this.pulse += (beat - this.pulse) * (1 - Math.exp(-dt / (beat > this.pulse ? 9 : 28)));
-    if (this.loss > 0.5 || this.air < 0.2) { this.dead = true; this.cause = this.loss > 0.5 ? 'Bled to death' : 'Lung collapsed'; }
   }
   get loss() { return 1 - this.blood / FULL; }
   get weak() { return clamp((this.loss - 0.12) / 0.28, 0, 1); } // 0 fine, 1 about to pass out
@@ -246,11 +263,12 @@ export class Body {
   get noLegs() { const { leftLeg: l, rightLeg: r } = this.limbs; return !this.forced && (this.spine > 0 || this.hip && !this.bound || l.broken && !l.splint || r.broken && !r.splint); }
   get down() { return this.out || this.fallen > 0 || this.noLegs || !this.tough && this.loss > 0.3; } // with a third of the blood gone nobody can stand
   get lungs() { return clamp(this.air * (1 - this.weak * 0.7), 0.1, 1); }
-  get steady() { return FIT.steady * this.fit * pace(this.kg) ** 1.2 * this.lungs; } // pace this body can keep up right now
+  get load() { return RULES.tired ? this.kg : 10; }
+  get steady() { return FIT.steady * this.fit * pace(this.load) ** 1.2 * this.lungs; } // pace this body can keep up right now
   get top() { const v = FIT.top * this.fit * this.speed, low = Math.min(this.steady * 0.9, v); return low + (v - low) * Math.min(1, this.energy * 3); }
   get speed() { // share of full speed
     const { leftLeg: l, rightLeg: r } = this.limbs, leg = x => x.broken ? 0.3 : 1 - 0.55 * x.hurt * (this.numb > 0 ? 0.6 : 1);
-    return pace(this.kg) * (this.down ? this.spine ? 0.25 : 0.45 : Math.min(leg(l), leg(r), this.hip ? this.bound ? 0.5 : 0.3 : 1) * (l.hurt && r.hurt ? 0.75 : 1)) * (1 - 0.55 * this.weak) * (1 - 0.2 * this.pain);
+    return (this.tough ? RULES.pace : 1) * pace(this.load) * (this.down ? this.spine ? 0.25 : 0.45 : Math.min(leg(l), leg(r), this.hip ? this.bound ? 0.5 : 0.3 : 1) * (l.hurt && r.hurt ? 0.75 : 1)) * (1 - 0.55 * this.weak) * (1 - 0.2 * this.pain);
   }
   get limp() { // how much you favour one leg: 0 not at all, 1 can hardly step on it. Below 0 it is the left one that hurts
     const bad = l => (l.broken ? l.splint ? 0.65 : 1 : 0.8 * Math.min(1, l.hurt)) * (this.numb > 0 ? 0.6 : 1), l = bad(this.limbs.leftLeg), r = bad(this.limbs.rightLeg), k = this.hip ? 0.8 : Math.max(l, r); return k < 0.1 ? 0 : l > r ? -k : k;
@@ -261,6 +279,7 @@ export class Body {
 
   // ---------- First aid ----------
   jobs() { // everything that could be treated now, worst first
+    if (this.hp !== undefined) return RULES.heal || this.hp > 99 ? [] : ['bandage', 'gauze'].filter(k => this.supplies[k] > 0).map(k => ({ item: k, w: null, rank: 0, key: k, part: 'thigh', side: 'right' }));
     const list = [], have = k => this.supplies[k] > 0, add = (item, w, rank, key) => { if (have(item)) list.push({ item, w, rank, key: item + key, part: w?.part, side: w?.side }); };
     for (const w of this.wounds) {
       const i = this.wounds.indexOf(w); if (w.part === 'heart') { continue; }
@@ -275,10 +294,11 @@ export class Body {
     return list.sort((x, y) => y.rank - x.rank);
   }
   work(job, dt) { // returns true when finished. Stopping keeps the progress
-    const t = this.progress[job.key] = (this.progress[job.key] ?? 0) + dt * (1 - 0.4 * this.weak);
+    const t = this.progress[job.key] = (this.progress[job.key] ?? 0) + dt * (this.hp !== undefined ? 6 : 1 - 0.4 * this.weak);
     if (job.w && (job.item === 'gauze' || job.item === 'bandage')) job.w.pressed = 0.3; // your hands press on the wound while you work
     if (t < ITEMS[job.item].sec) return false;
     delete this.progress[job.key]; this.supplies[job.item]--;
+    if (this.hp !== undefined) { this.hp = Math.min(100, this.hp + 50); return true; }
     const w = job.w, limb = w && this.limb(w.part, w.side);
     if (job.item === 'tourniquet') { limb.tied = true; for (const x of this.wounds) if (this.limb(x.part, x.side) === limb) { x.bleed = 0; x.treated = true; } }
     if (job.item === 'gauze') { w.bleed *= w.inside ? 0.35 : 0.08; w.packed = w.treated = true; }

@@ -1,6 +1,6 @@
 // Friends: who they are, whether they are online, and the direct line to each of them.
 // No accounts and no list of players anywhere: your friends are saved on this device only. A free meeting service (PeerJS) only helps two devices find each other, the rest goes straight between them
-import { MAPS, ARENAS, VERSUS } from './data.js';
+import { MAPS, ARENAS, VERSUS, myRules } from './data.js';
 import { pick, play } from './core.js';
 
 export const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', LONG = 8, MOST = 12; // no 0, O, 1 or I: they look the same
@@ -72,7 +72,7 @@ export class Friends {
     } else if (what === 'yes') { if (f?.asked) this.agreed(l, f, clean(m[0]) || 'Friend'); }
     if (!l.ok) return;
     if (what === 'st') { l.doing = String(m[0]).slice(0, 40); this.redraw(); }
-    else if (what === 'dare') { const o = m[0] ?? {}; if (!ARENAS.includes(o.map) || ![3, 5, 7].includes(o.rounds)) return; if (this.game.match?.live) return this.send(l.id, 'no'); this.dare = { from: l.id, map: o.map, rounds: o.rounds, night: !!o.night, till: this.now + 45 }; this.tell(`${f.name} challenges you`, 'Open the menu to answer'); this.redraw(); }
+    else if (what === 'dare') { const o = m[0] ?? {}; if (!ARENAS.includes(o.map) || ![3, 5, 7].includes(o.rounds)) return; if (this.game.match?.live) return this.send(l.id, 'no'); this.dare = { from: l.id, map: o.map, rounds: o.rounds, night: !!o.night, rules: { ...(typeof o.rules === 'object' && o.rules) }, till: this.now + 45 }; this.tell(`${f.name} challenges you`, 'Open the menu to answer'); this.redraw(); }
     else if (what === 'no') { if (this.sent?.to === l.id) { this.sent = null; this.tell(`${f.name} can't play now`, ''); this.redraw(); } }
     else if (what === 'go') { if (this.sent?.to === l.id) { const s = this.sent; this.sent = null; this.begin(l.id, s, true); } }
     else if (what === 'off') { if (this.dare?.from === l.id) { this.dare = null; this.redraw(); } }
@@ -90,11 +90,11 @@ export class Friends {
   refuse(id) { this.asks.delete(id); this.no = [...this.no, id].slice(-50); this.save(); }
   remove(id) { this.list = this.list.filter(f => f.id !== id); this.save(); const l = this.links.get(id); if (l) this.drop(l); }
   rename(name) { this.name = clean(name) || this.name; this.save(); }
-  challenge(id) { if (this.sent) this.send(this.sent.to, 'off'); this.sent = { to: id, map: VERSUS.with ?? 'bowl', rounds: VERSUS.first ?? 3, night: this.game.late, till: this.now + 45 }; const { map, rounds, night } = this.sent; this.send(id, 'dare', { map, rounds, night }); }
+  challenge(id) { if (this.sent) this.send(this.sent.to, 'off'); this.sent = { to: id, map: VERSUS.with ?? 'bowl', rounds: VERSUS.first ?? 3, night: this.game.late, rules: { ...myRules() }, till: this.now + 45 }; const { map, rounds, night, rules } = this.sent; this.send(id, 'dare', { map, rounds, night, rules }); }
   cancel() { if (this.sent) this.send(this.sent.to, 'off'); this.sent = null; }
   answer(yes) { const d = this.dare; this.dare = null; if (!d) return; this.send(d.from, yes ? 'go' : 'no'); if (yes) this.begin(d.from, d, false); }
-  async begin(id, { map, rounds, night }, host) {
+  async begin(id, { map, rounds, night, rules }, host) {
     const g = this.game, late = g.late; this.starting = true; while (g.loading) await new Promise(go => setTimeout(go, 200));
-    this.duel = { id, name: this.friend(id)?.name ?? 'Friend', host, rounds }; MAPS.friends.map = map; g.late = night; await g.start('friends'); g.late = late; this.starting = false;
+    this.duel = { id, name: this.friend(id)?.name ?? 'Friend', host, rounds, rules }; MAPS.friends.map = map; g.late = night; await g.start('friends'); g.late = late; this.starting = false;
   }
 }

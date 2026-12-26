@@ -199,7 +199,7 @@ export const MISSIONS = {
   restock(h) { // full pouches, new dressings and a bag of blood
     if (this.restocked) { this.ui.say('Empty', 'It is filled again after the next wave', 2); return; }
     this.restocked = true; const p = this.player, L = p.life, old = p.wear; p.wear = { ...old, mags: { ...this.wear.mags }, bombs: { ...this.wear.bombs } }; L.wear = p.wear; for (const s in p.guns) p.fill(s);
-    L.restock(); L.blood = Math.min(FULL, L.blood + 1000); h.buzz?.(0.5, 80); play('velcro', { volume: 0.9 }); this.ui.say('Restocked', 'Ammo, grenades, dressings and a bag of blood', 3);
+    L.restock(); L.blood = Math.min(FULL, L.blood + 1000); if (L.hp !== undefined) { L.hp = 100; L.shield = L.most; } h.buzz?.(0.5, 80); play('velcro', { volume: 0.9 }); this.ui.say('Restocked', 'Ammo, grenades, dressings and a bag of blood', 3);
   },
 
   // ---------- Beach landing: blow up three stockpiles, then back to the boat ----------

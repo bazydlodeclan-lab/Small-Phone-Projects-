@@ -1,7 +1,7 @@
 // You: hands, holsters, grabbing, reloading, walking, wounds and first aid
 import * as THREE from 'three';
 import { load, play, clamp, lerp, rand } from './core.js';
-import { BOMBS, GEAR, WEAR, wearKg, magKg } from './data.js';
+import { BOMBS, GEAR, WEAR, RULES, wearKg, magKg } from './data.js';
 import { Body, FIT, ITEMS, NAMES, headCaps } from './body.js';
 import { Arm, FIST, hold, rake, rod, ready as readyHands } from './hands.js';
 import { Ghillie } from './ghillie.js';
@@ -152,7 +152,7 @@ export class Player {
   }
   takeBomb(h, slot, kind) {
     if (kind === 'c4' && this.charges && !Object.values(this.hands).some(k => k.item?.kind === 'clicker') && this.other(h).item?.kind !== 'c4') kind = 'clicker'; // charges are out: you get the clicker
-    else if (!this.endless && this.wear.bombs[slot] < 1) { this.game.ui.say(`No ${BOMBS[kind].name.toLowerCase()} left`, '', 2); return; } else if (!this.endless) this.wear.bombs[slot]--;
+    else if (!this.armory && this.wear.bombs[slot] < 1) { this.game.ui.say(`No ${BOMBS[kind].name.toLowerCase()} left`, '', 2); return; } else if (!this.armory) this.wear.bombs[slot]--;
     const shape = this.bombModels[kind].clone(true); this.game.scene.add(shape); h.item = { type: 'bomb', kind, slot, shape }; play('click', { volume: 0.4 });
     if (!this.told?.[kind]) { (this.told ??= {})[kind] = true; this.game.ui.say(BOMBS[kind].name, BOMBS[kind].text, 3); }
   }
@@ -332,7 +332,7 @@ export class Player {
   }
   stowBombs() {
     for (const s of ['bomb1', 'bomb2']) {
-      const G = this.bombs[s], kind = this.wear.bombs?.[s + 'Kind'], show = kind && this.bombModels[kind] && (this.endless || this.wear.bombs[s] > 0) ? kind : ''; G.visible = !this.game.ui.flat;
+      const G = this.bombs[s], kind = this.wear.bombs?.[s + 'Kind'], show = kind && this.bombModels[kind] && (this.armory || this.wear.bombs[s] > 0) ? kind : ''; G.visible = !this.game.ui.flat;
       if (G.kind !== show) { G.kind = show; G.clear(); if (show) G.add(this.bombModels[show].clone(true)); } this.place(G, s, SPARE.set(0, 0, 0)); G.quaternion.multiply(q.setFromAxisAngle(a.set(0, 1, 0), 0.4));
     }
   }
@@ -347,7 +347,7 @@ export class Player {
   drawHands(dt) {
     for (const k in this.kitModels) this.kitModels[k].visible = false;
     for (const h of Object.values(this.hands)) {
-      h.model.visible = h.live && !this.game.ui.flat; if (!h.live) continue;
+      h.model.visible = h.live && !this.game.ui.flat && !this.game.away; if (!h.live) continue;
       const it = h.item, gun = it?.gun, W = new THREE.Matrix4(), side = h.side; let pose, key = it?.type ?? 'none';
       if (it?.type === 'grip') { const H = hold(`${gun.id}.grip`, side); W.multiplyMatrices(gun.group.matrixWorld, H.M); const f = h.touch ? H.h.slice(3, 6).map((x, i) => Q().slerpQuaternions(x, H.i[i], h.squeeze)) : H.o; pose = [...H.h.slice(0, 3), ...f, ...H.h.slice(6)]; key += gun.id; }
       else if (it?.type === 'support' && gun.held) { const S = this.supportAt(gun, side, it.slide); W.multiplyMatrices(gun.group.matrixWorld, S.M); pose = S.h; key += gun.id; }
@@ -452,7 +452,7 @@ export class Player {
 
   // ---------- Your body ----------
   renew() { // a fresh, unhurt body with full pouches
-    this.wear = JSON.parse(JSON.stringify(this.game.wear)); Object.assign(this.wear.bombs, this.game.issued); this.life = new Body(this.wear, 1.25); this.life.tough = true; this.endless = this.game.mapId === 'range'; this.ammo = {}; this.view = false; this.pick = 0;
+    this.wear = JSON.parse(JSON.stringify(this.game.wear)); Object.assign(this.wear.bombs, this.game.issued); this.life = new Body(this.wear, 1.25); this.life.tough = true; this.endless = this.game.mapId === 'range' || RULES.endless; this.ammo = {}; this.view = false; this.pick = 0;
     for (const s in this.guns) this.fill(s);
     for (const h of Object.values(this.hands)) h.treat = null;
     this.dress();
@@ -461,6 +461,7 @@ export class Player {
   dress() {
     const w = this.wear; for (const h of Object.values(this.hands)) if (h.arm.rigs.glove) h.arm.wear(w.gloves === 'none' ? 'skin' : 'glove');
   }
+  get armory() { return this.game.mapId === 'range'; } // grenades never run out here
   get kg() { // everything you carry, with the magazines you have left
     let kg = wearKg(this.wear) + 1.2; for (const s in this.guns) { const g = this.guns[s]; if (g) { kg += g.weight; for (const r of this.ammo[s] ?? []) kg += magKg(g, r); } } return kg;
   }
@@ -501,7 +502,7 @@ export class Player {
     for (const s in this.guns) { const g = this.guns[s]; if (g?.held) { g.vUp += rand(-1, 1) * push * 5; g.vSide += rand(-1, 1) * push * 5; } }
     if (r.broke && /Arm/.test(r.broke)) { const k = this.hands[h.side]; if (k.item?.gun?.cat !== 'pistol' || k.item.type !== 'grip') this.letGo(k); }
     if (r.ring) play('ring', { volume: r.graze ? 0.5 : 1 });
-    const where = r.part && `${h.side ? h.side + ' ' : ''}${NAMES[r.part]}`; if (r.stopped) this.game.ui.say(r.stopped === 'helmet' ? 'Helmet stopped it' : 'Armor stopped it', '', 1.6); else if (!r.dead && where) this.game.ui.say(`${r.graze ? 'Grazed' : 'Hit'}: ${where}`, r.broke ? 'Bone broken' : r.wound?.bleed > 9 ? 'Bleeding badly. Hold Y or B with an empty hand' : '', 2.5);
+    const where = r.part && `${h.side ? h.side + ' ' : ''}${NAMES[r.part]}`; if (L.hp !== undefined) { } else if (r.stopped) this.game.ui.say(r.stopped === 'helmet' ? 'Helmet stopped it' : 'Armor stopped it', '', 1.6); else if (!r.dead && where) this.game.ui.say(`${r.graze ? 'Grazed' : 'Hit'}: ${where}`, r.broke ? 'Bone broken' : r.wound?.bleed > 9 ? 'Bleeding badly. Hold Y or B with an empty hand' : '', 2.5);
     if (L.gone) { this.dead = true; this.cause = L.dead ? L.cause : 'Passed out'; this.game.lost(); }
     return r;
   }
