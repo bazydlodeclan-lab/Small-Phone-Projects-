@@ -31,7 +31,7 @@ const LYING = {
   rifleMag: { p: [-0.27, 0.11, -0.1], reach: 0.2 },
   pistolMag: { p: [-0.27, 0.11, -0.32], reach: 0.16 },
 };
-const SPARE = V(), HIP = V();
+const SPARE = V(), HIP = V(), SPIN = Q();
 const local = (d, y, x = 0) => new THREE.Matrix4().makeTranslation(x / 100, y / 100, -d / 100);
 function kitItem(name) { // tourniquet, chest seal, splint and painkiller, built from simple shapes
   const g = new THREE.Group(), mat = (color, roughness = 0.8) => new THREE.MeshStandardMaterial({ color, roughness }), add = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
@@ -215,8 +215,8 @@ export class Player {
         const steady = o.item?.gun === gun && o.item.type === 'support';
         if (h.pressed(4)) { const s = gun.dropMag(); if (s) { this.toss(s, h.vel.clone().add(a.set(0, -0.6, 0)), null, s.userData.mag); h.buzz(0.4, 30); } }
         if (h.pressed(5)) { gun.mode = (gun.mode + 1) % gun.modes.length; play('switch', { volume: 0.7 }); h.buzz(0.3, 15); }
-        const brace = { shoulder: gun.cat !== 'pistol' && gun.world(c.set(0, gun.g[1] / 100 + 0.04, 0), c).distanceTo(b.set(h.side === 'left' ? -0.14 : 0.14, -0.2, -0.02).applyMatrix4(this.body.matrixWorld)) < 0.3, low: this.stance === 2 || this.life.down, rest: !!gun.rest, shake: this.life.shake + this.life.arm(h.side) };
-        gun.squeeze = h.squeeze; if (gun.trigger(h.buttons[0], dt, g, steady || !!gun.rest, brace)) { const k = Math.min(1, 0.5 + gun.ballistics.kick * 0.3), ms = 40 + gun.ballistics.kick * 30; h.buzz(k, ms); if (steady) o.buzz(k * 0.7, ms * 0.8); }
+        const brace = { shoulder: gun.cat !== 'pistol' && gun.world(c.set(0, gun.g[1] / 100 + 0.04, 0), c).distanceTo(b.set(h.side === 'left' ? -0.14 : 0.14, -0.2, -0.02).applyMatrix4(this.body.matrixWorld)) < 0.3, low: this.stance === 2 || this.life.down, rest: !!gun.rest, shake: this.life.shake + this.life.arm(h.side), left: h.side === 'left' };
+        gun.squeeze = h.squeeze; if (gun.trigger(h.buttons[0], dt, g, steady || !!gun.rest, brace)) { const k = Math.min(1, 0.5 + gun.ballistics.kick * 0.3), ms = Math.min(40 + gun.ballistics.kick * 30, 33000 / gun.rpm); h.buzz(k, ms); if (steady) o.buzz(k * 0.7, ms * 0.8); }
       } else if (it?.type === 'support') {
         if (h.pressed(0) && gun.nextLamp()) h.buzz(0.3, 15);
         if (gun.lens) { if (h.pressed(4)) { gun.adjustZero(-100); h.buzz(0.2, 10); } if (h.pressed(5)) { gun.adjustZero(100); h.buzz(0.2, 10); } }
@@ -292,8 +292,10 @@ export class Player {
     const L = this.life, t = this.game.time, w = (0.0009 + L.shake * 0.02 + L.arm(h.side) * 0.02 + (s ? L.arm(s === this.hands.left ? 'left' : 'right') * 0.012 : gun.cat === 'pistol' ? 0.001 : Math.max(0, gun.weight - 2.5) * 0.0022)) * (s ? 0.6 : 1) * (gun.rest ? 0.12 : this.stance === 2 || L.down ? 0.45 : this.stance ? 0.75 : 1);
     const beat = Math.sin(t * L.pulse * 0.1047) ** 8 * 0.0011 * clamp((L.pulse - 60) / 90, 0, 1);
     const wx = (Math.sin(t * 1.7) + Math.sin(t * 2.9 + 1) * 0.6 + Math.sin(t * 7.3) * 0.2) * w + beat, wy = (Math.sin(t * 1.3 + 2) + Math.sin(t * 3.4) * 0.5 + Math.sin(t * 8.1) * 0.2) * w;
-    const o = gun.group; o.quaternion.copy(h.smooth).multiply(q.setFromEuler(new THREE.Euler(gun.up + gun.climb + wx, gun.side - gun.drift + wy, 0)));
-    if (gun.rest) o.position.copy(gun.rest.at).sub(SPARE.copy(gun.rest.foot).applyQuaternion(o.quaternion)); else o.position.copy(h.pos).sub(SPARE.copy(G).applyQuaternion(o.quaternion));
+    const o = gun.group; o.quaternion.copy(h.smooth).multiply(q.setFromEuler(new THREE.Euler(wx, wy, 0)));
+    const kick = SPIN.setFromEuler(new THREE.Euler(gun.up + gun.climb, gun.side - gun.drift, gun.roll)), far = gun.rest ? 0 : 1 / Math.max(1, (Math.abs(gun.up) + gun.climb) / 0.14); // a long burst moves your hand only so far
+    const lift = V().subVectors(G, gun.pivot); lift.copy(lift).applyQuaternion(kick).sub(lift).multiplyScalar(far).applyQuaternion(o.quaternion); o.quaternion.multiply(kick);
+    if (gun.rest) o.position.copy(gun.rest.at).sub(SPARE.copy(gun.rest.foot).applyQuaternion(o.quaternion)); else o.position.copy(h.pos).add(lift).sub(SPARE.copy(G).applyQuaternion(o.quaternion));
     o.position.add(a.set(0, 0, Math.min(gun.back, 0.09) * (gun.rest ? 0.7 : 1)).applyQuaternion(o.quaternion));
     o.updateMatrixWorld(true);
   }
