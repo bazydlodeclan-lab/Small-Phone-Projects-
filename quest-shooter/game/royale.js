@@ -21,7 +21,7 @@ export class Royale {
     // the others: spread out, nobody next to anybody
     const used = [], start = k => { const q = w.spot(k, V()); return used.some(u => u.distanceTo(q) < 32) ? null : q; };
     for (const k of shuffle([...this.places.flatMap(q => shuffle([...q.cells]).slice(0, 40)), ...this.land.slice(0, 160)])) { if (used.length >= N - 1) break; const at = start(k); if (!at || Math.hypot(at.x, at.z) > 158) continue; used.push(at); this.bot(at); }
-    this.drops = []; this.boxes(); this.wall(); this.drop(); this.out = []; this.left = this.alive.length;
+    this.drops = []; this.gifts = shuffle(['awm', 'm249', 'mk14']).slice(0, 2).map(id => new Gun(id, { id }, 'drop').build()); this.boxes(); this.wall(); this.drop(); this.out = []; this.left = this.alive.length;
   }
   get alive() { const p = this.game.player; return [...p.dead ? [] : [p], ...this.game.squad.alive]; }
   get eyes() { return this.game.stats.time < 60 ? 0.2 : this.game.stats.time < 150 ? 0.3 : this.left > 6 ? 0.42 : 0.6; } // how far they look around: at first everyone is busy searching
@@ -71,9 +71,9 @@ export class Royale {
   close(add) { for (const c of this.crates) if (c.full) add('Open box', a.copy(c.at).setY(c.at.y + 1), 1.9, h => this.open(c, h)); }
   // ---------- The supply drop: a crate under a parachute, somewhere inside the next safe place, with the best gear there is ----------
   airdrop() {
-    const w = this.game.world, c = this.goal, open = this.land.filter(k => { w.spot(k, a); return !w.tall[k % w.flat] && Math.hypot(a.x - c.x, a.z - c.z) < c.r * 0.7 && a.distanceTo(this.game.player.feet) > 25 && w.map.forest.every(([x, z]) => Math.hypot(a.x - x, a.z - z) > 5); }); if (!open.length || !this.crate) return;
-    const at = w.spot(pick(open), V()), G = new THREE.Group(), box = this.crate.clone(true), silk = this.silk(), light = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.16, 3, 6).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a1a })); light.position.set(0.3, this.crate.lid + 0.01, 0.3); silk.position.y = this.crate.lid + 0.2; G.add(box, silk, light); G.position.copy(at).y += 120; G.rotation.y = rand(6.28); this.boxGroup.add(G);
-    const d = { G, silk, at, puff: 0, smoke: 60, c: { at, light, full: false, big: true } }; this.drops.push(d); this.crates.push(d.c); d.id = pick(['awm', 'm249', 'mk14']); d.gun = new Gun(d.id, { id: d.id }, 'drop').build();
+    const w = this.game.world, c = this.goal, good = k => { w.spot(k, a); return !w.tall[k % w.flat] && Math.hypot(a.x - c.x, a.z - c.z) < c.r * 0.7 && a.distanceTo(this.game.player.feet) > 25 && w.map.forest.every(([x, z]) => Math.hypot(a.x - x, a.z - z) > 5); }, k = shuffle([...this.land]).find(good), gun = this.gifts.pop(); if (k === undefined || !this.crate || !gun) return;
+    const at = w.spot(k, V()), G = new THREE.Group(), box = this.crate.clone(true), silk = this.silk(), light = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.16, 3, 6).rotateZ(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff7a1a })); light.position.set(0.3, this.crate.lid + 0.01, 0.3); silk.position.y = this.crate.lid + 0.2; G.add(box, silk, light); G.position.copy(at).y += 120; G.rotation.y = rand(6.28); this.boxGroup.add(G);
+    const d = { G, silk, at, puff: 0, smoke: 60, c: { at, light, full: false, big: true } }; this.drops.push(d); this.crates.push(d.c); d.gun = gun;
     this.game.ui.say('Supply drop', `${Math.round(at.distanceTo(this.game.player.feet))} m ${this.game.bearing(at)}. Look for the parachute`, 5); play('beep', { volume: 0.5, rate: 1.2 });
   }
   falling(dt) {
@@ -86,7 +86,7 @@ export class Royale {
   }
   async touch(d) { // on the ground: anyone near heard it, and there is a gun on the lid
     const g = this.game; d.G.rotation.z = 0; d.c.full = true; play('body', { at: d.at, volume: 1, rate: 0.6, far: 12 }); for (const x of g.squad.alive) if (x.pos.distanceTo(d.at) < 70) this.hear(x, d.at);
-    const gun = await d.gun; if (g.match !== this) return gun.remove(); gun.pouch = Array(gun.cap > 50 ? 2 : 5).fill(gun.cap); g.scene.add(gun.group); g.ground.put(gun);
+    const gun = await d.gun; if (g.match !== this) return; d.gun = null; gun.pouch = Array(gun.cap > 50 ? 2 : 5).fill(gun.cap); g.scene.add(gun.group); g.ground.put(gun);
     const e = g.ground.list.at(-1).G, turn = d.G.rotation.y + Math.PI / 2; e.q.setFromEuler(new THREE.Euler(0, turn, Math.PI / 2, 'YXZ')); e.p.copy(d.at).add(a.set(0, this.crate.lid + 0.035, gun.length / 2).applyAxisAngle(UP, turn)); e.rest = true; gun.group.position.copy(e.p); gun.group.quaternion.copy(e.q);
   }
   open(c, h) {
@@ -153,7 +153,7 @@ export class Royale {
   }
   end() { const g = this.game; g.over = 'won'; this.clearAir(); g.stats.versus = `Winner. Last one of ${N} alive`; g.ui.say('You won', `The last one of ${N} alive`, 5); setTimeout(() => g.match === this && g.ui.show('missions'), 5000); }
   clearAir() { this.haze.visible = false; this.game.scene.fog.density = this.thin; }
-  stop() { const g = this.game; this.pack(); for (const d of this.drops) this.toss(d.silk); this.fog.removeFromParent(); this.fog.geometry.dispose(); this.fog.material.dispose(); this.haze.removeFromParent(); this.haze.geometry.dispose(); this.haze.material.dispose(); this.boxGroup.removeFromParent(); this.boxGroup = null; g.squad.loot = null; g.player.chute = false; }
+  stop() { const g = this.game; this.pack(); for (const d of this.drops) this.toss(d.silk); for (const q of [...this.gifts, ...this.drops.filter(d => d.gun).map(d => d.gun)]) q.then(o => o.remove()); this.fog.removeFromParent(); this.fog.geometry.dispose(); this.fog.material.dispose(); this.haze.removeFromParent(); this.haze.geometry.dispose(); this.haze.material.dispose(); this.boxGroup.removeFromParent(); this.boxGroup = null; g.squad.loot = null; g.player.chute = false; }
   update(dt) {
     const g = this.game; this.fly(dt); this.falling(dt); if (g.over) return; if (g.player.chute && !this.told && g.stats.time > 5.5) { this.told = true; g.ui.say('Parachute', 'Steer with the left stick. Land where you see houses', 6); } this.gas(dt);
     for (const x of g.squad.list) if (!x.dead) { x.idle = x.body.out ? x.idle + dt : x.gunFall ? x.idle + dt * 0.24 : 0; if (x.idle > 6 || x.body.gone) { x.body.dead = true; x.die(null, 'blood'); this.killed(x); } }
