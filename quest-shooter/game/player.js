@@ -442,13 +442,15 @@ export class Player {
   spawnAt({ x, y, z, turn }) { // stand on the start point facing the right way
     this.dead = false; this.renew(); this.stance = 0; this.fell = false; this.go = V(); this.fallSpeed = 0; this.fallen = false;
     this.boost = this.eyes.position.y > 0.6 && this.eyes.position.y < 1.4 ? 1.68 - this.eyes.position.y : 0; // sitting down? stand up in the game
-    this.drop = this.dropTo = this.boost;
-    const yaw = new THREE.Euler().setFromQuaternion(this.eyes.quaternion, 'YXZ').y;
-    this.rig.rotation.y = turn * Math.PI / 180 - yaw; this.rig.position.set(0, 0, 0); this.rig.updateMatrixWorld(true);
-    const p = this.eyes.getWorldPosition(V()); this.rig.position.set(x - p.x, y + this.boost, z - p.z); this.rig.updateMatrixWorld(true);
-    this.head.setFromMatrixPosition(this.eyes.matrixWorld); this.feet.set(x, y, z); this.lastHead.copy(this.feet); this.bodyYaw = turn * Math.PI / 180;
+    this.drop = this.dropTo = this.boost; this.stand({ x, y, z, turn });
     for (const h of Object.values(this.hands)) { this.letGo(h); h.smooth = null; }
     for (const e of this.loose) e.o.removeFromParent(); this.loose = []; this.charges = 0;
+  }
+  stand({ x, y, z, turn }) { // put your real spot in the room at this spot of the map
+    const yaw = new THREE.Euler().setFromQuaternion(this.eyes.quaternion, 'YXZ').y;
+    this.rig.rotation.y = turn * Math.PI / 180 - yaw; this.rig.position.set(0, 0, 0); this.rig.updateMatrixWorld(true);
+    const p = this.eyes.getWorldPosition(V()); this.rig.position.set(x - p.x, y + this.drop, z - p.z); this.rig.updateMatrixWorld(true);
+    this.head.setFromMatrixPosition(this.eyes.matrixWorld); this.feet.set(x, y, z); this.lastHead.copy(this.feet); this.bodyYaw = turn * Math.PI / 180;
   }
 
   // ---------- Your body ----------

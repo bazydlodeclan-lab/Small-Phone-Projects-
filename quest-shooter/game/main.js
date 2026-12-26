@@ -350,6 +350,9 @@ async function enter() {
     report.step = 'connecting the picture';
     camera.position.set(0, 0, 0); camera.quaternion.identity();
     await renderer.xr.setSession(session); report.step = 'waiting for the first picture';
+    renderer.xr.getReferenceSpace().addEventListener('reset', () => { // you held the Meta button to recentre: stay on the same spot of the map, looking the same way
+      const p = game.player, f = p.feet, at = { x: f.x, y: f.y, z: f.z, turn: new THREE.Euler().setFromQuaternion(p.eyes.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y * 180 / Math.PI }; let n = 2; const go = () => --n ? session.requestAnimationFrame(go) : p.stand(at); session.requestAnimationFrame(go);
+    });
     if (session.supportedFrameRates?.includes(72)) session.updateTargetFrameRate(72).catch(() => {}); // never wait for this: some headsets don't answer
     game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
     let waiting = 8; // give the headset a few frames to find you, then stand you on the start point

@@ -257,8 +257,8 @@ export class World {
     if (map.building) { const { nets, glass } = await makeBuilding(map.building, group, solid); this.glass = glass; if (map.ship) nets.push(...await makeShip(map, group, solid)); if (map.metro) await makeMetro(map, group, solid); for (const [w, h, d, x, y, z, turn] of nets) this.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, d / 2)), new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z), { net: true })); }
     if (map.airport) await makeAirport(this, group, solid);
     const st = map.step ?? 1; this.busy = new Uint8Array((map.nav * 2 / st + 1) ** 2); for (let i = 1; i < solid.length; i++) { solid[i].computeBoundingBox(); const b = solid[i].boundingBox, h = map.nav, n = h * 2 / st + 1; if (map.wide && b.max.x - b.min.x > h) continue; for (let z = Math.max(0, Math.floor((b.min.z - 1 + h) / st)); z <= Math.min(n - 1, Math.ceil((b.max.z + 1 + h) / st)); z++) for (let x = Math.max(0, Math.floor((b.min.x - 1 + h) / st)); x <= Math.min(n - 1, Math.ceil((b.max.x + 1 + h) / st)); x++) this.busy[z * n + x] = 1; } // squares with something on them
-    this.bvh = new MeshBVH(mergeGeometries(solid)); let corner = 0; solid[0].stuff = 1000; this.stuff = solid.map(g => [corner += g.attributes.position.count, g.stuff ?? 40]);
-    this.makeNav(map);
+    await breathe(); this.bvh = await sorted(mergeGeometries(solid)); let corner = 0; solid[0].stuff = 1000; this.stuff = solid.map(g => [corner += g.attributes.position.count, g.stuff ?? 40]);
+    await this.makeNav(map);
     this.sun.target.position.set(0, 0, 0); this.sun.target.updateMatrixWorld(); const trees = this.woods; this.trees = map.wide ? trees : null; if (map.wide) { const along = new Along(this, trees, this.lawns); this.woods = p => along.update(p); }
     // the shadow picture is drawn once because buildings never move
     const s = this.sun.shadow.camera, half = map.nav + 12;
@@ -486,10 +486,10 @@ export class World {
   }
 
   // ---------- Walking grid: one square per metre on every floor of a building, NaN = blocked ----------
-  makeNav(map) {
+  async makeNav(map) {
     const st = this.step = map.step ?? 1, n = this.n = map.nav * 2 / st + 1, half = map.nav, S = this.flat = n * n, F = map.wide ? 1 : 4, g = this.grid = new Float32Array(S * F).fill(NaN); this.tall = new Uint8Array(S);
     const box = new THREE.Box3(), id = new THREE.Matrix4();
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++, await breathe()) for (let i = 0; i < n; i++) {
       const x = i * st - half, z = j * st - half, low = map.height(x, z), k = j * n + i, busy = this.busy[k], top = busy ? this.floor(x, low + 40, z, 60) ?? low : low; if (map.wide && !busy) { if (!map.pool || low > map.pool[4] - 0.23) g[k] = low; continue; } this.tall[k] = top > low + 2.6 ? 1 : 0;
       for (let f = 0; f < (this.tall[k] ? F : 1); f++) {
         const y = this.floor(x, low + 1.3 + f * 3.45 + (f ? 0.15 : 0), z, f ? 3.58 : 3);
@@ -503,13 +503,13 @@ export class World {
     }
     if (map.wide) for (const [x, z] of map.forest ?? []) { const i = Math.round((x + half) / st), j = Math.round((z + half) / st), k = j * n + i; if (i >= 0 && j >= 0 && i < n && j < n && Math.hypot(i * st - half - x, j * st - half - z) < 0.7) g[k] = NaN; } // a tree stands on it
     this.steep = new Set(); // stairs: steeper than a step between two squares, but with steps in between
-    for (let k = 0; k < (map.wide ? 0 : g.length); k++) { if (!this.tall[k % S] || Number.isNaN(g[k])) continue; const c = k % S, x = c % n - half, z = Math.floor(c / n) - half;
+    for (let k = 0; k < (map.wide ? 0 : g.length); k++) { if (!(k & 1023)) await breathe(); if (!this.tall[k % S] || Number.isNaN(g[k])) continue; const c = k % S, x = c % n - half, z = Math.floor(c / n) - half;
       for (const [a, b] of [[1, 0], [0, 1]]) for (let f = 0; f < F; f++) {
         const m = c + a + b * n + f * S, up = g[m] - g[k]; if (!(Math.abs(up) >= 0.55 && Math.abs(up) < 1.05)) continue;
         const h = [0.25, 0.5, 0.75].map(t => this.floor(x + a * t, Math.max(g[m], g[k]) + 0.4, z + b * t, 2)); h.unshift(g[k]); h.push(g[m]); if (h.every((y, i) => !i || y !== null && (y - h[i - 1]) * Math.sign(up) > -0.05 && Math.abs(y - h[i - 1]) < 0.45)) { this.steep.add(k * 65536 + m % 65536); this.steep.add(m * 65536 + k % 65536); }
       } }
     this.cut = new Set(); // no stepping from one square to the next through a handrail
-    if (map.wide) for (let k = 0; k < S; k++) if (this.busy[k] && !Number.isNaN(g[k])) for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { // squares are far apart here: no stepping through a wall that stands in between
+    if (map.wide) for (let k = 0; k < S; k += k & 1023 ? 1 : (await breathe(), 1)) if (this.busy[k] && !Number.isNaN(g[k])) for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { // squares are far apart here: no stepping through a wall that stands in between
       const m = k + a + b * n; if (m < 0 || m >= S || Number.isNaN(g[m])) continue; const x = (k % n + a / 2) * st - half, z = (Math.floor(k / n) + b / 2) * st - half, y = Math.max(g[k], g[m]);
       box.min.set(x - 0.3, y + 0.45, z - 0.3); box.max.set(x + 0.3, y + 1.75, z + 0.3); if (this.bvh.intersectsBox(box, id)) { this.cut.add(k * 65536 + m); this.cut.add(m * 65536 + k); }
     }
@@ -527,7 +527,7 @@ export class World {
     let start = -1, best = 1e9;
     for (let k = 0; k < S; k++) if (!Number.isNaN(g[k])) { const d = Math.hypot(k % n * st - half - (map.core?.[0] ?? 3), Math.floor(k / n) * st - half - (map.core?.[1] ?? 1)); if (d < best) { best = d; start = k; } }
     const todo = [start]; this.open[start] = 1; this.free = [];
-    while (todo.length) { const k = todo.pop(); this.free.push(k); this.near(k, m => { if (!this.open[m]) { this.open[m] = 1; todo.push(m); } }); }
+    while (todo.length) { const k = todo.pop(); if (!(this.free.push(k) & 1023)) await breathe(); this.near(k, m => { if (!this.open[m]) { this.open[m] = 1; todo.push(m); } }); }
   }
   at(c, y, k) { // the square in this column you can step to from height y
     const S = this.flat, g = this.grid; for (let m = c; m < g.length; m += S) { if (Math.abs(g[m] - y) < 0.55 * this.step || k >= 0 && this.steep.has(k * 65536 + m % 65536)) return m; if (!this.tall[c]) break; } return -1;
@@ -611,6 +611,19 @@ export class Mover {
   }
 }
 
+// lets the headset draw a picture in the middle of long work
+const chan = new MessageChannel(); let lung = 0;
+const breathe = async () => { if (performance.now() - lung < 10) return; await new Promise(go => { chan.port1.onmessage = go; chan.port2.postMessage(0); }); lung = performance.now(); };
+// everything you can bump into or shoot, sorted so it can be searched fast. The big maps do that beside the game, so the picture keeps moving
+async function sorted(g) {
+  if (g.attributes.position.count > 400000) try {
+    const at = f => new URL(`../vendor/${f}`, import.meta.url).href, code = (await (await fetch(at('three-mesh-bvh.js'))).text()).replace("from 'three'", `from '${at('three.module.js')}'`);
+    const url = URL.createObjectURL(new Blob([code, '\nonmessage = e => { const b = MeshBVH.serialize(new MeshBVH(new BufferGeometry().setAttribute("position", new BufferAttribute(e.data, 3))), { cloneBuffers: false }); postMessage(b, [...b.roots, b.index.buffer]); };'], { type: 'text/javascript' })), side = new Worker(url, { type: 'module' });
+    const data = await new Promise((good, bad) => { side.onmessage = e => good(e.data); side.onerror = bad; side.postMessage(g.attributes.position.array); }).finally(() => { side.terminate(); URL.revokeObjectURL(url); });
+    return MeshBVH.deserialize(data, g);
+  } catch (e) { console.warn('built the slow way', e.message); }
+  return new MeshBVH(g);
+}
 // the same for the huge maps, with small details left out, to save memory
 function light(mesh) {
   const G = mesh.geometry, p = G.attributes.position, pos = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) v3.fromBufferAttribute(p, i).applyMatrix4(mesh.matrixWorld).toArray(pos, i * 3);
