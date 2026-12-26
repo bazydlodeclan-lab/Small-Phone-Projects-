@@ -1,9 +1,11 @@
 // The menu board, your wrist display and messages
 import * as THREE from 'three';
-import { GUNS, OPTICS, CATS, MAPS, FOES, BATTLE, VERSUS, MODES, SKILL, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace } from './data.js';
+import { GUNS, OPTICS, CATS, MAPS, ARENAS, FOES, BATTLE, VERSUS, MODES, SKILL, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace } from './data.js';
 import { FIT } from './body.js';
 import { BodyView } from './bodyview.js';
 import { play } from './core.js';
+import { FORM, TOPICS, note, send, type } from './feedback.js';
+import { LETTERS, LONG, nice } from './net.js';
 
 const W = 1280, H = 860, FONT = 'system-ui, sans-serif', AMBER = '#f0a23a', INK = '#f1efe6', DIM = '#9aa39a', PANEL = '#1d2420', CARD = '#2c352f';
 const CATNAME = { rifle: 'Rifles', smg: 'SMGs', shotgun: 'Shotgun', lmg: 'MG', sniper: 'Snipers', pistol: 'Pistols', launcher: 'Launchers' };
@@ -52,13 +54,13 @@ export class UI {
     if (hot && !off) { g.strokeStyle = AMBER; g.lineWidth = 3; g.stroke(); }
     g.fillStyle = off ? '#5e675f' : on ? '#191d1a' : INK; g.textAlign = 'center'; g.font = `600 ${small ? 24 : 30}px ${FONT}`; const two = sub?.length > 34 && h > 74 && h < 95 && w < 450; g.fillText(text, x + w / 2, y + h / 2 + (two ? -12 : sub ? (h < 70 ? -3 : -4) : small ? 9 : 11), w - 16);
     if (sub) { g.fillStyle = on ? '#3a3320' : DIM; g.font = `400 ${h < 70 ? 18 : two ? 19 : 21}px ${FONT}`; const cut = two ? sub.indexOf(' ', sub.length / 2 - 3) : 0; (two ? [sub.slice(0, cut), sub.slice(cut + 1)] : [sub]).forEach((line, i) => g.fillText(line, x + w / 2, y + h / 2 + (two ? 12 + i * 21 : h < 70 ? 20 : 28), w - 16)); }
-    this.buttons.push({ x, y, w, h, act: off ? null : act });
+    this.buttons.push({ x, y, w, h, t: text, act: off ? null : act });
   }
   label(text, x, y, size = 24, color = DIM, weight = 500) { const g = this.main.g; g.textAlign = 'left'; g.fillStyle = color; g.font = `${weight} ${size}px ${FONT}`; g.fillText(text, x, y); }
   draw() {
     const { g, t } = this.main, game = this.game; this.buttons = [];
     g.clearRect(0, 0, W, H); g.fillStyle = PANEL + 'f2'; g.beginPath(); g.roundRect(0, 0, W, H, 26); g.fill();
-    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus/.test(this.page) }));
+    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus|feedback|friends|keys/.test(this.page) }));
     if (this.page === 'range' && !game.range) this.page = 'missions'; if (game.mission && !game.over) this.button(W - 200, 28, 170, 64, 'Resume', () => this.hide());
     this[this.page](); t.needsUpdate = true;
   }
@@ -70,10 +72,44 @@ export class UI {
       this.label(s.course ? `Time ${s.course.time.toFixed(1)}    bad or missing hits +${s.course.points}    hostages +${s.course.bad}    ${acc}% accuracy` : `${s.kills} kills    ${s.heads} headshots    ${acc}% accuracy    ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`, 40, 222, 30, INK); y = 262;
     }
     [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(W - 400 + i * 185, y - 14, 175, 56, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true })); this.label('Teammates', 40, y + 26, 30, INK);
-    ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); y += 62;
-    const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 50 - y) / Math.ceil(list.length / 3)), wide = (W - 80) / 3 - 10;
+    ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); { const n = game.net, on = n.online.length, ask = n.dare || n.asks.size; this.button(650, y - 14, 215, 56, n.dare ? 'Challenge!' : n.asks.size ? 'Friend request' : on ? `Friends: ${on} online` : 'Friends', () => { n.start(); this.page = 'friends'; }, { small: true, on: !!ask }); } y += 62;
+    const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS).filter(([, m]) => !m.hidden)], tall = Math.min(170, (H - 50 - y) / Math.ceil(list.length / 3)), wide = (W - 80) / 3 - 10;
     list.forEach(([id, m], i) => this.button(40 + (i % 3) * (wide + 15), y + Math.floor(i / 3) * tall, wide, tall - (tall < 90 ? 9 : 14), m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' || id === 'versus' ? this.page = id : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER); else if (game.failed) this.label('That mission did not load. Check the internet and try again', 40, H - 30, 30, AMBER);
+  }
+  feedback() { // what players like and don't like
+    this.label('How is it?', 40, 170, 30, INK, 600); [1, 2, 3, 4, 5].forEach(n => this.button(230 + (n - 1) * 94, 124, 84, 68, `${n}`, () => { note.stars = n; }, { on: note.stars === n })); this.label('1 is bad, 5 is great', 720, 170, 26);
+    TOPICS.forEach((t, i) => { const x = 40 + (i % 2) * 610, y = 216 + (i >> 1) * 68, says = v => () => { note.says[t] = note.says[t] === v ? 0 : v; }; this.label(t, x, y + 38, 27, INK); this.button(x + 230, y, 130, 58, 'Like', says(1), { on: note.says[t] === 1, small: true }); this.button(x + 370, y, 180, 58, "Don't like", says(-1), { on: note.says[t] === -1, small: true }); });
+    const can = this.game.phone || this.game.renderer.xr.getSession()?.isSystemKeyboardSupported; if (can) this.button(40, 636, 1160, 68, note.text ? note.text.length > 80 ? '...' + note.text.slice(-77) : note.text : 'Write a comment', () => type(this.game), { small: true });
+    this.button(230, 722, 500, 84, note.state === 'Sending...' ? note.state : 'Send', () => send(this.game), { on: true, off: note.state === 'Sending...' || !(note.stars || note.text || Object.values(note.says).some(Boolean)) }); this.button(750, 722, 270, 84, 'Back', () => { this.page = 'missions'; });
+    this.label(note.state && note.state !== 'Sending...' ? note.state : "Sent without your name. Please don't write names or anything personal", 40, 842, 26, note.state ? AMBER : DIM);
+  }
+  friends() { // who is online, and challenge them
+    const game = this.game, n = game.net, V = VERSUS, name = id => id === 'bowl' ? 'Sand Bowl' : MAPS[id].name, busy = game.match?.live, keep = (k, v) => () => { V[k] = v; localStorage.setItem('shooter-versus', JSON.stringify(V)); };
+    this.label('Your code', 40, 152, 26); this.label(nice(n.id), 40, 200, 46, AMBER, 700); this.label('Your name', 400, 152, 26); this.label(n.name, 400, 198, 38, INK, 600);
+    this.button(680, 132, 190, 72, 'Change name', () => this.typing('name'), { small: true }); this.button(890, 132, 170, 72, 'Add friend', () => this.typing('code'), { on: !n.list.length, small: true }); this.button(1080, 132, 160, 72, 'Back', () => { this.page = 'missions'; }, { small: true });
+    let y = 226; const bar = (text, yes, no, on, off) => { const g = this.main.g; g.fillStyle = '#4a3a1c'; g.beginPath(); g.roundRect(30, y, W - 60, 68, 10); g.fill(); this.label(text, 50, y + 44, 28, INK, 600); this.button(850, y + 6, 190, 56, yes, on, { on: true, small: true }); this.button(1050, y + 6, 180, 56, no, off, { small: true }); y += 76; };
+    if (n.dare) bar(`${n.friend(n.dare.from)?.name} challenges you: ${name(n.dare.map)}, first to ${n.dare.rounds}${n.dare.night ? ', night' : ''}`, 'Play', 'Not now', () => n.answer(true), () => n.answer(false));
+    for (const [id, a] of [...n.asks].slice(0, 2)) bar(`${a.name} (${nice(id)}) wants to be friends`, 'Accept', 'No', () => n.accept(id), () => n.refuse(id));
+    if (!n.list.length) { ['Give your code to a friend, or press Add friend and type theirs.', 'You only do this once. After that you see here when they are online', 'and can challenge them to a fight.'].forEach((t, i) => this.label(t, 40, y + 60 + i * 44, 30, INK)); }
+    const tall = Math.min(66, (672 - y) / Math.max(1, Math.ceil(n.list.length / 2))), two = n.list.length > 6, wide = two ? 600 : 1200;
+    n.list.forEach((f, i) => {
+      const x = 40 + (two ? (i % 2) * 610 : 0), t = y + 4 + (two ? i >> 1 : i) * tall, l = n.link(f.id), g = this.main.g, sent = n.sent?.to === f.id, right = x + wide; g.fillStyle = l ? '#5fd35f' : '#59625a'; g.beginPath(); g.arc(x + 14, t + tall / 2 - 4, 10, 0, 7); g.fill();
+      this.label(f.name, x + 40, t + tall / 2 + 5, 28, INK, 600); this.label(f.asked ? 'Waiting for their yes' : l ? l.doing || 'Online' : 'Offline', x + (two ? 200 : 330), t + tall / 2 + 5, two ? 20 : 26, l ? '#8fe08f' : DIM);
+      if (!f.asked) this.button(right - (two ? 225 : 370), t, two ? 135 : 220, tall - 8, sent ? 'Cancel' : 'Challenge', () => sent ? n.cancel() : n.challenge(f.id), { on: sent, off: !l || busy || l.doing === 'On the start page', small: true });
+      this.button(right - (two ? 82 : 140), t, two ? 82 : 140, tall - 8, this.sure === f.id ? 'Sure?' : two ? 'X' : 'Remove', () => { if (this.sure === f.id) { n.remove(f.id); this.sure = null; } else this.sure = f.id; }, { small: true });
+    });
+    this.label('Where', 40, 722, 26, INK, 600); ARENAS.forEach((id, i) => this.button(130 + i * 140, 690, 132, 52, name(id).replace('Industrial District', 'City').replace(/^(Desert|Subway|Hijacked|The|Beach) ?(Compound|Escort|Ship|Estate|Landing)$/, (m, p, q) => ({ Escort: 'Subway', Landing: 'Beach' })[q] ?? q), keep('with', id), { on: (V.with ?? 'bowl') === id, small: true }));
+    this.label('Rounds to win', 40, 788, 26, INK, 600); [3, 5, 7].forEach((r, i) => this.button(230 + i * 110, 756, 100, 52, `${r}`, keep('first', r), { on: (V.first ?? 3) === r, small: true })); [['Day', false], ['Night', true]].forEach(([t, on], i) => this.button(600 + i * 120, 756, 110, 52, t, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true }));
+    this.label(n.sent ? `Waiting for ${n.friend(n.sent.to)?.name} to answer` : n.state || 'Only add people you know. Friends can see your internet address', 40, 842, 24, n.sent || n.state ? AMBER : DIM);
+  }
+  typing(what) { this.page = 'keys'; this.typed = { what, text: what === 'name' ? this.game.net.name : '', wrong: '' }; }
+  keys() { // letters on the board itself, the same in the headset and on the phone
+    const T = this.typed, n = this.game.net, code = T.what === 'code', most = code ? LONG : 12, put = c => () => { if (T.text.length < most) T.text += T.text && !T.text.endsWith(' ') && !code ? c.toLowerCase() : c; T.wrong = ''; };
+    this.label(code ? "Type your friend's code" : 'Your name in the game (not your real name)', 40, 160, 32, INK, 600); this.label((code ? nice(T.text.padEnd(LONG, '_')) : `${T.text}_`), 40, 240, 60, AMBER, 700); if (T.wrong) this.label(T.wrong, 560, 236, 30, '#e0604c', 600);
+    const keys = code ? [...LETTERS] : [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789']; keys.forEach((c, i) => this.button(40 + (i % 9) * 134, 276 + Math.floor(i / 9) * 104, 126, 94, c, put(c)));
+    this.button(40, 712, 260, 96, 'Delete', () => { T.text = T.text.slice(0, -1); T.wrong = ''; }); if (!code) this.button(310, 712, 260, 96, 'Space', put(' '));
+    this.button(660, 712, 330, 96, code ? 'Add' : 'Save', () => { if (code) { T.wrong = n.add(T.text) ?? ''; if (T.wrong) return; } else n.rename(T.text); this.page = 'friends'; }, { on: true, off: !T.text.trim() }); this.button(1000, 712, 240, 96, 'Back', () => { this.page = 'friends'; });
   }
   versus() { // you and bots against bots
     const game = this.game, V = VERSUS, set = (k, v) => () => { V[k] = v; MAPS.versus.map = V.map; localStorage.setItem('shooter-versus', JSON.stringify(V)); }, maps = ['bowl', 'city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate'], tdm = V.mode === 'tdm', goal = tdm ? 'kills' : 'rounds';
@@ -118,7 +154,7 @@ export class UI {
     row(340, 'Your height', `${(p.head.y - p.feet.y).toFixed(2)} m`, () => { p.boost -= 0.05; }, () => { p.boost += 0.05; });
     s.jams ??= 1; row(440, 'Gun jams', ['Never', 'Like real life', 'Often'][s.jams], () => { s.jams = Math.max(0, s.jams - 1); p.save(); }, () => { s.jams = Math.min(2, s.jams + 1); p.save(); });
     const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}. Sharpness ${Math.round((this.game.sharp?.now ?? 1) * 100)}%${this.game.sharp?.stuck ? ' (S)' : ''}`, 60, 600, 30, INK);
-    this.label('Tell Claude everything on this line if the game feels jumpy.', 60, 645, 26);
+    this.label(FORM.url ? 'If the game feels jumpy, press Give feedback below. This line is sent with it.' : 'Tell Claude everything on this line if the game feels jumpy.', 60, 645, 26); if (FORM.url) this.button(60, 690, 330, 70, 'Give feedback', () => { note.state = ''; this.page = 'feedback'; }, { small: true });
     this.label('Model credits are on the web page you started from.', 60, H - 60, 24);
   }
   range() {
