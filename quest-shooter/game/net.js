@@ -67,6 +67,7 @@ export class Friends {
     else if (what === 'ask') {
       const name = clean(m[0]) || 'Someone', key = String(m[1]); if (!/^[0-9a-f]{32}$/.test(key) || this.no.includes(l.id)) return;
       if (f?.asked) { f.key = key < f.key ? key : f.key; this.agreed(l, f, name); } // you both asked each other
+      else if (f?.key === key) { l.ok = true; l.c.send(['yes', this.name]); l.c.send(['st', this.doing]); this.redraw(); } // you said yes while they were away
       else if (this.asks.size < 6) { const known = this.asks.has(l.id); this.asks.set(l.id, { name, key }); if (!known) this.tell(`${name} wants to be friends`, 'Open the menu, then Friends'); this.redraw(); }
     } else if (what === 'yes') { if (f?.asked) this.agreed(l, f, clean(m[0]) || 'Friend'); }
     if (!l.ok) return;
@@ -75,7 +76,7 @@ export class Friends {
     else if (what === 'no') { if (this.sent?.to === l.id) { this.sent = null; this.tell(`${f.name} can't play now`, ''); this.redraw(); } }
     else if (what === 'go') { if (this.sent?.to === l.id) { const s = this.sent; this.sent = null; this.begin(l.id, s, true); } }
     else if (what === 'off') { if (this.dare?.from === l.id) { this.dare = null; this.redraw(); } }
-    else if (what === 'g') this.game.match?.got?.(l.id, ...m);
+    else if (what === 'g') { const D = this.game.match; if (D?.live && D.id === l.id) D.got(l.id, ...m); else if (m[0] === 'here' && !this.starting) this.send(l.id, 'g', 'bye'); } // they started, but you had just cancelled
   }
   agreed(l, f, name) { delete f.asked; f.name = name; l.ok = true; this.asks.delete(f.id); this.save(); l.c.send(['yes', this.name]); l.c.send(['st', this.doing]); this.tell(`${name} is your friend now`, 'They are online'); this.redraw(); }
   tell(text, sub) { if (this.game.ui.flat) return; this.game.ui.say(text, sub, 6); play('beep', { volume: 0.5 }); }
@@ -85,7 +86,7 @@ export class Friends {
     code = code.toUpperCase(); if (code.length !== LONG) return `A code has ${LONG} letters and numbers`; if (code === this.id) return 'That is your own code'; if (this.friend(code)) return 'Already on your list'; if (this.list.length >= MOST) return `Your list is full (${MOST})`;
     this.no = this.no.filter(x => x !== code); if (this.asks.has(code)) return this.accept(code); const f = { id: code, name: nice(code), key: secret(), asked: true }; this.list.push(f); this.save(); this.start(); const l = this.links.get(code); if (l?.c.open) l.c.send(['ask', this.name, f.key]); else this.dial(f);
   }
-  accept(id) { const a = this.asks.get(id), l = this.links.get(id); if (!a || this.list.length >= MOST) return; this.asks.delete(id); this.list.push({ id, name: a.name, key: a.key }); this.save(); if (l?.c.open) { l.ok = true; l.c.send(['yes', this.name]); l.c.send(['st', this.doing]); } this.redraw(); }
+  accept(id) { const a = this.asks.get(id), l = this.links.get(id); if (!a || this.list.length >= MOST) return; this.asks.delete(id); this.list = [...this.list.filter(f => f.id !== id), { id, name: a.name, key: a.key }]; this.save(); if (l?.c.open) { l.ok = true; l.c.send(['yes', this.name]); l.c.send(['st', this.doing]); } this.redraw(); }
   refuse(id) { this.asks.delete(id); this.no = [...this.no, id].slice(-50); this.save(); }
   remove(id) { this.list = this.list.filter(f => f.id !== id); this.save(); const l = this.links.get(id); if (l) this.drop(l); }
   rename(name) { this.name = clean(name) || this.name; this.save(); }
@@ -93,7 +94,7 @@ export class Friends {
   cancel() { if (this.sent) this.send(this.sent.to, 'off'); this.sent = null; }
   answer(yes) { const d = this.dare; this.dare = null; if (!d) return; this.send(d.from, yes ? 'go' : 'no'); if (yes) this.begin(d.from, d, false); }
   async begin(id, { map, rounds, night }, host) {
-    const g = this.game, late = g.late; while (g.loading) await new Promise(go => setTimeout(go, 200));
-    this.duel = { id, name: this.friend(id)?.name ?? 'Friend', host, rounds }; MAPS.friends.map = map; g.late = night; await g.start('friends'); g.late = late;
+    const g = this.game, late = g.late; this.starting = true; while (g.loading) await new Promise(go => setTimeout(go, 200));
+    this.duel = { id, name: this.friend(id)?.name ?? 'Friend', host, rounds }; MAPS.friends.map = map; g.late = night; await g.start('friends'); g.late = late; this.starting = false;
   }
 }
