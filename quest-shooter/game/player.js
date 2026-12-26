@@ -116,7 +116,7 @@ export class Player {
 
   // ---------- Grabbing ----------
   get sight() { // how easy you are to spot: 1 = standing in plain clothes
-    const v = this.speed ?? 0, lit = !this.game.goggles.on && Object.values(this.guns).some(g => g?.held && g.lamp > 1); return [1, 0.55, 0.3][this.stance] * (v > 4 ? 1.6 : v > 0.4 ? 1.1 : 0.75) * (this.wear.cloak === 'ghillie' ? v < 0.5 ? 0.28 : v < 2 ? 0.6 : 0.85 : 1) * (lit ? 2 : 1);
+    const v = this.speed ?? 0, lit = !this.game.goggles.on && Object.values(this.guns).some(g => g?.held && g.lamp > 1); return [1, 0.55, 0.3][this.stance] * (v > 4 ? 1.6 : v > 0.4 ? 1.1 : 0.75) * (this.wear.cloak === 'ghillie' ? v < 0.5 ? 0.28 : v < 2 ? 0.6 : 0.85 : 1) * (lit ? 2 : 1) * (1 - [0, 0.45, 0.7][this.stance] * (this.game.world.map.grass?.(this.feet.x, this.feet.z) ?? 0)); // tall grass hides you when you are down in it
   }
   slot(name) { return (this.prone ? LYING : SLOTS)[name]; }
   slotPoint(name, out) {
@@ -413,6 +413,7 @@ export class Player {
     const floorY = rig.position.y - this.drop, f = V().set(p.x, floorY, p.z), steps = Math.ceil(Math.max(this.go.length() * dt / 0.12, 1));
     for (let i = 0; i < steps; i++) { f.addScaledVector(this.go, dt / steps); w.push(f, Math.max(p.y - floorY, 0.45), 0.23); if (w.map.sea && f.z > this.feet.z && w.map.height(f.x, f.z) < -1 && (w.floor(f.x, f.y + 0.62, f.z, 60) ?? 0) < -0.95) f.z = Math.min(f.z, this.feet.z); } // chest deep: no further out
     if (w.map.isle && w.map.height(f.x, f.z) < -1 && f.y < 0.2) { const k = Math.hypot(this.feet.x, this.feet.z) / Math.hypot(f.x, f.z); if (k < 1) { f.x *= k; f.z *= k; } }
+    if (w.map.wide) { const m = w.map.nav - 6; if (Math.abs(f.x) > m || Math.abs(f.z) > m) { f.x = clamp(f.x, -m, m); f.z = clamp(f.z, -m, m); if (!(this.edge > this.game.time)) { this.edge = this.game.time + 12; this.game.ui.say('Edge of the map', 'Turn around', 3); } } }
     if (this.chute) { this.glide(f, x, z, yaw, dt); rig.position.x += f.x - p.x; rig.position.z += f.z - p.z; rig.position.y = f.y + this.drop; return; }
     this.speed = Math.hypot(f.x - this.lastHead.x, f.z - this.lastHead.z) / Math.max(dt, 0.004); this.lastHead.copy(f);
     const ground = w.floor(f.x, f.y + 0.62, f.z, 60);

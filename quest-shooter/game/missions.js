@@ -7,6 +7,7 @@ import { FOES, BATTLE } from './data.js';
 import { Course } from './course.js';
 import { Aim } from './aim.js';
 import { Hunt } from './sniper.js';
+import { Stalk } from './stalk.js';
 import { Match } from './versus.js';
 import { Duel } from './friend.js';
 import { Royale } from './royale.js';
@@ -88,6 +89,7 @@ export const MISSIONS = {
 
   // ---------- Versus: two teams, you and bots ----------
   royale() { this.match = new Royale(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
+  woods() { this.match = new Stalk(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
   friends() { this.match = new Duel(this); this.everyFrame = null; this.objective = () => this.match.text(); },
   versus(set) { this.match = new Match(this, set); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
 

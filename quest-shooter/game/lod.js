@@ -19,7 +19,7 @@ async function simpler(g, size) { // the same points with fewer triangles betwee
 
 export class Herds {
   constructor(renderer, scene) { this.clear(); scene.onBeforeRender = (_, s, camera) => this.sort(camera, renderer.shadowMap.needsUpdate); }
-  clear() { this.list = []; this.hide = null; this.tiny = 0; this.tops = []; }
+  clear() { this.list = []; this.hide = null; this.tiny = this.window = 0; this.tops = []; }
   async add(inst) { // call when every copy has its place
     const n = inst.count, at = inst.instanceMatrix.array.slice(0, n * 16), color = inst.instanceColor?.array.slice(0, n * 3), size = m.fromArray(at).getMaxScaleOnAxis(), balls = [];
     inst.geometry.boundingSphere ?? inst.geometry.computeBoundingSphere();
@@ -36,7 +36,7 @@ export class Herds {
       let changed = false;
       for (let i = 0; i < h.n; i++) {
         const b = h.balls[i]; v.subVectors(b.center, eye); const d = v.length(), along = v.dot(look), side = Math.sqrt(Math.max(0, d * d - along * along));
-        const to = all ? 1 : this.hide?.(eye, b.center, b.radius) || side * cos - along * sin > b.radius || b.radius < d * tiny ? 0 : h.far && d - b.radius > near ? 2 : 1; // outside the cone you see, far, or near
+        const to = all && !(this.window && d > this.window) ? 1 : this.hide?.(eye, b.center, b.radius) || side * cos - along * sin > b.radius || b.radius < d * tiny ? 0 : h.far && d - b.radius > near ? 2 : 1; // outside the cone you see, far, or near
         if (h.now[i] !== to) { h.now[i] = to; changed = true; }
       }
       if (!changed) continue; let a = 0, f = 0;

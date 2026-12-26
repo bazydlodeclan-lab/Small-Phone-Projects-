@@ -37,7 +37,7 @@ export class Team {
     return w.cell(at);
   }
   say(text, sub) { this.game.ui.say(text, sub, 2); play('switch', { volume: 0.5, rate: 1.4 }); }
-  get all() { if (this.game.match) return []; const v = this.game.vip; return v && !v.dead ? [...this.men, v] : this.men; } // your team and the person you are walking out
+  get all() { if (this.game.match && !this.game.match.crew) return []; const v = this.game.vip; return v && !v.dead ? [...this.men, v] : this.men; } // your team and the person you are walking out
   tap() { if (!this.all.length) return; const who = this.men.length ? 'Team' : 'Witness'; if (this.order === 'follow') { this.order = 'hold'; for (const x of this.all) x.stay = x.pos.clone(); this.say(`${who}: hold here`); } else { this.order = 'follow'; this.say(`${who}: with me`); } }
   point(from, dir) { // show where they would go
     const h = this.game.world.hit(from, dir, 120); this.ring.visible = false; if (!h) return; a.copy(h.point).addScaledVector(dir, -0.3); if (this.out(a)) this.ring.position.copy(h.point); else { const n = this.game.world.cell(a); if (n < 0) return; this.game.world.spot(n, this.ring.position); } this.ring.position.y += 0.04; this.ring.visible = true; this.ring.scale.setScalar(Math.max(1, from.distanceTo(this.ring.position) * 0.08));
