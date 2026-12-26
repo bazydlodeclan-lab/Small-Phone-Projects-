@@ -123,7 +123,8 @@ export class Phone {
   *draw(slot) {
     yield* this.grab('right', this.slot(slot)); if (!this.gun) { yield* this.drop('right'); this.rest = 0.6; return; } this.side.right.go = null; yield 0.12;
   }
-  *stow() { const s = this.gun.slot; this.press('left', 1, false); this.side.left.go = null; if (/hand/.test(s)) yield* this.to('right', this.slot(this.gun.cat === 'pistol' ? 'side' : 'primary'), 0.06); else yield* this.to('right', this.slot(s), 0.12); yield* this.drop('right'); }
+  *stow() { const s = this.gun.slot, G = this.game.player.guns; this.press('left', 1, false); this.side.left.go = null; if (/hand/.test(s)) yield* this.to('right', this.slot(this.gun.cat === 'pistol' ? 'side' : G.primary && !G.back ? 'back' : 'primary'), 0.06); // on your back when the front is taken
+    else yield* this.to('right', this.slot(s), 0.12); yield* this.drop('right'); }
   *support() {
     const g = this.gun, p = this.game.player, o = V(); yield* this.grab('left', () => g.world(rod(p.supportAt(g, 'left', 0), 'left', o)));
     this.side.left.go = null; if (p.hands.left.item?.type !== 'support') { yield* this.drop('left'); this.rest = 0.6; }
@@ -176,6 +177,7 @@ export class Phone {
     for (const x of g.squad.list) if (x.tied && !x.dead) add('Free hostage', x.wrists, 1.5, h => x.free(h));
     if (g.loot?.visible) add('Take laptop', g.loot.position, 1.6, h => { g.steal({ side: 'left', pos: g.loot.position, buzz: h.buzz }, (d, r, f) => f()); });
     for (const w of g.wires ?? []) if (!w.out) add('Pull detonator', w.at, 1.5, h => w.pull(h));
+    g.match?.close?.(add);
     if (g.crate) add('Restock', g.crate, 1.8, h => g.restock(h));
     if (g.lights.lit) for (const e of g.lights.power) if (!e.broken) add(e.on ? 'Switch off' : 'Switch on', e.at, 2, () => g.lights.flip(e));
     const probe = { side: 'right', pos: V(p.feet.x + look.x * 0.7, p.feet.y + 0.1, p.feet.z + look.z * 0.7) }; let best = null, k = 1.2; g.ground.reach(probe, (d, r, f) => { if (d < k) { k = d; best = f; } });

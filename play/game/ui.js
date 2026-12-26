@@ -50,7 +50,7 @@ export class UI {
     const g = this.main.g, hot = this.over === this.buttons.length;
     g.fillStyle = on ? AMBER : hot && !off ? '#475349' : CARD; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill();
     if (hot && !off) { g.strokeStyle = AMBER; g.lineWidth = 3; g.stroke(); }
-    g.fillStyle = off ? '#5e675f' : on ? '#191d1a' : INK; g.textAlign = 'center'; g.font = `600 ${small ? 24 : 30}px ${FONT}`; const two = sub?.length > 34 && h > 78 && h < 95 && w < 450; g.fillText(text, x + w / 2, y + h / 2 + (two ? -12 : sub ? (h < 70 ? -3 : -4) : small ? 9 : 11), w - 16);
+    g.fillStyle = off ? '#5e675f' : on ? '#191d1a' : INK; g.textAlign = 'center'; g.font = `600 ${small ? 24 : 30}px ${FONT}`; const two = sub?.length > 34 && h > 74 && h < 95 && w < 450; g.fillText(text, x + w / 2, y + h / 2 + (two ? -12 : sub ? (h < 70 ? -3 : -4) : small ? 9 : 11), w - 16);
     if (sub) { g.fillStyle = on ? '#3a3320' : DIM; g.font = `400 ${h < 70 ? 18 : two ? 19 : 21}px ${FONT}`; const cut = two ? sub.indexOf(' ', sub.length / 2 - 3) : 0; (two ? [sub.slice(0, cut), sub.slice(cut + 1)] : [sub]).forEach((line, i) => g.fillText(line, x + w / 2, y + h / 2 + (two ? 12 + i * 21 : h < 70 ? 20 : 28), w - 16)); }
     this.buttons.push({ x, y, w, h, act: off ? null : act });
   }
@@ -71,8 +71,8 @@ export class UI {
     }
     [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(W - 400 + i * 185, y - 14, 175, 56, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true })); this.label('Teammates', 40, y + 26, 30, INK);
     ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); y += 62;
-    const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 70 - y) / Math.ceil(list.length / 3)), wide = (W - 80) / 3 - 10;
-    list.forEach(([id, m], i) => this.button(40 + (i % 3) * (wide + 15), y + Math.floor(i / 3) * tall, wide, tall - 14, m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' || id === 'versus' ? this.page = id : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
+    const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 50 - y) / Math.ceil(list.length / 3)), wide = (W - 80) / 3 - 10;
+    list.forEach(([id, m], i) => this.button(40 + (i % 3) * (wide + 15), y + Math.floor(i / 3) * tall, wide, tall - (tall < 90 ? 9 : 14), m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' || id === 'versus' ? this.page = id : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER); else if (game.failed) this.label('That mission did not load. Check the internet and try again', 40, H - 30, 30, AMBER);
   }
   versus() { // you and bots against bots
@@ -86,8 +86,8 @@ export class UI {
     this.button(230, 716, 500, 92, game.loading ? 'Loading...' : 'Start', () => game.start('versus'), { on: true }); this.button(750, 716, 270, 92, 'Back', () => { this.page = 'missions'; });
   }
   battle() { // pick your own fight
-    const game = this.game, set = (k, v) => () => { BATTLE[k] = v; MAPS.battle.map = BATTLE.map; localStorage.setItem('shooter-battle', JSON.stringify(BATTLE)); }, maps = ['city', 'metro', 'compound', 'breach', 'ship', 'airport', 'beach', 'estate', 'valley'];
-    this.label('Where', 40, 168, 30, INK, 600); maps.forEach((id, i) => this.button(230 + (i % 4) * 255, 124 + (i >> 2) * 78, 245, 68, MAPS[id].name, set('map', id), { on: BATTLE.map === id, small: true }));
+    const game = this.game, set = (k, v) => () => { BATTLE[k] = v; MAPS.battle.map = BATTLE.map; localStorage.setItem('shooter-battle', JSON.stringify(BATTLE)); }, maps = ['city', 'metro', 'compound', 'breach', 'ship', 'airport', 'beach', 'estate', 'valley', 'island'];
+    this.label('Where', 40, 168, 30, INK, 600); maps.forEach((id, i) => this.button(230 + (i % 5) * 204, 124 + Math.floor(i / 5) * 78, 194, 68, id === 'island' ? 'Island' : MAPS[id].name, set('map', id), { on: BATTLE.map === id, small: true }));
     this.label('Enemies', 40, 338, 30, INK, 600); [5, 10, 15, 20, 25].forEach((n, i) => this.button(230 + i * 204, 294, 194, 68, `${n}`, set('count', n), { on: BATTLE.count === n }));
     this.label('Who', 40, 430, 30, INK, 600); Object.entries(FOES).forEach(([n], i) => this.button(230 + i * 204, 386, 194, 68, n, set('foes', n), { on: BATTLE.foes === n })); this.label(FOES[BATTLE.foes][0], 230, 490, 26);
     this.label('Light', 40, 562, 30, INK, 600); [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(230 + i * 204, 518, 194, 68, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on }));
@@ -117,8 +117,8 @@ export class UI {
     row(240, 'Turning speed', `${s.turn}°/s`, () => { s.turn = Math.max(40, s.turn - 15); p.save(); }, () => { s.turn = Math.min(240, s.turn + 15); p.save(); });
     row(340, 'Your height', `${(p.head.y - p.feet.y).toFixed(2)} m`, () => { p.boost -= 0.05; }, () => { p.boost += 0.05; });
     s.jams ??= 1; row(440, 'Gun jams', ['Never', 'Like real life', 'Often'][s.jams], () => { s.jams = Math.max(0, s.jams - 1); p.save(); }, () => { s.jams = Math.min(2, s.jams + 1); p.save(); });
-    const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}`, 60, 600, 30, INK);
-    this.label('Tell Claude these two numbers if the game feels jumpy.', 60, 645, 26);
+    const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}. Sharpness ${Math.round((this.game.sharp?.now ?? 1) * 100)}%${this.game.sharp?.stuck ? ' (S)' : ''}`, 60, 600, 30, INK);
+    this.label('Tell Claude everything on this line if the game feels jumpy.', 60, 645, 26);
     this.label('Model credits are on the web page you started from.', 60, H - 60, 24);
   }
   range() {
@@ -205,9 +205,9 @@ export class UI {
     const clampBar = x => Math.max(0, Math.min(1, x));
     const { g, t } = this.wrist, game = this.game, p = game.player, gun = Object.values(p.hands).find(h => h.item?.type === 'grip')?.item.gun;
     g.fillStyle = '#0b0f0c'; g.beginPath(); g.roundRect(0, 0, 256, 200, 22); g.fill(); g.textAlign = 'left';
-    const say = (s, y, size, color) => { g.fillStyle = color; g.font = `600 ${size}px ${FONT}`; g.fillText(s, 14, y, 230); };
-    if (gun) { say(`${(gun.mag ?? 0) + (gun.chamber === 'live' ? 1 : 0)}  ${gun.modeName}`, 48, gun.lens ? 32 : 42, gun.mag === null || gun.chamber !== 'live' ? '#ff7a5a' : '#c9f2c0'); say(`${gun.lens ? `${Math.round(gun.zero)} m  ${gun.zoom.toFixed(gun.zoom < 10 ? 1 : 0)}x` : gun.name}${p.endless ? '' : `  +${(p.ammo[gun.slot] ?? []).length}`}`, 84, 26, '#93a896'); } else say(game.clock(), 48, 42, '#c9f2c0');
-    if (gun?.lens && game.wind.base) { // wind meter: the arrow is where the wind pushes, up = away from you
+    const say = (s, y, size, color) => { g.fillStyle = color; g.font = `600 ${size}px ${FONT}`; g.fillText(s, 14, y, map && y < 100 ? 118 : 230); }, map = game.match?.map;
+    if (gun) { say(`${(gun.mag ?? 0) + (gun.chamber === 'live' ? 1 : 0)}  ${gun.modeName}`, 48, gun.lens ? 32 : 42, gun.mag === null || gun.chamber !== 'live' ? '#ff7a5a' : '#c9f2c0'); say(`${gun.lens ? `${Math.round(gun.zero)} m  ${gun.zoom.toFixed(gun.zoom < 10 ? 1 : 0)}x` : gun.name}${p.endless ? '' : `  +${(p.ammo[gun.slot] ?? []).length}`}`, 84, 26, '#93a896'); } else say(game.clock(), 48, 42, '#c9f2c0'); if (map) game.match.map(g, 142, 6, 104);
+    if (gun?.lens && game.wind.base && !map) { // wind meter: the arrow is where the wind pushes, up = away from you
       a.set(0, 0, -1).applyQuaternion(p.eyes.getWorldQuaternion(q)); const side = game.wind.across(a), on = (game.wind.v.x * a.x + game.wind.v.z * a.z) / (Math.hypot(a.x, a.z) || 1);
       g.save(); g.translate(218, 30); g.rotate(Math.atan2(side, on)); g.fillStyle = '#8fc7ff'; g.beginPath(); g.moveTo(0, -19); g.lineTo(12, 2); g.lineTo(4, 0); g.lineTo(4, 18); g.lineTo(-4, 18); g.lineTo(-4, 0); g.lineTo(-12, 2); g.fill(); g.restore();
       g.fillStyle = '#8fc7ff'; g.textAlign = 'right'; g.font = `600 24px ${FONT}`; g.fillText(Math.round(game.wind.mph), 196, 32); g.font = `600 17px ${FONT}`; g.fillText('mph', 197, 51); g.textAlign = 'left';
