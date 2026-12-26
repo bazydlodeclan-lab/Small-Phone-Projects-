@@ -146,7 +146,9 @@ export const BOMBS = {
   clicker: { name: 'Clicker', file: 'clicker', text: 'Trigger sets off every charge' },
 };
 export const MAPS = {
+  fast:     { name: 'Fast Match', text: 'One press: a random map, a few minutes, bots on both sides', map: 'bowl' },
   range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
+  aim:      { name: 'Aim Trainer', text: 'Seven drills and a coach who tells you what to fix', map: 'range' },
   compound: { name: 'Desert Compound', text: 'Take out the warlord, then reach the truck' },
   city:     { name: 'Industrial District', text: 'A gang with pistols and shotguns. Clear them all' },
   breach:   { name: 'Breach', text: 'Kick or blow the doors, free 2 hostages, clear all rooms' },

@@ -8,8 +8,8 @@ const V = () => new THREE.Vector3(), a = V(), b = V(); export const RED = new TH
 const time = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.max(0, t) % 60)).padStart(2, '0')}`;
 
 export class Match {
-  constructor(game) {
-    this.game = game; this.tdm = VERSUS.mode === 'tdm'; this.size = MODES[VERSUS.mode][1]; this.goal = this.tdm ? VERSUS.kills : VERSUS.rounds; this.us = this.them = this.round = 0; this.wait = 0; this.late = [];
+  constructor(game, { mode, kills, rounds } = VERSUS) {
+    this.game = game; this.tdm = mode === 'tdm'; this.size = MODES[mode][1]; this.goal = this.tdm ? kills : rounds; this.us = this.them = this.round = 0; this.wait = 0; this.late = [];
     const w = game.world, [hx, hz] = w.map.heart ?? [0, 0]; this.cells = shuffle([...w.free]).filter(k => { const p = w.spot(k, a); return Math.hypot(p.x - hx, p.z - hz) < 48; });
     this.next();
   }

@@ -1,7 +1,7 @@
 // Starts the game, runs the missions and draws every frame
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
-import { DEFAULT, GUNS, MAPS, WEAR, GEAR, RULES, myRules, useRules } from './data.js';
+import { DEFAULT, GUNS, MAPS, ARENAS, WEAR, GEAR, RULES, myRules, useRules } from './data.js';
 import { strike } from './body.js';
 import { LOOK } from './looks.js';
 import { World } from './world.js';
@@ -58,15 +58,15 @@ const game = {
   },
   async load(id, tutorial) {
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
-    this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.tutorial?.stop(); this.tutorial = null;
+    this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.trainer?.clear(); this.trainer = null; this.tutorial?.stop(); this.tutorial = null;
     useRules(tutorial ? { ...myRules(), health: 'body', heal: false } : id === 'friends' ? this.net.duel.rules : null);
-    const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
+    if (id === 'fast') MAPS.fast.map = pick(ARENAS.filter(m => m !== MAPS.fast.map)); const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial && id !== 'aim'); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
     this.wind.start(on); this.mapId = on; this.mission = id; if (this.sharp) Object.assign(this.sharp, { now: Math.min(1, this.sharp.now + 0.1), slow: 0, wait: 0, stuck: false }); // every mission may try a sharper picture again
     this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.match?.stop?.(); this.vip = this.match = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || id === 'duel' || id === 'versus' || id === 'friends' || id === 'royale' ? 0 : this.mates); }
+    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' ? 0 : this.mates); }
     if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     if (this.team.men.length && !localStorage.getItem('shooter-team')) setTimeout(() => { if (this.mission === id && !this.over) { localStorage.setItem('shooter-team', 1); this.ui.say(this.phone ? 'Team button, on the left' : 'Press the right stick in', 'Your team waits or follows. Hold it and point: they go there', 7); } }, night ? 14000 : 7500);
     this.ui.hide(); this.loading = false;
@@ -121,7 +121,7 @@ const game = {
   dark(e) { const l = this.squad.alive.filter(x => !x.post && x.state !== 'combat' && x.pos.distanceTo(e.at) < 70).sort((x, y) => x.pos.distanceTo(e.at) - y.pos.distanceTo(e.at)); l.slice(0, 2).forEach(x => x.alert(e.at, false)); }, // the power went out: two of them go and look
   noise(pos, radius) { this.squad.hear(pos, radius); },
   landed(bullet, p) { if (this.lights.lit) this.lights.hitPower(p, bullet.cal.dmg > 60 ? 1 : 0.5); if (bullet.from && !bullet.from.mate) { const d = p.distanceTo(this.player.head); if (d < 3) play('crack', { at: p, volume: 0.7, far: 2 }); } else this.squad.hear(p, 7); },
-  trace(from, dir, max) { const w = this.world.hit(from, dir, max); let best = w ? w.distance : Infinity; for (const x of this.squad.list) { const h = x.test(from, dir, Math.min(best, max)); if (h && h.at < best) best = h.at; } return best < Infinity ? best : null; },
+  trace(from, dir, max) { const w = this.world.hit(from, dir, max); let best = w ? w.distance : Infinity; for (const x of this.squad.list) { const h = x.test(from, dir, Math.min(best, max)); if (h && h.at < best) best = h.at; } best = Math.min(best, this.trainer?.trace(from, dir) ?? best); return best < Infinity ? best : null; },
   behindArm(h, r, bullet, dir, caps, hit) { // an arm in front of the chest does not stop a bullet: it goes on into the body, slower
     if (!/Arm/.test(h.part) || r.stopped || bullet.cal.exp > 1.2) return null; const v = bullet.v.length() * (r.broke ? 0.65 : 0.85), next = 0.0005 * bullet.cal.g * v * v > 90 && strike(h.point, dir, 1, caps.filter(c => !/Arm/.test(c[0])));
     if (next) next.shell = h.shell; return next ? hit(next, v) : null;
@@ -286,7 +286,7 @@ game.tick = (dt, frame) => {
   if (playing) {
     if (!game.over) game.stats.time += dt;
     game.squad.update(dt); game.ground.update(dt); game.wind.update(dt); game.fx.update(dt);
-    game.range?.update(dt); game.tutorial?.update(dt); for (const d of game.doors) d.update(dt); game.everyFrame?.(dt);
+    game.range?.update(dt); game.trainer?.update(dt); game.tutorial?.update(dt); for (const d of game.doors) d.update(dt); game.everyFrame?.(dt);
     game.world.woods?.(p.head); if (game.leaving && !game.over && p.feet.distanceTo(game.exit) < 7) game.won();
     for (const t of game.targets) { t.speed += -t.swing * 160 * dt; t.speed *= Math.exp(-dt * 2.2); t.swing += t.speed * dt; t.plate.rotation.x = -t.swing; }
   }
