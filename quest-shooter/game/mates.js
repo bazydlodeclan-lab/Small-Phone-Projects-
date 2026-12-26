@@ -1,6 +1,7 @@
 // Your teammates: they follow you, hold a spot or go where you point, stay quiet until the shooting starts, then fight with you
 import * as THREE from 'three';
 import { play, rand, clamp } from './core.js';
+import { flight } from './fx.js';
 
 const V = () => new THREE.Vector3(), a = V(), b = V();
 const SPOTS = [[-1.7, 2], [1.8, 2.4], [0.2, 4.2]]; // where each one walks: left, right, and behind you
@@ -8,7 +9,7 @@ const BAND = new THREE.CylinderGeometry(0.088, 0.08, 0.1, 16, 1, true), BLUE = n
 const CAN = new THREE.CylinderGeometry(0.019, 0.019, 0.17, 12).rotateX(Math.PI / 2), BLACK = new THREE.MeshStandardMaterial({ color: 0x1b1b1c, roughness: 0.55, metalness: 0.4 });
 
 export class Team {
-  constructor(game) { this.game = game; this.way = 0; this.was = V(); this.ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4aa3ff, transparent: true, opacity: 0.85, depthWrite: false })); this.ring.visible = false; game.scene.add(this.ring); }
+  constructor(game) { this.game = game; this.way = 0; this.was = V(); this.ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4aa3ff, transparent: true, opacity: 0.85, depthWrite: false })); this.ring.visible = false; game.scene.add(this.ring); this.aim = V(); this.steady = this.called = this.last = 0; }
   get men() { return this.game.squad.mates; }
   bring(count) { // they arrive with you
     const g = this.game, p = g.player; this.order = 'follow'; this.medic = this.patient = null; this.hot = 0; this.held = 0; this.told = 0; this.way = g.world.spawn.turn * Math.PI / 180; this.was.copy(p.feet); this.ring.visible = false; 
@@ -46,8 +47,14 @@ export class Team {
   update(dt) {
     const p = this.game.player; this.hot = Math.max(0, this.hot - dt); a.subVectors(p.feet, this.was).setY(0); if (a.length() > 0.6) { const t = Math.atan2(-a.x, -a.z) - this.way; this.way += Math.atan2(Math.sin(t), Math.cos(t)) * 0.5; this.was.copy(p.feet); }
     if (this.game.squad.list.some(x => !x.mate && !x.dead && x.state === 'combat' && x.unseen < 6)) this.hot = Math.max(this.hot, 6);
-    this.care(dt); for (const x of this.men) if (x.can) { x.can.visible = !x.gunFall; x.can.matrix.copy(x.gunMatrix).multiply(x.canAt); x.can.matrixWorldNeedsUpdate = true; }
+    this.care(dt); this.spot(dt); for (const x of this.men) if (x.can) { x.can.visible = !x.gunFall; x.can.matrix.copy(x.gunMatrix).multiply(x.canAt); x.can.matrixWorldNeedsUpdate = true; }
     if (this.game.goggles.on && (this.blink = (this.blink ?? 0) - dt) < 0) { this.blink = 1; for (const x of this.men) if (!x.dead) this.game.fx.glow.add(x.head.clone().setY(x.head.y + 0.22), { life: 0.12, size: 0.35, color: [3, 3, 3] }); } // infrared strobe on the helmet: only your goggles show it
+  }
+  spot(dt) { // you are aiming through a scope: one of them reads the distance and the wind for you
+    const p = this.game.player, gun = p.scoping, g = this.game; if (!gun || !gun.lens || !this.men.some(x => !x.dead && !x.body.down && x.pos.distanceTo(p.feet) < 12)) { this.steady = 0; return; }
+    a.set(0, 0, -1).transformDirection(gun.group.matrixWorld); if (a.dot(this.aim) < 0.99998) this.steady = 0; this.aim.lerp(a, 0.2).normalize(); if ((this.steady += dt) < 0.9 || this.called > g.time) return;
+    const far = g.trace(gun.lens.getWorldPosition(b), a, 2000); if (!far || far < 150 || Math.abs(far - this.last) < 12 && this.called > g.time - 8) return; this.last = far; this.called = g.time + 5;
+    const marks = flight(gun.round, far, g.wind.across(a)).drift / far * 1000, set = Math.max(100, Math.round(far / 100) * 100); g.ui.say(`${Math.round(far)} m. ${Math.abs(marks) < 0.15 ? 'No wind' : `Aim ${Math.abs(marks).toFixed(1)} marks ${marks > 0 ? 'left' : 'right'}`}`, Math.abs(gun.zero - far) > 50 ? `Set your scope to ${set} m` : '', 4);
   }
   spotted(x, foe) { // one of them sees a guard who has not seen you
     if (foe.called || this.told > this.game.time) return; foe.called = true; this.told = this.game.time + 7; this.game.ui.say(`Contact, ${Math.round(foe.pos.distanceTo(this.game.player.feet))} m ${this.game.bearing(foe.pos)}`, '', 2.2);

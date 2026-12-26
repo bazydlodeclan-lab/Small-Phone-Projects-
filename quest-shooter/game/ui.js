@@ -186,7 +186,12 @@ export class UI {
     const { g, t } = this.wrist, game = this.game, p = game.player, gun = Object.values(p.hands).find(h => h.item?.type === 'grip')?.item.gun;
     g.fillStyle = '#0b0f0c'; g.beginPath(); g.roundRect(0, 0, 256, 200, 22); g.fill(); g.textAlign = 'left';
     const say = (s, y, size, color) => { g.fillStyle = color; g.font = `600 ${size}px ${FONT}`; g.fillText(s, 14, y, 230); };
-    if (gun) { say(`${(gun.mag ?? 0) + (gun.chamber === 'live' ? 1 : 0)}  ${gun.modeName}`, 48, 42, gun.mag === null || gun.chamber !== 'live' ? '#ff7a5a' : '#c9f2c0'); say(`${gun.lens ? `${Math.round(gun.zero)} m  ${gun.zoom.toFixed(gun.zoom < 10 ? 1 : 0)}x` : gun.name}${p.endless ? '' : `  +${(p.ammo[gun.slot] ?? []).length}`}`, 84, 26, '#93a896'); } else say(game.clock(), 48, 42, '#c9f2c0');
+    if (gun) { say(`${(gun.mag ?? 0) + (gun.chamber === 'live' ? 1 : 0)}  ${gun.modeName}`, 48, gun.lens ? 32 : 42, gun.mag === null || gun.chamber !== 'live' ? '#ff7a5a' : '#c9f2c0'); say(`${gun.lens ? `${Math.round(gun.zero)} m  ${gun.zoom.toFixed(gun.zoom < 10 ? 1 : 0)}x` : gun.name}${p.endless ? '' : `  +${(p.ammo[gun.slot] ?? []).length}`}`, 84, 26, '#93a896'); } else say(game.clock(), 48, 42, '#c9f2c0');
+    if (gun?.lens && game.wind.base) { // wind meter: the arrow is where the wind pushes, up = away from you
+      a.set(0, 0, -1).applyQuaternion(p.eyes.getWorldQuaternion(q)); const side = game.wind.across(a), on = (game.wind.v.x * a.x + game.wind.v.z * a.z) / (Math.hypot(a.x, a.z) || 1);
+      g.save(); g.translate(218, 30); g.rotate(Math.atan2(side, on)); g.fillStyle = '#8fc7ff'; g.beginPath(); g.moveTo(0, -19); g.lineTo(12, 2); g.lineTo(4, 0); g.lineTo(4, 18); g.lineTo(-4, 18); g.lineTo(-4, 0); g.lineTo(-12, 2); g.fill(); g.restore();
+      g.fillStyle = '#8fc7ff'; g.textAlign = 'right'; g.font = `600 24px ${FONT}`; g.fillText(Math.round(game.wind.mph), 196, 32); g.font = `600 17px ${FONT}`; g.fillText('mph', 197, 51); g.textAlign = 'left';
+    }
     say(game.objective?.() ?? '', 128, 26, AMBER);
     const L = p.life, full = clampBar(1 - L.loss / 0.5); say(`${Math.round(100 - L.loss * 100)}%  ${Math.round(L.pulse)} bpm${L.flow > 1 ? '  BLEEDING' : ''}`, 154, 22, L.flow > 1 ? '#ff7a5a' : '#93a896');
     g.fillStyle = '#26302a'; g.fillRect(14, 163, 228, 12); g.fillRect(14, 180, 228, 8); g.fillStyle = full > 0.6 ? '#c2412f' : '#ff5a40'; g.fillRect(14, 163, 228 * full, 12); g.fillStyle = '#6fa8d0'; g.fillRect(14, 180, 228 * L.energy, 8); t.needsUpdate = true;

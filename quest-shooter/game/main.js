@@ -9,6 +9,7 @@ import { Lights, Goggles } from './night.js';
 import { Gun, scopePicture, SCOPE_VIEW } from './guns.js';
 import { Squad } from './enemies.js';
 import { Team } from './mates.js';
+import { Wind } from './wind.js';
 import { Player } from './player.js';
 import { UI } from './ui.js';
 import { Range } from './range.js';
@@ -50,7 +51,7 @@ const game = {
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.tutorial?.stop(); this.tutorial = null;
     const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
-    this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
+    this.wind.start(on); this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
@@ -212,7 +213,7 @@ const game = {
 game.kit = { ...copy(DEFAULT), ...JSON.parse(localStorage.getItem('shooter-kit') ?? '{}') };
 const saved = JSON.parse(localStorage.getItem('shooter-gear') ?? '{}'); game.wear = { ...copy(WEAR), ...saved, mags: { ...WEAR.mags, ...saved.mags }, bombs: { ...WEAR.bombs, ...saved.bombs } }; for (const k in GEAR) if (!GEAR[k][game.wear[k]]) game.wear[k] = WEAR[k];
 for (const s in game.kit) if (game.kit[s] && !GUNS[game.kit[s].id]) game.kit[s] = copy(DEFAULT[s]);
-game.world = new World(renderer, scene); game.lights = new Lights(game); game.goggles = new Goggles(game); game.fx = new Effects(scene, game); game.team = new Team(game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ground = new Ground(game); game.ui = new UI(game);
+game.world = new World(renderer, scene); game.lights = new Lights(game); game.goggles = new Goggles(game); game.wind = new Wind(game); game.fx = new Effects(scene, game); game.team = new Team(game); game.squad = new Squad(scene, game); game.player = new Player(game); game.ground = new Ground(game); game.ui = new UI(game);
 Object.assign(game, MISSIONS); window.game = game;
 
 // red edges when hit, vision closing in as blood runs out, white when flashed, black when dead
@@ -262,7 +263,7 @@ game.tick = (dt, frame) => {
   const white = !game.goggles.on && Object.values(p.guns).some(g => g?.held && g.lamp > 1); game.seen = game.world.night ? white ? 1 : clamp((skyAt(p.head) > 0.5 ? 0.22 : 0.12) + lampAt(p.head) * 2.5, 0, 1) : 1; // how much light falls on you
   if (playing) {
     if (!game.over) game.stats.time += dt;
-    game.squad.update(dt); game.ground.update(dt); game.fx.update(dt);
+    game.squad.update(dt); game.ground.update(dt); game.wind.update(dt); game.fx.update(dt);
     game.range?.update(dt); game.tutorial?.update(dt); for (const d of game.doors) d.update(dt); game.everyFrame?.(dt);
     game.world.woods?.(p.head); if (game.leaving && !game.over && p.feet.distanceTo(game.exit) < 7) game.won();
     for (const t of game.targets) { t.speed += -t.swing * 160 * dt; t.speed *= Math.exp(-dt * 2.2); t.swing += t.speed * dt; t.plate.rotation.x = -t.swing; }
