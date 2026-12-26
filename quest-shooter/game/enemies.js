@@ -30,7 +30,7 @@ function reach(top, mid, end, target, pole) {
 // thug: a gangster in street clothes. militia: a fighter with an old AK. fsb: a soldier. swat: special forces
 const LOOKS = { thug: ['gunman1', 'gunman2'], militia: ['gunman1', 'gunman3', 'gunman4', 'gunman4'], fsb: ['fsb'], swat: ['swat'], hostage: ['gunman2'] };
 const ARMS = { thug: ['m9', 'm9', 'm9', 'm9', 'mp5', 'mp5', 'r870', 'akm'], militia: ['akm'], fsb: ['ak74m'], swat: ['scarh'], hostage: ['akm'] };
-const LIGHTGUNS = ['akm', 'ak74m', 'scarh', 'mp5', 'm9', 'r870', 'svd'];
+export const LIGHTGUNS = ['akm', 'ak74m', 'scarh', 'mp5', 'm9', 'r870', 'svd'];
 const STYLE = { // how each gun is used: longest useful distance, shots in a row, seconds between them, how much wider than a rifle, reload time
   akm: { far: 999, row: [2, 6], gap: [0.1, 0.1], wide: 1, load: 3.1 }, ak74m: { far: 999, row: [2, 6], gap: [0.092, 0.092], wide: 1, load: 3 }, scarh: { far: 999, row: [2, 6], gap: [0.1, 0.1], wide: 1, load: 2.7 },
   mp5: { far: 110, row: [3, 8], gap: [0.075, 0.075], wide: 1.15, load: 2.9 }, m9: { far: 55, row: [1, 4], gap: [0.2, 0.42], wide: 1.5, load: 2.2 }, r870: { far: 45, row: [1, 3], gap: [0.95, 1.4], wide: 1, load: 6.5 }, svd: { far: 999, row: [1, 2], gap: [0.6, 1.1], wide: 0.8, load: 3.4 },
@@ -136,7 +136,7 @@ export class Squad {
   }
 }
 
-class Enemy {
+export class Enemy {
   constructor(squad, kind, pos, { post, boss, drill, watch, look: as, arms, mate, vip, cloak } = {}) {
     this.mate = !!mate; this.vip = !!vip; this.foe = squad.game.player; this.eyes = V();     this.watch = watch; this.drill = drill; this.calm = drill === 'standing' || drill === 'walking' || kind === 'hostage'; this.tied = kind === 'hostage'; this.wrists = V(); if (this.tied) this.tie = new THREE.Mesh(TIE, TIE.look);
     this.squad = squad; this.game = squad.game; this.kind = kind; this.pos = pos.clone(); this.home = pos.clone(); this.roam = 24; this.post = post || boss; this.boss = boss;
