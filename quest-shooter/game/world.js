@@ -17,6 +17,7 @@ import { AIRPORT, makeAirport } from './airport.js';
 import { BOWL } from './bowl.js';
 import { ISLAND, SITES } from './island.js';
 import { WOODS } from './woods.js';
+import { TOWN, town, streets } from './town.js';
 import { tiles, paths, wood, lawn, Along } from './wide.js';
 
 // ---------- Smooth random hills ----------
@@ -170,6 +171,7 @@ const MAPS = {
   metro: METRO(hills),
   airport: AIRPORT(hills),
   bowl: BOWL(hills, noise),
+  get ghost() { return big.ghost ??= TOWN({ hills, noise, smooth, lerp, stack }); },
   get woods() { return big.woods ??= WOODS({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }); }, // worked out only when you go there
   island: ISLAND({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE, FLATS }),
   estate: ESTATE(hills),
@@ -179,7 +181,7 @@ const BOXES = new Set(['container', 'shutbox', 'hesco', 'jersey', 'generator', '
 
 // how hard it is to shoot through one side of a thing, counted in centimetres of pine wood
 const STUFF = [
-  [1000, /^(hesco|jersey|sandbag|crag|pillbox|hedgehog|lion|fountain|safe|pier)/], [40, /^generator/], [20, /^plaster/], [10, /^(container|shutbox|dumpster)/], [7, /^barrel/], [4, /^(toilet|sink|bathtub|tower|guardtower|watchtower|piano)/], [3.5, /^(truck|pickup|sedan|coupe|sports|taxi|police|ambulance|catering|wreck|huey|forklift|fridge|soda|ticketer|bagcart|desk|billiard)/],
+  [1000, /^(hesco|jersey|sandbag|crag|pillbox|hedgehog|lion|fountain|safe|pier)/], [40, /^(generator|town_(five|fivb|nine|hall|shop|shob|stack))/], [9, /^town_hom/], [20, /^plaster/], [10, /^(container|shutbox|dumpster)/], [7, /^barrel/], [4, /^(toilet|sink|bathtub|tower|guardtower|watchtower|piano)/], [3.5, /^(truck|pickup|sedan|coupe|sports|taxi|police|ambulance|catering|wreck|huey|forklift|fridge|soda|ticketer|bagcart|desk|billiard)/],
   [2.5, /^(woodbox|pallet|cabinet|dtable|bookcase|milcrate|rifleboxes|ammobox|milbox|workbench|fence|house|barn|mattress|couch|sofa|trash|paperbox|rowboat|fishboat|bigbed|dineset|chair|stool|poker)/], [1.8, /^(jet|airstairs|terminal|hangar)/], [1.5, /^(shack|gate)/], [0.3, /^(tent|sunbed|lounge|zodiac)/],
 ], stuffOf = name => STUFF.find(s => s[1].test(name))?.[0] ?? 6, made = (g, stuff) => Object.assign(g, { stuff });
 
@@ -190,7 +192,7 @@ const COLORS = {
   tower: [[1.35, 1.2, 1.05], [1.1, 1.1, 1.1], [1.5, 1.35, 1.1], [0.9, 0.95, 1]],
   house: [[1, 1, 1], [0.85, 0.95, 0.9]], hesco: [[1.15, 1.05, 0.9], [1, 0.95, 0.82], [1.25, 1.12, 0.95]], pickup: [[1, 1, 1]],
 };
-COLORS.shutbox = COLORS.container;
+COLORS.shutbox = COLORS.container; COLORS.town_five = COLORS.town_fivb = COLORS.town_nine = [[1, 1, 1], [1.08, 1, 0.88], [0.9, 0.96, 1], [1.05, 1.05, 1], [0.92, 0.88, 0.82]];
 const tone = new THREE.Color();
 const dn = new THREE.Vector3(0, -1, 0), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), v3 = new THREE.Vector3();
 
@@ -216,7 +218,7 @@ export class World {
     await daylight(id, this.grain ??= await tex('grain'), map.street, night);
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
     const by = Map.groupBy(list, p => p[0]); this.movers = []; this.folk = this.soft = null; await forget(new Set([...by.keys(), ...(map.ship ? ['container'] : []), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
-    const files = await Promise.all([...by.keys()].map(n => n === 'shutbox' ? shutbox() : load(`props/${n}`)));
+    const files = await Promise.all([...by.keys()].map(n => n === 'shutbox' ? shutbox() : n.startsWith('town_') ? town(n) : load(`props/${n}`)));
     const herd = [], prints = []; this.seats = []; this.crates = []; this.ways = (map.ways ?? []).map(w => w.map(p => new THREE.Vector3(...p)));
     [...by].forEach(([name, places], k) => {
       const meshes = [];
@@ -229,14 +231,14 @@ export class World {
         spots.forEach((s, i) => inst.setMatrixAt(i, m4.multiplyMatrices(s, o.matrixWorld)));
         if (COLORS[name] || map.tint?.[name]) spots.forEach((_, i) => inst.setColorAt(i, tone.setRGB(...(map.tint?.[name] ? map.tint[name] : COLORS[name][i % COLORS[name].length]))));
         if (!o.material.transparent && !o.material.alphaTest && !/^(palm|pine|jet|airstairs|terminal|ambulance)/.test(name)) rough(o.material); if (/^palm|^pine/.test(name) && o.material.transparent) Object.assign(o.material, { transparent: false, alphaTest: 0.42, depthWrite: true, roughness: 0.75 }); o.material.shadowSide = THREE.DoubleSide; inst.castShadow = !o.material.transparent && name !== 'fluor'; inst.receiveShadow = true;
-        inst.computeBoundingSphere();
+        inst.computeBoundingSphere(); if (map.town && /^(bookcase|couch|cabinet|mattress|fridge|dtable|desk|trash|woodbox|milbox)$/.test(name)) inst.most = 48; // furniture stands behind walls
         group.add(inst); herd.push(inst);
         box.expandByObject(o);
         if (!BOXES.has(name) && !SOFT.has(name) && !/^palm|^pine/.test(name)) { const g = plain(o); for (const s of spots) solid.push(made(g.clone().applyMatrix4(s), stuffOf(name))); }
       }
       if (/^(chair|stool|poker|billiard|sofa|dineset|sunbed|lounge|bigbed|bathtub|bchair|sedan|coupe|sports|piano|lion|taxi|police|platbench|ambulance|catering|forklift|bagcart)$/.test(name)) for (const s of spots) this.seats.push(box.clone().applyMatrix4(s)); // nobody walks over the furniture
       if (name === 'wirefence') for (const s of spots) this.movers.push(new Mover(box, s, { net: true })); // stops people, not bullets
-      if (!/fence|plaster|house|shack|tower|streetlight|pier|zodiac|bchair|pillbox|hedgehog|boat|huey|barn|tent|crag|fountain|chandelier|gate|lamp|subcar|subdoor|cctv|phone|jet|airstairs|terminal|hangar|atc/.test(name)) for (const s of spots) prints.push([/^palm|^pine/.test(name) || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
+      if (!/^town_|fence|plaster|house|shack|tower|streetlight|pier|zodiac|bchair|pillbox|hedgehog|boat|huey|barn|tent|crag|fountain|chandelier|gate|lamp|subcar|subdoor|cctv|phone|jet|airstairs|terminal|hangar|atc/.test(name)) for (const s of spots) prints.push([/^palm|^pine/.test(name) || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
       if (BOXES.has(name) || /^palm|^pine/.test(name)) {
         const size = box.getSize(v3.clone()), c = box.getCenter(new THREE.Vector3());
         if (/^palm|^pine/.test(name)) { size.x = size.z = 0.4; c.x = c.z = 0; }
@@ -247,7 +249,7 @@ export class World {
     });
     for (const o of herd) await this.herds.add(o); Object.assign(this.herds, { hide: map.hide, tops, tiny: map.isle || map.wide ? 0.009 : 0, window: map.wide ? 170 : 0 });
     this.makeContact(map, group, prints); if (map.cypress) await this.makeCypress(map, group, solid); this.woods = map.forest ? await this.makeForest(map, group, solid) : null; this.glass = null;
-    if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city' && !map.ship && !map.metro && !map.airport) await this.makeRocks(map, group, solid);
+    if (map.alp) (await load('props/crag3')).scene.traverse(o => { if (o.isMesh) this.crag = o.material; }); if (id !== 'city' && !map.ship && !map.metro && !map.airport && !map.town) await this.makeRocks(map, group, solid);
     this.lawns = []; if (map.wide) await this.makePlants(map, group, true); if (map.plants) await this.makePlants(map, group, map.sea, map.wide ? 900 : map.plants);
     for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
     this.sea = map.sea || map.isle ? await makeSea(map, group) : null; if (map.pool) await this.makePool(map, group);
@@ -268,7 +270,7 @@ export class World {
   dispose() {
     if (!this.group) return;
     this.scene.remove(this.group); this.herds.clear();
-    this.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); });
+    this.group.traverse(o => { if (o.isInstancedMesh) { if (o.geometry.userData.reach) { o.geometry.userData.far.dispose(); o.geometry.dispose(); } o.dispose(); } else if (o.isMesh) o.geometry.dispose(); });
   }
 
   makeSky(map) {
@@ -334,7 +336,7 @@ export class World {
       if (map.sea) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.24, wet);').replace('#include <normal_fragment_maps>', 'vec3 smoothSand = normal;\n#include <normal_fragment_maps>\nnormal = normalize(mix(normal, smoothSand, wet * 0.75));'); // wet sand is dark, flat and shiny
     };
     mat.customProgramCacheKey = () => `ground ${this.id}`; // every map has its own ground
-    const mesh = new THREE.Mesh(g, mat); this.soil = mat; if (map.wide) { this.land = tiles(mesh, map, group); if (map.trails) paths(map, group, { map: dirt === stone ? dirt : await tex('dirt', 1), normalMap: await tex('dirt_n') }); return plain(mesh); } if (map.street) { mesh.castShadow = true; mat.shadowSide = THREE.DoubleSide; } // no sun in the rooms below
+    const mesh = new THREE.Mesh(g, mat); this.soil = mat; if (map.wide) { this.land = tiles(mesh, map, group); if (map.town) await streets(map, group); else if (map.trails) paths(map, group, { map: dirt === stone ? dirt : await tex('dirt', 1), normalMap: await tex('dirt_n') }); return plain(mesh); } if (map.street) { mesh.castShadow = true; mat.shadowSide = THREE.DoubleSide; } // no sun in the rooms below
     mesh.receiveShadow = true;
     group.add(mesh);
     if (map.roads) {
@@ -506,6 +508,10 @@ export class World {
         const h = [0.25, 0.5, 0.75].map(t => this.floor(x + a * t, Math.max(g[m], g[k]) + 0.4, z + b * t, 2)); h.unshift(g[k]); h.push(g[m]); if (h.every((y, i) => !i || y !== null && (y - h[i - 1]) * Math.sign(up) > -0.05 && Math.abs(y - h[i - 1]) < 0.45)) { this.steep.add(k * 65536 + m % 65536); this.steep.add(m * 65536 + k % 65536); }
       } }
     this.cut = new Set(); // no stepping from one square to the next through a handrail
+    if (map.wide) for (let k = 0; k < S; k++) if (this.busy[k] && !Number.isNaN(g[k])) for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) { // squares are far apart here: no stepping through a wall that stands in between
+      const m = k + a + b * n; if (m < 0 || m >= S || Number.isNaN(g[m])) continue; const x = (k % n + a / 2) * st - half, z = (Math.floor(k / n) + b / 2) * st - half, y = Math.max(g[k], g[m]);
+      box.min.set(x - 0.3, y + 0.45, z - 0.3); box.max.set(x + 0.3, y + 1.75, z + 0.3); if (this.bvh.intersectsBox(box, id)) { this.cut.add(k * 65536 + m); this.cut.add(m * 65536 + k); }
+    }
     const side = (ax, az, bx, bz, x, z) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
     for (const [x0, y0, z0, x1, y1, z1] of map.building?.rails ?? []) for (let z = Math.floor(Math.min(z0, z1)) - 1; z <= Math.max(z0, z1) + 1; z++) for (let x = Math.floor(Math.min(x0, x1)) - 1; x <= Math.max(x0, x1) + 1; x++) for (let f = 0; f < F; f++) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
       const k = (z + half) * n + x + half + f * S, p = side(x0, z0, x1, z1, x, z), q = side(x0, z0, x1, z1, x + a, z + b); if (!(p * q < 0) || side(x, z, x + a, z + b, x0, z0) * side(x, z, x + a, z + b, x1, z1) > 0) continue;

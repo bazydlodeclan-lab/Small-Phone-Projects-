@@ -158,6 +158,7 @@ export const MAPS = {
   estate:   { name: 'The Estate', text: 'Take out the mob boss, then reach your car' },
   valley:   { name: 'Overwatch', text: 'One long shot at an arms dealer, then get out' },
   duel:     { name: 'Sniper Duel', text: 'One enemy sniper is hunting you. Watch for the glint', map: 'valley' },
+  ghost:    { name: 'Ghost Town', text: 'An empty city, 2 square miles. 14 hunters, snipers on the roofs' },
   woods:    { name: 'The Big Woods', text: '12 hunters in 2 square miles of forest. Half are snipers' },
   night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },

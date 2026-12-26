@@ -26,7 +26,7 @@ export class Herds {
     for (let i = 0; i < n; i++) balls.push(inst.geometry.boundingSphere.clone().applyMatrix4(m.fromArray(at, i * 16)));
     const g = inst.material.transparent || inst.material.alphaTest ? null : await simpler(inst.geometry, size); let far = null;
     if (g) { far = new THREE.InstancedMesh(g, inst.material, n); if (color) far.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); far.count = 0; far.receiveShadow = inst.receiveShadow; far.boundingSphere = inst.boundingSphere; inst.parent.add(far); }
-    this.list.push({ inst, far, n, at, color, balls, now: new Uint8Array(n).fill(1) });
+    this.list.push({ most: inst.most ?? 1e9, reach: inst.geometry.userData.reach, inst, far, n, at, color, balls, now: new Uint8Array(n).fill(1) });
   }
   sort(camera, all) { // all: the shadow picture needs everything
     const P = camera.projectionMatrix.elements, wide = Math.min(1.5, Math.atan(Math.hypot((1 + Math.abs(P[8])) / P[0], (1 + Math.abs(P[9])) / P[5])) + 0.12), near = NEAR * Math.max(1, P[5]), cos = Math.cos(wide), sin = Math.sin(wide);
@@ -36,7 +36,7 @@ export class Herds {
       let changed = false;
       for (let i = 0; i < h.n; i++) {
         const b = h.balls[i]; v.subVectors(b.center, eye); const d = v.length(), along = v.dot(look), side = Math.sqrt(Math.max(0, d * d - along * along));
-        const to = all && !(this.window && d > this.window) ? 1 : this.hide?.(eye, b.center, b.radius) || side * cos - along * sin > b.radius || b.radius < d * tiny ? 0 : h.far && d - b.radius > near ? 2 : 1; // outside the cone you see, far, or near
+        const to = all && !(this.window && d > this.window) ? 1 : this.hide?.(eye, b.center, b.radius) || side * cos - along * sin > b.radius || b.radius < d * tiny || d > h.most * near / NEAR ? 0 : h.far && d - b.radius > (h.reach ?? NEAR) * near / NEAR ? 2 : 1; // outside the cone you see, far, or near
         if (h.now[i] !== to) { h.now[i] = to; changed = true; }
       }
       if (!changed) continue; let a = 0, f = 0;

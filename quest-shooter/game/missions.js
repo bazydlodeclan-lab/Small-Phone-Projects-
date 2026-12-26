@@ -89,6 +89,7 @@ export const MISSIONS = {
 
   // ---------- Versus: two teams, you and bots ----------
   royale() { this.match = new Royale(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
+  ghost() { this.match = new Stalk(this, 10); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
   woods() { this.match = new Stalk(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
   friends() { this.match = new Duel(this); this.everyFrame = null; this.objective = () => this.match.text(); },
   versus(set) { this.match = new Match(this, set); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
