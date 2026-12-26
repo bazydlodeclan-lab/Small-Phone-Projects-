@@ -152,6 +152,9 @@ export class Effects {
     if (!quiet) { flare(pos, 3.2 * big); this.glow.add(pos, { life: 0.045, size: 0.26 * big, color: [2.4, 1.8, 1.1] }); this.glow.add(a.copy(pos).addScaledVector(dir, 0.12 * big), { life: 0.04, size: 0.16 * big, color: [2, 1.4, 0.8] }); }
     this.smoke.add(pos, { life: 0.7, size: 0.05, grow: 0.5 * big, color: [0.6, 0.6, 0.6], alpha: quiet ? 0.14 : 0.22, v: dir.clone().multiplyScalar(1.6) });
   }
+  glint(x) { // sunlight flashing in a scope that points at you
+    if (rand() > 0.3) return; const p = this.game.player.head; a.set(0, 0.23, -0.57).applyMatrix4(x.gunMatrix); const d = a.distanceTo(p); this.glow.add(a.addScaledVector(b.subVectors(p, a).normalize(), 0.1), { life: 0.09, size: 0.1 + d * rand(0.002, 0.009), color: [3, 2.9, 2.6] });
+  }
   bleed(pos, dir) {
     for (let i = 0; i < 4; i++) this.smoke.add(pos, { life: rand(0.25, 0.5), size: 0.05, grow: rand(0.2, 0.4), color: [0.28, 0.01, 0.01], alpha: 0.75, g: 5, v: dir.clone().multiplyScalar(rand(0.5, 3)).add(new THREE.Vector3(rand(-0.6, 0.6), rand(0.8), rand(-0.6, 0.6))) });
     const back = this.game.world.hit(pos, dir, 3);

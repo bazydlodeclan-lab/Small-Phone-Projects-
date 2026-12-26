@@ -61,7 +61,7 @@ const game = {
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course ? 0 : this.mates); }
+    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || id === 'duel' ? 0 : this.mates); }
     if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     if (this.team.men.length && !localStorage.getItem('shooter-team')) setTimeout(() => { if (this.mission === id && !this.over) { localStorage.setItem('shooter-team', 1); this.ui.say(this.phone ? 'Team button, on the left' : 'Press the right stick in', 'Your team waits or follows. Hold it and point: they go there', 7); } }, night ? 14000 : 7500);
     this.ui.hide(); this.loading = false;

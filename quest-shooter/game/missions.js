@@ -5,6 +5,7 @@ import { Mover } from './world.js';
 import { FULL } from './body.js';
 import { FOES, BATTLE } from './data.js';
 import { Course } from './course.js';
+import { Hunt } from './sniper.js';
 
 export const MISSIONS = {
   // ---------- Breach: clear the building and bring the hostages out ----------
@@ -125,6 +126,16 @@ export const MISSIONS = {
     const [ex, ez] = M.exit; this.exit = new THREE.Vector3(ex, w.floor(ex, 400, ez, 500) ?? 0, ez); let stay = rand(8, 16);
     this.everyFrame = dt => { const b = this.boss; if (b.dead || b.state !== 'guard' || b.path?.length || (stay -= dt) > 0) return; const n = (at + 1 + Math.floor(rand(M.stops.length - 1))) % M.stops.length, to = v.set(M.stops[n][0], 0, M.stops[n][1]); if (!b.go(to)) return; at = n; stay = rand(14, 30); b.watch = rand(6.28); men.forEach((m, i) => { if (m && !m.dead && m.state === 'guard') m.path = b.path.map(q => q.clone().add(new THREE.Vector3(i ? 1.3 : -1.3, 0, 0.9))); }); };
     this.objective = () => this.leaving ? `Pickup truck: ${Math.round(p.feet.distanceTo(this.exit))} m ${this.bearing(this.exit)}` : `Man in the suit: ${Math.round(p.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
+  },
+
+  // ---------- Sniper Duel: you and one enemy sniper in the same valley ----------
+  duel() {
+    const w = this.world, p = this.player, M = w.map, v = new THREE.Vector3(), [sx, sz] = pick([[6, 160], [104, 172], [-62, 118], [66, 84], [-24, -118], [30, -104]]), far = []; // you start somewhere else every time
+    const put = (x, z) => { const k = w.cell(v.set(x, M.height(x, z), z)); return k < 0 ? null : w.spot(k); }, me = put(sx, sz); p.spawnAt({ x: me.x, y: me.y, z: me.z, turn: Math.atan2(sx, sz + 20) });
+    for (let i = 0; i < 400 && far.length < 12; i++) { const s = put(rand(-160, 160), rand(-180, 180)); if (s && s.distanceTo(me) > 190 && s.distanceTo(me) < 300 && Math.abs(M.height(s.x, s.z) - s.y) < 0.6 && w.path(s, me).length) far.push(s); }
+    const x = this.squad.add('fsb', pick(far), { look: 'gunman4', arms: 'svd', cloak: true }); x.hunt = new Hunt(x, me.clone().add(v.set(rand(-60, 60), 0, rand(-60, 60))), 70); x.spare = 9;
+    this.everyFrame = () => { if (x.dead && !this.over) this.won(); if (x.hunt?.glint && !this.world.night) this.fx.glint(x); };
+    this.objective = () => { const h = x.hunt?.heard ?? null; return h ? `Last shot: ${this.bearing(h.p)}, about ${Math.round(h.far / 50) * 50} m` : 'Find the enemy sniper'; };
   },
 
   // ---------- Night Raid: steal a laptop in the dark ----------
