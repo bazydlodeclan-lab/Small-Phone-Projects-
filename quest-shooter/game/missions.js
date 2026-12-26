@@ -6,6 +6,7 @@ import { FULL } from './body.js';
 import { FOES, BATTLE } from './data.js';
 import { Course } from './course.js';
 import { Hunt } from './sniper.js';
+import { Match } from './versus.js';
 
 export const MISSIONS = {
   // ---------- Breach: clear the building and bring the hostages out ----------
@@ -78,6 +79,9 @@ export const MISSIONS = {
     };
     this.objective = () => { const t = `${Math.floor(Math.max(0, clock) / 60)}:${String(Math.floor(Math.max(0, clock) % 60)).padStart(2, '0')}`, s = found ? at : [...left].reduce((x, y) => x.distanceTo(p.feet) < y.distanceTo(p.feet) ? x : y), up = Math.abs(s.y - p.feet.y) < 2 ? '' : s.y > p.feet.y ? ', upstairs' : ', downstairs'; return `${t}. ${found ? `Bomb, ${this.wires?.filter(W => !W.out).length ?? 0} to pull` : `${left.size} place${left.size > 1 ? 's' : ''} to check`}: ${Math.round(s.distanceTo(p.feet))} m ${this.bearing(s)}${up}`; };
   },
+
+  // ---------- Versus: two teams, you and bots ----------
+  versus() { this.match = new Match(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
 
   // ---------- Custom Battle: everything as you picked it on the menu ----------
   async battle() {

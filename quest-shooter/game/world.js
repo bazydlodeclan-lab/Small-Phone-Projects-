@@ -14,6 +14,7 @@ import { VALLEY } from './valley.js';
 import { METRO, makeMetro } from './metro.js';
 import { SHIP, makeShip, shutbox } from './ship.js';
 import { AIRPORT, makeAirport } from './airport.js';
+import { BOWL } from './bowl.js';
 
 // ---------- Smooth random hills ----------
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -164,6 +165,7 @@ const MAPS = {
   ship: SHIP,
   metro: METRO(hills),
   airport: AIRPORT(hills),
+  bowl: BOWL(hills, noise),
   estate: ESTATE(hills),
   valley: VALLEY({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }),
 };

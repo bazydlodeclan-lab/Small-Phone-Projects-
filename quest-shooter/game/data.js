@@ -160,9 +160,15 @@ export const MAPS = {
   metro:    { name: 'Subway Escort', text: 'Find the witness on the train and walk them out alive' },
   airport:  { name: 'Hijacked Airliner', text: 'Storm the plane. The passengers are still in their seats' },
   bomb:     { name: 'Bomb Threat', text: 'Follow the beeping and pull 3 detonators in time', map: 'city' },
+  versus:   { name: 'Versus', text: 'Team Deathmatch, 1v1, 2v2 and 3v3 against bots' },
   battle:   { name: 'Custom Battle', text: 'You pick the map, how many enemies and how good they are' },
 };
 // Custom Battle: what you can pick
 export const FOES = { Gang: ['Pistols and shotguns, no armor', 'thug'], Militia: ['Old AKs, little armor', 'militia'], Soldiers: ['Rifles, plates, grenades', 'fsb'], Elite: ['The best aim, gear and nerves', 'swat'], Mixed: ['Some of everyone', 'thug', 'militia', 'fsb', 'swat'] };
 export const BATTLE = { map: 'city', count: 15, foes: 'Gang', ...JSON.parse(globalThis.localStorage?.getItem('shooter-battle') ?? '{}') };
 MAPS.battle.map = BATTLE.map;
+// Versus: how many on each side, and how good the bots are (what they wear, and how wide they shoot)
+export const MODES = { '1v1': ['1 v 1', 1], '2v2': ['2 v 2', 2], '3v3': ['3 v 3', 3], tdm: ['Team Deathmatch', 5] };
+export const SKILL = { Easy: ['militia', 1.5], Normal: ['fsb', 1], Hard: ['swat', 0.65] };
+export const VERSUS = { mode: '2v2', map: 'bowl', skill: 'Normal', rounds: 5, kills: 25, ...JSON.parse(globalThis.localStorage?.getItem('shooter-versus') ?? '{}') };
+MAPS.versus.map = VERSUS.map;
