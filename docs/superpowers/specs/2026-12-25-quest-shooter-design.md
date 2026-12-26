@@ -1,6 +1,6 @@
 # Quest 3 Shooter: Design
 
-Status: Version 7. Earlier versions ran on the real Quest 3; Version 7 is tested in a headset emulator. Items marked **(my call)** were chosen by Claude and can be changed.
+Status: Version 8. Earlier versions ran on the real Quest 3; Versions 7 and 8 are tested in a headset emulator, and the phone version in a phone-sized browser. Items marked **(my call)** were chosen by Claude and can be changed.
 
 ## Goal
 A single-player VR shooter for personal use on a Quest 3, as photorealistic as the headset allows. Handling follows Tactical Assault VR, with more customization. Guns are the actual guns, not lookalikes.
@@ -70,6 +70,10 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 **Tutorial:** 41 steps in the headset. Any step or whole section can be skipped.
 
 **Light:** sky light is worked out ahead of time per map (`game/light.js`, `assets/light/`), so rooms are dark and your eyes adjust. It has to be redone when buildings or big objects move.
+
+**Phone:** the same game with touch controls (`game/phone.js`). The left thumb moves, the right thumb looks, and buttons do the rest. The buttons drive the same two hands as the headset, so reloading, bolts, doors and first aid follow the same rules. An orange button appears when something is in reach. Crouch and lie down are buttons here, since a phone cannot see you do it. The tutorial is headset only **(my call)**.
+
+**Install:** Add to Home Screen from the same link (`manifest.webmanifest`, `sw.js`). Files are kept on the phone, so missions already played also work without internet. Change the number in `sw.js` with every version.
 
 ## Not built
 - Friends, AI teammates, vehicles, room scanning.

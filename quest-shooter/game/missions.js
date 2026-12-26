@@ -32,7 +32,7 @@ export const MISSIONS = {
     this.steal = (h, near) => { if (!got) near(h.pos.distanceTo(loot.position), 0.3, () => { got = true; loot.visible = false; play('velcro', { volume: 0.8 }); h.buzz?.(0.6, 80); this.ui.say('Laptop in your pack', 'Get back to where you started', 5); }); };
     this.objective = () => got ? `Get out: ${Math.round(p.feet.distanceTo(home))} m ${this.bearing(home)}` : `Laptop: ${Math.round(p.feet.distanceTo(loot.position))} m ${this.bearing(loot.position)}${p.feet.distanceTo(loot.position) < 25 && p.feet.y < 2.4 ? ', upstairs' : ''}`;
     this.everyFrame = () => { if (got && !this.over && !p.dead && p.feet.distanceTo(home) < 7) this.won(); };
-    setTimeout(() => { if (this.mission === 'night' && !this.over) this.ui.say('Grip at your forehead', p.wear.helmet === 'none' || p.wear.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
+    setTimeout(() => { if (this.mission === 'night' && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', p.wear.helmet === 'none' || p.wear.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
   },
 
   // ---------- Hold Out: waves attack the gate until you go down ----------

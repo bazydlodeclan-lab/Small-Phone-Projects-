@@ -43,7 +43,7 @@ export class Door {
   kick(p) { // you boot it. Returns what happened, in words
     if (!this.shut) { if (this.side(p) < 0) { this.vel = 7; play('kick', { at: this.handle(a), volume: 1, far: 6 }); this.game.noise(a, 22); } return; }
     play('kick', { at: this.handle(a), volume: 1.2, far: 7 }); this.game.noise(a, 32); this.shake = 1.6;
-    if (this.side(p) > 0) return 'It opens toward you. Pull the handle'; if (this.steel) return 'Steel door. Shoot the lock with a shotgun or use a charge';
+    if (this.side(p) > 0) return this.game.phone ? 'It opens toward you' : 'It opens toward you. Pull the handle'; if (this.steel) return 'Steel door. Shoot the lock with a shotgun or use a charge';
     if (!this.locked) { this.smash(p, 8); return; }
     this.hurt += rand(0.34, 0.75); if (this.hurt >= 1) this.smash(p, 8.5);
   }
@@ -90,7 +90,7 @@ export class Door {
   }
   grab(h) { // a hand closes on the handle
     if (this.gone) return false;
-    if (this.shut && this.locked) { play('rattle', { at: h.pos, volume: 0.9, far: 3 }); h.buzz?.(0.5, 90); this.shake = 0.8; this.game.noise(h.pos, 6); this.game.ui.say('Locked', this.steel ? 'Shoot the lock with a shotgun or use a charge' : 'Kick it: press the left stick in. Or shoot the lock, or use a charge', 4); return true; }
+    if (this.shut && this.locked) { play('rattle', { at: h.pos, volume: 0.9, far: 3 }); h.buzz?.(0.5, 90); this.shake = 0.8; this.game.noise(h.pos, 6); this.game.ui.say('Locked', this.steel ? 'Shoot the lock with a shotgun or use a charge' : this.game.phone ? 'Kick it, shoot the lock, or use a charge' : 'Kick it: press the left stick in. Or shoot the lock, or use a charge', 4); return true; }
     if (this.shut) { this.shut = false; play('latch', { at: h.pos, volume: 0.7, far: 2.5 }); h.buzz?.(0.4, 40); this.game.noise(h.pos, 3); } this.hand = h; h.door = this; return true;
   }
   letGo() { if (this.hand) this.hand.door = null; this.hand = null; }

@@ -16,6 +16,7 @@ import { MISSIONS } from './missions.js';
 import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
 import { skyAt, lampAt, fade, flare } from './light.js';
+import { Phone } from './phone.js';
 import { setup, play, startAudio, setEars, rand, shuffle, pick, clamp } from './core.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -25,7 +26,7 @@ setup(renderer); renderer.shadowMap.enabled = true; renderer.shadowMap.type = TH
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1);
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 4000), pageCam = camera.clone();
-addEventListener('resize', () => { if (renderer.xr.isPresenting) return; pageCam.aspect = innerWidth / innerHeight; pageCam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+addEventListener('resize', () => { if (renderer.xr.isPresenting || game.phone) return; pageCam.aspect = innerWidth / innerHeight; pageCam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 const a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Quaternion();
 const copy = o => JSON.parse(JSON.stringify(o));
@@ -231,6 +232,7 @@ const report = { frames: 0, error: '', lost: false, step: '' };
 function fault(e) { if (report.error) return; report.error = `${e.message} (${(e.stack ?? '').match(/(\w+\.js:\d+)/)?.[1] ?? '?'})`; console.error(e); game.ui.say('Something broke', report.error, 20); }
 renderer.domElement.addEventListener('webglcontextlost', () => { report.lost = true; renderer.xr.getSession()?.end().catch(() => {}); tell(); });
 function tell() {
+  if (game.phone) { game.phone.el.remove(); document.body.classList.remove('playing'); status.textContent = 'The phone ran out of graphics memory. Close other apps and reload this page.'; return; }
   const what = report.lost ? 'The headset ran out of graphics memory. Close other apps and reload this page.' : report.error ? `Error: ${report.error}.` : report.frames ? 'No errors.' : `Stuck at: ${report.step}.`;
   status.textContent = `Last VR run: ${report.frames} pictures drawn, ${game.fps.now} a second. ${what}`; backup.hidden = false;
 }
@@ -241,7 +243,7 @@ game.tick = (dt, frame) => {
   game.time += dt; game.frame++;
   const p = game.player, playing = game.mission && !game.loading && !game.ui.open;
   if (!game.world.bvh || game.loading) return;
-  if (!game.ui.flat) p.update(dt, frame);
+  game.phone?.update(dt); if (!game.ui.flat) p.update(dt, frame);
   game.glare = (game.glare ?? 1) + (game.glow(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = game.goggles.update(dt, 0.62 * game.glare); fade(dt); if (game.lights.lit) game.lights.update(dt);
   const white = !game.goggles.on && Object.values(p.guns).some(g => g?.held && g.lamp > 1); game.seen = game.world.night ? white ? 1 : clamp((skyAt(p.head) > 0.5 ? 0.22 : 0.12) + lampAt(p.head) * 2.5, 0, 1) : 1; // how much light falls on you
   if (playing) {
@@ -263,7 +265,7 @@ game.tick = (dt, frame) => {
 function loop(now, frame) {
   const gap = last ? (now - last) / 1000 : 0.014; last = now;
   try { game.tick(clamp(gap, 0.001, 0.05), frame); } catch (e) { fault(e); } // one mistake must never stop the picture
-  if (renderer.xr.isPresenting) { frames++; report.frames++; second += gap; if (second >= 1) { game.fps.now = Math.round(frames / second); second = frames = 0; if (game.warm > 0) game.warm--; else if (!game.loading) game.fps.low = game.fps.low ? Math.min(game.fps.low, game.fps.now) : game.fps.now; } drawScope(); }
+  if (renderer.xr.isPresenting || game.phone) { frames++; report.frames++; second += gap; if (second >= 1) { game.fps.now = Math.round(frames / second); second = frames = 0; if (game.warm > 0) game.warm--; else if (!game.loading) game.fps.low = game.fps.low ? Math.min(game.fps.low, game.fps.now) : game.fps.now; } drawScope(); }
   else if (game.ui.flat && game.world.map) { const t = now / 26000, r = game.mapId === 'range' ? 26 : 62; pageCam.position.set(Math.sin(t) * r, 15, Math.cos(t) * r); pageCam.lookAt(0, 3, 0); }
   renderer.render(scene, game.ui.flat ? pageCam : camera);
 }
@@ -277,8 +279,17 @@ await game.player.ready(); await game.ui.ready();
 const first = new URLSearchParams(location.search).get('map'); await game.start(MAPS[first] ? first : 'range'); await renderer.compileAsync(scene, pageCam); // get everything ready now so VR doesn't start black
 renderer.setAnimationLoop(loop);
 status.textContent = '';
-button.disabled = !vr; button.textContent = vr ? 'Enter VR' : 'Open this page in your Quest browser';
-button.onclick = () => enter();
+const thumbs = !vr && matchMedia('(pointer: coarse)').matches; // a phone or tablet
+button.disabled = !vr && !thumbs; button.textContent = vr ? 'Enter VR' : thumbs ? 'Play' : 'Open this page in your Quest browser or on your phone';
+if (thumbs) document.body.classList.add('phone');
+button.onclick = () => thumbs ? touch() : enter();
+function touch() { // no headset: play with your thumbs
+  startAudio(); document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => {}); navigator.wakeLock?.request('screen').catch(() => {});
+  game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
+  game.phone = new Phone(game); navigator.serviceWorker?.register('../sw.js').catch(() => {}); // keeps the files on the phone
+  game.phone.update(0.01); game.player.update(0.01); game.player.spawnAt(game.world.spawn); game.phone.stats = null; document.body.classList.add('playing');
+  if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions');
+}
 backup.onclick = () => { if (window.XRWebGLBinding) delete XRWebGLBinding.prototype.createProjectionLayer; enter(); }; // the older way of sending pictures to a headset
 async function enter() {
   startAudio(); Object.assign(report, { frames: 0, error: '', step: 'opening VR' }); status.textContent = '';
