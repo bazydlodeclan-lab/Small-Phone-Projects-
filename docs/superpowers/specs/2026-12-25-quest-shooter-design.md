@@ -8,6 +8,12 @@ A single-player VR shooter for personal use on a Quest 3, as photorealistic as t
 ## What is built
 **Maps:** Training Range (steel from 10 m to one mile), Desert Compound (eliminate the commander, then reach the truck) and Industrial District (clear every hostile). Enemy positions and the commander's location change each run **(my call)**.
 
+**Beach Landing:** come ashore, blow up three ammo stockpiles behind the dunes with the three charges you are given, then get back to the boat **(my call)**.
+
+**Breach:** a 28 x 20 m office block with 10 rooms and 17 doors (`game/building.js`, `game/doors.js`). Pull a door by its handle, kick it by pressing the left stick, shoot the lock, or stick a charge on it. Some doors are locked, and which ones changes each run. Free two hostages by grabbing the tie on their wrists and clear the building. If a hostage dies the mission is lost **(my call)**.
+
+**Hold Out:** endless waves at the compound gate, each bigger than the last. From wave 3 some come from behind. An ammo box restocks you once after every wave. The best wave is remembered in the headset.
+
 **Guns:** 33 real models: 9 rifles, 7 SMGs, 5 snipers and marksman rifles, a shotgun, a machine gun, 8 pistols, a six-shot grenade launcher and an RPG-7. Any can take the sights and attachments that fit it: iron sights, micro red dot, EOTech, ACOG 4x, Vudu 1-6x, suppressor, foregrip, laser and light. Each also has a choice of bullets (FMJ, hollow point, armor piercing, subsonic, tracer, buckshot, slug, depending on the caliber) and magazine sizes, including drums.
 
 **Default loadout**

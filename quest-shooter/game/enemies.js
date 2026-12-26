@@ -164,7 +164,7 @@ class Enemy {
       this.unseen = 0; this.sup = 0; this.lastSeen.copy(p.feet);
       if (this.state !== 'combat') {
         const low = p.head.y - p.feet.y < 1.15 ? 0.45 : 1;
-        this.notice += dt * clamp(2.6 - far / 45, 0.16, 2.4) * low * (p.speed > 4 ? 1.6 : p.speed > 0.4 ? 1.1 : 0.75) * (this.state === 'search' ? 1.8 : 1);
+        this.notice += dt * clamp(2.4 - far / 26, 0.13, 2.4) * low * (p.speed > 4 ? 1.6 : p.speed > 0.4 ? 1.1 : 0.75) * (this.state === 'search' ? 1.8 : 1);
         if (this.notice > 1) this.fight();
       }
     } else { this.notice = Math.max(0, this.notice - dt * 0.25); this.unseen += dt; }
