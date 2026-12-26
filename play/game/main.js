@@ -57,11 +57,11 @@ const game = {
     this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.tutorial?.stop(); this.tutorial = null;
     const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
-    this.wind.start(on); this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.vip = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
+    this.wind.start(on); this.mapId = on; this.mission = id; this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.vip = this.match = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || id === 'duel' ? 0 : this.mates); }
+    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || id === 'duel' || id === 'versus' ? 0 : this.mates); }
     if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     if (this.team.men.length && !localStorage.getItem('shooter-team')) setTimeout(() => { if (this.mission === id && !this.over) { localStorage.setItem('shooter-team', 1); this.ui.say(this.phone ? 'Team button, on the left' : 'Press the right stick in', 'Your team waits or follows. Hold it and point: they go there', 7); } }, night ? 14000 : 7500);
     this.ui.hide(); this.loading = false;
@@ -109,7 +109,7 @@ const game = {
   letGoGun(gun, h) { if (!this.range?.letGoGun(gun, h)) this.ground.letGo(gun, h); },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
   won() { if (this.over) return; this.over = 'won'; const c = this.stats.course; this.ui.say(c ? `${c.total.toFixed(1)} seconds` : 'Mission complete', c?.record ? 'Your best so far' : '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
-  lost(why) { if (this.over) return; this.over = 'lost'; this.ui.say(why ?? this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
+  lost(why) { if (this.over) return; if (this.match) return this.match.fell(); this.over = 'lost'; this.ui.say(why ?? this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
 
   // ---------- Hits and noise ----------
   glow(p) { return this.world.night ? 1.9 - 0.95 * clamp(lampAt(p) * 3, 0, 1) : 1 + 1.5 * (1 - clamp(skyAt(p) * 1.15, 0, 1)) ** 1.5; }, // your eyes get used to a dark room
@@ -122,6 +122,7 @@ const game = {
     return next ? hit(next, v) : null;
   },
   struck(bullet, from, dir, max) { // did this bullet hit a person or a target on this step?
+    if (this.match?.wait > 0) return false;
     const p = this.player;
     if (bullet.from && !bullet.from.mate) {
       if (this.squad.us?.length) { if (bullet.near !== this.frame) { bullet.near = this.frame; this.squad.near(bullet, from, dir, max); } if (this.person(bullet, from, dir, max)) return true; }
@@ -151,6 +152,7 @@ const game = {
   person(bullet, from, dir, max) { // everyone except you. Guards' bullets only look for your team, and your team's only for guards
     let best = null, who = null; const by = bullet.from;
     for (const x of this.squad.list) { if (bullet.skip === x || by && (x.vip && !x.tied ? by.mate : x.mate === by.mate || x.kind === 'hostage')) continue; const h = x.test(from, dir, max); if (h && (!best || h.at < best.at)) { best = h; who = x; } }
+    const sat = this.world.folk?.test(from, dir, best?.at ?? max); if (sat) { this.fx.bleed(sat.point, dir.clone()); play('flesh', { at: sat.point, volume: 1, far: 6 }); if (!by) this.lost('You hit a passenger'); return true; }
     if (who) {
       if (bullet.cal.boom) { this.arrived(bullet, best.point.clone()); return true; }
       who.shotBy = bullet; who.by = by; const at = best.point, caps = who.caps(); let r = who.hit(best, bullet.cal, bullet.v.length(), dir); if (!who.dead) { const on = this.behindArm(best, r, bullet, dir, caps, (n, v) => who.hit(n, bullet.cal, v, dir)); if (on?.killed) r = on; }
@@ -179,6 +181,7 @@ const game = {
   takedown(x, dir) { x.held = 0; x.body.dead = true; x.body.cause = 'Knife'; this.fx.bleed(x.frame().neck, dir.clone()); play('flesh', { at: x.pos, volume: 0.8 }); x.die(dir, 'knife'); x.body.wounds.push({ part: 'neck', side: '', bleed: 60, start: 60 }); this.killed(x, 'knife'); },
   jammed(what, gun) { this.ui.say(what, this.phone ? 'Your hands are clearing it' : gun.bolt || gun.pump ? 'Work the action again' : `Pull the ${gun.cat === 'pistol' ? 'slide' : 'bolt'} all the way back and let go`, 2.6); },
   killed(who, part) {
+    if (this.match) return this.match.killed(who, part);
     if (who.kind === 'hostage') return this.lost(who.vip ? 'The witness died' : 'A hostage died');
     if (who.mate) { this.ui.say('Teammate down', who.body.cause ?? '', 3); return; }
     if (!who.by?.mate) { this.stats.kills++; if (part === 'head') this.stats.heads++; }
@@ -280,7 +283,7 @@ game.tick = (dt, frame) => {
   }
   game.ui.update(dt); game.world.sea?.update(dt, game.ui.flat ? pageCam.position : p.head);
   game.blind = Math.max(0, (game.blind ?? 0) - dt * 0.6);
-  const U = veil.material.uniforms; p.jolt = Math.max(0, p.jolt - dt * 0.7); U.red.value = p.dead ? 1 : clamp(p.jolt + p.life.pain * 0.25, 0, 1); U.tunnel.value = p.dead ? 0 : clamp(Math.max(p.life.weak * 0.75, 1 - p.life.air / 0.8, p.life.sleep > 0 ? 1 : 0, p.life.daze * 0.12), 0, 1); U.white.value = Math.min(1, game.blind); U.dark.value = p.dead && !game.ui.open ? 0.85 : 0;
+  const U = veil.material.uniforms; p.jolt = Math.max(0, p.jolt - dt * 0.7); const gone = p.dead && !game.match?.watching; U.red.value = gone ? 1 : clamp(p.jolt + p.life.pain * 0.25, 0, 1); U.tunnel.value = p.dead ? 0 : clamp(Math.max(p.life.weak * 0.75, 1 - p.life.air / 0.8, p.life.sleep > 0 ? 1 : 0, p.life.daze * 0.12), 0, 1); U.white.value = Math.min(1, game.blind); U.dark.value = gone && !game.ui.open ? 0.85 : 0;
   veil.visible = !game.ui.flat && (U.red.value > 0.02 || U.tunnel.value > 0.02 || U.white.value > 0 || U.dark.value > 0); veil.position.copy(p.head); p.eyes.getWorldQuaternion(veil.quaternion);
   const lit = Object.values(p.guns).find(g => g.held && (g.lamp & 2)); torch.intensity = lit ? 90 : 0;
   if (lit) { lit.world(lit.emitter, torch.position); torch.target.position.copy(a.set(0, 0, -5).applyQuaternion(lit.group.quaternion)).add(torch.position); }

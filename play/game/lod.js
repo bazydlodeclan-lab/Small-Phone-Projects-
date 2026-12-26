@@ -36,7 +36,7 @@ export class Herds {
       let changed = false;
       for (let i = 0; i < h.n; i++) {
         const b = h.balls[i]; v.subVectors(b.center, eye); const d = v.length(), along = v.dot(look), side = Math.sqrt(Math.max(0, d * d - along * along));
-        const to = all ? 1 : this.hide?.(eye, b.center) || side * cos - along * sin > b.radius ? 0 : h.far && d - b.radius > near ? 2 : 1; // outside the cone you see, far, or near
+        const to = all ? 1 : this.hide?.(eye, b.center, b.radius) || side * cos - along * sin > b.radius ? 0 : h.far && d - b.radius > near ? 2 : 1; // outside the cone you see, far, or near
         if (h.now[i] !== to) { h.now[i] = to; changed = true; }
       }
       if (!changed) continue; let a = 0, f = 0;

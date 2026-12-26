@@ -8,6 +8,9 @@ const SPOTS = [[-1.7, 2], [1.8, 2.4], [0.2, 4.2]]; // where each one walks: left
 const BAND = new THREE.CylinderGeometry(0.088, 0.08, 0.1, 16, 1, true), BLUE = new THREE.MeshStandardMaterial({ color: 0x1668d8, roughness: 0.7, side: THREE.DoubleSide, emissive: 0x0a3a80, emissiveIntensity: 0.6 });
 const CAN = new THREE.CylinderGeometry(0.019, 0.019, 0.17, 12).rotateX(Math.PI / 2), BLACK = new THREE.MeshStandardMaterial({ color: 0x1b1b1c, roughness: 0.55, metalness: 0.4 });
 
+export function bands(x, look = BLUE) { // coloured bands on both arms, so you never mix them up
+  for (const side of ['Left', 'Right']) { const o = new THREE.Mesh(BAND, look), up = x.bones[side + 'Arm'], mid = x.bones[side + 'ForeArm']; o.position.copy(mid.position).multiplyScalar(0.45); o.quaternion.setFromUnitVectors(a.set(0, 1, 0), b.copy(mid.position).normalize()); const s = up.getWorldScale(V()).x; o.scale.setScalar(1 / s); up.add(o); }
+}
 export class Team {
   constructor(game) { this.game = game; this.way = 0; this.was = V(); this.ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4aa3ff, transparent: true, opacity: 0.85, depthWrite: false })); this.ring.visible = false; game.scene.add(this.ring); this.aim = V(); this.steady = this.called = this.last = 0; }
   get men() { return this.game.squad.mates; }
@@ -15,7 +18,7 @@ export class Team {
     const g = this.game, p = g.player; this.order = 'follow'; this.medic = this.patient = null; this.hot = 0; this.held = 0; this.told = 0; this.way = g.world.spawn.turn * Math.PI / 180; this.was.copy(p.feet); this.ring.visible = false; 
     for (let i = 0; i < count; i++) {
       const at = this.place(i, p.feet); if (!at) continue; const x = g.squad.add('swat', at, { arms: 'scarh', mate: true, watch: this.way + Math.PI }); x.number = i; x.state = 'team'; x.frags = 0; x.spare = 8; x.regroup = 0;
-      for (const side of ['Left', 'Right']) { const o = new THREE.Mesh(BAND, BLUE), up = x.bones[side + 'Arm'], mid = x.bones[side + 'ForeArm']; o.position.copy(mid.position).multiplyScalar(0.45); o.quaternion.setFromUnitVectors(a.set(0, 1, 0), b.copy(mid.position).normalize()); const s = up.getWorldScale(V()).x; o.scale.setScalar(1 / s); up.add(o); } // blue bands on both arms, so you never mix them up
+      bands(x);
       x.can = new THREE.Mesh(CAN, BLACK); x.canAt = new THREE.Matrix4().makeTranslation(0, 0.168, -0.82); x.can.matrixAutoUpdate = false; g.scene.add(x.can);
     }
   }
@@ -34,7 +37,7 @@ export class Team {
     return w.cell(at);
   }
   say(text, sub) { this.game.ui.say(text, sub, 2); play('switch', { volume: 0.5, rate: 1.4 }); }
-  get all() { const v = this.game.vip; return v && !v.dead ? [...this.men, v] : this.men; } // your team and the person you are walking out
+  get all() { if (this.game.match) return []; const v = this.game.vip; return v && !v.dead ? [...this.men, v] : this.men; } // your team and the person you are walking out
   tap() { if (!this.all.length) return; const who = this.men.length ? 'Team' : 'Witness'; if (this.order === 'follow') { this.order = 'hold'; for (const x of this.all) x.stay = x.pos.clone(); this.say(`${who}: hold here`); } else { this.order = 'follow'; this.say(`${who}: with me`); } }
   point(from, dir) { // show where they would go
     const h = this.game.world.hit(from, dir, 120); this.ring.visible = false; if (!h) return; a.copy(h.point).addScaledVector(dir, -0.3); if (this.out(a)) this.ring.position.copy(h.point); else { const n = this.game.world.cell(a); if (n < 0) return; this.game.world.spot(n, this.ring.position); } this.ring.position.y += 0.04; this.ring.visible = true; this.ring.scale.setScalar(Math.max(1, from.distanceTo(this.ring.position) * 0.08));

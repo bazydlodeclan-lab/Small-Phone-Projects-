@@ -407,7 +407,7 @@ export class Player {
     const fast = this.sprint && z < 0.3, top = fast ? life.top * GEAR.shoes[this.wear.shoes].quick : Math.min([3.4, 1.9, 0.9][this.stance] * life.speed ** (this.stance === 2 ? 0.5 : 0.8), life.top) * (busy ? 0.45 : 1);
     const wade = w.map.sea ? clamp(-(this.feet.y + 0.05) / 0.9, 0, 1) : 0;
     const p = headNow(), yaw = new THREE.Euler().setFromQuaternion(this.eyes.getWorldQuaternion(q), 'YXZ').y;
-    const v = V().set(x, 0, z).applyAxisAngle(UP, yaw).multiplyScalar(this.dead ? 0 : top * (1 - wade * 0.65) * (1 - 0.45 * sag));
+    const v = V().set(x, 0, z).applyAxisAngle(UP, yaw).multiplyScalar(this.dead || this.game.match?.wait > 0 ? 0 : top * (1 - wade * 0.65) * (1 - 0.45 * sag));
     this.go ??= V(); const now = this.go.length(), light = FIT.mass / (FIT.mass + life.kg); // more weight takes longer to get moving and to stop
     this.go.lerp(v, 1 - Math.exp(-dt * (fast && now > 3 ? 1.1 : 10) * light));
     const floorY = rig.position.y - this.drop, f = V().set(p.x, floorY, p.z), steps = Math.ceil(Math.max(this.go.length() * dt / 0.12, 1));

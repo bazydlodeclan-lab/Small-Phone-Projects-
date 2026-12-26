@@ -1,6 +1,6 @@
 // The menu board, your wrist display and messages
 import * as THREE from 'three';
-import { GUNS, OPTICS, CATS, MAPS, FOES, BATTLE, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace } from './data.js';
+import { GUNS, OPTICS, CATS, MAPS, FOES, BATTLE, VERSUS, MODES, SKILL, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace } from './data.js';
 import { FIT } from './body.js';
 import { BodyView } from './bodyview.js';
 import { play } from './core.js';
@@ -50,15 +50,15 @@ export class UI {
     const g = this.main.g, hot = this.over === this.buttons.length;
     g.fillStyle = on ? AMBER : hot && !off ? '#475349' : CARD; g.beginPath(); g.roundRect(x, y, w, h, 10); g.fill();
     if (hot && !off) { g.strokeStyle = AMBER; g.lineWidth = 3; g.stroke(); }
-    g.fillStyle = off ? '#5e675f' : on ? '#191d1a' : INK; g.textAlign = 'center'; g.font = `600 ${small ? 24 : 30}px ${FONT}`; g.fillText(text, x + w / 2, y + h / 2 + (sub ? (h < 70 ? -3 : -4) : small ? 9 : 11), w - 16);
-    if (sub) { g.fillStyle = on ? '#3a3320' : DIM; g.font = `400 ${h < 70 ? 18 : 21}px ${FONT}`; g.fillText(sub, x + w / 2, y + h / 2 + (h < 70 ? 20 : 28), w - 16); }
+    g.fillStyle = off ? '#5e675f' : on ? '#191d1a' : INK; g.textAlign = 'center'; g.font = `600 ${small ? 24 : 30}px ${FONT}`; const two = sub?.length > 34 && h > 78 && h < 95 && w < 450; g.fillText(text, x + w / 2, y + h / 2 + (two ? -12 : sub ? (h < 70 ? -3 : -4) : small ? 9 : 11), w - 16);
+    if (sub) { g.fillStyle = on ? '#3a3320' : DIM; g.font = `400 ${h < 70 ? 18 : two ? 19 : 21}px ${FONT}`; const cut = two ? sub.indexOf(' ', sub.length / 2 - 3) : 0; (two ? [sub.slice(0, cut), sub.slice(cut + 1)] : [sub]).forEach((line, i) => g.fillText(line, x + w / 2, y + h / 2 + (two ? 12 + i * 21 : h < 70 ? 20 : 28), w - 16)); }
     this.buttons.push({ x, y, w, h, act: off ? null : act });
   }
   label(text, x, y, size = 24, color = DIM, weight = 500) { const g = this.main.g; g.textAlign = 'left'; g.fillStyle = color; g.font = `${weight} ${size}px ${FONT}`; g.fillText(text, x, y); }
   draw() {
     const { g, t } = this.main, game = this.game; this.buttons = [];
     g.clearRect(0, 0, W, H); g.fillStyle = PANEL + 'f2'; g.beginPath(); g.roundRect(0, 0, W, H, 26); g.fill();
-    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && this.page === 'battle' }));
+    ['missions', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 172, 28, 162, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus/.test(this.page) }));
     if (this.page === 'range' && !game.range) this.page = 'missions'; if (game.mission && !game.over) this.button(W - 200, 28, 170, 64, 'Resume', () => this.hide());
     this[this.page](); t.needsUpdate = true;
   }
@@ -66,17 +66,27 @@ export class UI {
     const game = this.game; let y = 130;
     if (game.over) {
       const s = game.stats, acc = s.shots ? Math.round(s.hits / s.shots * 100) : 0;
-      this.label(s.course ? `${s.course.total.toFixed(1)} seconds. ${s.course.record ? 'Your best so far' : `Best ${s.course.best.toFixed(1)}`}` : (s.wave ? `Wave ${s.wave}, best ${localStorage.getItem('shooter-best') ?? s.wave}. ` : '') + (game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed'), 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
+      this.label(s.versus ?? (s.course ? `${s.course.total.toFixed(1)} seconds. ${s.course.record ? 'Your best so far' : `Best ${s.course.best.toFixed(1)}`}` : (s.wave ? `Wave ${s.wave}, best ${localStorage.getItem('shooter-best') ?? s.wave}. ` : '') + (game.over === 'won' ? 'Mission complete' : game.player.cause ?? 'You were killed')), 40, 172, 48, game.over === 'won' ? AMBER : '#e0604c', 700);
       this.label(s.course ? `Time ${s.course.time.toFixed(1)}    bad or missing hits +${s.course.points}    hostages +${s.course.bad}    ${acc}% accuracy` : `${s.kills} kills    ${s.heads} headshots    ${acc}% accuracy    ${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`, 40, 222, 30, INK); y = 262;
     }
     [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(W - 400 + i * 185, y - 14, 175, 56, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true })); this.label('Teammates', 40, y + 26, 30, INK);
     ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); y += 62;
-    const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 70 - y) / Math.ceil(list.length / 2)), wide = W / 2 - 50;
-    list.forEach(([id, m], i) => this.button(40 + (i % 2) * (wide + 20), y + (i >> 1) * tall, wide, tall - (tall < 72 ? 8 : 18), m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' ? this.page = 'battle' : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
+    const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS)], tall = Math.min(170, (H - 70 - y) / Math.ceil(list.length / 3)), wide = (W - 80) / 3 - 10;
+    list.forEach(([id, m], i) => this.button(40 + (i % 3) * (wide + 15), y + Math.floor(i / 3) * tall, wide, tall - 14, m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' || id === 'versus' ? this.page = id : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER); else if (game.failed) this.label('That mission did not load. Check the internet and try again', 40, H - 30, 30, AMBER);
   }
+  versus() { // you and bots against bots
+    const game = this.game, V = VERSUS, set = (k, v) => () => { V[k] = v; MAPS.versus.map = V.map; localStorage.setItem('shooter-versus', JSON.stringify(V)); }, maps = ['bowl', 'city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate'], tdm = V.mode === 'tdm', goal = tdm ? 'kills' : 'rounds';
+    this.label('Mode', 40, 168, 30, INK, 600); Object.entries(MODES).forEach(([k, [name]], i) => this.button(230 + i * 204, 124, 194, 68, name, set('mode', k), { on: V.mode === k, small: i === 3 }));
+    this.label('Where', 40, 260, 30, INK, 600); maps.forEach((id, i) => this.button(230 + (i % 4) * 255, 216 + (i >> 2) * 78, 245, 68, id === 'bowl' ? 'Sand Bowl' : MAPS[id].name, set('map', id), { on: V.map === id, small: true }));
+    this.label('Bots', 40, 430, 30, INK, 600); Object.keys(SKILL).forEach((n, i) => this.button(230 + i * 204, 386, 194, 68, n, set('skill', n), { on: V.skill === n }));
+    this.label(tdm ? 'Kills to win' : 'Rounds to win', 40, 522, 28, INK, 600); (tdm ? [15, 25, 40] : [3, 5, 7]).forEach((n, i) => this.button(230 + i * 204, 478, 194, 68, `${n}`, set(goal, n), { on: V[goal] === n }));
+    this.label('Light', 40, 614, 30, INK, 600); [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(230 + i * 204, 570, 194, 68, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on }));
+    this.label(tdm ? '5 against 5. You come back after a few seconds. Blue bands are your team, red bands are the enemy' : 'No coming back until the next round. Blue bands are your team, red bands are the enemy', 40, 684, 24);
+    this.button(230, 716, 500, 92, game.loading ? 'Loading...' : 'Start', () => game.start('versus'), { on: true }); this.button(750, 716, 270, 92, 'Back', () => { this.page = 'missions'; });
+  }
   battle() { // pick your own fight
-    const game = this.game, set = (k, v) => () => { BATTLE[k] = v; MAPS.battle.map = BATTLE.map; localStorage.setItem('shooter-battle', JSON.stringify(BATTLE)); }, maps = ['city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate', 'valley'];
+    const game = this.game, set = (k, v) => () => { BATTLE[k] = v; MAPS.battle.map = BATTLE.map; localStorage.setItem('shooter-battle', JSON.stringify(BATTLE)); }, maps = ['city', 'metro', 'compound', 'breach', 'ship', 'airport', 'beach', 'estate', 'valley'];
     this.label('Where', 40, 168, 30, INK, 600); maps.forEach((id, i) => this.button(230 + (i % 4) * 255, 124 + (i >> 2) * 78, 245, 68, MAPS[id].name, set('map', id), { on: BATTLE.map === id, small: true }));
     this.label('Enemies', 40, 338, 30, INK, 600); [5, 10, 15, 20, 25].forEach((n, i) => this.button(230 + i * 204, 294, 194, 68, `${n}`, set('count', n), { on: BATTLE.count === n }));
     this.label('Who', 40, 430, 30, INK, 600); Object.entries(FOES).forEach(([n], i) => this.button(230 + i * 204, 386, 194, 68, n, set('foes', n), { on: BATTLE.foes === n })); this.label(FOES[BATTLE.foes][0], 230, 490, 26);
