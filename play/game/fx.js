@@ -41,11 +41,11 @@ class Particles {
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.max = max; this.list = []; scene.add(this.mesh);
   }
   add(pos, o) { if (this.list.length < this.max) this.list.push({ p: pos.clone(), v: o.v ?? new THREE.Vector3(), age: 0, life: o.life, s0: o.size, s1: o.grow ?? o.size, c: o.color, a: o.alpha ?? 1, g: o.g ?? 0 }); }
-  update(dt) {
+  update(dt, wind) {
     let n = 0;
     this.list = this.list.filter(e => (e.age += dt) < e.life);
     for (const e of this.list) {
-      e.v.y -= e.g * dt; e.v.multiplyScalar(Math.exp(-dt * (e.g ? 0.5 : 3))); e.p.addScaledVector(e.v, dt);
+      e.v.y -= e.g * dt; e.v.multiplyScalar(Math.exp(-dt * (e.g ? 0.5 : 3))); e.p.addScaledVector(e.v, dt); if (wind) e.p.addScaledVector(wind, dt * Math.min(0.35, e.age * 0.3)); // slower close to the ground
       const t = e.age / e.life;
       this.pos.setXYZW(n, e.p.x, e.p.y, e.p.z, e.s0 + (e.s1 - e.s0) * Math.sqrt(t));
       this.col.setXYZW(n++, e.c[0], e.c[1], e.c[2], e.a * (1 - t));
@@ -83,11 +83,11 @@ export class Effects {
   shoot(pos, dir, cal, from, tracer = 0, mesh, hush) { if (mesh) this.game.scene.add(mesh); this.bullets.push({ mesh, p: pos.clone(), start: pos.clone(), v: dir.clone().multiplyScalar(CAL[cal].v), cal: CAL[cal], from, age: 0, tracer, hush, passed: false }); }
 
   update(dt) {
-    let n = 0;
+    let n = 0; const wind = this.game.wind.v; // drag pulls a bullet toward the speed of the air around it, so it drifts
     this.bullets = this.bullets.filter(e => {
       a.copy(e.p);
       const steps = Math.max(1, Math.round(dt / STEP));
-      for (let i = 0; i < steps; i++) { const v = e.v.length(); e.v.multiplyScalar(1 - e.cal.k * v * STEP); e.v.y -= GRAVITY * STEP; b.copy(e.v).multiplyScalar(STEP); e.p.add(b); }
+      for (let i = 0; i < steps; i++) { const v = e.v.length(); e.v.multiplyScalar(1 - e.cal.k * v * STEP).addScaledVector(wind, e.cal.k * v * STEP); e.v.y -= GRAVITY * STEP; b.copy(e.v).multiplyScalar(STEP); e.p.add(b); }
       e.age += dt;
       d.subVectors(e.p, a);
       const len = d.length(); d.divideScalar(len);
@@ -115,7 +115,7 @@ export class Effects {
       this.bits.setMatrixAt(n, m.compose(e.p, q.setFromEuler(e.r), s.setScalar(e.size * Math.min(1, (e.life - e.age) * 2)))); this.bits.setColorAt(n++, e.c); return true;
     });
     this.bits.count = n; this.bits.instanceMatrix.needsUpdate = this.bits.instanceColor.needsUpdate = true;
-    this.smoke.update(dt); this.glow.update(dt); this.fog.update(dt);
+    this.smoke.update(dt, wind); this.glow.update(dt); this.fog.update(dt, wind);
     n = 0;
     this.shells = this.shells.filter(e => {
       e.age += dt;
@@ -178,13 +178,18 @@ export class Effects {
   }
   cloud(p, color, time = 45) { this.clouds.push({ p: p.clone(), color, time, t: 0, r: 0, next: 0 }); }
   fogged(from, to) { // is there smoke between two points?
-    for (const c of this.clouds) { if (c.r < 1) continue; a.copy(c.p).y += c.r * 0.35; d.subVectors(to, from); const l = d.length(), t = Math.max(0, Math.min(1, b.subVectors(a, from).dot(d) / (l * l))); if (b.copy(from).addScaledVector(d, t).distanceTo(a) < c.r * 0.85) return true; }
+    for (const c of this.clouds) { if (c.r < 1) continue; a.copy(c.p).addScaledVector(this.game.wind.v, Math.min(1.5, c.t * 0.1)).y += c.r * 0.35; d.subVectors(to, from); const l = d.length(), t = Math.max(0, Math.min(1, b.subVectors(a, from).dot(d) / (l * l))); if (b.copy(from).addScaledVector(d, t).distanceTo(a) < c.r * 0.85) return true; }
     return false;
   }
 }
 
 // how far up the barrel must point so the bullet meets the sight line at the zero distance
 const solved = new Map();
+export function flight(cal, dist, across) { // how far it drops and drifts on the way to that distance
+  const { v: v0, k } = CAL[cal]; let v = v0, x = 0, y = 0, z = 0, vy = 0, vz = 0;
+  while (x < dist && v > 30) { const f = k * Math.hypot(v, vy, vz - across) * STEP; v -= v * f; vy -= vy * f + GRAVITY * STEP; vz += (across - vz) * f; x += v * STEP; y += vy * STEP; z += vz * STEP; }
+  return { drop: -y, drift: z };
+}
 export function elevation(cal, height, zero) {
   const key = cal + height.toFixed(3) + zero;
   if (solved.has(key)) return solved.get(key);

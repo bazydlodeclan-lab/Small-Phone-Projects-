@@ -120,7 +120,7 @@ export class Lights {
   flip(e) { if (e.broken) { this.game.ui.say('Broken', '', 1.4); return; } play('latch', { at: e.at, volume: 0.8 }); if (e.on) this.cut(e); else { e.on = true; this.refresh(); play('motor', { at: e.at, volume: 1, far: 6 }); } }
   blast(p, tnt) { for (const l of this.lamps) if (l.alive && !l.deep && l.at.distanceTo(p) < 7 * Math.cbrt(tnt)) this.smash(l); this.hitPower(p, 3); }
   reach(h, near) { for (const e of this.power) near(h.pos.distanceTo(e.at), 0.9, () => { this.flip(e); h.buzz?.(0.6, 60); }); }
-  update(dt) { for (const e of this.power) if (e.wait > 0 && (e.wait -= dt) <= 0 && !e.on) this.game.dark(e); if ((this.next = (this.next ?? 0) - dt) > 0) return; this.next = 0.9; for (const e of this.power) if (!e.on && !e.broken && !e.tower && this.game.squad.list.some(x => !x.dead && !x.body.down && x.pos.distanceTo(e.at) < 3.4)) this.flip(e); // a guard got there and started it again
+  update(dt) { for (const e of this.power) if (e.wait > 0 && (e.wait -= dt) <= 0 && !e.on) this.game.dark(e); if ((this.next = (this.next ?? 0) - dt) > 0) return; this.next = 0.9; for (const e of this.power) if (!e.on && !e.broken && !e.tower && this.game.squad.list.some(x => !x.dead && !x.mate && !x.body.down && x.pos.distanceTo(e.at) < 3.4)) this.flip(e); // a guard got there and started it again
     for (const e of this.power) if (e.on && e.at.distanceTo(this.game.player.head) < 45) play('motor', { at: e.at, volume: e.tower ? 0.5 : 0.4, far: 5 }); }
 }
 

@@ -53,7 +53,7 @@ export const GUNS = {
   ak74m: G('AK-74M', 'rifle', '5.45', 650, 30, SA, { s:26, g:[28,12.5], m:[94,20.7], r:[36,24.6], f:[58,19.5], c:[40.5,22.5,3.6], open:1 }),
   aug:   G('Steyr AUG', 'rifle', '5.56', 700, 30, SA, { s:28.4, g:[37.5,12.5], m:[79,20.6], r:[49,24.9], f:[62.5,12], c:[58,22.2,4.6], dot:[49,26.9], builtin:'Red dot' }),
   mp5:   G('MP5', 'smg', '9mm', 800, 30, SA, { s:30.4, g:[33.5,12], m:[68,22.5], r:[44,27.9], f:[60,20], c:[58,25.5,-2], dot:[41,30.4], builtin:'Holographic' }),
-  mp5sd: G('MP5SD', 'smg', '9mm', 750, 30, SA, { s:27.4, g:[30,12], m:[78,20.7], r:[37,25.4], f:[56,19], c:[56,23.7,-2.4], dot:[38.5,28], builtin:'Red dot', quiet:1 }),
+  mp5sd: G('MP5SD', 'smg', '9mm', 750, 30, SA, { s:27.4, g:[30,12], m:[78,20.7], r:[37,25.4], f:[56,19], brass:[41.0,21.7], c:[56,23.7,-2.4], dot:[38.5,28], builtin:'Red dot', quiet:1 }),
   mp7:   G('MP7', 'smg', '4.6', 950, 40, SA, { s:30, g:[38.5,17], m:[62,22], r:[38,27], f:[53.5,16], c:[24,25.8], dot:[43,30.6], builtin:'Red dot' }),
   mpx:   G('SIG MPX', 'smg', '9mm', 850, 30, SA, { s:29, g:[24.5,11], m:[66,20.8], r:[38,25], u:[50,17.2], l:[55,25], f:[50,17.5], c:[21.6,24.1] }),
   p90:   G('FN P90', 'smg', '5.7', 900, 50, SA, { s:19.8, g:[28.5,6.5], m:[62,8.7], r:[37,16.3], f:[44,3], c:[39.2,8.6,-1.8], dot:[35.5,20.1], builtin:'Red dot', quiet:1 }),
@@ -146,12 +146,12 @@ export const BOMBS = {
 };
 export const MAPS = {
   range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
-  compound: { name: 'Desert Compound', text: 'A warlord and his fighters: old AKs, little armor. Take him out, then reach the truck' },
-  city:     { name: 'Industrial District', text: 'A gang holds the streets: pistols, shotguns, no armor. Clear them all' },
+  compound: { name: 'Desert Compound', text: 'Take out the warlord, then reach the truck' },
+  city:     { name: 'Industrial District', text: 'A gang with pistols and shotguns. Clear them all' },
   breach:   { name: 'Breach', text: 'Kick or blow the doors, free 2 hostages, clear all rooms' },
   beach:    { name: 'Beach Landing', text: 'Blow up 3 ammo stockpiles, then get back to the boat' },
-  estate:   { name: 'The Estate', text: 'A mob boss and his bodyguards: suits, pistols, no armor. Take him out, then get back to your car' },
-  valley:   { name: 'Overwatch', text: 'Watch a mountain camp from the ridge. Find the arms dealer, one long shot, then get out' },
+  estate:   { name: 'The Estate', text: 'Take out the mob boss, then reach your car' },
+  valley:   { name: 'Overwatch', text: 'One long shot at an arms dealer, then get out' },
   night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },
 };
