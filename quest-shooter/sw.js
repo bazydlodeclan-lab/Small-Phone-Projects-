@@ -1,6 +1,6 @@
 // Keeps the game's files on the phone, so it opens fast and the missions you have played work without internet.
 // Change the number with every new version: old files are then thrown away
-const BOX = 'shooter-16';
+const BOX = 'shooter-17';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(all => Promise.all(all.filter(k => k.startsWith('shooter-') && k !== BOX).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 // the page tells us what it loaded before we were awake
