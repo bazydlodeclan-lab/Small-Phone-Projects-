@@ -195,11 +195,12 @@ export class World {
     const list = map.exitProp ? [...map.props, map.exitProp] : map.props;
     const by = Map.groupBy(list, p => p[0]); this.movers = []; await forget(new Set([...by.keys(), ...(map.building ? ['fluor', ...map.building.doors.map(d => d.kind)] : [])].map(n => `props/${n}`)));
     const files = await Promise.all([...by.keys()].map(n => load(`props/${n}`)));
-    const prints = []; this.seats = [];
+    const prints = []; this.seats = []; this.ways = [];
     [...by].forEach(([name, places], k) => {
       const meshes = [];
       files[k].scene.traverse(o => o.isMesh && meshes.push(o));
       const spots = places.map(([, x, z, turn = 0, size = 1, y = 0, flat]) => new THREE.Matrix4().compose(new THREE.Vector3(x, (flat ? 0 : map.height(x, z) - 0.02) + y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, turn * Math.PI / 180, 0)), new THREE.Vector3(size, size, size)));
+      for (const s of spots) for (const way of STAIRS[name] ?? []) this.ways.push(way.map(p => new THREE.Vector3(...p).applyMatrix4(s)));
       const box = new THREE.Box3();
       for (const o of meshes) {
         const inst = new THREE.InstancedMesh(o.geometry, o.material, spots.length);
@@ -472,6 +473,9 @@ export class World {
         const m = c + a + b * n + f * S, up = g[m] - g[k]; if (!(Math.abs(up) >= 0.55 && Math.abs(up) < 1.05)) continue;
         const h = [0.25, 0.5, 0.75].map(t => this.floor(x + a * t, Math.max(g[m], g[k]) + 0.4, z + b * t, 2)); h.unshift(g[k]); h.push(g[m]); if (h.every((y, i) => !i || y !== null && (y - h[i - 1]) * Math.sign(up) > -0.05 && Math.abs(y - h[i - 1]) < 0.45)) { this.steep.add(k * 65536 + m % 65536); this.steep.add(m * 65536 + k % 65536); }
       } }
+    // narrow stairs fall between the squares, so they are given as a line to walk along from one floor to the next
+    this.links = new Map(); const end = p => { let best = -1, far = 1.6; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const x = Math.round(p.x + a), z = Math.round(p.z + b), c = (z + half) * n + x + half; for (let f = 0; f < F; f++) { const d = Math.hypot(x - p.x, z - p.z); if (Math.abs(g[c + f * S] - p.y) < 0.4 && d < far) { far = d; best = c + f * S; } } } return best; };
+    for (const way of this.ways) { const a = end(way[0]), b = end(way.at(-1)); if (a < 0 || b < 0) continue; const cost = way.reduce((s, p, i) => s + (i ? p.distanceTo(way[i - 1]) : 1), 0); for (const [k, to, via] of [[a, b, way], [b, a, [...way].reverse()]]) this.links.set(k, [...this.links.get(k) ?? [], { to, cost, via }]); }
     this.cost = new Float32Array(S * F); this.from = new Int32Array(S * F); this.seen = new Int32Array(S * F); this.done = new Int32Array(S * F); this.stamp = 0;
     // squares reachable from the middle of the map, so nobody spawns in a sealed room
     this.open = new Uint8Array(S * F);
@@ -491,6 +495,7 @@ export class World {
       if (a && b && (this.at(c + a, y, -1) < 0 || this.at(c + b * n, y, -1) < 0)) continue;
       f(m, a && b ? 1.414 : 1);
     }
+    for (const l of this.links.get(k) ?? []) f(l.to, l.cost);
   }
   cell(p) { // closest walkable square to a position, on the same floor when there is one
     const n = this.n, S = this.flat, h = this.map.nav, i = clamp(Math.round(p.x + h), 0, n - 1), j = clamp(Math.round(p.z + h), 0, n - 1); let other = -1;
@@ -524,10 +529,11 @@ export class World {
     }
     if (this.seen[e] !== id) return [];
     const list = [];
-    for (let k = e; k >= 0 && k !== s; k = this.from[k]) list.push(this.spot(k));
+    for (let k = e; k >= 0 && k !== s; k = this.from[k]) { list.push(this.spot(k)); const l = this.links.get(this.from[k])?.find(l => l.to === k); if (l) for (const p of [...l.via].reverse()) list.push(Object.assign(p.clone(), { stair: true })); }
     return list.reverse();
   }
 }
+const STAIRS = { plaster: [[[-7.6, 0.3, -3], [-8.5, 0.6, -3], [-9.6, 1.26, -3.2], [-9.7, 1.4, -2.6], [-9.7, 3.6, 0.3]], [[-8, 3.6, 0.3], [-8, 6.9, -3.5]]] }; // where the middle of each flight runs, seen from the middle of the building
 const seg = new THREE.Line3(), bounds = new THREE.Box3(), onTri = new THREE.Vector3(), onSeg = new THREE.Vector3(), away = new THREE.Vector3();
 const id2tint = id => id === 'range' ? [1.15, 1.12, 0.98] : [0.85, 0.86, 0.86];
 
