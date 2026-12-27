@@ -15,12 +15,16 @@ export const CAL = {
   '.50':    { v: 860, k: .0004, dmg: 220, pen: 1,  noise: 260, quiet: 95, kick: 3.2, pitch: .55 },
   '12ga':   { v: 400, k: .004,  dmg: 24, pen: .2,  noise: 150, quiet: 60, kick: 2.4, pitch: .7, pellets: 9 },
   '40mm':   { v: 76, k: .0003, dmg: 300, pen: 1, noise: 120, quiet: 60, kick: 1.6, pitch: .6, boom: 'he40' },
+  '30mm': { v: 805, k: .0007, dmg: 500, pen: 1, noise: 300, quiet: 300, kick: 5, pitch: .45, boom: 'he30' }, // attack helicopter shells
+  '2.75in': { v: 380, k: .0001, dmg: 1200, pen: 1, noise: 260, quiet: 260, kick: 4, pitch: .5, boom: 'pod' }, // helicopter rockets
+  '120mm':  { v: 1410, k: .00006, dmg: 3000, pen: 1, noise: 500, quiet: 500, kick: 9, pitch: .4, boom: 't120' },
+  '125mm':  { v: 905, k: .00006, dmg: 3000, pen: 1, noise: 500, quiet: 500, kick: 9, pitch: .4, boom: 't125' },
   'PG-7':   { v: 180, k: .0002, dmg: 900, pen: 1, noise: 260, quiet: 260, kick: 4, pitch: .5, boom: 'pg7' },
 };
 // Real cartridge facts: g bullet grams, pw powder grams, rd whole cartridge grams, th how much armor it takes to stop it
 const FACTS = {
   '.22': [2.6, .1, 3.4, 1], '9mm': [8, .4, 12, 2], '.45': [14.9, .4, 21, 1.8], '.44': [15.6, 1.5, 24, 3], '4.6': [2.6, .45, 6.5, 3.6], '5.7': [2, .4, 6, 3.6],
-  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6], '40mm': [230, 1, 230, 1], 'PG-7': [2200, 5, 2200, 1],
+  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6], '40mm': [230, 1, 230, 1], 'PG-7': [2200, 5, 2200, 1], '2.75in': [6200, 5, 6200, 1], '30mm': [237, 40, 350, 1], '120mm': [11400, 8000, 24000, 1], '125mm': [19000, 6000, 33000, 1],
 };
 const WIDE = { '.22': .56, '9mm': .9, '.45': 1.14, '.44': 1.09, '4.6': .46, '5.7': .57, '5.56': .557, '5.45': .545, '7.62x39': .79, '7.62': .78, '.338': .86, '.50': 1.29, '12ga': .84 }; // bullet width in centimetres
 for (const k in FACTS) { CAL[k].cm = WIDE[k] ?? 4; const [g, pw, rd, th] = FACTS[k]; Object.assign(CAL[k], { g, pw, rd, th, exp: 1, hole: 1, crack: CAL[k].v > 343, small: k === '.22' }); }
@@ -113,6 +117,7 @@ export const OPTICS = {
   eotech: { name: 'EOTech holographic', dot: [3.6, 4.9, 1.55], ring: 1, big: 1 },
   acog:   { name: 'ACOG 4x', lens: [-.05, 4.1, 1.25], zoom: [4, 4], big: 1 },
   vudu:   { name: 'Vudu 1-6x', lens: [-.05, 4.2, 1.85], zoom: [1, 6], big: 1 },
+  thermal: { name: 'Thermal 2-12x', lens: [-.05, 4.43, 1.58], zoom: [2, 12], big: 1, heat: true },
 };
 export const CATS = { primary: ['rifle', 'smg', 'shotgun', 'lmg', 'sniper', 'launcher'], back: ['sniper', 'rifle', 'smg', 'shotgun', 'lmg', 'launcher'], side: ['pistol'] };
 export const DEFAULT = { // Delta Force style carry
@@ -125,14 +130,15 @@ export const GEAR = {
   clothes: { tshirt: { name: 'Light shirt, shorts', kg: 0.5 }, uniform: { name: 'Combat uniform', kg: 1.9 } },
   shoes: { tennis: { name: 'Tennis shoes', kg: 0.7, quick: 1, loud: 0.75 }, boots: { name: 'Combat boots', kg: 1.8, quick: 0.96, loud: 1 } },
   helmet: { none: { name: 'None', kg: 0 }, light: { name: 'Combat helmet', kg: 1.4, stop: 3.05, text: 'Stops pistols' }, heavy: { name: 'Rifle helmet', kg: 2.1, stop: 5, text: 'Stops AK and AR. Face is open' } },
-  nvg: { none: { name: 'None', kg: 0 }, duo: { name: 'Two tubes, green', kg: 0.6, text: 'Sees 40° wide' }, quad: { name: 'Four tubes, white', kg: 0.8, text: 'Sees 97° wide' } },
+  nvg: { none: { name: 'None', kg: 0 }, duo: { name: 'Two tubes, green', kg: 0.6, text: 'Sees 40° wide' }, quad: { name: 'Four tubes, white', kg: 0.8, text: 'Sees 97° wide' }, thermal: { name: 'Thermal goggles', kg: 0.7, text: 'Shows heat' } },
+  viewer: { none: { name: 'None', kg: 0 }, thermal: { name: 'Thermal viewer', kg: 0.6, text: 'On your belt, 3-12x' } },
   vest: { none: { name: 'None', kg: 0 }, soft: { name: 'Soft vest', kg: 2.6, soft: 3.05, text: 'Stops pistols' }, iii: { name: 'Plates level 3', kg: 8, plate: 5.5, text: 'Stops most rifles' }, iv: { name: 'Plates level 4', kg: 10.5, plate: 6.9, text: 'Stops AP rifles' }, full: { name: 'Full armor', kg: 17.5, plate: 6.9, soft: 3.05, all: true, text: 'Also neck, arms, hips' } },
   cloak: { none: { name: 'None', kg: 0 }, ghillie: { name: 'Ghillie suit', kg: 2.7, text: 'Hides you when you lie still' } },
   gloves: { none: { name: 'Bare hands', kg: 0 }, gloves: { name: 'Combat gloves', kg: 0.15 } },
   med: { none: { name: 'None', kg: 0, n: 0 }, basic: { name: 'First aid pouch', kg: 1, n: 1 }, medic: { name: 'Medic bag', kg: 3.5, n: 3 } },
 };
-export const WEAR = { clothes: 'uniform', shoes: 'boots', helmet: 'light', nvg: 'quad', vest: 'iv', med: 'basic', cloak: 'none', gloves: 'gloves', mags: { primary: 6, back: 2, side: 3 }, bombs: { bomb1: 2, bomb2: 2, bomb1Kind: 'flash', bomb2Kind: 'frag' } };
-export const LIGHT = { clothes: 'tshirt', shoes: 'tennis', helmet: 'none', nvg: 'none', vest: 'none', med: 'none', cloak: 'none', gloves: 'none', mags: { primary: 0, back: 0, side: 3 }, bombs: { bomb1: 0, bomb2: 0, bomb1Kind: 'none', bomb2Kind: 'none' } };
+export const WEAR = { clothes: 'uniform', shoes: 'boots', helmet: 'light', nvg: 'quad', viewer: 'thermal', vest: 'iv', med: 'basic', cloak: 'none', gloves: 'gloves', mags: { primary: 6, back: 2, side: 3 }, bombs: { bomb1: 2, bomb2: 2, bomb1Kind: 'flash', bomb2Kind: 'frag' } };
+export const LIGHT = { clothes: 'tshirt', shoes: 'tennis', helmet: 'none', nvg: 'none', viewer: 'none', vest: 'none', med: 'none', cloak: 'none', gloves: 'none', mags: { primary: 0, back: 0, side: 3 }, bombs: { bomb1: 0, bomb2: 0, bomb1Kind: 'none', bomb2Kind: 'none' } };
 export const wearKg = w => Object.keys(GEAR).reduce((s, k) => s + (GEAR[k][w[k]]?.kg ?? 0), 0);
 export const pace = kg => Math.max(0.18, 1 - 0.0104 * kg); // measured: 21.6 kg of fighting gear made male soldiers' sprints take 29% longer. how fast you are with this much weight, 1 = empty handed
 
@@ -162,6 +168,11 @@ export const MAPS = {
   woods:    { name: 'The Big Woods', text: '12 hunters in 2 square miles of forest. Half are snipers' },
   night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },
+  tanks:    { name: 'Tank Battle', text: 'Your Abrams against enemy tanks hunting you in the desert', map: 'compound', spawn: [2, 128, 0], alone: true },
+  drive:    { name: 'Test Drive', text: 'Jeeps, a motorcycle, a tank and a .50 cal. Nobody shoots back', map: 'compound', spawn: [2, 128, 0], alone: true },
+  dogfight: { name: 'Dogfight', text: 'You in a P-40 fighter against enemy fighters over the forest', map: 'woods', alone: true },
+  gunship:  { name: 'Gunship', text: 'An Apache: its huge gun shoots where you look. Against the tanks holding Ghost Town', map: 'ghost', alone: true },
+  field:    { name: 'Airfield', text: 'Every vehicle: jeeps, bikes, tank, turrets, helicopters, planes. Nobody shoots back', alone: true },
   metro:    { name: 'Subway Escort', text: 'Find the witness on the train and walk them out alive' },
   airport:  { name: 'Hijacked Airliner', text: 'Storm the plane. The passengers are still in their seats' },
   bomb:     { name: 'Bomb Threat', text: 'Follow the beeping and pull 3 detonators in time', map: 'city' },

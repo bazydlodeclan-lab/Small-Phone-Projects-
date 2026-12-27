@@ -25,16 +25,17 @@ const dotMaterial = ring => new THREE.ShaderMaterial({
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }` });
-const lensMaterial = acog => new THREE.ShaderMaterial({
-  uniforms: { map: { value: scopePicture.texture }, zoom: { value: 4 }, live: { value: 0 } }, vertexShader: VERTEX, defines: { VIEW: SCOPE_VIEW, ACOG: acog ? 1 : 0 },
-  fragmentShader: `uniform sampler2D map; uniform float zoom, live; varying vec3 vP; varying vec3 vC; varying vec2 vUv;
+export const lensMaterial = ({ acog, heat, bare }) => new THREE.ShaderMaterial({ // heat: a small screen that shines by itself. bare: no marks
+  uniforms: { map: { value: scopePicture.texture }, zoom: { value: 4 }, live: { value: 0 }, dim: { value: 1 } }, vertexShader: VERTEX, defines: { VIEW: SCOPE_VIEW, ACOG: acog ? 1 : 0, HEAT: heat ? 1 : 0, BARE: bare ? 1 : 0, ...heat && { HOT: 'min( l, 1.0 )' } },
+  fragmentShader: `uniform sampler2D map; uniform float zoom, live, dim; varying vec3 vP; varying vec3 vC; varying vec2 vUv;
   float bar(float x,float h){ float w=fwidth(x); return 1.-smoothstep(h,h+w*1.4,abs(x)); }
   void main(){ vec3 d=vP-vC; vec2 t=d.xy/-d.z; float r=length(t)/VIEW;
     vec3 c=mix(vec3(.012,.016,.02),vec3(.1,.13,.16),smoothstep(.5,.0,length(vUv-vec2(.35,.7))));
     if(live>.5){
       c=texture2D(map,.5+.5*t/VIEW).rgb;
       float mil=.001*zoom, ink=0.;
-      #if ACOG
+      #if BARE
+      #elif ACOG
         vec2 k=t/mil; float ch=bar(k.y+abs(k.x)*1.5+.3,.35)*step(abs(k.x),1.4)*step(k.y,.35);
         ink=bar(t.x,.0005)*step(k.y,-2.); for(float i=2.;i<8.;i+=1.5) ink=max(ink,bar(k.y+i*1.2,.09)*step(abs(k.x),2.2-i*.18));
         c=mix(c,vec3(0.),ink); c=mix(c,vec3(3.,.1,.05),ch);
@@ -42,11 +43,14 @@ const lensMaterial = acog => new THREE.ShaderMaterial({
         vec2 k=t/mil; ink=max(bar(t.x,.0004),bar(t.y,.0004));
         vec2 f=abs(fract(k+.5)-.5); float tick=max(bar(f.x*mil,.0005)*step(abs(k.y),.28),bar(f.y*mil,.0005)*step(abs(k.x),.28))*step(max(abs(k.x),abs(k.y)),10.5);
         ink=max(ink,tick); ink=max(ink,max(bar(t.x,.003)*step(.6*VIEW,abs(t.y)),bar(t.y,.003)*step(.6*VIEW,abs(t.x))));
-        c=mix(c,vec3(0.),ink); c=mix(c,vec3(4.,.1,.05),1.-smoothstep(.0010,.0018,length(t)));
+        c=mix(c,HEAT==1?vec3(1.4,.1,.04):vec3(0.),ink); c=mix(c,vec3(4.,.1,.05),1.-smoothstep(.0010,.0018,length(t)));
       #endif
       c*=1.-smoothstep(.86,1.,r);
       c*=1.-.8*smoothstep(.43,.5,length(vUv-.5));
     }
+    #if HEAT
+    if(live>.5) c*=1.5/dim;
+    #endif
     gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -125,7 +129,7 @@ export class Gun {
     } else this.opticAt = new THREE.Vector3();
     if (glass?.lens) {
       const [d, y, r] = glass.lens;
-      this.lens = new THREE.Mesh(new THREE.CircleGeometry(r / 100, 36), lensMaterial(this.kit.optic === 'acog' || own && this.id === 'ar15'));
+      this.lens = new THREE.Mesh(new THREE.CircleGeometry(r / 100, 36), lensMaterial({ acog: this.kit.optic === 'acog' || own && this.id === 'ar15', heat: glass.heat })); this.heat = !!glass.heat;
       this.lens.position.copy(at([d, y])).add(this.opticAt); this.lens.position.z += 0.001;
       this.zooms = glass.zoom; this.zoom = glass.zoom[0]; this.group.add(this.lens);
     } else if (glass?.dot) {

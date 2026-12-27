@@ -36,6 +36,9 @@ export class Team {
     for (const k of [1, 0.6, 1.5]) { a.set(at.x + (x * c + z * s) * k, at.y, at.z + (-x * s + z * c) * k); const n = w.cell(a); if (n >= 0 && Math.abs(w.spot(n, b).y - at.y) < 1.2) return n; }
     return w.cell(at);
   }
+  catchUp() { // you drove off: they are back beside you when you get out
+    if (this.order !== 'follow' || !this.game.squad) return; const p = this.game.player; for (const x of this.men) if (!x.dead && !x.body.down && x.pos.distanceTo(p.feet) > 45) { const at = this.place(x.number, p.feet); if (at) { x.pos.copy(at); x.path = []; } }
+  }
   say(text, sub) { this.game.ui.say(text, sub, 2); play('switch', { volume: 0.5, rate: 1.4 }); }
   get all() { if (this.game.match && !this.game.match.crew) return []; const v = this.game.vip; return v && !v.dead ? [...this.men, v] : this.men; } // your team and the person you are walking out
   tap() { if (!this.all.length) return; const who = this.men.length ? 'Team' : 'Witness'; if (this.order === 'follow') { this.order = 'hold'; for (const x of this.all) x.stay = x.pos.clone(); this.say(`${who}: hold here`); } else { this.order = 'follow'; this.say(`${who}: with me`); } }

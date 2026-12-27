@@ -53,7 +53,7 @@ export async function daylight(id, grain, deep = -1e4, night = false) { // deep:
   U.grain.value = grain; U.skyDeep.value = deep; U.deepLit.value = night && deep > -1e3 ? 0.3 : 0;
   if (U.skyMap.value !== one) U.skyMap.value.dispose();
   U.skyMap.value = one; field = null; U.skyLow.value.setScalar(-1e4); U.skySize.value.setScalar(1);
-  const r = id === 'woods' || id === 'ghost' ? null : await fetch(`./assets/light/${id}.gz`); if (!r?.ok) return; // the two huge maps lie under the open sky
+  const r = id === 'woods' || id === 'ghost' || id === 'field' ? null : await fetch(`./assets/light/${id}.gz`); if (!r?.ok) return; // the huge maps lie under the open sky
   const all = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const [nx, ny, nz, two] = new Uint16Array(all.buffer, 0, 4), [x, y, z, step, up] = new Float32Array(all.buffer, 8, 5), data = all.slice(28);
   const t = new THREE.Data3DTexture(data, nx, ny, nz); t.format = two ? THREE.RGFormat : THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;

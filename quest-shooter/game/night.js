@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { load, play } from './core.js';
 import { cells, lampLevels, lampAt, burning, flare } from './light.js';
 import { Mover } from './world.js';
+import { HEAT, gain } from './thermal.js';
 
 export const MOON = [38, 215]; // height and direction in degrees
 const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -37,10 +38,10 @@ export function stars() { // real points of light, so they stay sharp
   const r = seeded(7), P = [], C = [];
   for (let i = 0; i < 3400; i++) { const y = r(), t = r() * 6.2832, l = Math.sqrt(1 - y * y), b = Math.min(2.4, 0.028 / Math.max(r(), 0.008) ** 0.85), k = r(), fade = Math.min(1, y * 4); P.push(Math.cos(t) * l * 2700, y * 2700, Math.sin(t) * l * 2700); C.push(b * fade * (0.8 + k * 0.35), b * fade * 0.95, b * fade * (1.2 - k * 0.45)); }
   const s = new THREE.BufferGeometry(); s.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); s.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  const o = new THREE.Points(s, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); o.frustumCulled = false; o.renderOrder = -2; return o;
+  const o = new THREE.Points(s, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); o.material.defines = { HOT: '0.0' }; o.frustumCulled = false; o.renderOrder = -2; return o;
 }
 export function moonDisc(dir) { // drawn sharp, over the painted sky
-  const m = new THREE.Mesh(new THREE.CircleGeometry(19, 40), new THREE.MeshBasicMaterial({ map: moonFace(), color: new THREE.Color(2.6, 2.6, 2.5), transparent: true, fog: false, depthWrite: false }));
+  const m = new THREE.Mesh(new THREE.CircleGeometry(19, 40), new THREE.MeshBasicMaterial({ map: moonFace(), color: new THREE.Color(2.6, 2.6, 2.5), transparent: true, fog: false, depthWrite: false })); m.material.defines = { HOT: '0.06' };
   m.position.copy(dir).multiplyScalar(2600); m.lookAt(0, 0, 0); m.renderOrder = -1; return m;
 }
 
@@ -139,7 +140,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 vec3 ACESFilmicToneMapping( vec3 color ) { if ( toneMappingExposure < 0.0 ) return nightTube( color );`);
 
 // where each tube looks, in degrees to the side. Every tube shows a circle 40 degrees wide
-const TUBES = { duo: [0, 0, 0, 0], quad: [-28.5, -11, 11, 28.5] };
+const TUBES = { duo: [0, 0, 0, 0], thermal: [0, 0, 0, 0], quad: [-28.5, -11, 11, 28.5] };
 export class Goggles {
   constructor(game) {
     this.game = game; this.want = false; this.k = 0; this.on = false;
@@ -148,6 +149,7 @@ export class Goggles {
     this.mask.renderOrder = 14; this.mask.frustumCulled = false; this.mask.visible = false; game.scene.add(this.mask);
   }
   get kind() { const w = this.game.player.wear; return w && w.helmet !== 'none' && TUBES[w.nvg] ? w.nvg : null; }
+  get heat() { return this.on && this.kind === 'thermal'; }
   at(out) { const p = this.game.player; return out.set(0, 0.075, -0.13).applyQuaternion(p.eyes.getWorldQuaternion(turn)).add(p.head); }
   reach(h, near) { if (this.kind) near(h.pos.distanceTo(this.at(v)), 0.17, () => { this.want = !this.want; play('latch', { volume: 0.5, rate: 1.3 }); if (this.want) play('whine', { volume: 0.35 }); h.buzz?.(0.5, 50); }); }
   reset() { this.want = false; this.k = 0; this.on = false; }
@@ -158,6 +160,7 @@ export class Goggles {
     const fog = g.scene.fog; if (fog && fog !== this.fog) { this.fog = fog; this.haze = fog.color.clone(); }
     if (!this.on) { fog?.color.copy(this.haze); return eyes; }
     M.position.copy(p.head); p.eyes.getWorldQuaternion(M.quaternion); M.material.uniforms.tubes.value.fromArray(TUBES[this.kind]); M.material.uniforms.lift.value = (1 - this.k) * 90;
+    if (this.kind === 'thermal') { fog?.color.copy(this.haze); return HEAT.eyes - gain(g.world) * (0.99 + Math.random() * 0.02); }
     const want = this.strength(p.head) / (1 + burning() * 0.5); this.gain ??= want; this.gain = want < this.gain ? want : this.gain + (want - this.gain) * Math.min(1, dt * 3);
     const far = Math.pow((1 - Math.exp(-this.gain * (g.world.night ? 0.017 : 0.6))) * 0.55, 0.4545); if (this.kind === 'quad') fog.color.setRGB(far * 0.84, far * 0.96, far); else fog.color.setRGB(far * 0.45, far, far * 0.55); // haze far away glows too
     return -(this.gain * (0.99 + Math.random() * 0.02) + (this.kind === 'quad' ? 1000 : 0));

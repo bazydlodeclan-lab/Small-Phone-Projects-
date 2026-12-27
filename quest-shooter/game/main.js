@@ -7,6 +7,7 @@ import { LOOK } from './looks.js';
 import { World } from './world.js';
 import { Effects, DIM } from './fx.js';
 import { Lights, Goggles } from './night.js';
+import { HEAT, gain } from './thermal.js';
 import { Gun, scopePicture, SCOPE_VIEW } from './guns.js';
 import { Squad } from './enemies.js';
 import { Team } from './mates.js';
@@ -20,6 +21,9 @@ import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
 import { skyAt, lampAt, fade, flare } from './light.js';
 import { Phone } from './phone.js';
+import { park, Rides } from './rides.js';
+import { dummies } from './tanks.js';
+import './fly.js';
 import { Friends } from './net.js';
 import { setup, play, startAudio, hush, setEars, rand, shuffle, pick, clamp } from './core.js';
 
@@ -36,7 +40,7 @@ const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(),
 const copy = o => JSON.parse(JSON.stringify(o));
 
 const game = {
-  renderer, scene, camera, time: 0, frame: 0, stats: { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }, fps: { now: 0, low: 0 }, targets: [], doors: [], mission: null, over: null,
+  renderer, scene, camera, time: 0, frame: 0, stats: { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }, fps: { now: 0, low: 0 }, targets: [], doors: [], rides: [], mission: null, over: null,
   kit: copy(DEFAULT), wear: copy(WEAR), late: localStorage.getItem('shooter-late') === '1', mates: +(localStorage.getItem('shooter-mates') ?? 0), // late: play every mission at night
   resetKit() { this.kit = copy(DEFAULT); this.wear = copy(WEAR); this.saveKit(); for (const s in this.kit) this.equip(s); },
   saveKit() { if (this.tutorial) return; localStorage.setItem('shooter-kit', JSON.stringify(this.kit)); localStorage.setItem('shooter-gear', JSON.stringify(this.wear)); },
@@ -57,7 +61,7 @@ const game = {
     }
   },
   async load(id, tutorial) {
-    this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
+    Rides.clear(this); this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
     this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.trainer?.clear(); this.trainer = null; this.tutorial?.stop(); this.tutorial = null;
     useRules(tutorial ? { ...myRules(), health: 'body', heal: false } : id === 'friends' ? this.net.duel.rules : null);
     if (id === 'fast') MAPS.fast.map = pick(ARENAS.filter(m => m !== MAPS.fast.map)); const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial && id !== 'aim'); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
@@ -66,7 +70,7 @@ const game = {
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' ? 0 : this.mates); }
+    if (id === 'range') await this.training(tutorial); else { await this[id](); this.team.bring(tutorial || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' || MAPS[id].alone ? 0 : this.mates); await Rides.place(this, id); }
     if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     if (this.team.men.length && !localStorage.getItem('shooter-team')) setTimeout(() => { if (this.mission === id && !this.over) { localStorage.setItem('shooter-team', 1); this.ui.say(this.phone ? 'Team button, on the left' : 'Press the right stick in', 'Your team waits or follows. Hold it and point: they go there', 7); } }, night ? 14000 : 7500);
     this.ui.hide(); this.loading = false;
@@ -94,7 +98,7 @@ const game = {
   },
   city() { this.crew(22, 26, ['thug']); this.guards('thug'); this.hunt(); },
   hunt() { this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}${n.pos.y > this.player.feet.y + 2 && n.pos.distanceTo(this.player.feet) < 25 ? ', upstairs' : ''}`; }; },
-  async training() {
+  async training(tutorial) {
     const steel = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.55, metalness: 0.3 }), post = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.8 });
     const man = mergeGeometries([new THREE.BoxGeometry(0.45, 0.72, 0.012), new THREE.CylinderGeometry(0.11, 0.11, 0.012, 20).rotateX(Math.PI / 2).translate(0, 0.47, 0)]), legs = [];
     const put = (x, z, r, name, shape) => {
@@ -108,9 +112,10 @@ const game = {
     [[33, -12], [36, -17], [43, -13], [44, -6], [37.5, -8], [30, -18]].forEach(([x, z]) => put(x, z, 0.2, 'Kill house', 'man'));
     const stand = new THREE.Mesh(mergeGeometries(legs), post); scene.add(stand); this.targets[0].group.addEventListener('removed', () => stand.removeFromParent());
     this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
+    if (!tutorial) { await park(this, 'quad', 8.8, -7.4); this.everyFrame = await dummies(this, [['jeep', -13, -95], ['jeep', 17, -150], ['jeep', -20, -240]]); } // the turret you sit in, and something to use it on
   },
   makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
-  reach(h, near) { if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.goggles.reach(h, near); this.steal?.(h, near); this.match?.reach?.(h, near); if (this.lights.lit) this.lights.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
+  reach(h, near) { for (const r of this.rides) r.reach(h, near); if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.goggles.reach(h, near); this.steal?.(h, near); this.match?.reach?.(h, near); if (this.lights.lit) this.lights.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
   letGoGun(gun, h) { if (!this.range?.letGoGun(gun, h)) this.ground.letGo(gun, h); },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
   won() { if (this.over) return; this.over = 'won'; const c = this.stats.course; this.ui.say(c ? `${c.total.toFixed(1)} seconds` : 'Mission complete', c?.record ? 'Your best so far' : '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
@@ -137,7 +142,7 @@ const game = {
       const gap = b.copy(from).addScaledVector(dir, clamp(t, 0, max)).distanceTo(a);
       if (bullet.from.friend) { if (!bullet.passed && gap < 2.5 && t >= 0 && t <= max) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); } return false; } // their device decides what it hits
       if (bullet.cal.boom && gap < 0.4) { this.blast(bullet.cal.boom, b.clone()); return true; }
-      if (gap < 1.3) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { h.shell = bullet.shell; const r = p.shot(h, bullet.cal, bullet.v.length(), dir, f); if (r) this.behindArm(h, r, bullet, dir, p.capsules(f), (n, v) => p.shot(n, bullet.cal, v, dir, f)); if (r?.graze) { bullet.skip = p; return false; } return true; } } // a bullet that only skims you keeps flying
+      if (gap < 1.3 && !p.ride?.K.shut) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { h.shell = bullet.shell; const r = p.shot(h, bullet.cal, bullet.v.length(), dir, f); if (r) this.behindArm(h, r, bullet, dir, p.capsules(f), (n, v) => p.shot(n, bullet.cal, v, dir, f)); if (r?.graze) { bullet.skip = p; return false; } return true; } } // a bullet that only skims you keeps flying
       if (!bullet.passed && gap < 2.5 && t >= 0 && t <= max) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); }
       return false;
     }
@@ -197,7 +202,7 @@ const game = {
   // ---------- Explosions ----------
   arrived(bullet, p) { // a grenade or rocket hit something
     if (bullet.from?.friend) return;
-    const far = p.distanceTo(bullet.start), arms = bullet.cal.boom === 'pg7' ? 5 : 14; // real ones only arm after flying a while, so they can't kill the shooter
+    const far = p.distanceTo(bullet.start), arms = /pg7|pod|^t1/.test(bullet.cal.boom) ? 5 : 14; // real ones only arm after flying a while, so they can't kill the shooter
     if (far < arms) { play('dirt', { at: p, volume: 1, far: 5 }); this.ui.say('Too close to go off', `It arms itself after ${arms} m`, 2.5); } else this.blast(bullet.cal.boom, p);
   },
   blast(kind, p, heard) {
@@ -205,11 +210,11 @@ const game = {
     if (kind === 'flash') return this.flashbang(p);
     if (kind === 'smoke') { this.fx.cloud(p, [0.62, 0.16, 0.13]); play('hiss', { at: p, volume: 1, far: 5 }); return; }
     // tnt = the same punch in kilograms of TNT, bits = how many dangerous fragments fly out
-    const [tnt, bits, size, fire] = { frag: [0.245, 3400, 1], he40: [0.06, 900, 0.7], pg7: [0.75, 1300, 1.5, 1], c4: [0.76, 160, 1.5, 1], gas: [0.5, 260, 1.7, 1], barrel: [1.1, 420, 2.3, 1] }[kind];
+    const small = kind === 'he30', often = !small || (this.pops = (this.pops ?? 0) + 1) % 4 === 0; const [tnt, bits, size, fire] = { he30: [0.035, 500, 0.4], frag: [0.245, 3400, 1], he40: [0.06, 900, 0.7], pg7: [0.75, 1300, 1.5, 1], pod: [1.4, 2200, 1.7, 1], c4: [0.76, 160, 1.5, 1], gas: [0.5, 260, 1.7, 1], barrel: [1.1, 420, 2.3, 1], t120: [3.6, 5200, 2.2, 1], t125: [3.2, 4800, 2.2, 1] }[kind];
     const pressure = r => { const z = Math.max(r, 0.2) / Math.cbrt(tnt), f = x => Math.sqrt(1 + (z / x) ** 2); return 101 * 808 * (1 + (z / 4.5) ** 2) / f(0.048) / f(0.32) / f(1.35); }; // Kinney and Graham's measured blast curve
-    this.team.hot = 10; const from = p.clone(); from.y += 0.12; const far = this.player.head.distanceTo(p); this.fx.explode(from, size, fire); play('blast', { at: p, volume: 1.4, far: 22 * size, reverb: 1, delay: far / 343 }); this.noise(p, 260);
+    this.team.hot = 10; const from = p.clone(); from.y += 0.12; const far = this.player.head.distanceTo(p); if (small) this.fx.pop(from); else this.fx.explode(from, size, fire); if (often) { play('blast', { at: p, volume: small ? 1 : 1.4, rate: small ? 1.5 : 1, far: 22 * size, reverb: 1, delay: far / 343 }); this.noise(p, 260); }
     const metal = { g: 0.2, v: 1300, th: 1.7, exp: 0.8, hole: 0.8, dmg: 12 }; const hurt = (caps, middle, wave, chip) => {
-      let r = Math.max(from.distanceTo(middle), 0.3); if (r > 60) return; if (r < 6) for (const c of caps) r = Math.max(0.3, Math.min(r, c[2].distanceTo(from), c[3]?.distanceTo(from) ?? 99)); // the closest part of you takes the worst of it
+      let r = Math.max(from.distanceTo(middle), 0.3); if (r > (small ? 18 : 60)) return; if (r < 6) for (const c of caps) r = Math.max(0.3, Math.min(r, c[2].distanceTo(from), c[3]?.distanceTo(from) ?? 99)); // the closest part of you takes the worst of it
       const open = this.world.clear(from, middle), dir = middle.clone().sub(from).normalize();
       const kPa = pressure(r) * (open ? 1 : 0.3); if (kPa > 14) wave(kPa, dir);
       let n = bits * 0.5 / (4 * Math.PI * r * r); const heap = Math.max(1, Math.min(6, n / 12)); n = Math.min(12, Math.floor(n) + (rand() < n % 1 ? 1 : 0));
@@ -220,9 +225,10 @@ const game = {
       hurt(x.caps(), P.hips.clone().lerp(P.neck, 0.5), (kPa, d) => { last = x.react(x.body.blast(kPa), d); x.slide.addScaledVector(d.clone().setY(0), Math.min(5, kPa / 110)); }, (h, d, v, bit) => { if (!x.dead) { last = x.hit(h, bit, v, d); this.fx.bleed(h.point, d.clone()); } });
       if (!was && x.dead) this.killed(x, 'blast');
     }
-    const me = this.player; if (!me.dead && !this.over) { const f = me.points(); hurt(me.capsules(f), f.hips.clone().lerp(f.neck, 0.5), (kPa, d) => me.blown(kPa, d), (h, d, v, bit) => me.shot(h, bit, v, d, f)); }
-    for (const d of this.doors) d.blast(from, tnt); this.range?.blast(from, tnt, bits); if (this.lights.lit) this.lights.blast(from, tnt); this.world.glass?.blast(this, from, tnt); this.boomed?.(from, tnt);
-    for (let i = 0; i < 9; i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }
+    const me = this.player; if (!me.dead && !this.over && !me.ride?.K.shut) { // inside a tank the armor takes it
+      const f = me.points(); hurt(me.capsules(f), f.hips.clone().lerp(f.neck, 0.5), (kPa, d) => me.blown(kPa, d), (h, d, v, bit) => me.shot(h, bit, v, d, f)); }
+    for (const d of this.doors) d.blast(from, tnt); for (const r of this.rides) r.blast(from, tnt); this.range?.blast(from, tnt, bits); if (this.lights.lit) this.lights.blast(from, tnt); this.world.glass?.blast(this, from, tnt); this.boomed?.(from, tnt);
+    for (let i = 0; i < (small ? 1 : 9); i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }
     for (const e of me.loose) if (e.bomb === 'c4' && e.o.position.distanceTo(p) < 1.5) e.boom = true; // one charge sets off the next
   },
   flashbang(p) {
@@ -248,17 +254,18 @@ const torch = new THREE.SpotLight(0xfff4e0, 0, 45, 0.3, 0.55, 1.6); scene.add(to
 const scopeCam = new THREE.PerspectiveCamera(10, 1, 1.4, 4000), eyes = [new THREE.Vector3(), new THREE.Vector3()];
 function drawScope() {
   const p = game.player; p.scoping = null;
-  for (const s in p.guns) {
-    const gun = p.guns[s]; if (!gun.lens) continue;
-    gun.lens.material.uniforms.live.value = 0; if (!gun.held) continue;
+  for (const gun of [p.viewer, ...Object.values(p.guns)]) {
+    if (!gun?.lens) continue;
+    gun.lens.material.uniforms.live.value = 0; if (!(gun === p.viewer ? gun.hand : gun.held)) continue;
     gun.lens.getWorldPosition(a); let close = 9;
     const side = b.set(0.032, 0, 0).applyQuaternion(p.eyes.getWorldQuaternion(q)); eyes[0].copy(p.head).add(side); eyes[1].copy(p.head).sub(side);
     for (const e of eyes) close = Math.min(close, e.distanceTo(a));
     if (close > 0.3) continue;
     p.scoping = gun; gun.lens.material.uniforms.live.value = 1; gun.lens.material.uniforms.zoom.value = gun.zoom;
-    scopeCam.fov = 2 * Math.atan(SCOPE_VIEW / gun.zoom) * 180 / Math.PI; scopeCam.updateProjectionMatrix(); scopeCam.position.copy(a); gun.group.getWorldQuaternion(scopeCam.quaternion); scopeCam.updateMatrixWorld();
-    const old = renderer.getRenderTarget(), xr = renderer.xr.enabled, hide = [game.ui.main.mesh, game.ui.note.mesh, veil, game.fx.marks], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
-    renderer.xr.enabled = false; renderer.setRenderTarget(scopePicture); renderer.render(scene, scopeCam); renderer.setRenderTarget(old); renderer.xr.enabled = xr; hide.forEach((o, i) => { o.visible = was[i]; });
+    scopeCam.fov = 2 * Math.atan(SCOPE_VIEW / gun.zoom) * 180 / Math.PI; scopeCam.updateProjectionMatrix(); scopeCam.position.copy(a); (gun.group ?? gun.o).getWorldQuaternion(scopeCam.quaternion); scopeCam.updateMatrixWorld();
+    const old = renderer.getRenderTarget(), light = renderer.toneMappingExposure, xr = renderer.xr.enabled, hide = [game.ui.main.mesh, game.ui.note.mesh, veil, game.fx.marks, ...gun.heat ? [game.fx.smoke.mesh, game.fx.fog.mesh] : []], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
+    renderer.toneMappingExposure = gun.heat ? HEAT.scope - gain(game.world) * (0.99 + Math.random() * 0.02) : 1; gun.lens.material.uniforms.dim.value = light < 0 && !game.goggles.heat ? Math.max(1, -light % 1000 / 2) : 1; // night goggles would be blinded by the little screen
+    renderer.xr.enabled = false; renderer.setRenderTarget(scopePicture); renderer.render(scene, scopeCam); renderer.setRenderTarget(old); renderer.toneMappingExposure = light; renderer.xr.enabled = xr; hide.forEach((o, i) => { o.visible = was[i]; });
     return;
   }
 }
@@ -279,8 +286,8 @@ game.tick = (dt, frame) => {
   game.time += dt; game.frame++;
   const p = game.player, live = game.mission && !game.loading && game.match?.live, playing = game.mission && !game.loading && (live || !game.ui.open);
   if (!game.world.bvh || game.loading) return;
-  game.phone?.update(dt); if (!game.ui.flat) p.update(dt, frame);
-  game.glare = (game.glare ?? 1) + (game.glow(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = game.goggles.update(dt, 0.62 * game.glare); fade(dt); if (game.lights.lit) game.lights.update(dt);
+  game.phone?.update(dt); if (playing) Rides.update(game, dt); if (!game.ui.flat) p.update(dt, frame);
+  game.glare = (game.glare ?? 1) + (game.glow(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = game.goggles.update(dt, 0.62 * game.glare); game.fx.smoke.mesh.visible = game.fx.fog.mesh.visible = !game.goggles.heat; fade(dt); if (game.lights.lit) game.lights.update(dt);
   const white = !game.goggles.on && Object.values(p.guns).some(g => g?.held && g.lamp > 1); game.seen = game.world.night ? white ? 1 : clamp((skyAt(p.head) > 0.5 ? 0.22 : 0.12) + lampAt(p.head) * 2.5, 0, 1) : 1; // how much light falls on you
   if (live) game.match.update(dt);
   if (playing) {
@@ -336,7 +343,7 @@ function touch() { // no headset: play with your thumbs
   game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
   game.phone = new Phone(game); 
   navigator.serviceWorker?.register('../sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage([location.href, ...performance.getEntriesByType('resource').map(e => e.name)])).catch(() => {}); // keeps the files on the phone, also those that came in before the keeper was awake
-  game.phone.update(0.01); game.player.update(0.01); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.world.spawn); game.phone.stats = null; document.body.classList.add('playing');
+  game.phone.update(0.01); game.player.update(0.01); if (game.match?.free) game.match.drop(); else if (game.player.ride) game.player.ride.mount(game.player.ride.seat); else game.player.spawnAt(game.player.began); game.phone.stats = null; document.body.classList.add('playing');
   if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions');
 }
 backup.onclick = () => { if (window.XRWebGLBinding) delete XRWebGLBinding.prototype.createProjectionLayer; enter(); }; // the older way of sending pictures to a headset
@@ -351,12 +358,12 @@ async function enter() {
     camera.position.set(0, 0, 0); camera.quaternion.identity();
     await renderer.xr.setSession(session); report.step = 'waiting for the first picture';
     renderer.xr.getReferenceSpace().addEventListener('reset', () => { // you held the Meta button to recentre: stay on the same spot of the map, looking the same way
-      const p = game.player, f = p.feet, at = { x: f.x, y: f.y, z: f.z, turn: new THREE.Euler().setFromQuaternion(p.eyes.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y * 180 / Math.PI }; let n = 2; const go = () => --n ? session.requestAnimationFrame(go) : p.stand(at); session.requestAnimationFrame(go);
+      const p = game.player, f = p.feet, at = { x: f.x, y: f.y, z: f.z, turn: new THREE.Euler().setFromQuaternion(p.eyes.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y * 180 / Math.PI }; let n = 2; const go = () => --n ? session.requestAnimationFrame(go) : p.ride ? p.ride.mount(p.ride.seat) : p.stand(at); session.requestAnimationFrame(go);
     });
     if (session.supportedFrameRates?.includes(72)) session.updateTargetFrameRate(72).catch(() => {}); // never wait for this: some headsets don't answer
     game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
     let waiting = 8; // give the headset a few frames to find you, then stand you on the start point
-    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.world.spawn); if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions'); }; // everything else is chosen in the menu inside VR
+    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); if (game.match?.free) game.match.drop(); else if (game.player.ride) game.player.ride.mount(game.player.ride.seat); else game.player.spawnAt(game.player.began); if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions'); }; // everything else is chosen in the menu inside VR
     session.requestAnimationFrame(settle);
     document.body.classList.add('playing');
   } catch (e) { status.textContent = `Could not start VR: ${e.message}`; backup.hidden = false; }
