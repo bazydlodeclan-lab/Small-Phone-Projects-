@@ -26,6 +26,7 @@ import { Rides } from './rides.js';
 import { Yard } from './yard.js';
 import './fly.js';
 import { Friends } from './net.js';
+import { clock } from './speed.js';
 import { setup, play, startAudio, hush, setEars, rand, shuffle, pick, clamp } from './core.js';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -324,7 +325,7 @@ function scaleView(frame) { // every picture
 function loop(now, frame) {
   const gap = last ? (now - last) / 1000 : 0.014; last = now;
   try { game.tick(clamp(gap, 0.001, 0.05), frame); } catch (e) { fault(e); } // one mistake must never stop the picture
-  if (renderer.xr.isPresenting || game.phone) { frames++; report.frames++; second += gap; if (second >= 1) { game.fps.now = Math.round(frames / second); second = frames = 0; if (frame && renderer.xr.isPresenting) sharpen(); if (game.warm > 0) game.warm--; else if (!game.loading) game.fps.low = game.fps.low ? Math.min(game.fps.low, game.fps.now) : game.fps.now; } drawScope(); }
+  if (renderer.xr.isPresenting || game.phone) { frames++; report.frames++; second += gap; if (second >= 1) { game.fps.now = Math.round(frames / second); second = frames = 0; if (frame && renderer.xr.isPresenting) sharpen(); if (game.warm > 0) game.warm--; else if (!game.loading) { game.fps.low = game.fps.low ? Math.min(game.fps.low, game.fps.now) : game.fps.now; clock(game, game.fps.now, game.phone ? 60 : renderer.xr.getSession().frameRate || 72); } } drawScope(); }
   else if (game.ui.flat && game.world.map) { const t = now / 26000, r = game.mapId === 'range' ? 26 : 62; pageCam.position.set(Math.sin(t) * r, 15, Math.cos(t) * r); pageCam.lookAt(0, 3, 0); }
   if (frame && renderer.xr.isPresenting) scaleView(frame);
   renderer.render(scene, game.ui.flat ? pageCam : camera);

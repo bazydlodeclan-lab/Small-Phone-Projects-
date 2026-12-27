@@ -28,7 +28,7 @@ export function trails(list) {
 }
 
 // ---------- Ground tiles ----------
-export function tiles(mesh, map, group) { // the same ground in pieces, so the headset only draws what you look at
+export function tiles(mesh, map, group, herds) { // the same ground in pieces, so the headset only draws what you look at
   const g = mesh.geometry, row = N + 1, shade = new Float32Array(row * row * 3), P = g.attributes.position;
   for (let i = 0; i < row * row; i++) { const c = map.cover?.(P.getX(i), P.getZ(i)) ?? 0, k = 1 - 0.24 * c, dry = 0.3 * (1 - c); shade.set([k * (1 + dry), k * (1 + dry * 0.55), k * (1 - dry * 0.9)], i * 3); } // darker under the trees, dry grass in the open
   g.setAttribute('color', new THREE.BufferAttribute(shade, 3)); mesh.material.vertexColors = true;
@@ -40,10 +40,12 @@ export function tiles(mesh, map, group) { // the same ground in pieces, so the h
       side(i, j, 0, 1, i === 0); side(i, j + S, 1, 0, j + S === TILE); side(i + S, j + S, 0, -1, i + S === TILE); side(i + S, j, -1, 0, j === 0); const mid = id(i + S / 2, j + S / 2);
       if (ring.length === 4) J.push(ring[0], ring[1], ring[3], ring[1], ring[2], ring[3]); else ring.forEach((k, n) => J.push(mid, k, ring[(n + 1) % ring.length]));
     }
-    const [t, rough] = [I, J].map(I => { const t = new THREE.BufferGeometry(); for (const n in g.attributes) t.setAttribute(n, g.attributes[n]); t.setIndex(I); return t; });
+    const [t, rough] = [I, J].map(I => { const t = new THREE.BufferGeometry(), own = [...new Set(I)], at = new Map(own.map((k, i) => [k, i])); for (const n in g.attributes) { const { array, itemSize: s } = g.attributes[n], to = new Float32Array(own.length * s); own.forEach((k, i) => { for (let c = 0; c < s; c++) to[i * s + c] = array[k * s + c]; }); t.setAttribute(n, new THREE.BufferAttribute(to, s)); } t.setIndex(I.map(k => at.get(k))); return t; });
     const half = TILE * STEP / 2, x = -HALF + half + a * half * 2, z = -HALF + half + b * half * 2; let lo = 1e9, hi = -1e9; for (const k of I) { const y = P.getY(k); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-    t.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, (lo + hi) / 2, z), Math.hypot(half, half, (hi - lo) / 2)); rough.boundingSphere = t.boundingSphere; const o = new THREE.Mesh(t, mesh.material); o.receiveShadow = true; group.add(o); list.push({ o, t, rough, x, z });
+    list.push({ t, rough, x, z, ball: new THREE.Sphere(new THREE.Vector3(x, (lo + hi) / 2, z), Math.hypot(half, half, (hi - lo) / 2)) });
   }
+  const total = f => list.reduce((s, e) => s + f(e.t) + f(e.rough), 0), land = new THREE.BatchedMesh(list.length, total(g => g.attributes.position.count), total(g => g.index.count), mesh.material); // all pieces go out in one go
+  for (const e of list) { e.t = land.addGeometry(e.t); e.rough = land.addGeometry(e.rough); e.slot = land.addInstance(e.now = e.rough); } land.perObjectFrustumCulled = land.sortObjects = land.frustumCulled = false; land.receiveShadow = true; group.add(land); herds.lands.push({ land, list });
   // the country beyond, only to look at
   const F = [], U = [], C = [], K = [], S = 160, n = 50, at = i => (i - n / 2) * S; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = at(i), z = at(j), in_ = Math.max(Math.abs(x), Math.abs(z)) < HALF + 1; F.push(x, map.height(x, z) - (in_ ? 4 : 0), z); U.push(x / 3.2, z / 3.2); C.push(0.62, 0.62, 0.62); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if ([at(i), at(i + 1)].every(x => Math.abs(x) <= HALF) && [at(j), at(j + 1)].every(z => Math.abs(z) <= HALF)) continue; const k = j * (n + 1) + i, l = k + n + 1; K.push(k, l, k + 1, l, l + 1, k + 1); }
@@ -54,7 +56,7 @@ export function tiles(mesh, map, group) { // the same ground in pieces, so the h
     E.push(x, map.height(x, z), z, x, p + (q - p) * (u - k), z); EU.push(x / 3.2, z / 3.2, x / 3.2, z / 3.2); EC.push(0.62, 0.62, 0.62, 0.62, 0.62, 0.62); if (i) EI.push(e - 2, e - 1, e, e - 1, e + 1, e, e - 2, e, e - 1, e - 1, e, e + 1);
   }
   const s = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(E, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(EU, 2)).setAttribute('color', new THREE.Float32BufferAttribute(EC, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(E.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); s.setIndex(EI); group.add(new THREE.Mesh(s, mesh.material));
-  return p => { for (const { o, t, rough, x, z } of list) o.geometry = Math.hypot(x - p.x, z - p.z) < 480 ? t : rough; };
+  return p => { for (const e of list) { const g = Math.hypot(e.x - p.x, e.z - p.z) < 480 ? e.t : e.rough; if (g !== e.now) land.setGeometryIdAt(e.slot, e.now = g); } };
 }
 export function paths(map, group, look) { // trodden dirt with soft edges
   const P = [], U = [], C = [], I = []; let far = 0;
@@ -65,7 +67,7 @@ export function paths(map, group, look) { // trodden dirt with soft edges
   });
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)).setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); g.computeVertexNormals();
   const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i));
-  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...look, color: map.warm ? 0xffd9a8 : 0x8c9a94, roughness: 1, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); o.receiveShadow = true; group.add(o);
+  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...look, color: map.warm ? 0xffd9a8 : 0x8c9a94, roughness: 1, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); o.receiveShadow = true; group.add(o);
 }
 
 // ---------- Trees ----------

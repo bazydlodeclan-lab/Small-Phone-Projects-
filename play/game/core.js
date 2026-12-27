@@ -34,8 +34,9 @@ export function load(path) {
       }
       // a solid part marked see-through because of one small window: its inside got painted over its outside
       if (m.transparent && m.map && m.opacity > 0.95 && o.geometry.index?.count > 1200) Object.assign(m, { depthWrite: true }, /^(guns|acc)\//.test(path) ? { alphaTest: 0.1 } : { alphaTest: 0.42, transparent: false });
+      m.forceSinglePass = true; // see-through things seen from both sides would be drawn twice
       for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 4;
-      for (const v of Object.values(m)) if (v?.isTexture) pictures.add(v);
+      for (const v of Object.values(m)) if (v?.isTexture && !v.name.startsWith('sheet')) pictures.add(v); // a sheet holds many small pictures and stays as it is
     });
     if (!/^(guns|acc)\//.test(path)) await shrink(pictures);
     gltf.scene.updateMatrixWorld(true);

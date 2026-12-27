@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { MeshoptSimplifier } from '../vendor/addons/libs/meshopt_simplifier.module.js';
 
 const NEAR = 14, ROUGH = 0.015; // metres: from here on use the simpler shape, which is never more than 1.5 cm off
+const STEPS = [[4, 0.004], [NEAR, ROUGH], [60, 0.08]]; // for something there is only one of: from this many metres on, a shape never more than this many metres off
 const TOP = { x: 0, y: 99, z: 0 }; // the street of a map with rooms below it
 const eye = new THREE.Vector3(), look = new THREE.Vector3(), m = new THREE.Matrix4(), v = new THREE.Vector3();
 
@@ -23,7 +24,7 @@ export async function fewer(g, size, rough, hard) { // the same points with fewe
 
 export class Herds {
   constructor(renderer, scene) { this.clear(); scene.onBeforeRender = (_, s, camera) => this.sort(camera, renderer.shadowMap.needsUpdate); }
-  clear() { this.list = []; this.parts = []; this.hide = null; this.tiny = this.window = 0; this.tops = []; }
+  clear() { this.list = []; this.parts = []; this.hide = null; this.tiny = this.window = 0; this.tops = []; this.lands = []; }
   async add(inst) { // call when every copy has its place
     const n = inst.count, at = inst.instanceMatrix.array.slice(0, n * 16), color = inst.instanceColor?.array.slice(0, n * 3), size = m.fromArray(at).getMaxScaleOnAxis(), balls = [];
     inst.geometry.boundingSphere ?? inst.geometry.computeBoundingSphere();
@@ -32,15 +33,16 @@ export class Herds {
     if (g) { far = new THREE.InstancedMesh(g, inst.material, n); if (color) far.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); far.count = 0; far.receiveShadow = inst.receiveShadow; far.boundingSphere = inst.boundingSphere; inst.parent.add(far); }
     this.list.push({ most: inst.most ?? 1e9, reach: inst.geometry.userData.reach, inst, far, n, at, color, balls, now: new Uint8Array(n).fill(1) });
   }
-  async addOne(root) { // something there is only one of, such as a parked tank: every part takes its simpler shape while you are far from it
+  async addOne(root, steps = STEPS) { // something there is only one of, such as a parked tank: every part takes simpler and simpler shapes the farther you are from it
     const parts = []; root.traverse(o => { if (o.isMesh && !o.material.transparent) parts.push(o); }); this.parts = this.parts.filter(p => p.root.parent);
-    for (const o of parts) { const g = o.geometry, far = await (g.userData.lite ??= fewer(g, o.getWorldScale(v).x, ROUGH)); if (far) { g.boundingSphere ?? g.computeBoundingSphere(); this.parts.push({ root, o, g, far }); } }
+    for (const o of parts) { const g = o.geometry, size = o.getWorldScale(v).x, found = await (g.userData.looks ??= Promise.all(steps.map(s => fewer(g, size, s[1])))); if (!found.some(Boolean)) continue; const looks = [g]; for (const f of found) looks.push(f ?? looks[looks.length - 1]); g.boundingSphere ?? g.computeBoundingSphere(); this.parts.push({ root, o, g, looks, steps }); }
   }
   sort(camera, all) { // all: the shadow picture needs everything
     const P = camera.projectionMatrix.elements, wide = Math.min(1.5, Math.atan(Math.hypot((1 + Math.abs(P[8])) / P[0], (1 + Math.abs(P[9])) / P[5])) + 0.12), near = NEAR * Math.max(1, P[5]), cos = Math.cos(wide), sin = Math.sin(wide);
     const tiny = this.tiny / Math.max(1, P[5] * 0.8); eye.setFromMatrixPosition(camera.matrixWorld); look.setFromMatrixColumn(camera.matrixWorld, 2).normalize().negate();
     for (const o of this.tops) o.visible = all || !this.hide(eye, TOP);
-    for (const { o, g, far } of this.parts) o.geometry = v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld).distanceTo(eye) - g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > near ? far : g;
+    for (const { o, g, looks, steps } of this.parts) { const d = (v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld).distanceTo(eye) - g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis()) * NEAR / near; let k = 0; while (k < steps.length && d > steps[k][0]) k++; o.geometry = looks[k]; }
+    for (const { land, list } of this.lands) for (const e of list) { const d = v.subVectors(e.ball.center, eye).length(), along = v.dot(look), see = Math.sqrt(Math.max(0, d * d - along * along)) * cos - along * sin <= e.ball.radius; if (e.see !== see) land.setVisibleAt(e.slot, e.see = see); }
     for (const h of this.list) {
       let changed = false;
       for (let i = 0; i < h.n; i++) {

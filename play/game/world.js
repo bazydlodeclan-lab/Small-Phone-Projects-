@@ -277,7 +277,7 @@ export class World {
   dispose() {
     if (!this.group) return;
     this.scene.remove(this.group); this.herds.clear();
-    this.group.traverse(o => { if (o.isInstancedMesh) { if (o.geometry.userData.reach) { o.geometry.userData.far.dispose(); o.geometry.dispose(); } o.dispose(); } else if (o.isMesh) o.geometry.dispose(); });
+    this.group.traverse(o => { if (o.isInstancedMesh) { if (o.geometry.userData.reach) { o.geometry.userData.far.dispose(); o.geometry.dispose(); } o.dispose(); } else if (o.isBatchedMesh) o.dispose(); else if (o.isMesh) o.geometry.dispose(); });
   }
 
   makeSky(map) {
@@ -343,7 +343,7 @@ export class World {
       if (map.sea) s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.24, wet);').replace('#include <normal_fragment_maps>', 'vec3 smoothSand = normal;\n#include <normal_fragment_maps>\nnormal = normalize(mix(normal, smoothSand, wet * 0.75));'); // wet sand is dark, flat and shiny
     };
     mat.customProgramCacheKey = () => `ground ${this.id}`; // every map has its own ground
-    const mesh = new THREE.Mesh(g, mat); this.soil = mat; if (map.wide) { this.land = tiles(mesh, map, group); if (map.town) await streets(map, group); else if (map.trails) paths(map, group, { map: dirt === stone ? dirt : await tex('dirt', 1), normalMap: await tex('dirt_n') }); } else { if (map.street) { mesh.castShadow = true; mat.shadowSide = THREE.DoubleSide; } // no sun in the rooms below
+    const mesh = new THREE.Mesh(g, mat); this.soil = mat; if (map.wide) { this.land = tiles(mesh, map, group, this.herds); if (map.town) await streets(map, group); else if (map.trails) paths(map, group, { map: dirt === stone ? dirt : await tex('dirt', 1), normalMap: await tex('dirt_n') }); } else { if (map.street) { mesh.castShadow = true; mat.shadowSide = THREE.DoubleSide; } // no sun in the rooms below
     mesh.receiveShadow = true; group.add(mesh); }
     if (map.roads) {
       const rm = new THREE.MeshStandardMaterial({ map: road, normalMap: roadN, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -392,7 +392,7 @@ export class World {
       for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const a = at + r * 4 + i, b = at + r * 4 + (i + 1) % 4; I.push(a, b, a + 4, b, b + 4, a + 4); }
     }
     const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)).setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I);
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.renderOrder = 1; group.add(m);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.renderOrder = 1; group.add(m);
   }
 
   async makeCypress(map, group, solid) { // tall narrow garden trees

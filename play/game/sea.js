@@ -5,13 +5,13 @@ import { lit } from './light.js';
 
 export async function makeSea(map, group) {
   const axis = (a, b, step, near) => { const c = [a]; for (let x = a, s = step; x < b;) { x += s; if (Math.abs(x) > near) s *= 1.22; c.push(Math.min(x, b)); } return c; };
-  const { level = 0, open = false } = map.sea ?? {}, right = axis(0, map.isle ? 20000 : open ? 2000 : 1400, map.isle ? 8 : open ? 2.5 : 5, map.isle ? 984 : 90), X = [...right.slice(1).reverse().map(x => -x), ...right], Z = open || map.isle ? X : axis(38, 2200, 0.8, 84), P = [], D = [], I = []; // open: water on every side, with a long slow swell
+  const { level = 0, open = false } = map.sea ?? {}, right = axis(0, map.isle ? 20000 : open ? 2000 : 1400, map.isle ? 8 : open ? 2.5 : 5, map.isle ? 984 : 90), X = [...right.slice(1).reverse().map(x => -x), ...right], Z = open || map.isle ? X : axis(38, 2200, 0.8, 84), P = [], D = [], K = 6, tiles = Array.from({ length: K * K }, () => []); // open: water on every side, with a long slow swell
   for (const z of Z) for (const x of X) { P.push(x, level, z); D.push(open ? 9 : Math.min(9, -map.height(x, z))); }
   for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < X.length - 1; i++) {
     const at = j * X.length + i, b = at + X.length; if (Math.max(D[at], D[at + 1], D[b], D[b + 1]) < -0.6) continue; // dry land
-    I.push(at, b, at + 1, b, b + 1, at + 1);
+    tiles[Math.floor(j * K / (Z.length - 1)) * K + Math.floor(i * K / (X.length - 1))].push(at, b, at + 1, b, b + 1, at + 1);
   }
-  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)).setAttribute('deep', new THREE.Float32BufferAttribute(D, 1)).setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(I);
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)).setAttribute('deep', new THREE.Float32BufferAttribute(D, 1)).setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
   const [waves, foam] = await Promise.all([tex('sea_n'), tex('foam')]), clock = { value: 0 };
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.1, metalness: 0, transparent: true, depthWrite: false });
   if (open) mat.defines.OPEN = '';
@@ -52,7 +52,11 @@ export async function makeSea(map, group) {
         vec2 w = (texture2D(uWaves, at * 0.19 + vec2(uTime * 0.018, -uTime * 0.05)).xy + texture2D(uWaves, at.yx * 0.043 + vec2(-uTime * 0.011, uTime * 0.009)).xy - 1.0) * vec2(1.0, 1.0) * calm * near;
         normal = normalize(normal + (viewMatrix * vec4(w.x, 0.0, -w.y, 0.0)).xyz * 0.55);`);
   };
-  const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.renderOrder = 2; group.add(mesh);
+  for (const index of tiles) { // in pieces, so the water behind you is not drawn
+    if (!index.length) continue; const part = new THREE.BufferGeometry(), box = new THREE.Box3(), v = new THREE.Vector3(); for (const k in g.attributes) part.setAttribute(k, g.attributes[k]); part.setIndex(index);
+    for (const i of index) box.expandByPoint(v.fromArray(P, i * 3)); part.boundingSphere = box.expandByScalar(2).getBoundingSphere(new THREE.Sphere());
+    const mesh = new THREE.Mesh(part, mat); mesh.receiveShadow = true; mesh.renderOrder = 2; group.add(mesh);
+  }
   let next = 0;
   return { update(dt, ear) { // one breaker after another, louder the closer you stand
     clock.value += dt; next -= dt; if (next > 0) return; next = rand(2.2, 4.2); if (open) { play('surf', { at: new THREE.Vector3(Math.sign(ear.x || 1) * 11, level, ear.z + rand(-16, 16)), volume: rand(0.3, 0.6), rate: rand(0.7, 0.95), far: 9 }); return; }

@@ -1,11 +1,12 @@
 // "Give feedback": what players like and don't like, sent to the owner's Google Form. No name, no account.
+import { slowest } from './speed.js';
 export const FORM = { url: '', field: '' }; // the form's address and the name of its one question. While empty, the button stays hidden
 export const TOPICS = ['Guns', 'Graphics', 'Enemies', 'Maps', 'Missions', 'Reloading', 'Recoil', 'Hits and damage', 'Moving', 'Controls', 'Sound', 'Smoothness'];
 export const note = { stars: 0, says: {}, text: '', state: '' };
 
 export const summary = game => {
   const of = v => TOPICS.filter(t => note.says[t] === v).join(', ') || '-', f = game.fps;
-  return [document.querySelector('#version')?.textContent ?? '', game.phone ? 'phone' : 'headset', `${note.stars || '-'}/5`, `Like: ${of(1)}`, `Don't like: ${of(-1)}`, `Last mission: ${game.mission ?? '-'}`, `Speed ${f.now}, slowest ${f.low}`, note.text.trim() || '-'].join(' | ');
+  return [document.querySelector('#version')?.textContent ?? '', game.phone ? 'phone' : 'headset', `${note.stars || '-'}/5`, `Like: ${of(1)}`, `Don't like: ${of(-1)}`, `Last mission: ${game.mission ?? '-'}`, `Speed ${f.now}, slowest ${f.low}`, ...slowest(3), note.text.trim() || '-'].join(' | ');
 };
 export async function send(game) {
   note.state = 'Sending...'; game.ui.draw();
