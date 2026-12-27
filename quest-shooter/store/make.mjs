@@ -1,0 +1,67 @@
+// Makes the copy of the game that may be sold: no brand names in the menus and no brand marks on the guns.
+// Run: node store/make.mjs <empty folder>   (needs sharp, @gltf-transform and basisu: TOOLS=their folder BASISU=the program). The normal game is never changed
+import fs from 'fs'; import os from 'os'; import { execFileSync } from 'child_process'; import path from 'path'; import { fileURLToPath } from 'url'; import { createRequire } from 'module';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), out = path.resolve(process.argv[2] ?? ''), need = createRequire(path.join(process.env.TOOLS ?? root, 'x.js'));
+if (!process.argv[2] || fs.existsSync(out) && fs.readdirSync(out).length) throw Error('give an empty folder');
+const NAME = 'VR Shooter', SHORT = 'Shooter'; // the name in the store
+
+const SWAP = { 'props/sports': 'props/sedan', 'props/coupe': 'props/sedan' }; // cars that are plainly one real make
+
+// what the menus say, old and new
+const WORDS = {
+  'game/data.js': {
+    "'HK416'": "'M27 rifle'", "'AR-15'": "'Patrol carbine'", "'SCAR-L'": "'Mk 16'", "'SCAR-H'": "'Mk 17'", "'Steyr AUG'": "'Bullpup 5.56'", "'MP5'": "'Roller SMG'", "'MP5SD'": "'Roller SMG, quiet'", "'MP7'": "'PDW 4.6'", "'SIG MPX'": "'Carbine 9 mm'", "'FN P90'": "'PDW 5.7'", "'KRISS Vector'": "'Low recoil .45'", "'Uzi'": "'Box SMG'",
+    "'AWM'": "'L115A3'", "'Barrett M82'": "'M82'", "'SVD Dragunov'": "'SVD'", "'Remington 870'": "'Pump 12 gauge'", "'Benelli M4'": "'M1014'", "'SPAS-12'": "'Dual mode 12 gauge'", "'Mossberg 590'": "'Trench 12 gauge'", "'Saiga-12'": "'Magazine 12 gauge'", "'ELCAN 3.4x'": "'Scope 3.4x'", "'Milkor MGL'": "'M32'",
+    "'Colt M1911'": "'M1911'", "'Glock 17'": "'L131A1'", "'Beretta M9'": "'M9'", "'H&K USP Compact'": "'Compact pistol'", "'H&K Mk 23'": "'Mk 23'", "'CZ 75 Czechmate'": "'Race pistol'", "'FN 502 .22'": "'Quiet pistol .22'", "'Desert Eagle'": "'Magnum pistol'",
+    "'EOTech holographic'": "'Holographic'", "'ACOG 4x'": "'Scope 4x'", "'Vudu 1-6x'": "'Scope 1-6x'",
+    'Your Abrams against': 'Your tank against', "'Jeeps, a motorcycle": "'4x4s, a motorcycle", 'An Apache: its': 'An attack helicopter: its', 'Every vehicle: jeeps': 'Every vehicle: 4x4s',
+  },
+  'game/fly.js': { "'Huey helicopter'": "'UH-1 helicopter'", "'Apache attack helicopter'": "'Attack helicopter'", "'Fly the Apache'": "'Fly the attack helicopter'" },
+  'game/rides.js': { "'Jeep'": "'4x4'", "'M1 Abrams'": "'M1 tank'" },
+  'game/ui.js': { "'Delta'": "'Special forces'" },
+};
+const BRANDS = /HK ?416|AR-15|SCAR|Steyr|MP5|MP7|MPX|P90|KRISS|\bUzi|\bAWM|Barrett|Dragunov|Remington|Benelli|SPAS|Mossberg|Saiga|ELCAN|Milkor|\bColt\b|Glock|Beretta|H&K|Heckler|Czechmate|\bFN \d|Desert Eagle|EOTech|ACOG|Vudu|DBAL|Trijicon|Apache|Abrams|Huey|\bJeep/;
+
+// brand marks: file, which colour picture, [x, y, width, height, brush] in 800ths of the picture. A colour in place of the brush fills the spot with it, 'clear' makes it see-through
+const MARKS = {
+  'acc/eotech': { 0: [[134, 336, 46, 48, 81], [374, 336, 46, 48, 81], [488, 380, 36, 70, 91]] }, 'acc/dot': { 0: [[118, 295, 66, 46], [152, 400, 32, 66], [292, 346, 20, 66], [272, 474, 40, 56], [750, 544, 18, 30], [750, 716, 20, 72]] },
+  'acc/dbal': { 0: [[288, 144, 30, 100], [334, 72, 48, 42], [396, 78, 18, 42], [464, 204, 58, 60]] }, 'acc/vudu': { 0: [[421, 45, 58, 50, 61], [134, 564, 66, 68, 91], [192, 712, 46, 48]], 1: [[605, 81, 54, 58, 61], [450, 542, 60, 50, 61], [418, 226, 18, 90], [669, 290, 18, 84]] },
+  'acc/acog': { 0: [[504, 654, 78, 74]] }, 'acc/thermal': { 0: [[494, 4, 70, 20], [736, 310, 58, 62, 71], [44, 110, 24, 24]] }, 'ride/bike': { 0: [[0, 0, 800, 800, 'clear']] },
+  'props/subcar': { 5: [[272, 94, 263, 77, '#e4dfd2'], [0, 272, 262, 78, '#e4dfd2'], [272, 272, 262, 78, '#8e2f28'], [272, 540, 262, 77, '#e4dfd2'], [748, 64, 46, 16], [748, 576, 46, 16], [228, 690, 34, 14]] },
+  'props/container': { 0: [[316, 408, 134, 230, 141]] }, 'props/taxi': { 0: [[394, 148, 66, 46, 121], [420, 238, 66, 46, 121], [476, 150, 74, 28], [328, 241, 70, 30]] }, 'props/ticketer': { 3: [[0, 0, 800, 800, '#111184']] },
+  ar15: { 0: [[394, 452, 28, 64, 71]], 2: [[124, 44, 58, 64, 75]] }, aug: { 1: [[244, 338, 112, 18], [40, 404, 130, 18]], 3: [[180, 8, 94, 18]] },
+  deagle: { 0: [[194, 212, 34, 150], [234, 142, 34, 146], [640, 36, 58, 78]], 1: [[98, 166, 20, 78]] },
+  fn502: { 0: [[8, 72, 48, 40], [168, 72, 54, 40], [628, 200, 28, 54], [672, 396, 22, 42], [396, 524, 52, 26], [276, 636, 20, 52], [308, 434, 36, 38], [342, 288, 28, 44], [494, 236, 16, 24]] },
+  hk416: { 0: [[356, 282, 44, 26], [350, 316, 34, 16], [62, 430, 80, 18]] }, m16: { 0: [[472, 566, 62, 34, 51], [582, 396, 32, 44], [608, 578, 56, 44], [368, 196, 24, 44]] },
+  m1911: { 0: [[310, 404, 62, 30], [450, 44, 62, 20]] }, m82: { 0: [[94, 200, 50, 18]] }, m9: { 0: [[560, 644, 136, 32], [326, 692, 220, 34], [372, 128, 62, 62]] },
+  mk23: { 0: [[24, 40, 24, 138, 41], [92, 22, 26, 152, 41], [18, 260, 18, 44], [108, 254, 18, 44], [168, 598, 24, 16], [164, 670, 24, 16]] }, mp5: { 0: [[168, 116, 18, 40]] }, p90: { 6: [[522, 354, 32, 34, 61], [636, 768, 112, 18]] },
+  scarh: { 0: [[86, 94, 104, 18], [20, 372, 20, 86, 91], [36, 396, 24, 34, 41], [764, 494, 24, 26], [36, 254, 20, 30]] }, scarl: { 0: [[292, 46, 26, 26], [292, 144, 26, 46], [252, 334, 22, 20]] },
+};
+
+const { NodeIO } = need('@gltf-transform/core'), { ALL_EXTENSIONS } = need('@gltf-transform/extensions'), { MeshoptDecoder, MeshoptEncoder } = need('meshoptimizer'), sharp = need('sharp');
+for (const f of ['game', 'vendor', 'index.html', 'manifest.webmanifest', 'sw.js', 'icon-180.png', 'icon-192.png', 'icon-512.png']) fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
+for (const [f, words] of Object.entries(WORDS)) { const at = path.join(out, f); let s = fs.readFileSync(at, 'utf8'); for (const [a, b] of Object.entries(words)) { if (!s.includes(a)) throw Error(`${f}: ${a} is not there any more`); s = s.replaceAll(a, b); } fs.writeFileSync(at, s); }
+for (const f of ['index.html', 'game/index.html']) { const at = path.join(out, f); fs.writeFileSync(at, fs.readFileSync(at, 'utf8').replaceAll('VR Shooter', NAME)); }
+const man = path.join(out, 'manifest.webmanifest'); fs.writeFileSync(man, JSON.stringify({ ...JSON.parse(fs.readFileSync(man)), name: NAME, short_name: SHORT, ovr_package_name: undefined, horizonOSAppMode: 'immersive' }, null, 2));
+
+// the compressed pictures headsets read directly, to a normal picture and back
+const tool = (args, name, data) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'k')); fs.writeFileSync(path.join(d, name), data); execFileSync(process.env.BASISU, args, { cwd: d, stdio: 'ignore' }); return d; };
+const unpack = async b => { const d = tool(['-unpack', '-no_ktx', 'a.ktx2'], 'a.ktx2', b), f = k => path.join(d, `a_unpacked_${k}_BC7_RGBA_0_0_0000.png`), rgb = sharp(f('rgb')).removeAlpha(); if (!fs.existsSync(f('a'))) return rgb.png().toBuffer();
+  const see = await sharp(f('a')).extractChannel(0).toBuffer({ resolveWithObject: true }); return (await sharp(see.data).stats()).channels[0].min > 250 ? rgb.png().toBuffer() : rgb.joinChannel(see.data).png().toBuffer(); };
+const pack = (b, color) => fs.readFileSync(path.join(tool(['-ktx2', '-q', color ? '170' : '150', ...(color ? [] : ['-linear', '-normal_map']), '-mipmap', 'a.png', '-output_file', 'a.ktx2'], 'a.png', b), 'a.ktx2'));
+for (const [to, from] of Object.entries(SWAP)) fs.copyFileSync(path.join(out, `game/assets/${from}.glb`), path.join(out, `game/assets/${to}.glb`));
+await MeshoptDecoder.ready; await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+for (const [gun, sheets] of Object.entries(MARKS)) { // paint the marks over with what is around them
+  const at = path.join(out, `game/assets/${gun.includes('/') ? gun : 'guns/' + gun}.glb`), doc = await io.read(at), all = []; for (const m of doc.getRoot().listMaterials()) if (m.getBaseColorTexture() && !all.some(a => a[0] === m.getBaseColorTexture())) all.push([m.getBaseColorTexture(), m.getNormalTexture()]);
+  for (const [n, spots] of Object.entries(sheets)) for (const t of all[n].filter(Boolean)) {
+    const ktx = t.getMimeType() === 'image/ktx2', pic = sharp(ktx ? await unpack(t.getImage()) : t.getImage()), { width: W, height: H } = await pic.metadata(), png = await pic.png().toBuffer(), tops = [];
+    for (const [x, y, w, h, brush = 21] of spots) { const X = Math.round(x * W / 800), Y = Math.round(y * H / 800), w1 = Math.round(w * W / 800), h1 = Math.round(h * H / 800), m = brush >> 1, L = Math.max(0, X - m), T = Math.max(0, Y - m), full = { left: L, top: T, width: Math.min(W, X + w1 + m) - L, height: Math.min(H, Y + h1 + m) - T };
+      const soft = brush[0] ? await sharp({ create: { width: w1, height: h1, channels: 3, background: brush === 'clear' ? '#000' : brush } }).png().toBuffer() : await sharp(await sharp(png).extract(full).median(brush).png().toBuffer()).extract({ left: X - L, top: Y - T, width: w1, height: h1 }).png().toBuffer(); tops.push({ input: soft, left: X, top: Y, blend: brush === 'clear' ? 'dest-out' : 'over' }); }
+    const done = sharp(png).composite(tops), color = t === all[n][0];
+    if (ktx) t.setImage(pack(await done.png().toBuffer(), color)); else t.setImage(await done.webp({ quality: color ? 86 : 90 }).toBuffer()).setMimeType('image/webp');
+  }
+  await io.write(at, doc);
+}
+// anything left?
+let bad = 0; for (const f of fs.readdirSync(path.join(out, 'game')).filter(f => /\.(js|html)$/.test(f) && f !== 'credits.html')) fs.readFileSync(path.join(out, 'game', f), 'utf8').split('\n').forEach((l, i) => { const m = l.replace(/\/\/ .*$/, '').match(BRANDS); if (m) { bad++; console.log(`left: ${f}:${i + 1} ${m[0]}`); } });
+console.log(`done: ${out}, ${bad} brand words left`);
