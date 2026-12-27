@@ -87,9 +87,8 @@ test('switching language keeps both, backup and restore round-trips, erase clear
   await page.getByRole('button', { name: /Add a language/ }).click(); await page.getByRole('button', { name: 'Italian' }).click(); await page.getByRole('button', { name: /I'm new/ }).click(); await expect(page.locator('.page.today')).toBeVisible()
   expect(Object.keys((await saved(page)).courses)).toEqual(['es', 'it'])
   await page.goto('./#/you'); await page.getByRole('button', { name: 'Erase everything' }).click(); await page.locator('dialog .danger').click(); await expect(page.locator('.welcome')).toBeVisible()
-  await page.evaluate(() => localStorage.removeItem('talkoon')); await page.reload(); await page.goto('./#/you')
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"nope":1}') }); await expect(page.getByText("isn't a Talkoon backup")).toBeVisible()
-  await page.locator('input[type=file]').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: readFileSync(file) }); await page.locator('dialog .danger').click()
+  await page.locator('input[type=file]').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: readFileSync(file) }); await expect(page.locator('.page.today')).toBeVisible()
   await expect.poll(async () => Object.keys((await saved(page)).courses.es?.mem ?? {}).length).toBe(before)
 })
 test('a damaged save never crashes the app', async ({ page }) => { await page.addInitScript(() => localStorage.setItem('talkoon', '{"v":1,"settings":')); await page.goto('./'); await expect(page.locator('.welcome')).toBeVisible(); expect(await page.evaluate(() => localStorage.getItem('talkoon-unreadable'))).toContain('settings') })
@@ -118,8 +117,15 @@ for (const theme of ['light', 'dark']) test(`accessible in ${theme} @wide`, asyn
   }
   await page.waitForSelector('.summary'); await axe(page, 'summary')
 })
+test('restoring over existing progress asks first', async ({ page }) => {
+  await begin(page); await page.goto('./#/you')
+  await page.locator('input[type=file]').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ v: 1, settings: { base: 'en', active: 'it', minutes: 15 }, courses: { it: { mem: {}, days: {}, skills: {} } } })) })
+  await page.locator('dialog .btn').first().click(); expect((await saved(page)).settings.active).toBe('es')
+  await page.locator('input[type=file]').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ v: 1, settings: { base: 'en', active: 'it', minutes: 15 }, courses: { it: { mem: {}, days: {}, skills: {} } } })) })
+  await page.locator('dialog .danger').click(); expect((await saved(page)).settings.active).toBe('it')
+})
 test('sentences keep the spaces between their words', async ({ page }) => {
-  await begin(page); await page.goto('./#/unit/greet')
+  await begin(page); await page.goto('./#/unit/greet'); await page.waitForSelector('.list .target')
   const gaps = await page.locator('.list .target').evaluateAll(els => els.flatMap(e => { const t = [...e.querySelectorAll('.tok')]; return t.slice(1).map((x, i) => { const a = t[i].getBoundingClientRect(), b = x.getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 ? b.left - a.right : 9 }) }))
   expect(gaps.length).toBeGreaterThan(5); expect(Math.min(...gaps)).toBeGreaterThan(2)
 })

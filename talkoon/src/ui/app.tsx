@@ -25,7 +25,7 @@ export function App() {
   const [hash, setHash] = useState(location.hash), [c, setC] = useState<Course | null>(null), [err, setErr] = useState(false), [list, setList] = useState<Exercise[] | null>(null), [note, setNote] = useState('')
   const view = useRef<HTMLDivElement>(null)
   setUi(s.base)
-  useEffect(() => { const f = () => setHash(location.hash); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
+  useEffect(() => { const f = () => setHash(location.hash); addEventListener('hashchange', f); f(); return () => removeEventListener('hashchange', f) }, [])
   useLayoutEffect(() => {
     const h = document.documentElement; h.lang = s.base; h.dir = isRtl(s.base) ? 'rtl' : 'ltr'
     if (s.theme === 'auto') delete h.dataset.theme; else h.dataset.theme = s.theme

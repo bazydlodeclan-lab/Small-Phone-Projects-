@@ -76,3 +76,4 @@ summary { font-weight: 700; cursor: pointer; min-height: 28px; } details p { mar
 .rac .eyes { animation: blink 5s infinite; transform-origin: 50% 66px; } @keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.1); } } .rac.yay { animation: hop .6s ease-out; } @keyframes hop { 40% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .bar i, .week .on i, .graph i.on, .s3 i { background: Highlight; forced-color-adjust: none; } }
+.welcome .btn.file { margin-top: 16px; border-color: transparent; background: none; box-shadow: none; }

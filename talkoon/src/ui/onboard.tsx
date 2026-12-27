@@ -8,6 +8,7 @@ import { get, set, setProgress, setSettings, useStore } from '../store'
 import type { Course, Lang } from '../types'
 import { Bar, Btn, Icon, Rac } from './bits'
 import { ExerciseView } from './exercise'
+import { Restore } from './restore'
 
 export const TAGS = ['everyday', 'travel', 'friends', 'food', 'work', 'culture']
 export function LangGrid({ skip, value, onPick, label }: { skip?: Lang; value?: Lang | null; onPick: (l: Lang) => void; label: string }) {
@@ -27,7 +28,7 @@ export function Onboard({ onReady, adding, onCancel }: { onReady: () => void; ad
   if (step === 5 && course) return <Placement c={course} onDone={(p) => { begin(target!); setProgress(() => p); onReady() }} />
   return <main class="onboard"><header class="sbar">{back ? <button type="button" class="round small" aria-label={t('back')} onClick={() => setStep(adding ? 1 : step - 1)}><Icon n="back" size={20} /></button> : adding ? <button type="button" class="round small" aria-label={t('close')} onClick={onCancel}><Icon n="close" size={20} /></button> : <span />}{!adding && step > 0 && <Bar value={step / 5} label={t('setup_progress')} />}</header>
     {step === 0 && <div class="center welcome"><Rac mood="yay" size={150} /><Head k="welcome" /><p class="lead">{t('welcome_text')}</p>
-      <label class="pick">{t('i_speak')}<select value={st.base} onChange={e => setSettings({ base: e.currentTarget.value as Lang })}>{LANGS.map(l => <option key={l} value={l} lang={l}>{INFO[l].name}</option>)}</select></label><Btn onClick={() => setStep(1)}>{t('lets_go')}</Btn></div>}
+      <label class="pick">{t('i_speak')}<select value={st.base} onChange={e => setSettings({ base: e.currentTarget.value as Lang })}>{LANGS.map(l => <option key={l} value={l} lang={l}>{INFO[l].name}</option>)}</select></label><Btn onClick={() => setStep(1)}>{t('lets_go')}</Btn><Restore /></div>}
     {step === 1 && <><Head k="ob_lang" /><LangGrid skip={st.base} value={target} onPick={pickLang} label={t('ob_lang')} /></>}
     {step === 2 && <><Head k="ob_why" /><p class="muted">{t('ob_why_text')}</p><div class="chips big">{TAGS.map(x => <button key={x} type="button" class="chip" aria-pressed={st.interests.includes(x)} onClick={() => toggle(x)}>{t(`tag_${x}`)}</button>)}</div><div class="foot"><Btn onClick={() => setStep(3)}>{t(st.interests.length ? 'continue' : 'skip')}</Btn></div></>}
     {step === 3 && <><Head k="ob_time" /><Time /><div class="foot"><Btn onClick={() => setStep(4)}>{t('continue')}</Btn></div></>}
