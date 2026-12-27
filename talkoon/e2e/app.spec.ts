@@ -162,3 +162,10 @@ test('hands-free practice asks, waits, answers and moves on by itself', async ({
   await page.getByRole('button', { name: 'Pause' }).click(); await page.goto('./#/today'); await expect(page.locator('.start')).toBeVisible()
   expect(Object.values((await saved(page)).courses.es.days as Record<string, number[]>)[0][1]).toBeGreaterThan(0)
 })
+test('voices saved for offline are enough for hands-free practice', async ({ page, context }) => {
+  await begin(page); await page.goto('./#/you'); await page.evaluate(() => navigator.serviceWorker.ready); await page.reload()
+  await page.getByRole('button', { name: 'Download voices' }).click(); await expect(page.getByText('Ready offline')).toBeVisible({ timeout: 20000 })
+  await context.setOffline(true); await page.reload(); await page.goto('./#/listen')
+  await page.getByRole('button', { name: 'Start', exact: true }).click(); await expect(page.locator('.listen .answer .target')).toBeVisible({ timeout: 9000 })
+  await context.setOffline(false)
+})
