@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { say, stop, warm } from '../audio'
 import { handsFree } from '../engine/coach'
@@ -8,6 +9,17 @@ import { Bar, Base, Btn, Rac, Target } from './bits'
 
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
 
+/** Keeps the screen on, and returns how to let it sleep again. */
+function stayAwake(): () => void {
+  if (Capacitor.isNativePlatform()) {
+    const mod = import('@capacitor-community/keep-awake')
+    mod.then(m => m.KeepAwake.keepAwake()).catch(() => {})
+    return () => { mod.then(m => m.KeepAwake.allowSleep()).catch(() => {}) }
+  }
+  const lock = navigator.wakeLock?.request('screen')
+  lock?.catch(() => {})
+  return () => { lock?.then(w => w.release()).catch(() => {}) }
+}
 /** Hands-free practice: hear it in your language, say it in the new one, hear the answer twice. */
 export function Listen({ c, onPhrase, onExit }: { c: Course; onPhrase: (secs: number) => void; onExit: () => void }) {
   const [list] = useState(() => handsFree(c, get().courses[c.target]!, get().settings))
@@ -18,8 +30,6 @@ export function Listen({ c, onPhrase, onExit }: { c: Course; onPhrase: (secs: nu
     if (!on || !id) return
     let live = true
     const began = Date.now(), slow = get().settings.slow
-    let screen: WakeLockSentinel | undefined
-    navigator.wakeLock?.request('screen').then(w => { if (live) screen = w; else w.release() }, () => {})
     const run = async () => {
       // Longer phrases get a longer pause to say them in.
       const words = (c.t.items[id].t ?? c.t.items[id].v[0].split(' ')).length, steps = [() => say(c.base, id), () => wait(1800 + words * 500), () => { setShown(true); return say(c.target, id, slow) }, () => wait(1200 + words * 300), () => say(c.target, id, slow), () => wait(1200)]
@@ -27,8 +37,9 @@ export function Listen({ c, onPhrase, onExit }: { c: Course; onPhrase: (secs: nu
       heard.current++; onPhrase(Math.round((Date.now() - began) / 1000)); setShown(false); setN(n + 1)
     }
     run()
-    return () => { live = false; stop(); screen?.release() }
+    return () => { live = false; stop() }
   }, [on, n])
+  useEffect(() => on && id ? stayAwake() : undefined, [on, !id])
   if (!id) return <div class="page center"><Rac mood="yay" size={120} /><h1>{t('hf_done', { n: num(heard.current) })}</h1><Btn onClick={onExit}>{t('done')}</Btn></div>
   return <div class="page listen center"><h1>{t('hf')}</h1><p class="muted">{t('hf_text')}</p><Bar value={n / list.length} label={t('session_progress')} />
     <section class="card"><Rac mood={shown ? 'yay' : 'happy'} size={104} /><p class="ask"><Base c={c} id={id} /></p><div class="answer">{shown ? <Target c={c} id={id} size="big" tap={false} /> : on && <span class="muted">{t('your_turn')}</span>}</div></section>

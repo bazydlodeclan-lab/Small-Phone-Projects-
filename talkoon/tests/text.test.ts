@@ -1,3 +1,4 @@
+import { androidError } from '../src/speech'
 import { describe, expect, it } from 'vitest'
 import { distance, grade, gradeSpeech, joinTiles, tiles } from '../src/engine/text'
 import type { Item } from '../src/types'
@@ -61,3 +62,9 @@ describe('tiles', () => {
   it('drops stand-alone French punctuation', () => expect(tiles(i('Où est la gare ?'), 'fr')).toEqual(['Où', 'est', 'la', 'gare']))
 })
 it('distance', () => expect(distance('kitten', 'sitting')).toBe(3))
+
+it('Android speech errors only blame the learner for silence or noise', () => {
+  for (const m of ['No match', 'No speech input', 'RecognitionService busy']) expect(androidError(m)).toBe('nothing')
+  expect(androidError('Insufficient permissions')).toBe('denied'); expect(androidError('Network timeout')).toBe('offline'); expect(androidError('error from server')).toBe('offline')
+  expect(androidError("Didn't understand, please try again.")).toBe('unsupported')
+})

@@ -1,3 +1,4 @@
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { ApiError, claim, setPass } from '../api'
 import { loadCourse } from '../content'
@@ -30,6 +31,8 @@ export function App() {
   useLayoutEffect(() => {
     const h = document.documentElement; h.lang = s.base; h.dir = isRtl(s.base) ? 'rtl' : 'ltr'
     if (s.theme === 'auto') delete h.dataset.theme; else h.dataset.theme = s.theme
+    // Keeps the clock and battery readable when the app's colours differ from the phone's.
+    if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: { auto: SystemBarsStyle.Default, light: SystemBarsStyle.Light, dark: SystemBarsStyle.Dark }[s.theme] }).catch(() => {})
   }, [s.base, s.theme])
   const load = () => { if (!s.active) return; setErr(false); loadCourse(s.base, s.active).then(x => { if (x.base === get().settings.base && x.target === get().settings.active) setC(x) }, () => setErr(true)) }
   useEffect(load, [s.base, s.active])

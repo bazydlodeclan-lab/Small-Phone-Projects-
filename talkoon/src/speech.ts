@@ -16,6 +16,12 @@ export async function canListen(): Promise<boolean> {
   }
   return !!Web() && !isElectron()
 }
+/** What an Android speech error means. Anything but silence or noise means checking can't work now, so the learner records and compares instead. */
+export function androidError(m = ''): 'denied' | 'nothing' | 'offline' | 'unsupported' {
+  if (/permission/i.test(m)) return 'denied'
+  if (/no match|no speech|busy|client side/i.test(m)) return 'nothing'
+  return /network|server/i.test(m) ? 'offline' : 'unsupported'
+}
 export function listen(l: Lang): Listening {
   if (Capacitor.isNativePlatform()) {
     const mod = import('@capacitor-community/speech-recognition')
@@ -28,7 +34,7 @@ export function listen(l: Lang): Listening {
           if (p.speechRecognition !== 'granted') return { ok: false, why: 'denied' }
           const r = await SpeechRecognition.start({ language: INFO[l].code, maxResults: 5, partialResults: false, popup: false })
           return r.matches?.length ? { ok: true, texts: r.matches } : { ok: false, why: 'nothing' }
-        } catch { return { ok: false, why: 'nothing' } }
+        } catch (e) { return { ok: false, why: androidError((e as Error).message) } }
       })(),
     }
   }
