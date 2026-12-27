@@ -146,7 +146,9 @@ export const BOMBS = {
   clicker: { name: 'Clicker', file: 'clicker', text: 'Trigger sets off every charge' },
 };
 export const MAPS = {
+  fast:     { name: 'Fast Match', text: 'One press: a random map, a few minutes, bots on both sides', map: 'bowl' },
   range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
+  aim:      { name: 'Aim Trainer', text: 'Seven drills and a coach who tells you what to fix', map: 'range' },
   compound: { name: 'Desert Compound', text: 'Take out the warlord, then reach the truck' },
   city:     { name: 'Industrial District', text: 'A gang with pistols and shotguns. Clear them all' },
   breach:   { name: 'Breach', text: 'Kick or blow the doors, free 2 hostages, clear all rooms' },
@@ -156,6 +158,8 @@ export const MAPS = {
   estate:   { name: 'The Estate', text: 'Take out the mob boss, then reach your car' },
   valley:   { name: 'Overwatch', text: 'One long shot at an arms dealer, then get out' },
   duel:     { name: 'Sniper Duel', text: 'One enemy sniper is hunting you. Watch for the glint', map: 'valley' },
+  ghost:    { name: 'Ghost Town', text: 'An empty city, 2 square miles. 14 hunters, snipers on the roofs' },
+  woods:    { name: 'The Big Woods', text: '12 hunters in 2 square miles of forest. Half are snipers' },
   night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },
   metro:    { name: 'Subway Escort', text: 'Find the witness on the train and walk them out alive' },

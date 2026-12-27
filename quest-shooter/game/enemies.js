@@ -338,6 +338,7 @@ export class Enemy {
       const dx = t.x - this.pos.x, dz = t.z - this.pos.z, l = Math.hypot(dx, dz), s = Math.min(this.speed * dt, l);
       if (l > 0.01) { this.pos.x += dx / l * s; this.pos.z += dz / l * s; }
       const low = t.stair ? this.pos.y + (t.y - this.pos.y) * (l > 0.01 ? s / l : 1) : Math.abs(t.y - this.pos.y) > 0.15 ? this.game.world.floor(this.pos.x, this.pos.y + 0.6, this.pos.z, 1.6) ?? t.y : t.y; this.pos.y += (low - this.pos.y) * (t.stair ? 1 : Math.min(1, dt * 14)); // on stairs and slopes: feet on the steps
+      if (this.game.world.map.wide && this.pos.distanceTo(this.game.player.head) < 90) this.game.world.push(this.pos, 1.7, 0.25); // around the trees
       if (l < 0.35) this.path.shift();
       face = Math.atan2(dx, dz); this.crouchTo = 0; if ((this.stride += s) > (this.speed > 2.6 ? 1.15 : 0.74)) { this.stride = 0; if (this.pos.distanceTo(this.game.player.head) < 45) play('step', { at: this.pos, volume: this.speed > 2.6 ? 1.1 : 0.5, far: this.speed > 2.6 ? 3 : 1.6 }); }
     }

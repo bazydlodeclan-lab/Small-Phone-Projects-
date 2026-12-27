@@ -6,6 +6,7 @@ import { BodyView } from './bodyview.js';
 import { play } from './core.js';
 import { FORM, TOPICS, note, send, type } from './feedback.js';
 import { LETTERS, LONG, nice } from './net.js';
+import { DRILLS, SAVED, levelOf, setLevel, rating, plan, overall } from './aim.js';
 
 const W = 1280, H = 860, FONT = 'system-ui, sans-serif', AMBER = '#f0a23a', INK = '#f1efe6', DIM = '#9aa39a', PANEL = '#1d2420', CARD = '#2c352f';
 const CATNAME = { rifle: 'Rifles', smg: 'SMGs', shotgun: 'Shotgun', lmg: 'MG', sniper: 'Snipers', pistol: 'Pistols', launcher: 'Launchers' };
@@ -60,7 +61,7 @@ export class UI {
   draw() {
     const { g, t } = this.main, game = this.game; this.buttons = [];
     g.clearRect(0, 0, W, H); g.fillStyle = PANEL + 'f2'; g.beginPath(); g.roundRect(0, 0, W, H, 26); g.fill();
-    ['missions', 'style', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 148, 28, 140, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus|feedback|friends|keys/.test(this.page) }));
+    ['missions', 'style', 'guns', 'gear', ...(game.range ? ['range'] : []), 'settings', 'controls'].forEach((p, i) => this.button(30 + i * 148, 28, 140, 64, p[0].toUpperCase() + p.slice(1), () => { this.page = p; this.showGun(); }, { on: this.page === p || p === 'missions' && /battle|versus|feedback|friends|keys|aim/.test(this.page) }));
     if (this.page === 'range' && !game.range) this.page = 'missions'; if (game.mission && !game.over) this.button(W - 200, 28, 170, 64, 'Resume', () => this.hide());
     this[this.page](); t.needsUpdate = true;
   }
@@ -74,7 +75,7 @@ export class UI {
     [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(W - 400 + i * 185, y - 14, 175, 56, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true })); this.label('Teammates', 40, y + 26, 30, INK);
     ['None', '1', '2', '3'].forEach((n, i) => this.button(210 + i * 108, y - 14, 98, 56, n, () => { game.mates = i; localStorage.setItem('shooter-mates', i); }, { on: game.mates === i, small: true })); { const n = game.net, on = n.online.length, ask = n.dare || n.asks.size; this.button(650, y - 14, 215, 56, n.dare ? 'Challenge!' : n.asks.size ? 'Friend request' : on ? `Friends: ${on} online` : 'Friends', () => { n.start(); this.page = 'friends'; }, { small: true, on: !!ask }); } y += 62;
     const fresh = !localStorage.getItem('shooter-tutorial'), list = [...game.phone || game.over ? [] : [['tutorial', { name: 'Tutorial', text: fresh ? 'Start here. Learn every control' : 'Every control, step by step' }]], ...Object.entries(MAPS).filter(([, m]) => !m.hidden)], tall = Math.min(170, (H - 50 - y) / Math.ceil(list.length / 3)), wide = (W - 80) / 3 - 10;
-    list.forEach(([id, m], i) => this.button(40 + (i % 3) * (wide + 15), y + Math.floor(i / 3) * tall, wide, tall - (tall < 90 ? 9 : 14), m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' || id === 'versus' ? this.page = id : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
+    list.forEach(([id, m], i) => this.button(40 + (i % 3) * (wide + 15), y + Math.floor(i / 3) * tall, wide, tall - (tall < 90 ? 9 : 14), m.name, () => id === 'tutorial' ? game.start('range', true) : id === 'battle' || id === 'versus' || id === 'aim' ? this.page = id : game.start(id), { sub: m.text, on: game.over ? game.mission === id : fresh && !i }));
     if (game.loading) this.label('Loading...', 40, H - 30, 30, AMBER); else if (game.failed) this.label('That mission did not load. Check the internet and try again', 40, H - 30, 30, AMBER);
   }
   feedback() { // what players like and don't like
@@ -120,6 +121,25 @@ export class UI {
     this.label('Light', 40, 614, 30, INK, 600); [['Day', false], ['Night', true]].forEach(([n, on], i) => this.button(230 + i * 204, 570, 194, 68, n, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on }));
     this.label(tdm ? '5 against 5. You come back after a few seconds. Blue bands are your team, red bands are the enemy' : 'No coming back until the next round. Blue bands are your team, red bands are the enemy', 40, 684, 24);
     this.button(230, 716, 500, 92, game.loading ? 'Loading...' : 'Start', () => game.start('versus'), { on: true }); this.button(750, 716, 270, 92, 'Back', () => { this.page = 'missions'; });
+  }
+  async drill(id, queue) { // opens the training wall first if you are somewhere else
+    const g = this.game; if (!g.trainer) { await g.start('aim'); if (!g.trainer) return; } g.trainer.begin(id, queue);
+  }
+  aim() { // your rating in every drill, and what the coach saw
+    const game = this.game, T = game.trainer, R = T?.result, all = rating(), g = this.main.g, log = SAVED.log.map(x => x.all);
+    this.label(all ?? '-', 40, 188, 76, AMBER, 700); this.label('Aim rating', 200, 150, 28, INK, 600); this.label(all === null ? 'Do a drill to get one' : `${log.length} run${log.length === 1 ? '' : 's'} so far`, 200, 186, 24);
+    if (log.length > 1) { const L = log.slice(-40), lo = Math.min(...L), hi = Math.max(...L, lo + 40); g.strokeStyle = AMBER; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); L.forEach((v, i) => g.lineTo(450 + i * 300 / (L.length - 1), 188 - (v - lo) / (hi - lo) * 58)); g.stroke(); }
+    const weak = Object.keys(DRILLS).filter(id => SAVED.d[id]?.r !== undefined).sort((a, b) => SAVED.d[a].r - SAVED.d[b].r)[0];
+    Object.entries(DRILLS).forEach(([id, d], i) => { const y = 212 + i * 72, s = SAVED.d[id], l = levelOf(id), on = R?.id === id; this.button(40, y, 380, 64, d.name, () => this.drill(id), { on, small: true, sub: d.text }); this.button(430, y, 50, 64, '-', () => setLevel(id, l - 1), { off: l < 2, small: true }); this.label(`Level ${l}`, 490, y + 40, 24, INK, 600); this.button(580, y, 50, 64, '+', () => setLevel(id, l + 1), { off: l > 9, small: true });
+      g.fillStyle = CARD; g.fillRect(642, y + 40, 128, 10); if (s?.r !== undefined) { g.fillStyle = id === weak && log.length > 2 ? '#e0604c' : AMBER; g.fillRect(642, y + 40, 128 * Math.min(1, s.r / 2000), 10); } this.label(s?.r ?? 'New', 642, y + 30, 26, s?.r === undefined ? DIM : INK, 600); });
+    g.fillStyle = CARD; g.beginPath(); g.roundRect(790, 112, 450, 604, 14); g.fill(); const x = 812; let y = 156; const wrap = (text, size, color, weight) => { g.font = `${weight ?? 500} ${size}px ${FONT}`; let line = ''; for (const w of text.split(' ')) { if (line && g.measureText(`${line} ${w}`).width > 408) { this.label(line, x, y, size, color, weight); y += size * 1.25; line = w; } else line = line ? `${line} ${w}` : w; } this.label(line, x, y, size, color, weight); y += size * 1.25; };
+    if (R) {
+      this.label(`${R.score}`, x, 196, 70, AMBER, 700); this.label('of 100', x + (R.score > 99 ? 130 : 92), 196, 24); this.label(`${DRILLS[R.id].name}, level ${R.l}`, x + 190, 156, 24, INK, 600); this.label(R.change === null ? 'First run' : `Rating ${R.change < 0 ? '' : '+'}${R.change}${R.record ? '. Best yet' : ''}`, x + 190, 192, 24, R.change < 0 ? '#e0604c' : '#8fe08f'); y = 236; for (const f of R.facts) wrap(f, 23, DIM);
+      y += 12; for (const t of R.tips) { wrap(t.a, 26, INK, 600); wrap(t.b, 25, AMBER); y += 8; } if (R.step) wrap(R.step > 0 ? `Next time level ${R.l + R.step}.` : 'Next time one level lower.', 24, '#8fe08f');
+      if (R.dots.length) { const r = Math.min(76, (704 - y) / 2 - 4), cx = 1015, cy = 706 - r, k = r / (R.size * 1.6); if (r > 34) { g.fillStyle = '#1d2420'; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.fillStyle = '#7a4a1c'; g.beginPath(); g.arc(cx, cy, R.size / 2 * k, 0, 7); g.fill(); for (const [ex, ey, hit] of R.dots) { const m = Math.min(1, r / k / Math.hypot(ex, ey)); g.fillStyle = hit ? '#8fe08f' : '#ff6a50'; g.beginPath(); g.arc(cx + ex * m * k, cy - ey * m * k, 3.5, 0, 7); g.fill(); } this.label('Your shots', x, cy, 22); } }
+    } else { this.label('Coach', x, y, 32, INK, 700); y += 46; for (const t of overall()) { wrap(t, 26, INK); y += 6; } }
+    const q = T?.queue ?? [], today = plan(); this.button(40, 732, 500, 92, game.loading ? 'Loading...' : q.length ? `Next: ${DRILLS[q[0]].name}` : "Today's training", () => q.length ? this.drill(q[0], q.slice(1)) : this.drill(today[0], today.slice(1)), { on: true, sub: q.length ? `${q.length} to go` : today.map(id => DRILLS[id].name).join(', ').slice(0, 60) });
+    this.button(560, 732, 210, 92, 'My gun', () => { this.page = 'guns'; this.showGun(); }); if (R) this.button(790, 732, 220, 92, 'Again', () => this.drill(R.id, q)); this.button(1030, 732, 210, 92, R ? 'Coach' : 'Back', () => { if (R) T.result = null; else this.page = 'missions'; });
   }
   battle() { // pick your own fight
     const game = this.game, set = (k, v) => () => { BATTLE[k] = v; MAPS.battle.map = BATTLE.map; localStorage.setItem('shooter-battle', JSON.stringify(BATTLE)); }, maps = ['city', 'metro', 'compound', 'breach', 'ship', 'airport', 'beach', 'estate', 'valley', 'island'];
