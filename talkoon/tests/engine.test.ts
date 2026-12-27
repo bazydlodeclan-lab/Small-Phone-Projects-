@@ -103,6 +103,10 @@ describe('adapting to the learner', () => {
     const back = at(70)
     expect(coach(es, p, settings, back)[0].kind).toBe('review'); expect(buildSession(es, p, settings, rng(1), back).mix.new).toBeLessThanOrEqual(1)
   })
+  it('a struggling learner still gets the practice time they asked for', () => {
+    const l = live(21, e => (KIND[e.type]?.skill === 'listen' ? 0.6 : 0.85))
+    expect(Math.min(...l.sizes.slice(10))).toBeGreaterThanOrEqual(40) // ten minutes at nine seconds each is 66
+  })
   it('two different learners get different advice', () => {
     expect(coach(es, weakAt('listen'), settings, at(16))).not.toEqual(coach(es, weakAt('write'), settings, at(16)))
   })

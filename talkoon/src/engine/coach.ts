@@ -243,9 +243,10 @@ export function buildSession(c: Course, p: Progress, s: Settings, rnd: Rng = Mat
     if (gramLeft.length && (out.length > total * 0.35 || !newLeft.length)) push(gramLeft.shift()!)
     if (!newLeft.length && !revLeft.length && !gramLeft.length && queue.length) { const q = queue.shift()!; push(q.ex()) }
   }
-  // Nothing due and nothing new: practise the dullest words anyway.
-  if (out.length < 8) {
-    const old = Object.keys(p.mem).sort((a, b) => shine(p.mem[a], now) - shine(p.mem[b], now)).filter(i => !out.some(e => e.id === i)).slice(0, total - out.length)
+  // Time left over: practise the dullest words anyway.
+  const full = Math.round(total * 0.8)
+  if (out.length < full) {
+    const old = Object.keys(p.mem).filter(i => !out.some(e => e.id === i)).sort((a, b) => shine(p.mem[a], now) - shine(p.mem[b], now)).slice(0, full - out.length)
     out.push(...old.map(i => make(c, p, s, i, 'review', rnd, now)))
   }
   // End on something quick and winnable.
