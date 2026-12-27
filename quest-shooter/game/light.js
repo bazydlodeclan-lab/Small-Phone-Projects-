@@ -5,7 +5,7 @@ import { LOOK } from './looks.js';
 
 const one = new THREE.Data3DTexture(new Uint8Array([255]), 1, 1, 1);
 const U = { look: LOOK, skyMap: { value: one }, skyLow: { value: new THREE.Vector3(-1e4, -1e4, -1e4) }, skySize: { value: new THREE.Vector3(1, 1, 1) }, skyDeep: { value: -1e4 }, deepLit: { value: 0 }, grain: { value: null }, burst: { value: new THREE.Vector4(0, 0, 0, 0) }, lampTint: { value: new THREE.Vector3(1, 0.98, 0.88) } };
-let field = null;
+let fields = [], field = null; // the huge maps have one for every camp and village; field is the one near you
 
 const L = THREE.ShaderLib.physical;
 L.vertexShader = L.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkyAt;\n#ifdef GRAIN\nvarying vec3 vFace;\n#endif')
@@ -51,14 +51,25 @@ export function rough(m) { if (m.defines.GRAIN === undefined) { m.defines.GRAIN 
 
 export async function daylight(id, grain, deep = -1e4, night = false) { // deep: below this height you are underground, where the lights are on day and night
   U.grain.value = grain; U.skyDeep.value = deep; U.deepLit.value = night && deep > -1e3 ? 0.3 : 0;
-  if (U.skyMap.value !== one) U.skyMap.value.dispose();
-  U.skyMap.value = one; field = null; U.skyLow.value.setScalar(-1e4); U.skySize.value.setScalar(1);
-  const r = id === 'woods' || id === 'ghost' || id === 'field' || id === 'valley' || id === 'island' || id === 'desert' ? null : await fetch(`./assets/light/${id}.gz`); if (!r?.ok) return; // the huge maps lie under the open sky
+  for (const f of fields) f.tex?.dispose();
+  U.skyMap.value = one; fields = []; field = null; U.skyLow.value.setScalar(-1e4); U.skySize.value.setScalar(1);
+  const r = id === 'ghost' || id === 'field' ? null : await fetch(`./assets/light/${id}.gz`); if (!r?.ok) return; // these two lie under the open sky
   const all = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-  const [nx, ny, nz, two] = new Uint16Array(all.buffer, 0, 4), [x, y, z, step, up] = new Float32Array(all.buffer, 8, 5), data = all.slice(28);
-  const t = new THREE.Data3DTexture(data, nx, ny, nz); t.format = two ? THREE.RGFormat : THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true;
-  U.skyMap.value = t; U.skyLow.value.set(x, y, z); U.skySize.value.set(nx * step, ny * up, nz * step);
-  field = { two, data, nx, ny, nz, x, y, z, step, up };
+  for (let at = 0; at < all.length;) {
+    const [nx, ny, nz, two] = new Uint16Array(all.buffer, at, 4), [x, y, z, step, up] = new Float32Array(all.buffer, at + 8, 5), n = nx * ny * nz * (two ? 2 : 1);
+    fields.push({ two, data: all.slice(at + 28, at + 28 + n), nx, ny, nz, x, y, z, step, up }); at += 28 + n + 3 & ~3;
+  }
+  show(fields[0]);
+}
+function picture(f) { const t = new THREE.Data3DTexture(f.data, f.nx, f.ny, f.nz); t.format = f.two ? THREE.RGFormat : THREE.RedFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; }
+function show(f) { field = f; U.skyMap.value = f.tex ??= picture(f); U.skyLow.value.set(f.x, f.y, f.z); U.skySize.value.set(f.nx * f.step, f.ny * f.up, f.nz * f.step); }
+export function lightNear(p, way) { // the light of the place you are at, or the one you look at through a scope
+  if (fields.length < 2) return; let best = field, least = 1e9;
+  for (const f of fields) {
+    const w = f.nx * f.step / 2, d = f.nz * f.step / 2, x = f.x + w - p.x, z = f.z + d - p.z, l = way && x * way.x + z * way.z, off = !way ? Math.hypot(Math.max(0, Math.abs(x) - w), Math.max(0, Math.abs(z) - d)) : l > 0 ? Math.abs(x * way.z - z * way.x) / l : 1e8;
+    if (off < least) { least = off; best = f; }
+  }
+  if (best !== field) show(best);
 }
 export function skyAt(p) { // 1 out in the open, near 0 deep inside a building
   const f = field; if (!f) return 1;
@@ -66,13 +77,13 @@ export function skyAt(p) { // 1 out in the open, near 0 deep inside a building
   return i < 0 || j < 0 || k < 0 || i >= f.nx || j >= f.ny || k >= f.nz ? 1 : f.two ? Math.min(1, f.data[(i + f.nx * (j + f.ny * k)) * 2] / 240 + (f.data[(i + f.nx * (j + f.ny * k)) * 2 + 1] / 240) ** 2 * 0.8) : f.data[i + f.nx * (j + f.ny * k)] / 240;
 }
 
-export const cells = () => field;
+export const cells = p => fields.find(f => p.x > f.x && p.z > f.z && p.x < f.x + f.nx * f.step && p.z < f.z + f.nz * f.step) ?? (fields.length === 1 ? field : null);
 // the light of lamps at night: how bright each spot is. Leave out to go back to the map's own lamps
-export function lampLevels(sum) {
-  const f = field; U.lampTint.value.set(1, sum ? 0.84 : 0.98, sum ? 0.6 : 0.88); if (!f || !sum) return; const n = f.nx * f.ny * f.nz;
-  if (!f.two) { const d = new Uint8Array(n * 2); for (let i = 0; i < n; i++) d[i * 2] = f.data[i]; const t = new THREE.Data3DTexture(d, f.nx, f.ny, f.nz); t.format = THREE.RGFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; U.skyMap.value.dispose(); U.skyMap.value = t; f.data = d; f.two = 1; }
+export function lampLevels(f, sum) {
+  U.lampTint.value.set(1, sum ? 0.84 : 0.98, sum ? 0.6 : 0.88); if (!f || !sum) return; const n = f.nx * f.ny * f.nz;
+  if (!f.two) { const d = new Uint8Array(n * 2); for (let i = 0; i < n; i++) d[i * 2] = f.data[i]; f.tex?.dispose(); f.data = d; f.two = 1; f.tex = picture(f); if (f === field) show(f); }
   f.own ??= f.data.slice(); for (let i = 0; i < n; i++) { const own = f.own[i * 2 + 1] / 240; f.data[i * 2 + 1] = Math.min(255, Math.sqrt(own * own + (sum ? sum[i] : 0) / 3) * 240); }
-  U.skyMap.value.needsUpdate = true;
+  if (f.tex) f.tex.needsUpdate = true;
 }
 export function lampAt(p) { // lamp light at a spot: 0 dark, 1 right under a lamp
   const f = field; if (!f?.two) return 0; const i = Math.floor((p.x - f.x) / f.step), j = Math.floor((p.y - f.y) / f.up), k = Math.floor((p.z - f.z) / f.step);
