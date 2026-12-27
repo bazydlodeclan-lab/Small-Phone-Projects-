@@ -330,8 +330,9 @@ export class Player {
   stowKnife() { // the blade is in line with the handle in your fist
     const o = this.knife, h = Object.values(this.hands).find(k => k.item?.type === 'knife'), grip = SPARE.set(0, 0.0, -0.075); o.visible = !this.game.ui.flat;
     if (!h) { this.place(o, 'knife', grip); return; }
-    const F = this.knifeFrame(h); o.quaternion.copy(F.q); if (h.item.reverse) o.quaternion.multiply(q.setFromAxisAngle(a.set(0, 1, 0), Math.PI)); o.quaternion.multiply(q.setFromAxisAngle(a.set(0, 0, 1), h.item.reverse ? -Math.PI / 2 : Math.PI / 2)); o.position.copy(F.p).sub(grip.applyQuaternion(o.quaternion));
+    const F = this.knifeFrame(h), H = hold(this.bladeHold(h), h.side), M = new THREE.Matrix4().compose(F.p, F.q, ONE).multiply(FIST[h.side]).multiply(new THREE.Matrix4().copy(H.M).invert()); if (h.side === 'left') M.multiply(new THREE.Matrix4().makeRotationZ(Math.PI)); M.decompose(o.position, o.quaternion, a); // the left hand is the right one mirrored: turned half around, the sharp edge faces the same way again
   }
+  bladeHold(h) { return h.item.reverse ? 'blade.back' : 'blade'; }
   knifeFrame(h) { // the fist while holding the knife. During an attack it leaves your real hand for a moment
     const F = { p: V().copy(h.show?.pos ?? h.pos), q: Q().copy(h.fistQ) }; if (h.show) F.q.slerp(Q().setFromUnitVectors(a.set(0, 0, h.item.reverse ? 1 : -1).applyQuaternion(F.q), h.show.blade).multiply(F.q), h.show.k); return F;
   }
@@ -360,7 +361,7 @@ export class Player {
       else if (it?.type === 'bolt' && gun.held) { const B = this.boltAt(gun, side); W.multiplyMatrices(gun.group.matrixWorld, B); pose = B.pose; }
       else {
         const F = it?.type === 'knife' ? this.knifeFrame(h) : null; if (F) W.compose(F.p, F.q, ONE); else W.copy(h.base); W.multiply(FIST[side]);
-        pose = it?.type === 'mag' ? hold(magHold(it.gun), side).h : it?.type === 'bomb' ? hold(it.kind, side).h : it?.type === 'knife' || it?.type === 'viewer' || h.fist > 0.4 ? hold('knife', side).h : hold('relax', side).h;
+        pose = it?.type === 'mag' ? hold(magHold(it.gun), side).h : it?.type === 'bomb' ? hold(it.kind, side).h : it?.type === 'knife' ? hold(this.bladeHold(h), side).h : it?.type === 'viewer' || h.fist > 0.4 ? hold('knife', side).h : hold('relax', side).h;
         const grab = this.other(h).strike, M = { position: V(), quaternion: Q() };
         if (!it && grab?.kind === 'takedown') { W.decompose(M.position, M.quaternion, a); const f = grab.who.frame(), k = Math.min(1, grab.t * 5) * clamp((grab.time - grab.t) * 5, 0, 1); M.position.lerp(V().copy(f.head).addScaledVector(f.look, 0.16).addScaledVector(f.up, -0.05), k); M.quaternion.slerp(Q().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), V().copy(grab.side).addScaledVector(grab.look, -0.25), V().copy(grab.look))), k); W.compose(M.position, M.quaternion, ONE); } // the free hand covers the mouth
         if (h.treat) { W.decompose(M.position, M.quaternion, a); this.treatPose(h, M); W.compose(M.position, M.quaternion, ONE); pose = hold('open', side).h; key = 'treat'; }
