@@ -50,6 +50,12 @@ def to_mp3(a, sr):
     e = lameenc.Encoder(); e.set_bit_rate(32); e.set_in_sample_rate(22050); e.set_channels(1); e.set_quality(3); e.silence()
     return bytes(e.encode((a * 32767).astype("int16").tobytes()) + e.flush())
 
+ZH = {"F1": "zf_xiaoxiao", "F2": "zf_xiaoyi", "F3": "zf_xiaoxiao", "F4": "zf_xiaoyi", "F5": "zf_xiaoxiao", "M1": "zm_yunjian", "M2": "zm_yunxi", "M3": "zm_yunyang", "M4": "zm_yunyang", "M5": "zm_yunjian"}
+def zh_sounds(g2p, text):
+    """The voice only knows Western punctuation, and needs it to pause and to sound like a question."""
+    ph = g2p(text); ph = (ph[0] if isinstance(ph, tuple) else ph).translate(str.maketrans("。？！，：；、", ".?!,:;,"))
+    return ph if ph[-1] in ".?!" else ph + "."
+
 def gen(models, cache, langs):
     cache = Path(cache); cache.mkdir(parents=True, exist_ok=True)
     st = zh = None
@@ -63,9 +69,7 @@ def gen(models, cache, langs):
                     from kokoro_onnx import Kokoro
                     from misaki import zh as mzh
                     zh = Kokoro(f"{models}/models/kokoro.onnx", f"{models}/models/voices.bin"); g2p = mzh.ZHG2P()
-                names = {"F1": "zf_xiaoxiao", "F2": "zf_xiaobei", "F3": "zf_xiaobei", "F4": "zf_xiaoyi", "F5": "zf_xiaoxiao", "M1": "zm_yunjian", "M2": "zm_yunxi", "M3": "zm_yunxia", "M4": "zm_yunyang", "M5": "zm_yunjian"}
-                ph = g2p(text); ph = ph[0] if isinstance(ph, tuple) else ph
-                wav, sr = zh.create(ph, voice=names[voice], speed=speed - 0.05, is_phonemes=True)
+                wav, sr = zh.create(zh_sounds(g2p, text), voice=ZH[voice], speed=speed - 0.05, is_phonemes=True)
             else:
                 if st is None:
                     from supertonic import TTS
