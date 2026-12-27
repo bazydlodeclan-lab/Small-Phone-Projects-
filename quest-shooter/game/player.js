@@ -511,7 +511,7 @@ export class Player {
     for (const s in this.guns) { const g = this.guns[s]; if (g?.held) { g.vUp += rand(-1, 1) * push * 5; g.vSide += rand(-1, 1) * push * 5; } }
     if (r.broke && /Arm/.test(r.broke)) { const k = this.hands[h.side]; if (k.item?.gun?.cat !== 'pistol' || k.item.type !== 'grip') this.letGo(k); }
     if (r.ring) play('ring', { volume: r.graze ? 0.5 : 1 });
-    const where = r.part && `${h.side ? h.side + ' ' : ''}${NAMES[r.part]}`; if (L.hp !== undefined) { } else if (r.stopped) this.game.ui.say(r.stopped === 'helmet' ? 'Helmet stopped it' : 'Armor stopped it', '', 1.6); else if (!r.dead && where) this.game.ui.say(`${r.graze ? 'Grazed' : 'Hit'}: ${where}`, r.broke ? 'Bone broken' : r.wound?.bleed > 9 ? 'Bleeding badly. Hold Y or B with an empty hand' : '', 2.5);
+    const where = r.part && `${h.side ? h.side + ' ' : ''}${NAMES[r.part]}`; if (L.hp !== undefined) { } else if (r.stopped) this.game.ui.say(r.stopped === 'helmet' ? 'Helmet stopped it' : 'Armor stopped it', '', 1.6); else if (!r.dead && where) this.game.ui.say(`${r.graze ? 'Grazed' : 'Hit'}: ${where}`, r.broke ? 'Bone broken' : r.wound?.bleed > 9 ? `Bleeding badly. Hold ${this.game.phone ? 'Heal' : 'Y or B with an empty hand'}` : '', 2.5);
     if (L.gone) { this.dead = true; this.cause = L.dead ? L.cause : 'Passed out'; this.game.lost(); }
     return r;
   }
