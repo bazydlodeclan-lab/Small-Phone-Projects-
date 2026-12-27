@@ -81,7 +81,7 @@ const game = {
     for (const k of cells) {
       if (indoors && !w.tall[k % w.flat]) continue;
       if (count <= 0) break;
-      const p = w.spot(k); if (Math.abs(p.x - hx) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z - hz) > (this.mapId === 'compound' ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
+      const p = w.spot(k); if (Math.abs(p.x - hx) > (/compound|desert/.test(this.mapId) ? 47 : 66) || Math.abs(p.z - hz) > (/compound|desert/.test(this.mapId) ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
       if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < gap)) continue;
       if (p.distanceTo(me) < 80 && w.clear(b.copy(p).setY(p.y + 1.6), c.copy(me).setY(me.y + 1.6))) continue; // nobody is already looking at you when you arrive
       used.push(p); count--; this.squad.add(pick(kinds), p);

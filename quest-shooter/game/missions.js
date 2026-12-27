@@ -106,6 +106,9 @@ export const MISSIONS = {
   // ---------- Custom Battle: everything as you picked it on the menu ----------
   async battle() {
     const B = this.world.map.building, kinds = FOES[BATTLE.foes].slice(1); if (B?.doors) this.doors = await this.makeDoors(B.doors.map(d => ({ ...d, locked: rand() < 0.15 })));
+    const w = this.world, [hx, hz] = w.map.heart ?? [0, 0], v = new THREE.Vector3(); if (w.map.wide) for (let i = 0; i < 200; i++) { // on the huge maps you start a short walk away, in the open
+      const t = rand(6.283), d = rand(100, 135), x = hx + Math.sin(t) * d, z = hz + Math.cos(t) * d, k = w.cell(v.set(x, w.map.height(x, z), z)); if (k < 0 || w.tall[k]) continue; const s = w.spot(k); this.player.spawnAt({ x: s.x, y: s.y, z: s.z, turn: Math.atan2(s.x - hx, s.z - hz) * 180 / Math.PI }); break;
+    }
     this.crew(Math.round(BATTLE.count * 0.4), 22, kinds, 5, true); // some of them wait in the buildings
     for (const gap of [7, 4, 2]) this.crew(BATTLE.count - this.squad.alive.length, 22, kinds, gap); // closer together only when the map is too small
     this.hunt();

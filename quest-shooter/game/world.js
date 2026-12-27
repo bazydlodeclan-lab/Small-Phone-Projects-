@@ -11,6 +11,7 @@ import { makeSea } from './sea.js';
 import { makeBuilding, OFFICE } from './building.js';
 import { ESTATE } from './estate.js';
 import { VALLEY } from './valley.js';
+import { DESERT } from './desert.js';
 import { METRO, makeMetro } from './metro.js';
 import { SHIP, makeShip, shutbox } from './ship.js';
 import { AIRPORT, makeAirport } from './airport.js';
@@ -178,6 +179,7 @@ const MAPS = {
   get woods() { return big.woods ??= WOODS({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }); }, // worked out only when you go there
   get island() { return big.island ??= ISLAND({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE, FLATS }); },
   estate: ESTATE(hills),
+  get desert() { return big.desert ??= DESERT({ hills, noise, smooth, lerp, stack, inside, NEST, HOUSE, base: this.compound }); },
   get valley() { return big.valley ??= VALLEY({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }); },
 };
 const BOXES = new Set(['container', 'shutbox', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash', 'rifleboxes', 'milcrate', 'sink', 'toilet', 'desk', 'workbench', 'bookcase', 'soda1', 'soda2', 'ticketer', 'paperbox', 'bagcart']), SOFT = new Set(['wirefence', 'bchair', 'jetseat']);
@@ -325,7 +327,7 @@ export class World {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;\nvarying vec3 vUp;\nuniform sampler2D uStone;\nuniform sampler2D uSand;\nuniform vec3 uTint;\nuniform vec4 uYard;')
         .replace('#include <map_fragment>', `
           vec3 near = texture2D(map, vMapUv).rgb;
-          vec3 wide = texture2D(map, vMapUv * 0.083 + 0.37).rgb;${map.alp ? ' near = mix(near, wide, smoothstep(25.0, 140.0, length(vViewPosition)) * 0.85);' : ''}
+          vec3 wide = texture2D(map, vMapUv * 0.083 + 0.37).rgb;${map.alp || map.wide ? ' near = mix(near, wide, smoothstep(25.0, 140.0, length(vViewPosition)) * 0.85);' : ''}
           vec3 huge = texture2D(map, vMapUv.yx * 0.0131).rgb;
           float patchy = dot(wide, vec3(0.9)) + dot(huge, vec3(0.7));
           vec3 ground = near * uTint * ${map.sea ? 'mix(0.8, 1.16, clamp((patchy - 1.9) * 1.4 + 0.5, 0.0, 1.0))' : 'clamp(0.45 + patchy, 0.65, 1.5)'};

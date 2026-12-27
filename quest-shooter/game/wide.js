@@ -65,7 +65,7 @@ export function paths(map, group, look) { // trodden dirt with soft edges
   });
   const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(P, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)).setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I); g.computeVertexNormals();
   const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (N.getY(i) < 0) N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i));
-  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...look, color: 0x8c9a94, roughness: 1, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); o.receiveShadow = true; group.add(o);
+  const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ ...look, color: map.warm ? 0xffd9a8 : 0x8c9a94, roughness: 1, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); o.receiveShadow = true; group.add(o);
 }
 
 // ---------- Trees ----------

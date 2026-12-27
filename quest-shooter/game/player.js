@@ -288,7 +288,7 @@ export class Player {
   endStrike(h) { const x = h.strike?.who; if (x && !x.dead) x.held = 0; h.strike = h.show = null; h.swing = this.game.time + 0.35; }
 
   aim(gun, dt) { // put the gun in the hand and point it
-    const h = this.holder(gun); if (!h) { gun.held = false; return; }
+    const h = this.holder(gun); if (!h) { gun.held = false; if (gun.slot.startsWith('hand')) this.game.ground.toGround(gun); return; }
     const s = this.holder(gun, 'support'), turn = Q().copy(h.turn), G = rod(hold(`${gun.id}.grip`, h.side), h.side), up = V().set(0, 1, 0).applyQuaternion(h.turn), long = gun.cat !== 'pistol';
     const line = (from, to, world, up) => { const A = new THREE.Matrix4().lookAt(V(), V().subVectors(to, from).normalize(), UP), B = new THREE.Matrix4().lookAt(V(), world, up); return Q().setFromRotationMatrix(B.multiply(A.invert())); };
     if (s && long && s.pos.distanceTo(h.pos) > 0.1) turn.copy(line(G, rod(this.supportAt(gun, s.side, s.item.slide), s.side), V().subVectors(s.pos, h.pos).normalize(), up)); // two hands: the line between them sets the direction
