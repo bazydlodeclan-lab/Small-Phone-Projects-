@@ -1,5 +1,6 @@
 // You: hands, holsters, grabbing, reloading, walking, wounds and first aid
 import * as THREE from 'three';
+import { Viewer, warmAll } from './thermal.js';
 import { load, play, clamp, lerp, rand } from './core.js';
 import { BOMBS, GEAR, WEAR, RULES, wearKg, magKg } from './data.js';
 import { Body, FIT, ITEMS, NAMES, headCaps } from './body.js';
@@ -16,6 +17,7 @@ const SLOTS = {
   side: { p: [0.22, -0.72, 0.0], dir: [0.02, -1, 0.12], up: [0, 0.1, 1], reach: 0.2 },
   knife: { p: [-0.21, -0.68, 0.04], dir: [0, -1, 0.1], up: [0, 0, 1], reach: 0.15 },
   bomb1: { p: [0.17, -0.5, 0.12], dir: [0, 0, 1], up: [0, 1, 0], reach: 0.12 },
+  viewer: { p: [0.1, -0.69, 0.16], dir: [0.1, -1, 0.1], up: [0, 0.1, 1], reach: 0.13 },
   bomb2: { p: [-0.2, -0.34, 0.12], dir: [0, 0, 1], up: [0, 1, 0], reach: 0.11 },
   rifleMag: { p: [-0.13, -0.46, 0.15], reach: 0.17 },
   pistolMag: { p: [-0.17, -0.66, 0.15], reach: 0.14 },
@@ -27,6 +29,7 @@ const LYING = {
   side: { p: [0.25, 0.12, -0.5], dir: [0, -0.1, -1], up: [0, 1, 0], reach: 0.24 },
   knife: { p: [-0.25, 0.12, -0.5], dir: [0, -0.1, -1], up: [0, 1, 0], reach: 0.18 },
   bomb1: { p: [0.27, 0.1, -0.3], dir: [0, 0, 1], up: [0, 1, 0], reach: 0.14 },
+  viewer: { p: [-0.3, 0.06, 0.34], dir: [0, 0, 1], up: [0, 1, 0], reach: 0.15 },
   bomb2: { p: [-0.3, 0.1, 0.12], dir: [0, 0, 1], up: [0, 1, 0], reach: 0.14 },
   rifleMag: { p: [-0.27, 0.11, -0.1], reach: 0.2 },
   pistolMag: { p: [-0.27, 0.11, -0.32], reach: 0.16 },
@@ -70,13 +73,13 @@ export class Player {
       ray.addEventListener('connected', e => { const h = this.hands[e.data.handedness]; if (!h) return; h.ray = ray; h.grip = grip; h.pad = e.data.gamepad; h.live = true; ray.userData.hand = h; });
       ray.addEventListener('disconnected', () => { const h = ray.userData.hand; if (h) { this.letGo(h); h.live = false; h.model.visible = false; } });
     }
-    this.guns = {}; this.loose = []; this.bombs = {}; this.settings = { aim: 0, turn: 110, ...JSON.parse(localStorage.getItem('shooter-settings') ?? '{}') };
+    this.viewer = new Viewer(game); this.guns = {}; this.loose = []; this.bombs = {}; this.settings = { aim: 0, turn: 110, ...JSON.parse(localStorage.getItem('shooter-settings') ?? '{}') };
   }
   save() { localStorage.setItem('shooter-settings', JSON.stringify(this.settings)); }
   async ready() {
-    await readyHands(); for (const h of Object.values(this.hands)) { await h.arm.ready(); h.model.visible = false; this.game.scene.add(h.model); }
+    await readyHands(); for (const h of Object.values(this.hands)) { await h.arm.ready(); warmAll(h.model, 'hand'); h.model.visible = false; this.game.scene.add(h.model); }
     this.knife = (await load('acc/kabar')).scene; this.game.scene.add(this.knife);
-    this.bombModels = {}; for (const k in BOMBS) if (BOMBS[k].file) this.bombModels[k] = k === 'clicker' ? clicker() : (await load(`acc/${BOMBS[k].file}`)).scene;
+    await this.viewer.ready(); this.bombModels = {}; for (const k in BOMBS) if (BOMBS[k].file) this.bombModels[k] = k === 'clicker' ? clicker() : (await load(`acc/${BOMBS[k].file}`)).scene;
     for (const s of ['bomb1', 'bomb2']) { this.bombs[s] = new THREE.Group(); this.game.scene.add(this.bombs[s]); }
     const gauze = (await load('gear/gauze')).scene; this.kitModels = { gauze, bandage: gauze }; for (const k of ['tourniquet', 'seal', 'splint', 'pain']) this.kitModels[k] = kitItem(k);
     for (const k in this.kitModels) { this.kitModels[k].visible = false; this.game.scene.add(this.kitModels[k]); }
@@ -145,6 +148,7 @@ export class Player {
     if (!this.guns.primary || this.guns.primary.held || gun || this.prone) mag('rifleMag');
     mag('pistolMag');
     near(palm.distanceTo(this.slotPoint('knife', a)), this.slot('knife').reach, () => { if (![h, o].some(k => k.item?.type === 'knife')) { h.item = { type: 'knife' }; play('knife', { volume: 0.6 }); } });
+    if (this.viewer.have && !this.viewer.hand) near(palm.distanceTo(this.slotPoint('viewer', a)), this.slot('viewer').reach, () => { h.item = { type: 'viewer' }; play('switch', { volume: 0.5, rate: 0.9 }); });
     for (const s of ['bomb1', 'bomb2']) { const kind = this.wear.bombs?.[s + 'Kind']; if (kind && kind !== 'none') near(palm.distanceTo(this.slotPoint(s, a)), this.slot(s).reach, () => this.takeBomb(h, s, kind)); }
     this.game.reach?.(h, near); // things lying around on this map, such as the weapon wall
     for (const e of this.loose) if (e.bomb && !e.stuck && !e.ghost) near(palm.distanceTo(e.o.position), 0.2, () => { this.loose = this.loose.filter(x => x !== e); h.item = { type: 'bomb', kind: e.bomb, shape: e.o, slot: 'bomb1', armed: !!e.fuse, age: e.age }; }); // quick enough to throw it back
@@ -200,7 +204,7 @@ export class Player {
     if (!this.dead && !g.ui.open) this.act(dt);
     else for (const h of Object.values(this.hands)) if (h.live && !h.item?.gun && h.released(1)) this.letGo(h);
     for (const s in this.guns) { const gun = this.guns[s]; gun.settle(dt); if (gun.held) this.aim(gun, dt); else this.stow(gun, s); if (gun.lampOff) { gun.lamp = 0; gun.lampOff = false; } gun.shine(g); }
-    this.stowKnife(); this.stowBombs(); this.layMags();
+    this.stowKnife(); this.viewer.update(dt); this.stowBombs(); this.layMags();
     this.drawHands(dt); this.ghillie?.update(this, g.time); this.moveLoose(dt);
     this.living(dt);
   }
@@ -348,7 +352,7 @@ export class Player {
   drawHands(dt) {
     for (const k in this.kitModels) this.kitModels[k].visible = false;
     for (const h of Object.values(this.hands)) {
-      h.model.visible = h.live && !this.game.ui.flat && !this.game.away; if (!h.live) continue;
+      h.model.visible = h.live && !this.game.ui.flat && !this.game.away; if (!h.live) continue; if (this.game.phone && h.item?.type === 'viewer') { h.model.visible = false; this.upperArm(h.side, V().set(-0.27, -0.45, 0.05).applyMatrix4(this.body.matrixWorld)); continue; } // on the phone your own arm would fill the picture
       const it = h.item, gun = it?.gun, W = new THREE.Matrix4(), side = h.side; let pose, key = it?.type ?? 'none';
       if (it?.type === 'grip') { const H = hold(`${gun.id}.grip`, side); W.multiplyMatrices(gun.group.matrixWorld, H.M); const f = h.touch ? H.h.slice(3, 6).map((x, i) => Q().slerpQuaternions(x, H.i[i], h.squeeze)) : H.o; pose = [...H.h.slice(0, 3), ...f, ...H.h.slice(6)]; key += gun.id; }
       else if (it?.type === 'support' && gun.held) { const S = this.supportAt(gun, side, it.slide); W.multiplyMatrices(gun.group.matrixWorld, S.M); pose = S.h; key += gun.id; }
@@ -356,7 +360,7 @@ export class Player {
       else if (it?.type === 'bolt' && gun.held) { const B = this.boltAt(gun, side); W.multiplyMatrices(gun.group.matrixWorld, B); pose = B.pose; }
       else {
         const F = it?.type === 'knife' ? this.knifeFrame(h) : null; if (F) W.compose(F.p, F.q, ONE); else W.copy(h.base); W.multiply(FIST[side]);
-        pose = it?.type === 'mag' ? hold(magHold(it.gun), side).h : it?.type === 'bomb' ? hold(it.kind, side).h : it?.type === 'knife' || h.fist > 0.4 ? hold('knife', side).h : hold('relax', side).h;
+        pose = it?.type === 'mag' ? hold(magHold(it.gun), side).h : it?.type === 'bomb' ? hold(it.kind, side).h : it?.type === 'knife' || it?.type === 'viewer' || h.fist > 0.4 ? hold('knife', side).h : hold('relax', side).h;
         const grab = this.other(h).strike, M = { position: V(), quaternion: Q() };
         if (!it && grab?.kind === 'takedown') { W.decompose(M.position, M.quaternion, a); const f = grab.who.frame(), k = Math.min(1, grab.t * 5) * clamp((grab.time - grab.t) * 5, 0, 1); M.position.lerp(V().copy(f.head).addScaledVector(f.look, 0.16).addScaledVector(f.up, -0.05), k); M.quaternion.slerp(Q().setFromRotationMatrix(new THREE.Matrix4().lookAt(V(), V().copy(grab.side).addScaledVector(grab.look, -0.25), V().copy(grab.look))), k); W.compose(M.position, M.quaternion, ONE); } // the free hand covers the mouth
         if (h.treat) { W.decompose(M.position, M.quaternion, a); this.treatPose(h, M); W.compose(M.position, M.quaternion, ONE); pose = hold('open', side).h; key = 'treat'; }

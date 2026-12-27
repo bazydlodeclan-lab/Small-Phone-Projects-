@@ -36,7 +36,7 @@ class Particles {
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: { map: { value: texture }, dim: additive ? { value: 1 } : DIM }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: 'attribute vec4 iPos; attribute vec4 iCol; varying vec2 vUv; varying vec4 vCol; void main(){ vUv=uv; vCol=iCol; vec4 p=viewMatrix*vec4(iPos.xyz,1.); p.xy+=position.xy*iPos.w; gl_Position=projectionMatrix*p; }',
-      fragmentShader: 'uniform sampler2D map; uniform float dim; varying vec2 vUv; varying vec4 vCol; void main(){ gl_FragColor=texture2D(map,vUv)*vCol*vec4(vec3(dim),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+      defines: additive ? { HOT: '0.95' } : {}, fragmentShader: '#include <common>\nuniform sampler2D map; uniform float dim; varying vec2 vUv; varying vec4 vCol; void main(){ gl_FragColor=texture2D(map,vUv)*vCol*vec4(vec3(dim),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.max = max; this.list = []; scene.add(this.mesh);
   }

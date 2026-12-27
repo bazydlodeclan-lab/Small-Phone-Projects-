@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { load, tex } from './core.js';
 import { lit } from './light.js';
+import { warmAll } from './thermal.js';
 
 const FLOOR = 2.72, ROWS = Array.from({ length: 25 }, (_, i) => -10.2 + i * 0.81), SEATS = [-0.447, 0, 0.447], TRIP = 1.17; // height of the cabin floor, the rows, three seats and how far their middle is from the aisle
 const smooth = t => t * t * (3 - 2 * t), some = i => { const s = Math.sin(i * 127.1) * 43758.5453; return s - Math.floor(s); };
@@ -59,7 +60,7 @@ const PARTS = { a: [[-0.02, 0.12, 0, 0.17], [0.02, 0.32, 0, 0.17], [0.1, 0.5, 0,
 export class Folk {
   constructor() { this.list = []; let n = 0; for (const [r, x] of ROWS.entries()) for (const s of [-1, 1]) for (const [k, o] of SEATS.entries()) { const i = r * 6 + (s > 0 ? 3 : 0) + k; if (some(i + 3) < 0.27) this.list.push({ x: x + 0.02, z: s * TRIP + o, look: PEOPLE[n++ % 6], pose: some(i + 90) < 0.6 ? 'a' : 'b' }); } }
   async build(world, group) {
-    for (const [look, of] of Map.groupBy(this.list, p => p.look)) { const src = (await load(`props/pax_${look}`)).scene;
+    for (const [look, of] of Map.groupBy(this.list, p => p.look)) { const src = (await load(`props/pax_${look}`)).scene; warmAll(src, 'body');
       for (const [pose, list] of Map.groupBy(of, p => p.pose)) { const o = src.getObjectByName(pose), m = o.isMesh ? o : o.children.find(q => q.isMesh), inst = new THREE.InstancedMesh(m.geometry, m.material, list.length), t = new THREE.Matrix4(); list.forEach((p, i) => inst.setMatrixAt(i, t.makeRotationY(-Math.PI / 2).setPosition(p.x, FLOOR + 0.47, p.z).multiply(m.matrixWorld))); inst.castShadow = false; inst.receiveShadow = true; inst.computeBoundingSphere(); group.add(inst); await world.herds.add(inst); } }
   }
   test(from, dir, max) { // the nearest passenger this bullet reaches

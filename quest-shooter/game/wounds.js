@@ -1,5 +1,6 @@
 // Bullet holes, cuts and blood soaking through the clothes. They stick to the body and keep spreading while it bleeds
 import * as THREE from 'three';
+import { warm } from './thermal.js';
 import { lit } from './light.js';
 const MAX = 12, V = () => new THREE.Vector3(), a = V(), m = new THREE.Matrix4(), m2 = new THREE.Matrix4();
 const NOISE = `
@@ -13,7 +14,7 @@ export class Wounds {
     this.u = { uSpot: { value: Array.from({ length: MAX }, () => new THREE.Vector4()) }, uWay: { value: Array.from({ length: MAX }, () => new THREE.Vector4()) }, uCount: { value: 0 }, uUp: { value: V() } };
     this.toHips = S.boneInverses[hips].clone(); const head = this.bind(S.bones.indexOf(bones.Head), V()); this.u.uUp.value.copy(head).normalize();
     for (const o of meshes) {
-      const i = o.skeleton.bones.indexOf(bones.Hips), own = { value: new THREE.Matrix4().makeScale(this.scale, this.scale, this.scale).multiply(o.skeleton.boneInverses[i]).multiply(o.bindMatrix) }, u = this.u; o.material = o.material.clone();
+      const i = o.skeleton.bones.indexOf(bones.Hips), own = { value: new THREE.Matrix4().makeScale(this.scale, this.scale, this.scale).multiply(o.skeleton.boneInverses[i]).multiply(o.bindMatrix) }, u = this.u; o.material = warm(o.material.clone(), 'body');
       o.material.onBeforeCompile = s => { lit(s);
         Object.assign(s.uniforms, u, { uToHips: own }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uToHips; varying vec3 vSkin;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkin=(uToHips*vec4(position,1.)).xyz;');
         s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE).replace('#include <map_fragment>', `#include <map_fragment>

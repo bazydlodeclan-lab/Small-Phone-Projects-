@@ -1,5 +1,6 @@
 // Cars, motorcycles, tanks and mounted machine guns: how they drive, shoot, take damage and carry you
 import * as THREE from 'three';
+import { warm, warmAll } from './thermal.js';
 import { clamp, hum, load, play, rand } from './core.js';
 import { CAL } from './data.js';
 import { Mover } from './world.js';
@@ -36,7 +37,7 @@ export class Ride {
       const src = (await load(`ride/${f}`)).scene;
       for (const n of src.children) { const o = new THREE.Group(); if (n.userData.at) o.position.fromArray(n.userData.at); o.rotation.order = 'YXZ'; o.add(n.clone(true)); P[f === 'm2' ? 'mg' : n.name] = o; g.add(o); }
     }
-    g.traverse(o => { if (o.isMesh) { o.receiveShadow = true; if (o.name === 'glass') { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.12; o.material.depthWrite = false; } } });
+    warmAll(g, 'engine'); g.traverse(o => { if (o.isMesh) { o.receiveShadow = true; if (o.name === 'glass') { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.12; o.material.depthWrite = false; } } });
     if (P.gun && P.turret) { P.gun.position.sub(P.turret.position); P.turret.add(P.gun); }
     if (P.fork) { P.wf.position.sub(P.fork.position); P.fork.add(P.wf); }
     if (P.steer) { P.steer.rotation.set(0, 0, 0); this.axis = V(0, 0.42, 0.9).normalize(); } if (P.fork) this.axis = V(0, 0.9, 0.42).normalize();
@@ -214,7 +215,7 @@ export class Ride {
   hurt(n) { if (this.wreck || !this.K.file || !(n > 0)) return; this.hp -= n; if (this.hp <= 0) this.blow(); }
   blow() { // it burns out
     const g = this.game, mine = this.mine, at = this.at(0, 1.1, this.K.cannon ? 0.6 : -0.8); this.wreck = 0.01; if (this.ring) { this.ring.removeFromParent(); this.ring = null; } if (mine) { const p = g.player; this.leave(true); if (this.K.cannon) p.blown(95, this.forward); } this.engine?.stop(); this.engine = null; this.pilot?.dead?.(this); this.v = 0;
-    g.blast(this.K.cannon ? 'barrel' : 'gas', at); const soot = new Map(); this.group.traverse(o => { if (o.isMesh && o !== this.blob) { let m = soot.get(o.material); if (!m) { m = o.material.clone(); m.color.multiplyScalar(0.12); m.roughness = 1; m.metalness = 0; soot.set(o.material, m); } o.material = m; } });
+    g.blast(this.K.cannon ? 'barrel' : 'gas', at); const soot = new Map(); this.group.traverse(o => { if (o.isMesh && o !== this.blob) { let m = soot.get(o.material); if (!m) { m = warm(o.material.clone(), 'burnt'); m.color.multiplyScalar(0.12); m.roughness = 1; m.metalness = 0; soot.set(o.material, m); } o.material = m; } });
     if (this.part.turret && this.pilot) { const T = this.part.turret; this.toss = { v: V(rand(-2, 2), rand(9, 13), rand(-2, 2)), w: V(rand(-1.5, 1.5), rand(-1, 1), rand(-1.5, 1.5)) }; g.scene.attach(T); T.rotation.order = 'XYZ'; const W = g.world; W.movers = W.movers.filter(m => m !== this.solids[1]); this.solids.length = 1; } // the ammunition blows the turret off
     g.blown?.(this);
   }

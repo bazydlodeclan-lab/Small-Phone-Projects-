@@ -117,6 +117,7 @@ export const OPTICS = {
   eotech: { name: 'EOTech holographic', dot: [3.6, 4.9, 1.55], ring: 1, big: 1 },
   acog:   { name: 'ACOG 4x', lens: [-.05, 4.1, 1.25], zoom: [4, 4], big: 1 },
   vudu:   { name: 'Vudu 1-6x', lens: [-.05, 4.2, 1.85], zoom: [1, 6], big: 1 },
+  thermal: { name: 'Thermal 2-12x', lens: [-.05, 4.43, 1.58], zoom: [2, 12], big: 1, heat: true },
 };
 export const CATS = { primary: ['rifle', 'smg', 'shotgun', 'lmg', 'sniper', 'launcher'], back: ['sniper', 'rifle', 'smg', 'shotgun', 'lmg', 'launcher'], side: ['pistol'] };
 export const DEFAULT = { // Delta Force style carry
@@ -129,14 +130,15 @@ export const GEAR = {
   clothes: { tshirt: { name: 'Light shirt, shorts', kg: 0.5 }, uniform: { name: 'Combat uniform', kg: 1.9 } },
   shoes: { tennis: { name: 'Tennis shoes', kg: 0.7, quick: 1, loud: 0.75 }, boots: { name: 'Combat boots', kg: 1.8, quick: 0.96, loud: 1 } },
   helmet: { none: { name: 'None', kg: 0 }, light: { name: 'Combat helmet', kg: 1.4, stop: 3.05, text: 'Stops pistols' }, heavy: { name: 'Rifle helmet', kg: 2.1, stop: 5, text: 'Stops AK and AR. Face is open' } },
-  nvg: { none: { name: 'None', kg: 0 }, duo: { name: 'Two tubes, green', kg: 0.6, text: 'Sees 40° wide' }, quad: { name: 'Four tubes, white', kg: 0.8, text: 'Sees 97° wide' } },
+  nvg: { none: { name: 'None', kg: 0 }, duo: { name: 'Two tubes, green', kg: 0.6, text: 'Sees 40° wide' }, quad: { name: 'Four tubes, white', kg: 0.8, text: 'Sees 97° wide' }, thermal: { name: 'Thermal goggles', kg: 0.7, text: 'Shows heat' } },
+  viewer: { none: { name: 'None', kg: 0 }, thermal: { name: 'Thermal viewer', kg: 0.6, text: 'On your belt, 3-12x' } },
   vest: { none: { name: 'None', kg: 0 }, soft: { name: 'Soft vest', kg: 2.6, soft: 3.05, text: 'Stops pistols' }, iii: { name: 'Plates level 3', kg: 8, plate: 5.5, text: 'Stops most rifles' }, iv: { name: 'Plates level 4', kg: 10.5, plate: 6.9, text: 'Stops AP rifles' }, full: { name: 'Full armor', kg: 17.5, plate: 6.9, soft: 3.05, all: true, text: 'Also neck, arms, hips' } },
   cloak: { none: { name: 'None', kg: 0 }, ghillie: { name: 'Ghillie suit', kg: 2.7, text: 'Hides you when you lie still' } },
   gloves: { none: { name: 'Bare hands', kg: 0 }, gloves: { name: 'Combat gloves', kg: 0.15 } },
   med: { none: { name: 'None', kg: 0, n: 0 }, basic: { name: 'First aid pouch', kg: 1, n: 1 }, medic: { name: 'Medic bag', kg: 3.5, n: 3 } },
 };
-export const WEAR = { clothes: 'uniform', shoes: 'boots', helmet: 'light', nvg: 'quad', vest: 'iv', med: 'basic', cloak: 'none', gloves: 'gloves', mags: { primary: 6, back: 2, side: 3 }, bombs: { bomb1: 2, bomb2: 2, bomb1Kind: 'flash', bomb2Kind: 'frag' } };
-export const LIGHT = { clothes: 'tshirt', shoes: 'tennis', helmet: 'none', nvg: 'none', vest: 'none', med: 'none', cloak: 'none', gloves: 'none', mags: { primary: 0, back: 0, side: 3 }, bombs: { bomb1: 0, bomb2: 0, bomb1Kind: 'none', bomb2Kind: 'none' } };
+export const WEAR = { clothes: 'uniform', shoes: 'boots', helmet: 'light', nvg: 'quad', viewer: 'thermal', vest: 'iv', med: 'basic', cloak: 'none', gloves: 'gloves', mags: { primary: 6, back: 2, side: 3 }, bombs: { bomb1: 2, bomb2: 2, bomb1Kind: 'flash', bomb2Kind: 'frag' } };
+export const LIGHT = { clothes: 'tshirt', shoes: 'tennis', helmet: 'none', nvg: 'none', viewer: 'none', vest: 'none', med: 'none', cloak: 'none', gloves: 'none', mags: { primary: 0, back: 0, side: 3 }, bombs: { bomb1: 0, bomb2: 0, bomb1Kind: 'none', bomb2Kind: 'none' } };
 export const wearKg = w => Object.keys(GEAR).reduce((s, k) => s + (GEAR[k][w[k]]?.kg ?? 0), 0);
 export const pace = kg => Math.max(0.18, 1 - 0.0104 * kg); // measured: 21.6 kg of fighting gear made male soldiers' sprints take 29% longer. how fast you are with this much weight, 1 = empty handed
 

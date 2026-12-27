@@ -22,7 +22,7 @@ export class BodyView {
   }
   show(size, wear, place) {
     this.group.visible = true; this.group.scale.setScalar(size); this.group.position.copy(place); this.group.rotation.y = this.turn;
-    this.light.visible = wear.helmet === 'light'; this.heavy.visible = wear.helmet === 'heavy'; this.duo.visible = wear.helmet !== 'none' && wear.nvg === 'duo'; this.quad.visible = wear.helmet !== 'none' && wear.nvg === 'quad'; this.vest.visible = wear.vest === 'soft'; this.plates.visible = !/none|soft/.test(wear.vest);
+    this.light.visible = wear.helmet === 'light'; this.heavy.visible = wear.helmet === 'heavy'; this.duo.visible = wear.helmet !== 'none' && (wear.nvg === 'duo' || wear.nvg === 'thermal'); this.quad.visible = wear.helmet !== 'none' && wear.nvg === 'quad'; this.vest.visible = wear.vest === 'soft'; this.plates.visible = !/none|soft/.test(wear.vest);
   }
   mark(life, job, time) { // glowing dots where you are hit
     const list = life ? [...life.wounds.map(w => ({ ...w, hot: job?.w === w })), ...Object.entries(life.limbs).filter(([, l]) => l.broken).map(([k, l]) => ({ part: l.broken, side: k.startsWith('left') ? 'left' : 'right', bone: true, ok: l.splint, hot: job?.item === 'splint' }))] : [];

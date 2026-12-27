@@ -31,6 +31,7 @@ const PAGE = `
 <button data-do="light" style="top:10px;right:calc(76px + var(--r))">Light</button>
 <button data-do="mode" style="top:10px;right:calc(140px + var(--r))">Semi</button>
 <button data-do="goggles" style="top:10px;right:calc(204px + var(--r))">Night vision</button>
+<button data-do="viewer" style="top:74px;right:calc(12px + var(--r))">Viewer</button>
 <button data-do="near" style="top:10px;right:calc(332px + var(--r))">Zoom out</button>
 <button data-do="far" style="top:10px;right:calc(268px + var(--r))">Zoom in</button>
 <button data-do="fire" class="fire" style="right:calc(86px + var(--r));bottom:calc(60px + var(--b))">Fire</button>
@@ -93,6 +94,7 @@ export class Phone {
   do_load() { if (this.gun?.needsMag() || this.gun && this.gun.mag < this.gun.cap) this.start(this.reload()); }
   do_mode() { if (this.gun) this.tapButton('right', 5); }
   do_light() { if (this.game.player.hands.left.item?.type === 'support') this.tapButton('left', 0); }
+  do_viewer() { if (!this.spy && this.job) return; this.spy = !this.spy; if (this.spy) { this.aim = false; this.start(this.viewer()); } }
   do_goggles() { this.start(this.goggles()); }
   do_swap() { const r = this.game.player.ride; if (r) { if (r.K.file && r.K.gun) r.mount(r.seat === 'gun' ? 'drive' : 'gun'); return; } const s = ['primary', 'side', 'back'].filter(k => this.game.player.guns[k]); this.want = s[(s.indexOf(this.want) + 1) % s.length]; this.aim = false; }
   do_bomb1() { this.start(this.bomb('bomb1')); }
@@ -164,6 +166,10 @@ export class Phone {
     const p = this.game.player, side = this.medic; if (side === 'right' && this.gun) yield* this.stow(); yield* this.drop(side);
     this.press(side, 5, true); yield 0.32; while (this.down.heal && !p.dead && this.medic === side) yield 0.02; this.press(side, 5, false); yield 0.03;
   }
+  *viewer() {
+    const p = this.game.player, L = p.hands.left; yield* this.drop('left'); yield* this.grab('left', this.slot('viewer')); if (L.item?.type !== 'viewer') { this.spy = false; yield* this.drop('left'); return; }
+    yield* this.to('left', this.ahead(0, -0.0943, -0.175)); while (this.spy && !p.dead && !p.ride && !this.down.fire && !this.aim) yield 0.02; this.spy = false; yield* this.to('left', this.slot('viewer'), 0.06); yield* this.drop('left');
+  }
   *goggles() { const G = this.game.goggles, o = V(); if (!G.kind) return this.game.ui.say('No night vision goggles', 'Put them on in the menu, under Gear', 2.5); yield* this.drop('left'); yield* this.grab('left', () => G.at(o)); yield* this.drop('left'); }
   *use(c) {
     if (c.now) { c.act(); return; }
@@ -219,7 +225,7 @@ export class Phone {
 
     // eyes
     this.tall += clamp(TALL[this.low] - this.tall, -dt * 2.4, dt * 2.4); const zoomed = this.aim && gun && !this.loading && !this.racking && !open && !(this.run && p.sprint); this.aiming += clamp((zoomed ? 1 : 0) - this.aiming, -dt * 6, dt * 6); const k = this.aiming * this.aiming * (3 - 2 * this.aiming);
-    this.scoped = k > 0.6 && !!p.scoping; const fov = open ? 45 : this.near ? 16 : 62 + ((gun?.lens ? 44 : gun?.cat === 'pistol' ? 50 : 46) - 62) * k; if (Math.abs(fov - cam.fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    this.scoped = k > 0.6 && !!p.scoping; const spying = p.scoping === p.viewer; if (spying) this.scoped = true; const fov = open ? 45 : this.near ? 16 : spying ? 36 : 62 + ((gun?.lens ? 44 : gun?.cat === 'pistol' ? 50 : 46) - 62) * k; if (Math.abs(fov - cam.fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
     this.kick = gun ? (gun.up + gun.climb) * 0.55 * k : 0; // your cheek is on the stock, so your eye goes up with it
     this.base.copy(Q(open ? -0.08 : this.pitch, this.yaw)); cam.position.set(0, this.tall, 0); cam.quaternion.copy(Q(open ? -0.08 : this.pitch + this.kick, this.yaw));
 
@@ -238,7 +244,7 @@ export class Phone {
     for (const side of ['right', 'left']) {
       const S = this.side[side], h = p.hands[side], to = V(), q = Q(); let quick = 16;
       if (h.item?.ride) { to.copy(p.rig.worldToLocal(ride.handle(side === 'left' ? 0 : 1, V()))).sub(cam.position).applyQuaternion(this.base.clone().invert()); q.copy(EMPTY); quick = 1e3; }
-      else if (S.go) { to.copy(p.rig.worldToLocal(S.go().clone())).sub(cam.position).applyQuaternion(this.base.clone().invert()); q.copy(h.item?.type === 'knife' ? Q(-0.35, 0.1) : h.item?.type === 'bolt' && gun ? turn : side === 'left' && !h.item ? REACH : EMPTY); }
+      else if (S.go) { to.copy(p.rig.worldToLocal(S.go().clone())).sub(cam.position).applyQuaternion(this.base.clone().invert()); q.copy(h.item?.type === 'viewer' ? Q() : h.item?.type === 'knife' ? Q(-0.35, 0.1) : h.item?.type === 'bolt' && gun ? turn : side === 'left' && !h.item ? REACH : EMPTY); }
       else if (side === 'right' && gun) { to.copy(held); q.copy(turn); quick = 30; }
       else if (side === 'left' && gun && h.item?.type === 'support') { to.copy(rod(p.supportAt(gun, 'left', h.item.slide), 'left')); if (gun.pump) to.z += S.pull - (gun.slid ?? 0); to.sub(G).applyQuaternion(turn).add(held); q.copy(turn); quick = 1e3; }
       else { to.copy(REST[side]); q.copy(EMPTY); }
@@ -252,7 +258,7 @@ export class Phone {
     // what the buttons say
     if (open || (this.next = (this.next ?? 0) - dt) > 0) return; this.next = 0.12; const B = this.b, say = (b, t) => { if (b.textContent !== t) b.textContent = t; }, cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
     this.close = this.job || dead ? null : this.nearby(); B.use.hidden = !this.close; if (this.close) say(B.use, this.close.text);
-    B.fire.hidden = B.aim.hidden = B.load.hidden = dead; say(B.mode, cap(gun?.modeName)); B.mode.hidden = !gun; B.light.hidden = !gun?.canLaser; B.goggles.hidden = !g.goggles.kind; B.goggles.classList.toggle('on', g.goggles.want); B.near.hidden = B.far.hidden = !this.scoped; B.aim.classList.toggle('on', !!this.aim);
+    B.fire.hidden = B.aim.hidden = B.load.hidden = dead; say(B.mode, cap(gun?.modeName)); B.mode.hidden = !gun; B.light.hidden = !gun?.canLaser; B.goggles.hidden = !g.goggles.kind; say(B.goggles, g.goggles.kind === 'thermal' ? 'Thermal' : 'Night vision'); B.viewer.hidden = dead || !p.viewer.have || !!ride; B.viewer.classList.toggle('on', !!this.spy); B.goggles.classList.toggle('on', g.goggles.want); B.near.hidden = B.far.hidden = !this.scoped; B.aim.classList.toggle('on', !!this.aim);
     say(B.low, ['Crouch', 'Lie down', 'Stand up'][this.low]); const s = ['primary', 'side', 'back'].filter(x => p.guns[x]), nextGun = s[(s.indexOf(this.want) + 1) % s.length]; B.swap.hidden = s.length < 2; if (nextGun) say(B.swap, nextGun === 'side' ? 'Pistol' : cap(p.guns[nextGun].cat));
     for (const x of ['bomb1', 'bomb2']) { const kind = p.wear?.bombs?.[x + 'Kind'], n = p.wear?.bombs?.[x], out = kind === 'c4' && p.charges > 0; B[x].hidden = !kind || kind === 'none' || !(p.endless || n > 0 || out); if (BOMBS[kind]) say(B[x], out ? 'Set it off' : `${kind === 'c4' ? 'Charge' : BOMBS[kind].name.split(' ')[0].replace('bang', '')}${p.endless ? '' : ` ${n}`}`); }
     B.use.style.bottom = ride ? '8px' : ''; if (ride) { const big = !!ride.K.cannon; B.load.hidden = B.mode.hidden = B.light.hidden = B.bomb1.hidden = B.bomb2.hidden = B.knife.hidden = true; B.fire.hidden = dead || !big && ride.seat !== 'gun'; B.aim.hidden = dead || !big; say(B.aim, 'MG'); say(B.low, this.near ? 'Zoom out' : 'Zoom in'); B.low.hidden = !big && ride.seat !== 'gun'; B.swap.hidden = !(ride.K.file && ride.K.gun); say(B.swap, ride.seat === 'gun' ? 'Drive' : 'Gunner'); if (ride.K.air) { const heli = ride.K.air === 'heli'; B.fire.hidden = dead; B.aim.hidden = B.low.hidden = B.swap.hidden = dead || !heli; say(B.aim, 'Rockets'); say(B.low, 'Down'); say(B.swap, 'Up'); } } else { B.knife.hidden = B.low.hidden = false; say(B.aim, 'Aim'); }

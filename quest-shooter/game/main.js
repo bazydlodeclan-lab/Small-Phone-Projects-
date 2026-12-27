@@ -7,6 +7,7 @@ import { LOOK } from './looks.js';
 import { World } from './world.js';
 import { Effects, DIM } from './fx.js';
 import { Lights, Goggles } from './night.js';
+import { HEAT, gain } from './thermal.js';
 import { Gun, scopePicture, SCOPE_VIEW } from './guns.js';
 import { Squad } from './enemies.js';
 import { Team } from './mates.js';
@@ -253,17 +254,18 @@ const torch = new THREE.SpotLight(0xfff4e0, 0, 45, 0.3, 0.55, 1.6); scene.add(to
 const scopeCam = new THREE.PerspectiveCamera(10, 1, 1.4, 4000), eyes = [new THREE.Vector3(), new THREE.Vector3()];
 function drawScope() {
   const p = game.player; p.scoping = null;
-  for (const s in p.guns) {
-    const gun = p.guns[s]; if (!gun.lens) continue;
-    gun.lens.material.uniforms.live.value = 0; if (!gun.held) continue;
+  for (const gun of [p.viewer, ...Object.values(p.guns)]) {
+    if (!gun?.lens) continue;
+    gun.lens.material.uniforms.live.value = 0; if (!(gun === p.viewer ? gun.hand : gun.held)) continue;
     gun.lens.getWorldPosition(a); let close = 9;
     const side = b.set(0.032, 0, 0).applyQuaternion(p.eyes.getWorldQuaternion(q)); eyes[0].copy(p.head).add(side); eyes[1].copy(p.head).sub(side);
     for (const e of eyes) close = Math.min(close, e.distanceTo(a));
     if (close > 0.3) continue;
     p.scoping = gun; gun.lens.material.uniforms.live.value = 1; gun.lens.material.uniforms.zoom.value = gun.zoom;
-    scopeCam.fov = 2 * Math.atan(SCOPE_VIEW / gun.zoom) * 180 / Math.PI; scopeCam.updateProjectionMatrix(); scopeCam.position.copy(a); gun.group.getWorldQuaternion(scopeCam.quaternion); scopeCam.updateMatrixWorld();
-    const old = renderer.getRenderTarget(), xr = renderer.xr.enabled, hide = [game.ui.main.mesh, game.ui.note.mesh, veil, game.fx.marks], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
-    renderer.xr.enabled = false; renderer.setRenderTarget(scopePicture); renderer.render(scene, scopeCam); renderer.setRenderTarget(old); renderer.xr.enabled = xr; hide.forEach((o, i) => { o.visible = was[i]; });
+    scopeCam.fov = 2 * Math.atan(SCOPE_VIEW / gun.zoom) * 180 / Math.PI; scopeCam.updateProjectionMatrix(); scopeCam.position.copy(a); (gun.group ?? gun.o).getWorldQuaternion(scopeCam.quaternion); scopeCam.updateMatrixWorld();
+    const old = renderer.getRenderTarget(), light = renderer.toneMappingExposure, xr = renderer.xr.enabled, hide = [game.ui.main.mesh, game.ui.note.mesh, veil, game.fx.marks, ...gun.heat ? [game.fx.smoke.mesh, game.fx.fog.mesh] : []], was = hide.map(o => o.visible); hide.forEach(o => { o.visible = false; });
+    renderer.toneMappingExposure = gun.heat ? HEAT.scope - gain(game.world) * (0.99 + Math.random() * 0.02) : 1; gun.lens.material.uniforms.dim.value = light < 0 && !game.goggles.heat ? Math.max(1, -light % 1000 / 2) : 1; // night goggles would be blinded by the little screen
+    renderer.xr.enabled = false; renderer.setRenderTarget(scopePicture); renderer.render(scene, scopeCam); renderer.setRenderTarget(old); renderer.toneMappingExposure = light; renderer.xr.enabled = xr; hide.forEach((o, i) => { o.visible = was[i]; });
     return;
   }
 }
@@ -285,7 +287,7 @@ game.tick = (dt, frame) => {
   const p = game.player, live = game.mission && !game.loading && game.match?.live, playing = game.mission && !game.loading && (live || !game.ui.open);
   if (!game.world.bvh || game.loading) return;
   game.phone?.update(dt); if (playing) Rides.update(game, dt); if (!game.ui.flat) p.update(dt, frame);
-  game.glare = (game.glare ?? 1) + (game.glow(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = game.goggles.update(dt, 0.62 * game.glare); fade(dt); if (game.lights.lit) game.lights.update(dt);
+  game.glare = (game.glare ?? 1) + (game.glow(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = game.goggles.update(dt, 0.62 * game.glare); game.fx.smoke.mesh.visible = game.fx.fog.mesh.visible = !game.goggles.heat; fade(dt); if (game.lights.lit) game.lights.update(dt);
   const white = !game.goggles.on && Object.values(p.guns).some(g => g?.held && g.lamp > 1); game.seen = game.world.night ? white ? 1 : clamp((skyAt(p.head) > 0.5 ? 0.22 : 0.12) + lampAt(p.head) * 2.5, 0, 1) : 1; // how much light falls on you
   if (live) game.match.update(dt);
   if (playing) {
