@@ -1,5 +1,5 @@
 @greet
-W|🌆|good evening|buenas tardes|bonsoir|guten Abend|buonasera|boa tarde|こんばんは|좋은 저녁이에요|晚上好|مَساءُ الخَيْر|शुभ संध्या
+W|🌆|good evening|buenas noches~buenas tardes|bonsoir|guten Abend|buonasera|boa noite|こんばんは|좋은 저녁이에요|晚上好|مَساءُ الخَيْر|शुभ संध्या
 W|💫|very|muy|très|sehr|molto|muito|とても|아주|很|جِدًّا|बहुत
 W|➕|and|y|et|und|e|e|と|그리고|和|وَ|और
 W|🔀|or|o|ou|oder|o|ou|それとも|또는|或者|أَوْ|या
@@ -21,7 +21,7 @@ W|🥛|glass|el vaso|le verre|das Glas|il bicchiere|o copo|コップ|컵|杯子|
 W|🍫|chocolate|el chocolate|le chocolat|die Schokolade|il cioccolato|o chocolate|チョコレート|초콜릿|巧克力|شوكولاتَة|चॉकलेट
 W|🍦|ice cream|el helado|la glace|das Eis|il gelato|o sorvete|アイスクリーム|아이스크림|冰淇淋|آيْس كْريم|आइसक्रीम
 W|🍪|biscuit|la galleta|le biscuit|der Keks|il biscotto|o biscoito|クッキー|쿠키|饼干|بَسْكَويت|बिस्कुट
-W|➕|with|con|avec|mit|con|com|いっしょに|함께|一起|مَعَ|के साथ
+W|➕|with|con|avec|mit|con|com|いっしょに|함께|跟|مَعَ|के साथ
 W|➖|without|sin|sans|ohne|senza|sem|なしで|없이|没有|بِدونِ|के बिना
 @food
 W|🍌|banana|el plátano|la banane|die Banane|la banana|a banana|バナナ|바나나|香蕉|مَوْزَة|केला

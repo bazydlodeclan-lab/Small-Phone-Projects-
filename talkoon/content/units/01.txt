@@ -17,7 +17,7 @@ S|And you?|¿Y tú?|Et vous ?|Und dir?|E tu?|E você?|あなた は？|당신은
 S|Good morning, Anna!|¡Buenos días, Anna!|Bonjour, Anna !|Guten Morgen, Anna!|Buongiorno, Anna!|Bom dia, Anna!|アンナ さん、 おはようございます。|안나 씨, 좋은 아침이에요!|安娜， 早上好！|صَباحُ الخَيْر يا آنا!|सुप्रभात, आना!
 S|Yes, please.|Sí, por favor.|Oui, s'il vous plaît.|Ja, bitte.|Sì, per favore.|Sim, por favor.|はい、 お願いします。|네, 부탁합니다.|好 的， 谢谢。|نَعَم، مِنْ فَضْلِك.|हाँ, कृपया।
 S|No, thank you.|No, gracias.|Non, merci.|Nein, danke.|No, grazie.|Não, obrigado.~Não, obrigada.|いいえ、 けっこう です。|아니요, 괜찮아요.|不 用， 谢谢。|لا، شُكْرًا.|नहीं, धन्यवाद।
-S|Sorry, I don't understand.|Perdón, no entiendo.|Pardon, je ne comprends pas.|Entschuldigung, ich verstehe nicht.|Scusa, non capisco.|Desculpe, não entendo.|すみません、 わかりません。|죄송합니다, 이해를 못 해요.|对不起， 我 不 明白。|آسِف، لا أَفْهَم.|माफ़ कीजिए, मुझे समझ नहीं आया।
+S|Sorry, I don't understand.|Perdón, no entiendo.|Pardon, je ne comprends pas.|Entschuldigung, ich verstehe nicht.|Scusa, non capisco.|Desculpe, não entendo.|すみません、 わかりません。|죄송합니다, 이해를 못 해요.|对不起， 我 不 明白。|آسِف، لا أَفْهَم.~آسِفة، لا أَفْهَم.|माफ़ कीजिए, मुझे समझ नहीं आया।
 S|See you tomorrow!|¡Hasta mañana!|À demain !|Bis morgen!|A domani!|Até amanhã!|また 明日！|내일 봐요!|明天 见！|أَراكَ غَدًا!|कल मिलते हैं!
 D|Good morning!|¡Buenos días!|Bonjour !|Guten Morgen!|Buongiorno!|Bom dia!|おはようございます！|좋은 아침!|早上好！|صباح الخير!|सुप्रभात!
 A|Good morning! How are you?|¡Buenos días! ¿Cómo estás?|Bonjour ! Comment allez-vous ?|Guten Morgen! Wie geht es dir?|Buongiorno! Come stai?|Bom dia! Como você está?|おはようございます！ お元気 です か。|좋은 아침이에요! 잘 지내세요?|早上好！ 你 好 吗？|صَباحُ الخَيْر! كَيْفَ حالُك؟|सुप्रभात! आप कैसे हैं?

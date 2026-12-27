@@ -46,7 +46,7 @@ export function Story({ c, u, onDone, onTalk }: { c: Course; u: Unit; onDone: (s
   const b = c.b.units[u.id], shown = u.lines.slice(0, n)
   const next = () => { if (n < u.lines.length) { say(c.target, u.lines[n][0], get().settings.slow); setN(n + 1); setTimeout(() => document.querySelector('.bubble:last-of-type')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 30) } else setQ(0) }
   const answer = (v: boolean) => { const a = [...ans, v === order[q]]; setAns(a); setQ(q + 1); if (a.length === 2) onDone(a.filter(Boolean).length) }
-  return <div class="page story"><h1 dir="auto">{b.d}</h1><p class="muted">{t('story_text')}</p>
+  return <div class="page story"><a class="btn text backlink" href={`#/unit/${u.id}`}><Icon n="back" size={20} />{c.b.units[u.id].t}</a><h1 dir="auto">{b.d}</h1><p class="muted">{t('story_text')}</p>
     <div class="chat">{shown.map(([id, who]) => <div key={id} class={`bubble ${who}`}><div class="btop"><button type="button" class="round small" aria-label={t('play')} onClick={() => say(c.target, id, get().settings.slow)}><Icon n="play" size={18} /></button><Target c={c} id={id} size="small" /></div>
       {open.includes(id) ? <p class="muted"><Base c={c} id={id} /></p> : <button type="button" class="btn text tiny" onClick={() => setOpen([...open, id])}>{t('translate')}</button>}</div>)}</div>
     {q < 0 && <div class="foot stick"><Btn onClick={next}>{t(n === 0 ? 'start' : n < u.lines.length ? 'next_line' : 'check_story')}</Btn></div>}

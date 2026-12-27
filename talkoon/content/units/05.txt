@@ -14,7 +14,7 @@ W|🐶|dog|el perro|le chien|der Hund|il cane|o cachorro|犬|개|狗|كَلْب|
 W|🐱|cat|el gato|le chat|die Katze|il gatto|o gato|猫|고양이|猫|قِطَّة|बिल्ली
 W|🤲|to have|tener|avoir|haben|avere|ter|ある~いる|있다|有|عِنْدَ|के पास होना
 W|🌱|young|joven|jeune|jung|giovane|jovem|若い|젊다|年轻|شابّ|जवान
-W|🕰️|old|viejo~mayor|vieux|alt|vecchio~anziano|velho|古い|늙다|老|كَبير السِّنّ~عَجوز|बूढ़ा
+W|🕰️|old|viejo~mayor|vieux|alt|vecchio~anziano|velho|年をとった~古い|늙다|老|كَبير السِّنّ~عَجوز|बूढ़ा
 S|I have a brother and a sister.|Tengo un hermano y una hermana.|J'ai un frère et une sœur.|Ich habe einen Bruder und eine Schwester.|Ho un fratello e una sorella.|Eu tenho um irmão e uma irmã.~Tenho um irmão e uma irmã.|兄 と 妹 が います。|저는 오빠와 여동생이 있어요.|我 有 一 个 哥哥 和 一 个 妹妹。|عِنْدي أَخ وَأُخْت.|मेरा एक भाई और एक बहन है।
 S|My mother is a teacher.|Mi madre es profesora.~Mi madre es maestra.|Ma mère est professeure.~Ma mère est professeur.|Meine Mutter ist Lehrerin.|Mia madre è insegnante.|Minha mãe é professora.|母 は 先生 です。|우리 어머니는 선생님이에요.|我 妈妈 是 老师。|أُمّي مُعَلِّمَة.|मेरी माँ शिक्षक हैं।
 S|How old is your son?|¿Cuántos años tiene tu hijo?|Quel âge a votre fils ?~Quel âge a ton fils ?|Wie alt ist dein Sohn?~Wie alt ist Ihr Sohn?|Quanti anni ha tuo figlio?|Quantos anos tem o seu filho?~Quantos anos seu filho tem?|息子 さん は 何 歳 です か。|아들이 몇 살이에요?|你 儿子 多大 了？~你 儿子 几 岁 了？|كَمْ عُمْرُ ابْنِك؟|आपका बेटा कितने साल का है?

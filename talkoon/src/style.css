@@ -82,3 +82,4 @@ summary { font-weight: 700; cursor: pointer; min-height: 28px; } details p { mar
 .listen .ask { font-size: 1.5rem; font-weight: 700; margin-block: 10px 0; }
 .can { width: 100%; text-align: start; } .can li:last-child { border: 0; }
 .wide { width: 100%; margin: 8px 0 20px; } .hero + section { margin-top: 14px; }
+@media (max-width: 600px) { .foot .main:only-child { flex: 1; } } .chips + p, form .small { margin-top: 10px; } a.backlink { text-decoration: none; }

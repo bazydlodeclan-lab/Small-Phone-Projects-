@@ -5,7 +5,7 @@ W|🏠|house|la casa|la maison|das Haus|la casa|a casa|家|집|房子|بَيْت
 W|🚪|door|la puerta|la porte|die Tür|la porta|a porta|ドア|문|门|باب|दरवाज़ा
 W|🪟|window|la ventana|la fenêtre|das Fenster|la finestra|a janela|窓|창문|窗户|نافِذَة|खिड़की
 W|🍳|kitchen|la cocina|la cuisine|die Küche|la cucina|a cozinha|台所|부엌|厨房|مَطْبَخ|रसोई
-W|🚿|bathroom|el baño|la salle de bains|das Badezimmer~das Bad|il bagno|o banheiro|お風呂|화장실|浴室~洗手间|حَمّام|बाथरूम
+W|🚿|bathroom|el baño|la salle de bains|das Badezimmer~das Bad|il bagno|o banheiro|お風呂~お手洗い|화장실|浴室~洗手间|حَمّام|बाथरूम
 W|🛏️|bed|la cama|le lit|das Bett|il letto|a cama|ベッド|침대|床|سَرير|बिस्तर
 W|🪑|chair|la silla|la chaise|der Stuhl|la sedia|a cadeira|いす|의자|椅子|كُرْسِيّ|कुर्सी
 W|🍽️|table|la mesa|la table|der Tisch|il tavolo|a mesa|テーブル|식탁|桌子|طاوِلَة|मेज़
@@ -27,6 +27,6 @@ A|Where is my key?|¿Dónde está mi llave?|Où est ma clé ?|Wo ist mein Schlü
 B|Is it on the table?|¿Está en la mesa?~¿Está sobre la mesa?|Elle est sur la table ?~Est-elle sur la table ?|Ist er auf dem Tisch?|È sul tavolo?|Está na mesa?~Está em cima da mesa?|テーブル の 上 に あります か。|식탁 위에 있어요?|在 桌子 上 吗？|هَلْ هُوَ عَلى الطّاوِلَة؟|क्या वह मेज़ पर है?
 A|No, there is only a book here.|No, aquí solo hay un libro.|Non, il y a seulement un livre ici.|Nein, hier ist nur ein Buch.|No, qui c'è solo un libro.|Não, aqui só tem um livro.|いいえ、 ここ に は 本 しか ありません。|아니요, 여기에는 책만 있어요.|没有， 这里 只 有 一 本 书。|لا، هُنا كِتاب فَقَط.|नहीं, यहाँ सिर्फ़ एक किताब है।
 B|Is it in the kitchen?|¿Está en la cocina?|Elle est dans la cuisine ?~Est-elle dans la cuisine ?|Ist er in der Küche?|È in cucina?|Está na cozinha?|台所 に あります か。|부엌에 있어요?|在 厨房 里 吗？|هَلْ هُوَ في المَطْبَخ؟|क्या वह रसोई में है?
-A|No. Oh, it's in the door!|No. ¡Ah, está en la puerta!|Non. Ah, elle est dans la porte !|Nein. Ach, er steckt in der Tür!|No. Ah, è nella porta!|Não. Ah, está na porta!|いいえ。 あ、 ドア に あります！|아니요. 아, 문에 있어요!|不 在。 啊， 在 门 上！|لا. آه، هُوَ في الباب!|नहीं। अरे, वह दरवाज़े में है!
-+|The key is in the door.|La llave está en la puerta.|La clé est dans la porte.|Der Schlüssel steckt in der Tür.|La chiave è nella porta.|A chave está na porta.|鍵 は ドア に あります。|열쇠는 문에 있어요.|钥匙 在 门 上。|المفتاح في الباب.|चाबी दरवाज़े में है।
+A|No. Oh, it's in the door!|No. ¡Ah, está en la puerta!|Non. Ah, elle est sur la porte !|Nein. Ach, er steckt in der Tür!|No. Ah, è nella porta!|Não. Ah, está na porta!|いいえ。 あ、 ドア に あります！|아니요. 아, 문에 있어요!|不 在。 啊， 在 门 上！|لا. آه، هُوَ في الباب!|नहीं। अरे, वह दरवाज़े में है!
++|The key is in the door.|La llave está en la puerta.|La clé est sur la porte.|Der Schlüssel steckt in der Tür.|La chiave è nella porta.|A chave está na porta.|鍵 は ドア に あります。|열쇠는 문에 있어요.|钥匙 在 门 上。|المفتاح في الباب.|चाबी दरवाज़े में है।
 -|The key is under the bed.|La llave está debajo de la cama.|La clé est sous le lit.|Der Schlüssel ist unter dem Bett.|La chiave è sotto il letto.|A chave está embaixo da cama.|鍵 は ベッド の 下 に あります。|열쇠는 침대 아래에 있어요.|钥匙 在 床 下面。|المفتاح تحت السرير.|चाबी बिस्तर के नीचे है।
