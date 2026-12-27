@@ -58,22 +58,29 @@ export const MISSIONS = {
     for (const [x, z] of shuffle([[-32, 8], [-20, 6], [0, 6], [14, 8], [30, 7], [-30, -8], [-4, -7], [24, -8]]).slice(0, 5)) add(x, 0, z, { roam: 14 }); // platforms
     for (const [x, z] of shuffle([[-25, 1], [-12, -5], [-8, 4], [9, -6], [14, 6], [25, 0], [0, 10], [2, -9]]).slice(0, 5)) add(x, 4.5, z, { roam: 14 }); add(2, 4.5, 16, { post: true, watch: Math.PI, arms: 'mp5' }); add(-14, 4.5, -14.6, { post: true, watch: 0 }); // ticket hall, control room, newsstand
     for (const [x, z, watch] of [[-46, 7, -2.2], [-40, -7, -1.2]]) add(x, 9, z, { post: true, watch }); // two lookouts at the entrance
-    const [ex, ez] = w.map.exit, home = new THREE.Vector3(ex, w.floor(ex + 2, 12, ez) ?? 9, ez), up = q => q.y > p.feet.y + 2 ? ', above you' : q.y < p.feet.y - 2 ? ', below you' : ''; let late = -1;
+    const home = this.walkout(); let late = -1;
     this.freed = x => { this.vip = x; late = 14; const side = pick([-1, 1]); this.team.order = 'follow'; this.ui.say('Witness is with you', this.phone ? 'Witness button: wait or come' : 'Right stick in: wait or come. Hold and point: go there', 6); // more of them pull up on the street. They come down both ways
       for (const [a, b, kind, arms] of [[side * 47, 8, 'thug', 'mp5'], [side * 49, 6, 'thug'], [side * 48, 10, 'fsb'], [side * -47, -8, 'thug', 'akm'], [side * -49, -6, 'thug']]) { const e = add(a, 9, b, { arms, roam: 12 }, kind); if (e) e.late = true; } };
-    this.everyFrame = dt => { const V = this.vip; if (this.over || !V || V.dead) return; if (late > 0 && (late -= dt) <= 0) { this.ui.say('More gunmen on the street', 'They are coming down', 4); for (const e of this.squad.alive) if (e.late) e.alert(v.copy(p.feet), true); } if (V.pos.distanceTo(home) < 7 && p.feet.distanceTo(home) < 9) this.won(); };
-    this.objective = () => { const V = this.vip, q = V ? home : man.pos, far = `${Math.round(p.feet.distanceTo(q))} m ${this.bearing(q)}${up(q)}`; return V ? `Your car: ${far}${V.pos.distanceTo(p.feet) > 12 ? `. Witness ${Math.round(V.pos.distanceTo(p.feet))} m behind` : ''}` : `Witness on the train: ${far}`; };
+    this.everyFrame = dt => { const V = this.vip; if (this.over || !V || V.dead) return; if (late > 0 && (late -= dt) <= 0) { this.ui.say('More gunmen on the street', 'They are coming down', 4); for (const e of this.squad.alive) if (e.late) e.alert(v.copy(p.feet), true); } if (V.pos.distanceTo(home) < 7 && Math.min(p.feet.distanceTo(home), this.match?.rival?.pos.distanceTo(home) ?? 99) < 9) this.won(); };
+  },
+  walkout() { // where to walk the witness
+    const w = this.world, p = this.player, [ex, ez] = w.map.exit, home = new THREE.Vector3(ex, w.floor(ex + 2, 12, ez) ?? 9, ez), up = q => q.y > p.feet.y + 2 ? ', above you' : q.y < p.feet.y - 2 ? ', below you' : '';
+    this.objective = () => { const man = this.squad.list.find(x => x.kind === 'hostage'); if (!man) return ''; const V = man.tied ? null : man, q = V ? home : man.pos, far = `${Math.round(p.feet.distanceTo(q))} m ${this.bearing(q)}${up(q)}`; return V ? `Your car: ${far}${V.pos.distanceTo(p.feet) > 12 ? `. Witness ${Math.round(V.pos.distanceTo(p.feet))} m behind` : ''}` : `Witness on the train: ${far}`; }; return home;
   },
 
   // ---------- Bomb Threat: one of four rooms has a bomb. Find it and pull the detonators out before the clock runs out ----------
   async bomb() {
-    const w = this.world, p = this.player, tmp = new THREE.Vector3(), eye = new THREE.Vector3(), spots = [], [crate, block] = await Promise.all([load('props/rifleboxes'), load('acc/c4')]);
+    const w = this.world, p = this.player, tmp = new THREE.Vector3(), eye = new THREE.Vector3(), spots = [];
     for (const apart of [28, 18, 10]) for (const k of shuffle([...w.free])) { // rooms far from you and from each other, with space around
       if (spots.length > 3) break; if (!w.tall[k % w.flat]) continue; const v = w.spot(k); if (v.distanceTo(p.feet) < 40 || w.clear(tmp.copy(v).setY(v.y + 1), eye.copy(v).setY(v.y + 4)) || spots.some(s => s.distanceTo(v) < apart) || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, z]) => w.cell(tmp.set(v.x + x, v.y, v.z + z)) < 0) || !w.path(p.feet, v).length) continue; spots.push(v);
     }
     this.crew(12, 30, ['thug'], 9); this.guards('thug'); for (const s of spots) for (let i = 0; i < 2; i++) { const k = w.cell(tmp.set(s.x + rand(-4, 4), s.y, s.z + rand(-4, 4))); if (k >= 0) { const v = w.spot(k); if (Math.abs(v.y - s.y) < 1 && v.distanceTo(s) > 1.2) this.squad.add('thug', v, { post: i === 0, watch: rand(6.28) }).roam = 5; } }
-    const at = pick(spots), left = new Set(spots), bomb = new THREE.Group(), box = new THREE.Box3(), base = crate.scene.clone(true); let clock = 480, beep = 0, found = false, over = false;
-    bomb.position.copy(at); bomb.rotation.y = rand(6.28); bomb.add(base); w.group.add(bomb); bomb.updateMatrixWorld(true); box.setFromObject(base); const top = box.max.y - at.y; w.movers.push(new Mover(new THREE.Box3().setFromObject(crate.scene), bomb.matrixWorld));
+    const n = Math.floor(rand(spots.length)), turn = rand(6.28); if (this.match) this.match.plan = [spots.map(s => [s.x, s.y, s.z]), n, turn]; await this.device(spots, n, turn);
+  },
+  async device(spots, n, turn) {
+    const w = this.world, p = this.player, tmp = new THREE.Vector3(), eye = new THREE.Vector3(), [crate, block] = await Promise.all([load('props/rifleboxes'), load('acc/c4')]);
+    const at = spots[n], left = new Set(spots), bomb = new THREE.Group(), box = new THREE.Box3(), base = crate.scene.clone(true); let clock = 480, beep = 0, found = false, over = false;
+    bomb.position.copy(at); bomb.rotation.y = turn; bomb.add(base); w.group.add(bomb); bomb.updateMatrixWorld(true); box.setFromObject(base); const top = box.max.y - at.y; w.movers.push(new Mover(new THREE.Box3().setFromObject(crate.scene), bomb.matrixWorld));
     for (let i = 0; i < 4; i++) { const o = block.scene.clone(true); o.position.set((i % 2 - 0.5) * 0.075, top + 0.001, (i >> 1) * 0.17 - 0.12); bomb.add(o); }
     const face = document.createElement('canvas'), g = face.getContext('2d'), skin = new THREE.CanvasTexture(face); face.width = 256; face.height = 96; skin.colorSpace = THREE.SRGBColorSpace;
     const dark = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: 0.6 }), silver = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.25, metalness: 0.9 }), put = (geo, mat, x, y, z) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); bomb.add(o); return o; };
@@ -81,17 +88,19 @@ export const MISSIONS = {
     const show = () => { g.fillStyle = '#120202'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#ff2a1a'; g.font = '700 82px monospace'; g.textAlign = 'center'; g.fillText(over ? '--:--' : `${Math.floor(clock / 60)}:${String(Math.floor(clock % 60)).padStart(2, '0')}`, 128, 76); skin.needsUpdate = true; }; show();
     this.wires = [[-0.0375, -0.12, 0xb01818], [0.0375, -0.12, 0x1d4fb0], [-0.0375, 0.05, 0xc9a21a]].map(([x, z, color], i) => {
       const cap = put(new THREE.CylinderGeometry(0.004, 0.004, 0.05, 10), silver, x, top + 0.06, z), wire = put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[x, 0.085, z], [x * 1.3, 0.13, z + 0.04], [x * 1.6, 0.07, (z + 0.15) / 2 + 0.03], [x * 0.8, 0.03, 0.137]].map(q => new THREE.Vector3(...q))), 24, 0.0016, 6), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }), 0, top, 0);
-      const W = { at: cap.localToWorld(new THREE.Vector3(0, 0.02, 0)), out: false, pull: h => {
-        if (W.out || over) return; W.out = true; cap.visible = false; wire.position.y -= 0.045; wire.scale.y = 0.5; play('switch', { volume: 0.9 }); h?.buzz?.(0.6, 60); const n = this.wires.filter(o => !o.out).length;
+      const W = { at: cap.localToWorld(new THREE.Vector3(0, 0.02, 0)), out: false, pull: (h, far) => {
+        if (W.out || over) return; W.out = true; if (!far) this.match?.did?.('wire', i); cap.visible = false; wire.position.y -= 0.045; wire.scale.y = 0.5; play('switch', { volume: 0.9 }); h?.buzz?.(0.6, 60); const n = this.wires.filter(o => !o.out).length;
         if (n) this.ui.say(`${n} detonator${n > 1 ? 's' : ''} left`, '', 2); else { over = true; show(); this.won(); }
       } }; return W;
     });
     this.steal = (h, near) => { for (const W of this.wires) if (!W.out) near(h.pos.distanceTo(W.at), 0.1, () => W.pull(h)); };
     const boom = () => { if (over) return; over = true; this.blast('barrel', at.clone().setY(at.y + top)); this.fx.explode(at.clone().setY(at.y + 1), 3.2, 1); bomb.visible = false; this.wires = this.steal = null; this.lost('The bomb went off'); };
     this.boomed = (from, tnt) => { if (!over && from.distanceTo(tmp.copy(at).setY(at.y + top)) < 0.9 + 0.7 * Math.cbrt(tnt)) setTimeout(() => this.mission === 'bomb' && boom(), 60); }; // a grenade next to it sets it off
+    const room = (s, far) => { if (!far) this.match?.did?.('room', spots.indexOf(s)); if (s === at) { if (!found) { found = true; this.ui.say('Bomb found', this.phone ? 'Pull the 3 detonators: orange button' : 'Pull the 3 silver detonators out of the blocks with your hand', 5); } } else if (left.delete(s)) this.ui.say('Nothing here', `${left.size} place${left.size > 1 ? 's' : ''} left`, 2.5); };
+    if (this.match) this.match.deeds = { wire: i => this.wires?.[i]?.pull(null, true), room: i => spots[i] && room(spots[i], true), clock: t => { if (!this.match.host && t > 0 && t < 480) clock = t; } }; // the timer of whoever invited counts on both sides
     this.everyFrame = dt => {
-      if (over || this.over) return; clock -= dt; if ((beep -= dt) < 0) { beep += clock > 60 ? 1 : clock > 10 ? 0.5 : 0.2; play('beep', { at: tmp.copy(at).setY(at.y + top), volume: 1.6, far: 2.5 }); show(); } if (clock <= 0) return boom();
-      for (const s of left) if (Math.hypot(s.x - p.feet.x, s.z - p.feet.z) < 5 && Math.abs(s.y - p.feet.y) < 1.6 && w.clear(p.head, eye.copy(s).setY(s.y + top + 0.3))) { if (s === at) { if (!found) { found = true; this.ui.say('Bomb found', this.phone ? 'Pull the 3 detonators: orange button' : 'Pull the 3 silver detonators out of the blocks with your hand', 5); } } else { left.delete(s); this.ui.say('Nothing here', `${left.size} place${left.size > 1 ? 's' : ''} left`, 2.5); } }
+      if (over || this.over || this.match?.wait > 0) return; clock -= dt; if ((beep -= dt) < 0) { beep += clock > 60 ? 1 : clock > 10 ? 0.5 : 0.2; play('beep', { at: tmp.copy(at).setY(at.y + top), volume: 1.6, far: 2.5 }); show(); if (this.match?.host) this.match.did('clock', clock); } if (clock <= 0) return boom();
+      for (const s of left) if (!(s === at && found) && Math.hypot(s.x - p.feet.x, s.z - p.feet.z) < 5 && Math.abs(s.y - p.feet.y) < 1.6 && w.clear(p.head, eye.copy(s).setY(s.y + top + 0.3))) room(s);
     };
     this.objective = () => { const t = `${Math.floor(Math.max(0, clock) / 60)}:${String(Math.floor(Math.max(0, clock) % 60)).padStart(2, '0')}`, s = found ? at : [...left].reduce((x, y) => x.distanceTo(p.feet) < y.distanceTo(p.feet) ? x : y), up = Math.abs(s.y - p.feet.y) < 2 ? '' : s.y > p.feet.y ? ', upstairs' : ', downstairs'; return `${t}. ${found ? `Bomb, ${this.wires?.filter(W => !W.out).length ?? 0} to pull` : `${left.size} place${left.size > 1 ? 's' : ''} to check`}: ${Math.round(s.distanceTo(p.feet))} m ${this.bearing(s)}${up}`; };
   },
@@ -185,13 +194,17 @@ export const MISSIONS = {
 
   // ---------- Night Raid: steal a laptop in the dark ----------
   async night() {
-    const w = this.world, p = this.player, home = new THREE.Vector3(w.spawn.x, w.spawn.y, w.spawn.z), [desk, pc] = await Promise.all([load('props/desk'), load('props/laptop')]);
+    const w = this.world;
     this.crew(13, 45, ['fsb', 'fsb', 'swat']); this.guards('swat'); for (const [x, z, watch] of [[8, -24, 4.6], [2, -19.5, 5.6]]) this.squad.add('swat', new THREE.Vector3(x, w.floor(x, 5.4, z) ?? 3.6, z), { post: true, watch }); // two stay upstairs with it
+    await this.laptop();
+  },
+  async laptop() {
+    const w = this.world, p = this.player, home = this.exit = new THREE.Vector3(w.spawn.x, w.spawn.y, w.spawn.z), [desk, pc] = await Promise.all([load('props/desk'), load('props/laptop')]);
     const table = desk.scene.clone(true), box = new THREE.Box3(); table.position.set(10, w.floor(10, 5.4, -27.3) ?? 3.6, -27.3); w.group.add(table); table.updateMatrixWorld(true); box.setFromObject(table); w.movers.push(new Mover(box, new THREE.Matrix4()));
-    const loot = this.loot = pc.scene.clone(true); loot.position.set(10, w.hit(new THREE.Vector3(10, 5.6, -27.3), new THREE.Vector3(0, -1, 0), 3)?.point.y ?? 4.35, -27.3); this.scene.add(loot); let got = false;
-    this.steal = (h, near) => { if (!got) near(h.pos.distanceTo(loot.position), 0.3, () => { got = true; loot.visible = false; play('velcro', { volume: 0.8 }); h.buzz?.(0.6, 80); this.ui.say('Laptop in your pack', 'Get back to where you started', 5); }); };
-    this.objective = () => got ? `Get out: ${Math.round(p.feet.distanceTo(home))} m ${this.bearing(home)}` : `Laptop: ${Math.round(p.feet.distanceTo(loot.position))} m ${this.bearing(loot.position)}${p.feet.distanceTo(loot.position) < 25 && p.feet.y < 2.4 ? ', upstairs' : ''}`;
-    this.everyFrame = () => { if (got && !this.over && !p.dead && p.feet.distanceTo(home) < 7) this.won(); };
+    const loot = this.loot = pc.scene.clone(true); loot.position.set(10, w.hit(new THREE.Vector3(10, 5.6, -27.3), new THREE.Vector3(0, -1, 0), 3)?.point.y ?? 4.35, -27.3); this.scene.add(loot);
+    const take = who => { this.leaving = true; loot.visible = false; this.ui.say(who ? `${who} has the laptop` : 'Laptop in your pack', 'Get back to where you started', 5); }; if (this.match) this.match.deeds = { loot: () => take(this.match.name) };
+    this.steal = (h, near) => { if (!this.leaving) near(h.pos.distanceTo(loot.position), 0.3, () => { take(); this.match?.did?.('loot'); play('velcro', { volume: 0.8 }); h.buzz?.(0.6, 80); }); };
+    this.objective = () => this.leaving ? `Get out: ${Math.round(p.feet.distanceTo(home))} m ${this.bearing(home)}` : `Laptop: ${Math.round(p.feet.distanceTo(loot.position))} m ${this.bearing(loot.position)}${p.feet.distanceTo(loot.position) < 25 && p.feet.y < 2.4 ? ', upstairs' : ''}`;
   },
 
   // ---------- Hold Out: waves attack the gate until you go down ----------
@@ -229,27 +242,29 @@ export const MISSIONS = {
   // ---------- Beach landing: blow up three stockpiles, then back to the boat ----------
   async beach() {
     const p = this.player; this.issued = { bomb1: 3, bomb1Kind: 'c4' }; p.renew(); // everyone on this boat carries three breaching charges
-    this.crew(13, 34, ['militia', 'militia', 'fsb']); this.guards('militia');
-    const [boxes, crate] = await Promise.all([load('props/rifleboxes'), load('props/milcrate')]); this.caches = [];
+    this.crew(13, 34, ['militia', 'militia', 'fsb']); this.guards('militia'); await this.stock();
+    for (const c of this.caches) for (let i = 0; i < 2; i++) { const k = this.world.cell(new THREE.Vector3(c.at.x + rand(-5, 5), 0, c.at.z + rand(-5, 5))); if (k >= 0) this.squad.add('fsb', this.world.spot(k), {}); }
+  },
+  async stock() {
+    const p = this.player, [boxes, crate] = await Promise.all([load('props/rifleboxes'), load('props/milcrate')]); this.caches = [];
     for (const [x, z, turn] of this.world.map.caches) {
       const group = new THREE.Group(), y = this.world.floor(x, 3.2, z) ?? 0; group.position.set(x, y, z); group.rotation.y = turn * Math.PI / 180;
       for (const [m, u, v, t, h = 0] of [[boxes, -0.62, 0, 0], [boxes, 0.64, 0.06, 3.1], [boxes, 0, 0.02, 0.12, 0.8], [crate, 0.1, 0.95, 0.4]]) { const o = m.scene.clone(true); o.position.set(u, h, v); o.rotation.y = t; group.add(o); o.traverse(s => { if (s.isMesh) { s.castShadow = false; s.receiveShadow = true; } }); }
       this.scene.add(group); group.updateMatrixWorld(true);
       const solid = new Mover(new THREE.Box3(new THREE.Vector3(-1.2, 0, -0.38), new THREE.Vector3(1.2, 1.55, 1.3)), group.matrixWorld); this.world.movers.push(solid);
       this.caches.push({ group, solid, at: new THREE.Vector3(x, y + 0.7, z) });
-      for (let i = 0; i < 2; i++) { const k = this.world.cell(new THREE.Vector3(x + rand(-5, 5), 0, z + rand(-5, 5))); if (k >= 0) this.squad.add('fsb', this.world.spot(k), {}); }
     }
     this.boomed = (from, tnt) => { for (const c of this.caches) if (!c.done && c.at.distanceTo(from) < 1.6 + 2 * Math.cbrt(tnt)) { c.done = true; setTimeout(() => this.mapId === 'beach' && this.cooked(c), 180); } }; // the blast sets off what is inside
     const [ex, ez] = this.world.map.exit; this.exit = new THREE.Vector3(ex, this.world.floor(ex, 60, ez) ?? 0, ez);
     this.objective = () => {
       if (this.leaving) return `Boat: ${Math.round(p.feet.distanceTo(this.exit))} m ${this.bearing(this.exit)}`;
-      const left = this.caches.filter(c => !c.done), n = left.reduce((x, y) => x.at.distanceTo(p.feet) < y.at.distanceTo(p.feet) ? x : y); return `${left.length} stockpile${left.length > 1 ? 's' : ''} left. ${Math.round(n.at.distanceTo(p.feet))} m ${this.bearing(n.at)}`;
+      const left = this.caches.filter(c => !c.done); if (!left.length) return 'All stockpiles destroyed'; const n = left.reduce((x, y) => x.at.distanceTo(p.feet) < y.at.distanceTo(p.feet) ? x : y); return `${left.length} stockpile${left.length > 1 ? 's' : ''} left. ${Math.round(n.at.distanceTo(p.feet))} m ${this.bearing(n.at)}`;
     };
   },
   cooked(c) { // a stockpile goes up, then rounds keep popping in the fire
     c.group.removeFromParent(); this.world.movers = this.world.movers.filter(m => m !== c.solid); this.blast('barrel', c.at.clone()); for (let i = 1; i < 4; i++) setTimeout(() => this.caches?.includes(c) && this.blast('gas', c.at.clone().add(new THREE.Vector3(rand(-1.4, 1.4), 0.2, rand(-1.4, 1.4)))), i * rand(260, 620));
     for (let i = 0; i < 26; i++) setTimeout(() => this.caches?.includes(c) && play('shot', { at: c.at, volume: rand(0.2, 0.5), rate: rand(1.2, 1.6), far: 9 }), 900 + rand(9000));
     const left = this.caches.filter(x => !x.done).length;
-    if (left) this.ui.say('Stockpile destroyed', `${left} to go`, 4); else if (!this.over) { this.leaving = true; this.ui.say('All stockpiles destroyed', 'Get back to the boat', 6); }
+    if (left) this.ui.say('Stockpile destroyed', `${left} to go`, 4); else if (!this.over && !this.leaving) { this.leaving = true; this.ui.say('All stockpiles destroyed', 'Get back to the boat', 6); }
   },
 };

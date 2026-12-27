@@ -35,12 +35,13 @@ export class Coop extends Duel {
   // ---------- Start ----------
   start() { // the mission is loaded on both sides: put the friend beside you and tell them who else is there
     const g = this.game, p = g.player, at = this.beside(p.feet), t = p.began.turn * Math.PI / 180, to = at.clone().add(a.set(-Math.sin(t), 0, -Math.cos(t)));
-    this.say('go', flat(at), flat(to), flat(p.feet), g.issued, g.doors.map(d => d.locked ? 1 : 0), g.crate ? flat(g.crate) : null); this.buddy(at, to); this.round = 1; this.wait = 3.5; for (const d of g.doors) d.said = this.door(d);
+    this.say('go', flat(at), flat(to), flat(p.feet), g.issued, g.doors.map(d => d.locked ? 1 : 0), g.crate ? flat(g.crate) : null, this.plan ?? null); this.buddy(at, to); this.round = 1; this.wait = 3.5; for (const d of g.doors) d.said = this.door(d);
   }
-  async go(at, to, host, issued, locks, crate) {
+  async go(at, to, host, issued, locks, crate, plan) {
     const g = this.game, B = g.world.map.building; if (![at, to, host].every(v => v?.length === 3 && good(v))) return;
     if (issued) { g.issued = {}; for (const k of ['bomb1', 'bomb2']) { if (issued[k] > 0 && issued[k] < 9) g.issued[k] = issued[k]; if (['c4', 'flash', 'frag', 'smoke'].includes(issued[`${k}Kind`])) g.issued[`${k}Kind`] = issued[`${k}Kind`]; } }
     this.round = 1; this.wait = 3.5; this.you(V().fromArray(at), V().fromArray(to)); this.buddy(V().fromArray(host), V().fromArray(to)); if (crate && good(crate)) { g.crate = V().fromArray(crate); g.restocked = true; }
+    if (g.mission === 'bomb') { const [spots, n, turn] = Array.isArray(plan) ? plan : []; if (!Array.isArray(spots) || spots.length > 6 || !spots.every(s => s?.length === 3 && good(s)) || !spots[n] || !good([turn])) return; await g.device(spots.map(s => V().fromArray(s)), n, turn); if (g.match !== this) return; this.own = null; }
     if (Array.isArray(locks) && locks.length && B?.doors) { const doors = await g.makeDoors(B.doors.map((d, i) => ({ ...d, locked: !!locks[i] }))); if (g.match !== this) return doors.forEach(d => d.remove()); g.doors = doors; for (const d of doors) d.said = this.door(d); }
   }
 
@@ -52,6 +53,7 @@ export class Coop extends Duel {
     else if (what === 'door') this.opened(...m);
     else if (what === 'power') { const e = g.lights.power[m[0]]; if (e && !e.broken) { if (m[2]) e.broken = true; if (e.on && !m[1]) g.lights.cut(e); else if (!e.on && m[1]) { e.on = true; g.lights.refresh(); play('motor', { at: e.at, volume: 1, far: 6 }); } e.said = this.fuse(e); } }
     else if (what === 'lamp') { const l = g.lights.lamps[m[0]]; if (l?.alive && !l.deep) { l.said = true; g.lights.smash(l); } }
+    else if (what === 'did') { if (Object.hasOwn(this.deeds ?? {}, m[0])) this.deeds[m[0]](m[1]); }
     else if (what === 'fin') { this.done = true; this.live = false; if (m[0] === 'won' && !this.host) g.won(); else g.lost(text(m[1])); }
     else if (['here', 'p', 's', 'hit', 'toss', 'boom'].includes(what)) super.got(id, what, ...m);
     else if (this.host) {
@@ -93,6 +95,7 @@ export class Coop extends Duel {
   }
   finish(how, why) { if (!this.live) return; if (this.host) this.report(); this.done = true; this.live = false; this.say('fin', how, why ?? ''); }
   beat() { this.say('beat'); }
+  did(what, i = 0) { this.say('did', what, i); } // found, pulled or taken something
   report() { // the bots, for the other device
     const fresh = [], now = [], S = this.game.squad; for (const x of S.list) {
       if (x === this.rival) continue; if (!x.id) { x.id = ++this.count; this.bots.set(x.id, x); fresh.push([x.id, x.kind, x.seenAs, x.armsId, ...flat(x.pos), round(x.yaw), x.mate ? 1 : 0, x.body.wear, x.boss ? 1 : 0]); }
@@ -103,17 +106,17 @@ export class Coop extends Duel {
   }
   aimFor(o) { // the guest: what there is to do
     const g = this.game, was = this.goal; if (!o || typeof o !== 'object') return; const at = Array.isArray(o.exit) && o.exit.length === 3 && good(o.exit) ? V().fromArray(o.exit) : null; this.goal = { exit: at, boss: this.bots.get(o.boss), wave: +o.wave || 0, rest: +o.rest || 0 };
-    if (at && was && !was.exit) g.ui.say('Target down', 'Now get out', 5); if (was && this.goal.wave > was.wave) g.ui.say(`Wave ${this.goal.wave}`, '', 3);
+    if (at && was && !was.exit && !this.mine) g.ui.say('Target down', 'Now get out', 5); if (was && this.goal.wave > was.wave) g.ui.say(`Wave ${this.goal.wave}`, '', 3);
   }
   text() {
     const g = this.game, p = g.player, far = q => `${Math.round(p.feet.distanceTo(q))} m ${g.bearing(q)}`, R = this.rival; if (!this.round) return `Waiting for ${this.name}`; let s = '';
-    if (this.host) s = this.own?.() ?? ''; else { const G = this.goal ?? {}, foes = g.squad.alive.filter(x => x.kind !== 'hostage'), held = g.squad.list.filter(x => x.tied && !x.dead), near = l => l.reduce((x, y) => x.pos.distanceTo(p.feet) < y.pos.distanceTo(p.feet) ? x : y); s = G.exit ? `Way out: ${far(G.exit)}` : G.rest ? `Wave ${G.wave + 1} in ${G.rest} s${g.restocked || !g.crate ? '' : `. Restock: ammo box ${g.bearing(g.crate)}`}` : G.boss && !G.boss.dead ? `Target: ${far(G.boss.pos)}` : [G.wave && `Wave ${G.wave}`, foes.length && `${foes.length} left. ${far(near(foes).pos)}`, held.length && `${held.length} to free${foes.length ? '' : `. ${far(near(held).pos)}`}`].filter(Boolean).join(', ') || 'Clear'; }
+    if (this.host || this.mine) s = this.own?.() ?? ''; else { const G = this.goal ?? {}, foes = g.squad.alive.filter(x => x.kind !== 'hostage'), held = g.squad.list.filter(x => x.tied && !x.dead), near = l => l.reduce((x, y) => x.pos.distanceTo(p.feet) < y.pos.distanceTo(p.feet) ? x : y); s = G.exit ? `Way out: ${far(G.exit)}` : G.rest ? `Wave ${G.wave + 1} in ${G.rest} s${g.restocked || !g.crate ? '' : `. Restock: ammo box ${g.bearing(g.crate)}`}` : G.boss && !G.boss.dead ? `Target: ${far(G.boss.pos)}` : [G.wave && `Wave ${G.wave}`, foes.length && `${foes.length} left. ${far(near(foes).pos)}`, held.length && `${held.length} to free${foes.length ? '' : `. ${far(near(held).pos)}`}`].filter(Boolean).join(', ') || 'Clear'; }
     return this.back ? `Back in ${Math.ceil(this.back)} s` : `${s}\n${this.name}: ${!R || R.dead ? 'down' : far(R.pos)}`;
   }
 
   // ---------- Every frame, also while the menu is open ----------
   update(dt) {
-    const g = this.game, p = g.player, R = this.rival; if (g.over || this.done) return; if (g.ui.flat) return this.leave(); if (!this.own) { this.own = g.objective ?? (() => ''); g.objective = () => this.text(); }
+    const g = this.game, p = g.player, R = this.rival; if (g.over || this.done) return; if (g.ui.flat) return this.leave(); if (!this.own) { this.mine = !!g.objective; this.own = g.objective ?? (() => ''); g.objective = () => this.text(); }
     if ((this.quiet += dt) > (this.round ? 20 : 90)) return this.gone(this.id); if (this.ready) { this.ready = false; this.start(); } if (!this.round) return;
     if ((this.sentAt -= dt) <= 0) { this.sentAt = 0.05; this.where(); } for (const s of this.shots) this.say('s', s.load, s.hush ? 1 : 0, s.tracer, s.m); this.shots = [];
     if ((this.botsAt -= dt) <= 0) { this.botsAt = 0.08; if (this.host) this.report(); g.doors.forEach((d, i) => { const s = this.door(d); if (s !== d.said && g.time - (d.heard ?? -9) > 0.35) { d.said = s; this.say('door', i, JSON.parse(s)); } });

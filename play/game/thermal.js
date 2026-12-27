@@ -5,8 +5,8 @@ import { lensMaterial } from './guns.js';
 
 // ---------- The picture ----------
 // A very negative exposure means heat instead of light: below -5000 on the screen, below -9000 in a scope's own picture. What is left over is how strongly the ground shows.
-// A material says how hot it is with HOT, from 0 to 1. d is how much light falls on it, so you still see folds and faces
-export const HEAT = { eyes: -5000, scope: -9000 }, HOT = { body: '0.7 + 0.22 * d', hand: '0.5 + 0.2 * d', engine: '0.36 + 0.26 * d', burnt: '0.88 + 0.1 * d', flash: '0.95', sky: '0.012 + 0.03 * d', glass: 'min( l, 1.0 )' };
+// A material says how hot it looks with HOT, from 0 black to 1 white. d is how much light falls on it, face is 1 where it looks at you and 0 at its edges: a warm round thing fades towards its edges. m is the light without most of the paint, because colors and patterns have no heat. skin finds bare skin, which is hotter than cloth
+export const HEAT = { eyes: -5000, scope: -9000 }, HOT = { body: '0.42 + 0.3 * face * face + 0.06 * d + 0.24 * skin', hand: '0.52 + 0.24 * face + 0.08 * d', engine: '0.36 + 0.2 * face + 0.22 * d', burnt: '0.8 + 0.18 * face', flash: '0.98', sky: '0.03 + 0.07 * d', glass: 'pow( min( l, 1.0 ), 0.4545 )' };
 THREE.ShaderChunk.common += '\n#ifndef TONE_MAPPING\n#define HEATABLE\nuniform float toneMappingExposure;\n#endif';
 THREE.ShaderChunk.tonemapping_fragment = `
 #ifdef TONE_MAPPING
@@ -16,11 +16,17 @@ THREE.ShaderChunk.tonemapping_fragment = `
 #endif
 #ifdef COLD
 if ( toneMappingExposure < 500.0 - COLD ) {
-  float g = - toneMappingExposure - COLD, l = max( 0.0, dot( gl_FragColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) ), d = 1.0 - exp( - l * g ), dots = fract( sin( dot( floor( gl_FragCoord.xy * 0.5 ), vec2( 12.9898, 78.233 ) ) + fract( g * 37.0 ) * 91.7 ) * 43758.5453 ) - 0.5;
-  #ifndef HOT
-  #define HOT 0.035 + 0.13 * d + 0.7 * smoothstep( 5.0, 16.0, l )
+  float g = - toneMappingExposure - COLD, l = max( 0.0, dot( gl_FragColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) ), d, dots = fract( sin( dot( floor( gl_FragCoord.xy * 0.5 ), vec2( 12.9898, 78.233 ) ) + fract( g * 37.0 ) * 91.7 ) * 43758.5453 ) - 0.5;
+  float face = 1.0, skin = 0.0, m = l;
+  #ifdef STANDARD
+  face = abs( dot( normal, normalize( vViewPosition ) ) ); skin = smoothstep( 1.25, 1.6, diffuseColor.r / ( diffuseColor.g + 0.004 ) ) * smoothstep( 0.05, 0.16, diffuseColor.r );
+  m *= 0.42 / sqrt( dot( diffuseColor.rgb, vec3( 0.3, 0.5, 0.2 ) ) + 0.02 );
   #endif
-  gl_FragColor.rgb = vec3( clamp( ( HOT ) * ( 1.0 + dots * 0.22 ), 0.0, 1.0 ) );
+  d = 1.0 - exp( - m * g );
+  #ifndef HOT
+  #define HOT 0.13 + 0.44 * smoothstep( 0.0, 1.0, d ) * ( 0.7 + 0.3 * face ) + 0.5 * smoothstep( 5.0, 16.0, l )
+  #endif
+  gl_FragColor.rgb = vec3( pow( clamp( HOT + dots * 0.045, 0.0, 1.0 ), 2.2 ) );
 } else
 #endif
 {
@@ -36,7 +42,7 @@ if ( toneMappingExposure > 500.0 - COLD )
 for (const k of ['backgroundCube', 'background', 'cube']) THREE.ShaderLib[k].fragmentShader = `#include <common>\n#define HOT ${HOT.sky}\n` + THREE.ShaderLib[k].fragmentShader.replace('#include <common>', '');
 export const warm = (m, how) => { m.defines = { ...m.defines, HOT: HOT[how] }; m.needsUpdate = true; return m; };
 export const warmAll = (o, how) => o.traverse(k => { if (k.isMesh) for (const m of [k.material].flat()) if (m.defines?.HOT !== HOT[how]) warm(m, how); });
-export const gain = world => world.night ? 14 : 1.6; // how strongly the ground shows
+export const gain = world => world.night ? 30 : 3.4; // how strongly the ground shows
 
 // ---------- The viewer you hold in your hand ----------
 const GRIP = new THREE.Vector3(0, -0.05, -0.1), v = new THREE.Vector3();

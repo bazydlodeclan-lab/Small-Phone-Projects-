@@ -28,7 +28,7 @@ export class UI {
   constructor(game) {
     this.game = game; this.flat = true; this.open = false; this.page = 'missions'; this.slot = 'primary'; this.cat = 'rifle'; this.buttons = [];
     this.main = board(W, H, 1.35); this.wrist = board(256, 200, 0.085); this.note = board(1024, 200, 0.95);
-    this.wrist.mesh.material.depthTest = true; this.med = board(640, 420, 0.3); this.body = new BodyView(game);
+    this.wrist.mesh.material.depthTest = true; this.wrist.mesh.renderOrder = 13; this.med = board(640, 420, 0.3); this.body = new BodyView(game);
     game.scene.add(this.med.mesh, this.main.mesh, this.wrist.mesh, this.note.mesh);
     this.pointer = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), new THREE.MeshBasicMaterial({ color: 0xf0a23a, depthTest: false, transparent: true, toneMapped: false })); this.pointer.renderOrder = 22;
     this.rays = {}; for (const s of ['left', 'right']) { const l = this.rays[s] = new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.0015, 1, 6).rotateX(Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: 0xf0a23a, transparent: true, opacity: 0.6, toneMapped: false })); l.visible = false; game.scene.add(l); }
@@ -101,7 +101,7 @@ export class UI {
       if (!f.asked) this.button(right - (two ? 225 : 370), t, two ? 135 : 220, tall - 8, sent ? 'Cancel' : V.team ? 'Invite' : 'Challenge', () => sent ? n.cancel() : n.challenge(f.id), { on: sent, off: !l || busy || l.doing === 'On the start page', small: true });
       this.button(right - (two ? 82 : 140), t, two ? 82 : 140, tall - 8, this.sure === f.id ? 'Sure?' : two ? 'X' : 'Remove', () => { if (this.sure === f.id) { n.remove(f.id); this.sure = null; } else this.sure = f.id; }, { small: true });
     });
-    if (V.team) { this.label('Mission', 40, 660, 26, INK, 600); TOGETHER.forEach((id, i) => this.button(170 + (i % 5) * 216, 628 + Math.floor(i / 5) * 62, 208, 52, MAPS[id].name, keep('job', id), { on: (V.job ?? 'city') === id, small: true })); }
+    if (V.team) { this.label('Mission', 40, 660, 26, INK, 600); Object.keys(TOGETHER).forEach((id, i) => this.button(170 + (i % 7) * 153, 628 + Math.floor(i / 7) * 62, 146, 52, TOGETHER[id], keep('job', id), { on: (V.job ?? 'city') === id, small: true })); }
     else { this.label('Where', 40, 660, 26, INK, 600); ARENAS.forEach((id, i) => this.button(130 + i * 140, 628, 132, 52, name(id).replace('Industrial District', 'City').replace(/^(Desert|Subway|Hijacked|The|Beach) ?(Compound|Escort|Ship|Estate|Landing)$/, (m, p, q) => ({ Escort: 'Subway', Landing: 'Beach' })[q] ?? q), keep('with', id), { on: (V.with ?? 'bowl') === id, small: true }));
     this.label('Sniper hunt, 2 square miles', 40, 722, 26, INK, 600); FIELDS.forEach((id, i) => this.button(410 + i * 230, 690, 220, 52, name(id), keep('with', id), { on: V.with === id, small: true })); }
     [['Fight each other', false], ['Team up', true]].forEach(([t, on], i) => this.button(40 + i * 210, 756, 200, 52, t, keep('team', on), { on: !!V.team === on, small: true })); if (!V.team) { this.label('Rounds', 480, 788, 26, INK, 600); [3, 5, 7].forEach((r, i) => this.button(590 + i * 80, 756, 72, 52, `${r}`, keep('first', r), { on: (V.first ?? 3) === r, small: true })); } [['Day', false], ['Night', true]].forEach(([t, on], i) => this.button(1000 + i * 120, 756, 110, 52, t, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true }));

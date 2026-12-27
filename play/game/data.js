@@ -130,7 +130,7 @@ export const GEAR = {
   clothes: { tshirt: { name: 'Light shirt, shorts', kg: 0.5 }, uniform: { name: 'Combat uniform', kg: 1.9 } },
   shoes: { tennis: { name: 'Tennis shoes', kg: 0.7, quick: 1, loud: 0.75 }, boots: { name: 'Combat boots', kg: 1.8, quick: 0.96, loud: 1 } },
   helmet: { none: { name: 'None', kg: 0 }, light: { name: 'Combat helmet', kg: 1.4, stop: 3.05, text: 'Stops pistols' }, heavy: { name: 'Rifle helmet', kg: 2.1, stop: 5, text: 'Stops AK and AR. Face is open' } },
-  nvg: { none: { name: 'None', kg: 0 }, duo: { name: 'Two tubes, green', kg: 0.6, text: 'Sees 40° wide' }, quad: { name: 'Four tubes, white', kg: 0.8, text: 'Sees 97° wide' }, thermal: { name: 'Thermal goggles', kg: 0.7, text: 'Shows heat' } },
+  nvg: { none: { name: 'None', kg: 0 }, duo: { name: 'Two tubes, green', kg: 0.6, text: 'Sees 40° wide' }, quad: { name: 'Four tubes, white', kg: 0.8, text: 'Sees 97° wide' }, thermal: { name: 'Thermal goggles', kg: 0.7, text: 'Shows heat, 97° wide' } },
   viewer: { none: { name: 'None', kg: 0 }, thermal: { name: 'Thermal viewer', kg: 0.6, text: 'On your belt, 3-12x' } },
   vest: { none: { name: 'None', kg: 0 }, soft: { name: 'Soft vest', kg: 2.6, soft: 3.05, text: 'Stops pistols' }, iii: { name: 'Plates level 3', kg: 8, plate: 5.5, text: 'Stops most rifles' }, iv: { name: 'Plates level 4', kg: 10.5, plate: 6.9, text: 'Stops AP rifles' }, full: { name: 'Full armor', kg: 17.5, plate: 6.9, soft: 3.05, all: true, text: 'Also neck, arms, hips' } },
   cloak: { none: { name: 'None', kg: 0 }, ghillie: { name: 'Ghillie suit', kg: 2.7, text: 'Hides you when you lie still' } },
@@ -190,7 +190,7 @@ export const SKILL = { Easy: ['militia', 1.5], Normal: ['fsb', 1], Hard: ['swat'
 export const VERSUS = { mode: '2v2', map: 'bowl', skill: 'Normal', rounds: 5, kills: 25, ...JSON.parse(globalThis.localStorage?.getItem('shooter-versus') ?? '{}') };
 MAPS.versus.map = VERSUS.map;
 export const ARENAS = ['bowl', 'city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate']; // where friends can fight each other
-export const TOGETHER = ['city', 'compound', 'battle', 'estate', 'breach', 'ship', 'airport', 'hold', 'valley']; // missions you can play together with a friend
+export const TOGETHER = { city: 'City', compound: 'Compound', estate: 'Estate', breach: 'Breach', ship: 'Ship', airport: 'Airliner', valley: 'Overwatch', beach: 'Beach', night: 'Night Raid', metro: 'Subway', bomb: 'Bomb', hold: 'Hold Out', battle: 'Custom' }; // missions you can play together with a friend
 export const BATTLES = ['city', 'metro', 'compound', 'breach', 'ship', 'airport', 'beach', 'estate', 'valley', 'island'];
 export const FIELDS = ['valley', 'woods', 'ghost']; // the huge maps, where two friends hunt each other with sniper rifles
 MAPS.friends = { name: 'Friend match', text: 'You against a friend', map: 'bowl', hidden: true };

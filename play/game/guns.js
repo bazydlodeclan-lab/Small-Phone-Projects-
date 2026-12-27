@@ -26,7 +26,7 @@ const dotMaterial = ring => new THREE.ShaderMaterial({
     #include <colorspace_fragment>
   }` });
 export const lensMaterial = ({ acog, heat, bare }) => new THREE.ShaderMaterial({ // heat: a small screen that shines by itself. bare: no marks
-  uniforms: { map: { value: scopePicture.texture }, zoom: { value: 4 }, live: { value: 0 }, dim: { value: 1 } }, vertexShader: VERTEX, defines: { VIEW: SCOPE_VIEW, ACOG: acog ? 1 : 0, HEAT: heat ? 1 : 0, BARE: bare ? 1 : 0, ...heat && { HOT: 'min( l, 1.0 )' } },
+  uniforms: { map: { value: scopePicture.texture }, zoom: { value: 4 }, live: { value: 0 }, dim: { value: 1 } }, vertexShader: VERTEX, defines: { VIEW: SCOPE_VIEW, PRISM: acog ? 1 : 0, HEAT: heat ? 1 : 0, BARE: bare ? 1 : 0, ...heat && { HOT: 'pow( min( l, 1.0 ), 0.4545 )' } },
   fragmentShader: `uniform sampler2D map; uniform float zoom, live, dim; varying vec3 vP; varying vec3 vC; varying vec2 vUv;
   float bar(float x,float h){ float w=fwidth(x); return 1.-smoothstep(h,h+w*1.4,abs(x)); }
   void main(){ vec3 d=vP-vC; vec2 t=d.xy/-d.z; float r=length(t)/VIEW;
@@ -35,7 +35,7 @@ export const lensMaterial = ({ acog, heat, bare }) => new THREE.ShaderMaterial({
       c=texture2D(map,.5+.5*t/VIEW).rgb;
       float mil=.001*zoom, ink=0.;
       #if BARE
-      #elif ACOG
+      #elif PRISM
         vec2 k=t/mil; float ch=bar(k.y+abs(k.x)*1.5+.3,.35)*step(abs(k.x),1.4)*step(k.y,.35);
         ink=bar(t.x,.0005)*step(k.y,-2.); for(float i=2.;i<8.;i+=1.5) ink=max(ink,bar(k.y+i*1.2,.09)*step(abs(k.x),2.2-i*.18));
         c=mix(c,vec3(0.),ink); c=mix(c,vec3(3.,.1,.05),ch);
@@ -271,15 +271,15 @@ export class Gun {
     else play('shot', { volume: 0.95, rate: c.pitch, reverb: 0.9 });
     // recoil from the real numbers: the push of the bullet and powder, the gun's weight and how well you hold it. Small guns turn in your wrists, long guns shove your shoulder back and climb
     const J = impulse(c, this.brake, this.quietNow), pistol = this.cat === 'pistol', kg = this.weight, loose = 1 + (brace.shake ?? 0) * 0.7;
-    const hold = (pistol ? steady ? 1 : 1.75 : (steady ? 1 : 2) * (brace.shoulder ? 1 : 1.5) * (this.upright ? 0.85 : 1)) * (brace.rest ? 0.36 : brace.low ? 0.75 : 1) * loose * RULES.recoil;
-    const kick = Math.min((pistol ? 0.042 * J * (J / 3) ** 0.6 / (kg + 0.9) : 0.0092 * J * (J / 8) ** 0.25 / kg ** 0.3) * hold, 0.6); // how far one shot turns the gun, in radians
+    const hold = (pistol ? steady ? 1 : 1.5 : (steady ? 1 : 1.7) * (brace.shoulder ? 1 : 1.3) * (this.upright ? 0.85 : 1)) * (brace.rest ? 0.36 : brace.low ? 0.75 : 1) * loose * RULES.recoil;
+    const kick = Math.min((pistol ? 0.032 * J * (J / 3) ** 0.6 / (kg + 0.9) : 0.0078 * J * (J / 8) ** 0.25 / kg ** 0.3) * hold, 0.6); // how far one shot turns the gun, in radians
     this.ease = pistol ? 14 : clamp(15 - J * 0.28, 8, 14); this.since = 0; // a big kick takes longer to come back from
     // each shot is three hits: the bullet leaving, the slide or bolt slamming into its stop, then slamming shut, which dips the muzzle
-    const auto = !(this.bolt || this.pump || this.still), last = this.cycleTime, side = kick * (pistol ? rand(-0.3, 0.4) : rand(-0.5, 0.3)) * (brace.left ? -1 : 1), twist = kick * rand(0.1, pistol ? 0.55 : 0.4), shove = RULES.recoil * Math.min(J * 0.3 / kg ** 0.25 * (pistol ? 1.3 : steady ? 1 : 1.3) * (brace.shoulder || pistol ? 1 : 1.3), 5.5), up = kick * rand(0.88, 1.12);
+    const auto = !(this.bolt || this.pump || this.still), last = this.cycleTime, side = kick * rand(-0.08, 0.13) * (brace.left ? -1 : 1), twist = kick * rand(0, 0.08), shove = RULES.recoil * Math.min(J * 0.36 / kg ** 0.25 * (pistol ? 1.3 : steady ? 1 : 1.3) * (brace.shoulder || pistol ? 1 : 1.3), 5.5), up = kick * rand(0.88, 1.12);
     for (const [t, k] of auto ? [[0, pistol ? 0.45 : 0.6], [last * 0.25, pistol ? 0.7 : 0.55], [last, pistol ? -0.3 : -0.2]] : [[0, 1]]) this.beats.push({ t, up: up * k, side: side * k, roll: twist * k, back: shove * k });
     // what the gun turns around: the stock stays in your shoulder and the grip rides up with your hand; a pistol turns around your wrists and elbows
     if (brace.shoulder) this.pivot.set(0, (this.g[1] + 3) / 100, 0.03); else this.pivot.set(0, this.g[1] / 100 - 0.04, -this.g[0] / 100 + (pistol ? 0.17 : 0.12));
-    const drift = kick * (brace.rest ? 0.06 : this.cat === 'lmg' ? 0.5 : 0.32); this.climb = Math.min(this.climb + drift * rand(0.7, 1.3), 0.4); this.drift = clamp(this.drift + drift * rand(-0.45, 0.8), -0.2, 0.2); // full auto climbs, and a little to the right, until you pull it back down
+    const drift = kick * (brace.rest ? 0.06 : this.cat === 'lmg' ? 0.5 : 0.32); this.climb = Math.min(this.climb + drift * rand(0.7, 1.3), 0.4); this.drift = clamp(this.drift + drift * rand(-0.3, 0.45), -0.2, 0.2); // full auto climbs, and a little to the right, until you pull it back down
     if (this.still) { this.feed(); this.spin = (this.spin ?? 0) + 1; if (this.id === 'rpg') { const q2 = forward.clone().negate(), rear = this.world(at([0, this.m[1]])); game.fx.flash(rear, q2, 5); for (let i = 0; i < 16; i++) game.fx.smoke.add(rear, { life: rand(0.8, 2.4), size: 0.3, grow: rand(1.5, 3.4), color: [0.62, 0.6, 0.56], alpha: 0.5, v: q2.clone().multiplyScalar(rand(4, 20)).add(new THREE.Vector3(rand(-2, 2), rand(-1, 2), rand(-2, 2))) }); } }
     else if (this.bolt || this.pump) this.chamber = 'spent';
     else if (rand() < this.risk(game, steady) * 0.6 && this.mag > 0 && !this.open) { this.chamber = null; this.stuck = true; this.cycle = 0; game.jammed('Stuck shell', this); } // the empty shell did not get out of the way

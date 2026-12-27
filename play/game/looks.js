@@ -29,7 +29,7 @@ const SKIN = 0xd9a37c, CLOTHES = { // shirt, sleeves, trousers, shoes, hat (or n
   gunman1: [0x7b3f35, 0x7b3f35, 0x3d4a63, 0x2a211c], gunman2: [0x3f6b8c, 0x3f6b8c, 0x55504a, 0x2a211c], gunman3: [0x6d6a4a, 0x6d6a4a, 0x4b4437, 0x2a211c, 0x3a352c], gunman4: [0x59643f, 0x59643f, 0x6b5f47, 0x2a211c, 0x8c3b30],
   fsb: [0x4d5a3c, 0x55633f, 0x55633f, 0x1c1c1c, 0x39432c, 0x2f3626], swat: [0x3a4250, 0x3a4250, 0x343b48, 0x17181b, 0x23272f, 0x1f232a],
 };
-const V = () => new THREE.Vector3(), made = new Map(), paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }); paint.defines.HOT = '0.7 + 0.22 * d'; // warm in thermal vision
+const V = () => new THREE.Vector3(), made = new Map(), paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }); paint.defines.HOT = '0.6 + 0.24 * face + 0.12 * d'; // warm in thermal vision
 function shape(mesh, name) {
   const S = mesh.skeleton, toMesh = mesh.bindMatrix.clone().invert(), id = n => S.bones.findIndex(b => b.name === n), at = n => V().setFromMatrixPosition(S.boneInverses[id(n)].clone().invert().premultiply(toMesh));
   const hips = at('Hips'), neck = at('Neck'), up = V().subVectors(neck, hips).normalize(), side = V().subVectors(at('LeftArm'), at('RightArm')).normalize(), front = V().crossVectors(side, up).normalize(), m = at('LeftUpLeg').distanceTo(at('LeftFoot')) / 0.84, [shirt, sleeve, legs, shoes, hat, vest] = CLOTHES[name] ?? CLOTHES.gunman1, P = [], N = [], C = [], I = [], W = [], color = new THREE.Color();
