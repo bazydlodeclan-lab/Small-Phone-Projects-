@@ -262,7 +262,7 @@ export class Gun {
       const dir = new THREE.Vector3(rand(-s, s), Math.sin(e) + rand(-s, s), -Math.cos(e)).applyQuaternion(q).normalize();
       game.fx.shoot(pos, dir, this.round, null, c.tracer, this.still && this.flyer(), this.quietNow);
     }
-    game.fx.flash(pos, forward, 0.7 + c.kick * 0.35, this.quietNow);
+    game.trainer?.fired(this); game.fx.flash(pos, forward, 0.7 + c.kick * 0.35, this.quietNow);
     if (this.quietNow) play('quiet', { volume: 0.4 + c.quiet / 110, rate: c.pitch, reverb: 0.12 });
     else play('shot', { volume: 0.95, rate: c.pitch, reverb: 0.9 });
     // recoil from the real numbers: the push of the bullet and powder, the gun's weight and how well you hold it. Small guns turn in your wrists, long guns shove your shoulder back and climb
@@ -284,7 +284,7 @@ export class Gun {
     game.stats.shots++;
   }
   risk(game, steady = true) { // chance of trouble with each shot. Good guns with good ammo: about one in 2,000
-    const often = [0, 1, 20][RULES.jams]; if (!often || this.still || game.tutorial) return 0;
+    const often = [0, 1, 20][RULES.jams]; if (!often || this.still || game.tutorial || game.trainer) return 0;
     return often / 2000 * (this.cal === '.22' ? 8 : 1) * (this.cap > (this.cat === 'pistol' ? 25 : 45) && this.cat !== 'lmg' ? 3 : 1) * (this.cat === 'pistol' && !steady ? 4 : 1); // cheap .22 ammo, big drums and a pistol in one loose hand all make it worse
   }
   throwBrass(game, fired = false) {

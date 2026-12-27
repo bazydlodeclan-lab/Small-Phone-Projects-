@@ -5,7 +5,9 @@ import { Mover } from './world.js';
 import { FULL } from './body.js';
 import { FOES, BATTLE } from './data.js';
 import { Course } from './course.js';
+import { Aim } from './aim.js';
 import { Hunt } from './sniper.js';
+import { Stalk } from './stalk.js';
 import { Match } from './versus.js';
 import { Duel } from './friend.js';
 import { Royale } from './royale.js';
@@ -28,6 +30,9 @@ export const MISSIONS = {
     this.everyFrame = () => { for (const x of tied) if (x.running && !x.body.down && bad().length === 0 && this.squad.pathsLeft > 0) { x.running = false; x.go(new THREE.Vector3(way[0] + rand(-3, 3), 0, way[1])); } if (!this.over && !bad().length && !tied.some(t => t.tied)) this.won(); }; // they stay down until it is quiet, then run outside
     this.objective = () => { const l = bad().length, t = tied.filter(x => x.tied).length; return [l && `${l} hostile${l > 1 ? 's' : ''}`, t && `${t} hostage${t > 1 ? 's' : ''} to free`].filter(Boolean).join(', ') || 'Clear'; };
   },
+
+  fast() { this.versus({ mode: pick(['1v1', '2v2', '3v3', 'tdm']), kills: 10, rounds: 2 }); },
+  aim() { this.trainer = new Aim(this); }, // drills are picked in the menu
 
   // ---------- Shoot House: the same building with printed targets, against the clock ----------
   async house() {
@@ -84,8 +89,10 @@ export const MISSIONS = {
 
   // ---------- Versus: two teams, you and bots ----------
   royale() { this.match = new Royale(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
+  ghost() { this.match = new Stalk(this, 10); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
+  woods() { this.match = new Stalk(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
   friends() { this.match = new Duel(this); this.everyFrame = null; this.objective = () => this.match.text(); },
-  versus() { this.match = new Match(this); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
+  versus(set) { this.match = new Match(this, set); this.everyFrame = dt => this.match.update(dt); this.objective = () => this.match.text(); },
 
   // ---------- Custom Battle: everything as you picked it on the menu ----------
   async battle() {
