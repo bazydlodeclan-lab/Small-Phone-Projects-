@@ -291,7 +291,7 @@ export class Enemy {
       case 'team': ({ want, face, aim } = this.game.team.walk(this, dt, run)); break;
       case 'guard': if (this.path?.length) { if (!this.calm) want = Math.min(1.35, run); break; } if (this.vip) break; if (this.wait < 0) { this.wait = rand(4, 9); this.turnTo = this.watch !== undefined ? this.watch + rand(-0.8, 0.8) : this.yaw + rand(-1.6, 1.6); } if (this.turnTo !== undefined) face = this.turnTo; this.crouchTo = 0; break;
       case 'patrol':
-        this.crouchTo = 0; if (this.rover) { if (this.path?.length) { want = Math.min(this.slow ? 6 : 3.4, run); aim = this.slow ? 0 : 0.4; } else if (this.wait < 0) { const to = this.game.match.seek(this); if (to && this.go(to)) { this.path = this.path.slice(0, 20); this.wait = rand(0.2, 1.4); } } break; }
+        this.crouchTo = 0; if (this.rover) { if (this.path?.length) { want = Math.min(this.slow ? 6 : this.rush ? 4.6 : 3.4, run); aim = this.slow ? 0 : 0.4; } else if (this.wait < 0) { const to = this.game.match.seek(this); if (to && this.go(to)) { this.path = this.path.slice(0, 20); this.wait = rand(0.2, 1.4); } } break; }
         if (this.path?.length) want = Math.min(1.45, run);
         else if (this.wait < 0) { const k = this.game.world.cell(a.set(this.home.x + rand(-this.roam, this.roam), rand() < 0.75 ? this.home.y : rand(8), this.home.z + rand(-this.roam, this.roam))); if (k >= 0 && this.go(this.game.world.spot(k, V()))) this.wait = rand(3, 8); }
         break;
