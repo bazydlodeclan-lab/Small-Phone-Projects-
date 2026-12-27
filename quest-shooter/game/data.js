@@ -162,7 +162,7 @@ export const MAPS = {
   ship:     { name: 'Hijacked Ship', text: 'Pirates hold a cargo ship. Free the crew, clear it' },
   beach:    { name: 'Beach Landing', text: 'Blow up 3 ammo stockpiles, then get back to the boat' },
   estate:   { name: 'The Estate', text: 'Take out the mob boss, then reach your car' },
-  valley:   { name: 'Overwatch', text: 'One long shot at an arms dealer, then get out' },
+  valley:   { name: 'Overwatch', text: 'A 550 m shot at an arms dealer. Bring a sniper rifle' },
   duel:     { name: 'Sniper Duel', text: 'One enemy sniper is hunting you. Watch for the glint', map: 'valley' },
   ghost:    { name: 'Ghost Town', text: 'An empty city, 2 square miles. 14 hunters, snipers on the roofs' },
   woods:    { name: 'The Big Woods', text: '12 hunters in 2 square miles of forest. Half are snipers' },

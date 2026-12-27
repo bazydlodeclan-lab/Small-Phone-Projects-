@@ -48,6 +48,12 @@ export function tiles(mesh, map, group) { // the same ground in pieces, so the h
   const F = [], U = [], C = [], K = [], S = 160, n = 50, at = i => (i - n / 2) * S; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = at(i), z = at(j), in_ = Math.max(Math.abs(x), Math.abs(z)) < HALF + 1; F.push(x, map.height(x, z) - (in_ ? 4 : 0), z); U.push(x / 3.2, z / 3.2); C.push(0.62, 0.62, 0.62); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if ([at(i), at(i + 1)].every(x => Math.abs(x) <= HALF) && [at(j), at(j + 1)].every(z => Math.abs(z) <= HALF)) continue; const k = j * (n + 1) + i, l = k + n + 1; K.push(k, l, k + 1, l, l + 1, k + 1); }
   const f = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(F, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)).setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); f.setIndex(K); f.computeVertexNormals(); group.add(new THREE.Mesh(f, mesh.material));
+  // a strip along the seam closes every gap between the fine ground here and the coarse ground beyond
+  const E = [], EU = [], EC = [], EI = [], rim = (x, z) => map.height(x, z) - 4; for (const [ax, az, bx, bz] of [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]]) for (let i = 0; i <= N; i++) {
+    const at = t => [(ax + (bx - ax) * t) * HALF, (az + (bz - az) * t) * HALF], [x, z] = at(i / N), c = HALF * 2 / S, u = i / N * c, k = Math.min(Math.floor(u), c - 1), p = rim(...at(k / c)), q = rim(...at((k + 1) / c)), e = E.length / 3;
+    E.push(x, map.height(x, z), z, x, p + (q - p) * (u - k), z); EU.push(x / 3.2, z / 3.2, x / 3.2, z / 3.2); EC.push(0.62, 0.62, 0.62, 0.62, 0.62, 0.62); if (i) EI.push(e - 2, e - 1, e, e - 1, e + 1, e, e - 2, e, e - 1, e - 1, e, e + 1);
+  }
+  const s = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(E, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(EU, 2)).setAttribute('color', new THREE.Float32BufferAttribute(EC, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(E.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); s.setIndex(EI); group.add(new THREE.Mesh(s, mesh.material));
   return p => { for (const { o, t, rough, x, z } of list) o.geometry = Math.hypot(x - p.x, z - p.z) < 480 ? t : rough; };
 }
 export function paths(map, group, look) { // trodden dirt with soft edges

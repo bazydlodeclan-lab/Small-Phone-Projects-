@@ -240,7 +240,8 @@ export const Rides = {
   async place(g, id) { // what stands around on each map
     const w = g.world, p = g.player.feet, spots = w.map.places; if (id === 'woods' || id === 'ghost') { await this.near(g, p, ['jeep', 'bike']); for (const s of spots.filter(s => Math.hypot(s[1] - p.x, s[2] - p.z) > 120).sort(() => Math.random() - 0.5).slice(0, 6).map((s, i) => [s, i])) await this.near(g, a.set(s[0][1], 0, s[0][2]).clone(), [s[1] ? ['jeep', 'bike', 'gunjeep'][Math.floor(rand(3))] : 'huey'], 5, s[1] ? 30 : 60); }
     if (id === 'royale') { const s = g.match.places[Math.floor(rand(g.match.places.length))]; await this.near(g, a.set(s.x, 0, s.z).clone(), ['huey'], 5, 50); } if (id === 'royale') for (const s of g.match.places) await this.near(g, a.set(s.x, 0, s.z).clone(), [['jeep', 'bike', 'gunjeep'][Math.floor(rand(3))]], 5, 24);
-    if (id === 'compound' || id === 'valley' || id === 'beach') await this.near(g, p, ['jeep', 'bike'], 6, 14);
+    if (id === 'valley') { const t = g.player.bodyYaw; await this.near(g, a.set(p.x + Math.sin(t) * 20, p.y, p.z + Math.cos(t) * 20).clone(), ['jeep', 'bike'], 2, 9); } // behind you, out of the line of fire
+    if (id === 'compound' || id === 'beach') await this.near(g, p, ['jeep', 'bike'], 6, 14);
     if (id === 'hold') { await park(g, 'post', -3.6, 38.5, 180); await park(g, 'post', 3.6, 38.5, 180); }
   },
 };

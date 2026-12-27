@@ -178,7 +178,7 @@ const MAPS = {
   get woods() { return big.woods ??= WOODS({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }); }, // worked out only when you go there
   get island() { return big.island ??= ISLAND({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE, FLATS }); },
   estate: ESTATE(hills),
-  valley: VALLEY({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }),
+  get valley() { return big.valley ??= VALLEY({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }); },
 };
 const BOXES = new Set(['container', 'shutbox', 'hesco', 'jersey', 'generator', 'ammobox', 'barrel', 'woodbox', 'milbox', 'pallet', 'fridge', 'cabinet', 'mattress', 'couch', 'dumpster', 'trash', 'rifleboxes', 'milcrate', 'sink', 'toilet', 'desk', 'workbench', 'bookcase', 'soda1', 'soda2', 'ticketer', 'paperbox', 'bagcart']), SOFT = new Set(['wirefence', 'bchair', 'jetseat']);
 

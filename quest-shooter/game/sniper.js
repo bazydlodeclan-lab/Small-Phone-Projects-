@@ -15,7 +15,7 @@ export class Hunt {
   // ---------- Finding you ----------
   look(dt) { // one look: he only sees what he points his scope at
     const x = this.man, g = x.game, p = g.player, w = g.world; this.wide = Math.min(120, this.wide + dt * 0.7); this.gone += dt; x.unseen += dt; x.sees = false; if (p.dead) return;
-    x.eye(a); b.copy(p.head); const far = a.distanceTo(b); c.subVectors(b, a).normalize(); const lost = () => { x.notice = Math.max(0, x.notice - dt * 0.12); }, scoped = this.fixed || x.lie > 0.8, facing = c.x * Math.sin(x.yaw) + c.z * Math.cos(x.yaw); if (facing < (scoped && far > 45 ? 0.93 : 0.3) || far > 520) return lost();
+    x.eye(a); b.copy(p.head); const far = a.distanceTo(b); c.subVectors(b, a).normalize(); const lost = () => { x.notice = Math.max(0, x.notice - dt * 0.12); }, scoped = this.fixed || x.lie > 0.8, facing = c.x * Math.sin(x.yaw) + c.z * Math.cos(x.yaw); if (facing < (scoped && far > 45 ? 0.93 : 0.3) || far > 700) return lost();
     const chest = V().set(p.head.x, p.feet.y + (p.head.y - p.feet.y) * 0.74, p.head.z), head = w.clear(a, b), body = w.clear(a, chest); if (!head && !body || g.fx.fogged(a, b)) return lost();
     const near = b.distanceTo(this.guess) < 12 && this.gone < 30; // he is already looking at that spot
     x.notice += dt * 0.36 * Math.min(1, (scoped ? 170 : 60) / far) * (body ? 1 : 0.5) * p.sight * Math.max(0.6, g.seen) * (this.gone < 4 ? 20 : near ? 3 : 1); if (x.notice < 1) return;
@@ -31,9 +31,9 @@ export class Hunt {
   search() { // a few spots every frame: a long view to where you are, lying down, with something behind him so he is not on the skyline
     const x = this.man, w = x.game.world, G = this.guess;
     for (let i = 0; i < 5; i++) {
-      this.tries++; const turn = rand(6.283), r = rand(this.fast ? 25 : 35, 110), k = w.cell(a.set(x.pos.x + Math.sin(turn) * r, x.pos.y, x.pos.z + Math.cos(turn) * r)); if (k < 0) continue;
-      const s = w.spot(k, V()), far = Math.hypot(s.x - G.x, s.z - G.z); if (far < 90 || far > 330 || s.distanceTo(x.pos) < 20 || Math.max(Math.abs(s.x), Math.abs(s.z)) > w.map.nav - 15 || Math.abs(w.map.height(s.x, s.z) - s.y) > 0.6) continue;
-      a.copy(s).y += LOW; b.copy(G).y += 1; let bad = Math.abs(far - Math.max(120, 210 - this.empty * 20)) * 0.25 + s.distanceTo(x.pos) * 0.2 + rand(12); if (!w.clear(a, b)) bad += 90; else if (!w.hit(a, c.subVectors(a, b).normalize(), 260)) bad += 22;
+      this.tries++; const turn = rand(6.283), r = rand(this.fast ? 25 : 35, w.map.wide ? 170 : 110), k = w.cell(a.set(x.pos.x + Math.sin(turn) * r, x.pos.y, x.pos.z + Math.cos(turn) * r)); if (k < 0) continue;
+      const s = w.spot(k, V()), far = Math.hypot(s.x - G.x, s.z - G.z); if (far < 90 || far > 480 || s.distanceTo(x.pos) < 20 || Math.max(Math.abs(s.x), Math.abs(s.z)) > w.map.nav - 15 || Math.abs(w.map.height(s.x, s.z) - s.y) > 0.6) continue;
+      a.copy(s).y += LOW; b.copy(G).y += 1; let bad = Math.abs(far - Math.max(120, 260 - this.empty * 25)) * 0.25 + s.distanceTo(x.pos) * 0.2 + rand(12); if (!w.clear(a, b)) bad += 90; else if (!w.hit(a, c.subVectors(a, b).normalize(), 260)) bad += 22;
       if (!(w.map.wide ? w.trees.near(s.x, s.z, 2.6) : w.map.forest?.some(t => Math.abs(t[0] - s.x) < 2.6 && Math.abs(t[1] - s.z) < 2.6))) bad += 14; if (!this.best || bad < this.best.bad) this.best = { s, bad };
     }
     return this.tries > 90 && this.best;
