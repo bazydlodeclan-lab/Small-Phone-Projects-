@@ -288,7 +288,7 @@ export class Player {
   endStrike(h) { const x = h.strike?.who; if (x && !x.dead) x.held = 0; h.strike = h.show = null; h.swing = this.game.time + 0.35; }
 
   aim(gun, dt) { // put the gun in the hand and point it
-    const h = this.holder(gun); if (!h) { gun.held = false; return; }
+    const h = this.holder(gun); if (!h) { gun.held = false; if (gun.slot.startsWith('hand')) this.game.ground.toGround(gun); return; }
     const s = this.holder(gun, 'support'), turn = Q().copy(h.turn), G = rod(hold(`${gun.id}.grip`, h.side), h.side), up = V().set(0, 1, 0).applyQuaternion(h.turn), long = gun.cat !== 'pistol';
     const line = (from, to, world, up) => { const A = new THREE.Matrix4().lookAt(V(), V().subVectors(to, from).normalize(), UP), B = new THREE.Matrix4().lookAt(V(), world, up); return Q().setFromRotationMatrix(B.multiply(A.invert())); };
     if (s && long && s.pos.distanceTo(h.pos) > 0.1) turn.copy(line(G, rod(this.supportAt(gun, s.side, s.item.slide), s.side), V().subVectors(s.pos, h.pos).normalize(), up)); // two hands: the line between them sets the direction
@@ -431,9 +431,9 @@ export class Player {
     if (this.stride > (this.sprint ? 0.9 + this.go.length() * 0.13 : 0.95 - 0.4 * short)) { this.stride = 0; this.foot = !this.foot; if (this.go.length() > 0.6) { play(wade > 0.05 ? 'splash' : 'step', { volume: (this.sprint ? 0.55 : 0.28) * loud * (1 + 0.8 * short), rate: 1 - 0.2 * short }); this.game.noise(this.feet, (this.sprint ? 13 : this.stance ? 1.5 : 5) * loud); } }
   }
   glide(f, x, z, yaw, dt) { // hanging under a parachute: down at 5.6 m/s, and up to 9 m/s sideways
-    const w = this.game.world, land = w.map.height(f.x, f.z), ground = w.floor(f.x, f.y + 2, f.z, 300) ?? land, roof = ground - land > 1.2 && f.y - ground < 7;
-    f.sub(this.go.clone().multiplyScalar(dt)); this.air ??= V(); b.set(x, 0, z).applyAxisAngle(UP, yaw).multiplyScalar(9); if (land < 0.6) b.set(-f.x, 0, -f.z).normalize().multiplyScalar(9); if (roof && b.length() < 4) (this.air.lengthSq() > 0.1 ? b.copy(this.air).setY(0) : b.set(1, 0, 0.3)).normalize().multiplyScalar(5); // the wind never leaves you over the sea or on a roof
-    this.air.lerp(b, 1 - Math.exp(-dt * 1.1)); f.addScaledVector(this.air, dt); f.y -= (roof && f.y - ground < 2 ? 0 : 5.6) * dt; w.push(f, 1.7, 0.4); this.go.set(0, 0, 0); this.lastHead.copy(f); this.speed = this.air.length();
+    const w = this.game.world, land = w.map.height(f.x, f.z), ground = w.floor(f.x, f.y + 2, f.z, 300) ?? land, roof = ground - land > 1.2 && f.y - ground < 7, dive = this.game.match?.dive; // free fall: 50 m/s down, up to 34 sideways
+    f.sub(this.go.clone().multiplyScalar(dt)); this.air ??= V(); b.set(x, 0, z).applyAxisAngle(UP, yaw).multiplyScalar(dive ? 34 : 9); if (land < 0.6) b.set(-f.x, 0, -f.z).normalize().multiplyScalar(dive ? 30 : 9); if (roof && b.length() < 4) (this.air.lengthSq() > 0.1 ? b.copy(this.air).setY(0) : b.set(1, 0, 0.3)).normalize().multiplyScalar(5); // the wind never leaves you over the sea or on a roof
+    this.air.lerp(b, 1 - Math.exp(-dt * 1.1)); f.addScaledVector(this.air, dt); f.y -= (roof && f.y - ground < 2 ? 0 : dive ? 50 : 5.6) * dt; w.push(f, 1.7, 0.4); this.go.set(0, 0, 0); this.lastHead.copy(f); this.speed = this.air.length();
     if (f.y > ground + 0.15 || roof) return; f.y = ground; this.chute = false; this.fallSpeed = 0; this.air = null; this.game.match?.landed?.(); for (const h of Object.values(this.hands)) h.buzz(0.7, 120);
   }
   bootDoor() { // pressing the left stick in front of a door kicks it

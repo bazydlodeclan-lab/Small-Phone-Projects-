@@ -106,6 +106,9 @@ export const MISSIONS = {
   // ---------- Custom Battle: everything as you picked it on the menu ----------
   async battle() {
     const B = this.world.map.building, kinds = FOES[BATTLE.foes].slice(1); if (B?.doors) this.doors = await this.makeDoors(B.doors.map(d => ({ ...d, locked: rand() < 0.15 })));
+    const w = this.world, [hx, hz] = w.map.heart ?? [0, 0], v = new THREE.Vector3(); if (w.map.wide) for (let i = 0; i < 200; i++) { // on the huge maps you start a short walk away, in the open
+      const t = rand(6.283), d = rand(100, 135), x = hx + Math.sin(t) * d, z = hz + Math.cos(t) * d, k = w.cell(v.set(x, w.map.height(x, z), z)); if (k < 0 || w.tall[k]) continue; const s = w.spot(k); this.player.spawnAt({ x: s.x, y: s.y, z: s.z, turn: Math.atan2(s.x - hx, s.z - hz) * 180 / Math.PI }); break;
+    }
     this.crew(Math.round(BATTLE.count * 0.4), 22, kinds, 5, true); // some of them wait in the buildings
     for (const gap of [7, 4, 2]) this.crew(BATTLE.count - this.squad.alive.length, 22, kinds, gap); // closer together only when the map is too small
     this.hunt();
@@ -155,24 +158,29 @@ export const MISSIONS = {
   // ---------- Overwatch: find one man in a camp, from a ridge almost 300 metres away ----------
   async valley() {
     const w = this.world, p = this.player, M = w.map, v = new THREE.Vector3(), add = (x, z, kind, o = {}) => { const k = w.cell(v.set(x, w.map.height(x, z), z)); if (k < 0) return null; const e = this.squad.add(kind, w.spot(k), o); e.roam = o.roam ?? 14; return e; };
-    let at = Math.floor(rand(M.stops.length)); const [bx, bz] = M.stops[at];
+    const n = Math.floor(rand(M.camps.length)), [name, cx, cz, wide] = M.camps[n], stops = M.stops[n], [sx, sz] = pick(M.starts.filter(s => s[2] === n)); // he is at a different camp every time, and you lie on the ridge across from it
+    const me = w.spot(w.cell(v.set(sx, M.height(sx, sz), sz))); p.spawnAt({ x: me.x, y: me.y, z: me.z, turn: Math.atan2(sx - cx, sz - cz) * 180 / Math.PI });
+    let at = Math.floor(rand(stops.length)); const [bx, bz] = stops[at];
     this.boss = add(bx, bz, 'thug', { look: 'boss', arms: 'm9', boss: true, watch: rand(6.28) }); const men = [add(bx + 1.5, bz + 1.5, 'swat', { post: true }), add(bx - 1.6, bz + 1, 'swat', { post: true })]; // his two bodyguards go where he goes
-    this.guards('fsb'); for (const [x, z] of [[0, 39], [-26, 31], [28, 32], [0, 55]]) add(x, z - 125, 'fsb', { post: true, watch: 0 });
-    for (const [x, z] of shuffle([[-30, 8], [-12, 24], [10, -2], [22, 26], [-36, -10], [4, -20], [30, -14], [-16, -22], [40, 2], [18, 12]]).slice(0, 7)) add(x, z - 125, pick(['militia', 'fsb', 'fsb']));
-    for (const [x, z] of shuffle([[-44, -4], [34, -14], [70, -40], [-24, -26]]).slice(0, 2)) for (const o of [-1.5, 1.5]) add(x + o, z, 'fsb', { roam: 30 }); // two pairs walk the slope below you
-    const [ex, ez] = M.exit; this.exit = new THREE.Vector3(ex, w.floor(ex, 400, ez, 500) ?? 0, ez); let stay = rand(8, 16);
-    this.everyFrame = dt => { const b = this.boss; if (b.dead || b.state !== 'guard' || b.path?.length || (stay -= dt) > 0) return; const n = (at + 1 + Math.floor(rand(M.stops.length - 1))) % M.stops.length, to = v.set(M.stops[n][0], 0, M.stops[n][1]); if (!b.go(to)) return; at = n; stay = rand(14, 30); b.watch = rand(6.28); men.forEach((m, i) => { if (m && !m.dead && m.state === 'guard') m.path = b.path.map(q => q.clone().add(new THREE.Vector3(i ? 1.3 : -1.3, 0, 0.9))); }); };
-    this.objective = () => this.leaving ? `Pickup truck: ${Math.round(p.feet.distanceTo(this.exit))} m ${this.bearing(this.exit)}` : `Man in the suit: ${Math.round(p.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
+    this.guards('fsb'); for (const [x, z] of [[-0.35, 0.5], [0, 0.55], [0.38, 0.45], [0, 0.75]]) add(cx + x * wide, cz + z * wide, 'fsb', { post: true, watch: 0 });
+    for (let i = 0; i < 8; i++) { const t = i * 0.785 + rand(0.6), d = wide * rand(0.2, 0.6); add(cx + Math.sin(t) * d, cz + Math.cos(t) * d, pick(['militia', 'fsb', 'fsb'])); }
+    for (const [i, c] of M.camps.entries()) if (i !== n) for (let j = 0; j < 4; j++) add(c[1] + rand(-0.4, 0.4) * c[3], c[2] + rand(-0.4, 0.4) * c[3], pick(['militia', 'fsb'])); // the other camps are not empty
+    for (const f of shuffle([0.3, 0.45, 0.6]).slice(0, 2)) for (const o of [-1.5, 1.5]) add(cx + (sx - cx) * f + 60 * (f - 0.45) * 6 + o, cz + (sz - cz) * f, 'fsb', { roam: 34 }); // two pairs walk the slope below you
+    const [ex, ez] = M.cars[n]; this.exit = new THREE.Vector3(ex, w.floor(ex, 400, ez, 500) ?? 0, ez); let stay = rand(8, 16);
+    this.everyFrame = dt => { const b = this.boss; if (b.dead || b.state !== 'guard' || b.path?.length || (stay -= dt) > 0) return; const s = (at + 1 + Math.floor(rand(stops.length - 1))) % stops.length, to = v.set(stops[s][0], 0, stops[s][1]); if (!b.go(to)) return; at = s; stay = rand(14, 30); b.watch = rand(6.28); men.forEach((m, i) => { if (m && !m.dead && m.state === 'guard') m.path = b.path.map(q => q.clone().add(new THREE.Vector3(i ? 1.3 : -1.3, 0, 0.9))); }); };
+    this.objective = () => this.leaving ? `Pickup truck: ${Math.round(p.feet.distanceTo(this.exit))} m ${this.bearing(this.exit)}` : `Man in the suit, ${name.toLowerCase()}: ${Math.round(p.feet.distanceTo(this.boss.pos))} m ${this.bearing(this.boss.pos)}`;
   },
 
   // ---------- Sniper Duel: you and one enemy sniper in the same valley ----------
   duel() {
-    const w = this.world, p = this.player, M = w.map, v = new THREE.Vector3(), [sx, sz] = pick([[6, 160], [104, 172], [-62, 118], [66, 84], [-24, -118], [30, -104]]), far = []; // you start somewhere else every time
-    const put = (x, z) => { const k = w.cell(v.set(x, M.height(x, z), z)); return k < 0 ? null : w.spot(k); }, me = put(sx, sz); p.spawnAt({ x: me.x, y: me.y, z: me.z, turn: Math.atan2(sx, sz + 20) });
-    for (let i = 0; i < 400 && far.length < 12; i++) { const s = put(rand(-160, 160), rand(-180, 180)); if (s && s.distanceTo(me) > 190 && s.distanceTo(me) < 300 && Math.abs(M.height(s.x, s.z) - s.y) < 0.6 && w.path(s, me).length) far.push(s); }
-    const x = this.squad.add('fsb', pick(far), { look: 'gunman4', arms: 'svd', cloak: true }); x.hunt = new Hunt(x, me.clone().add(v.set(rand(-60, 60), 0, rand(-60, 60))), 70); x.spare = 9;
+    const w = this.world, p = this.player, M = w.map, v = new THREE.Vector3(), put = (x, z) => { const k = w.cell(v.set(x, M.height(x, z), z)); return k < 0 ? null : w.spot(k); }; let me = null, far = [];
+    for (let n = 0; n < 40 && !far.length; n++) { // you start somewhere else every time, anywhere in the valley
+      me = put(rand(-900, 900), rand(-420, 700)); if (!me || Math.abs(M.height(me.x, me.z) - me.y) > 0.6) continue;
+      for (let i = 0; i < 60 && far.length < 6; i++) { const t = rand(6.283), d = rand(260, 480), s = put(me.x + Math.sin(t) * d, me.z + Math.cos(t) * d); if (s && Math.abs(M.height(s.x, s.z) - s.y) < 0.6 && w.path(s, me).length) far.push(s); }
+    }
+    const spot = pick(far), x = this.squad.add('fsb', spot, { look: 'gunman4', arms: 'svd', cloak: true }), first = spot.clone(); p.spawnAt({ x: me.x, y: me.y, z: me.z, turn: Math.atan2(me.x - spot.x, me.z - spot.z) * 180 / Math.PI + rand(-30, 30) }); x.hunt = new Hunt(x, me.clone().add(v.set(rand(-60, 60), 0, rand(-60, 60))), 70); x.spare = 9;
     this.everyFrame = () => { if (x.dead && !this.over) this.won(); if (x.hunt?.glint && !this.world.night) this.fx.glint(x); };
-    this.objective = () => { const h = x.hunt?.heard ?? null; return h ? `Last shot: ${this.bearing(h.p)}, about ${Math.round(h.far / 50) * 50} m` : 'Find the enemy sniper'; };
+    this.objective = () => { const h = x.hunt?.heard ?? null; return h ? `Last shot: ${this.bearing(h.p)}, about ${Math.round(h.far / 50) * 50} m` : `Enemy sniper last seen ${this.bearing(first)}, about ${Math.round(p.feet.distanceTo(first) / 100) * 100} m`; };
   },
 
   // ---------- Night Raid: steal a laptop in the dark ----------

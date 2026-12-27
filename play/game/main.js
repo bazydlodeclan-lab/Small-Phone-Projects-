@@ -33,7 +33,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 setup(renderer); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFoveation(1);
 document.body.prepend(renderer.domElement);
-const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 4000), pageCam = camera.clone();
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.03, 10000), pageCam = camera.clone();
 addEventListener('resize', () => { if (renderer.xr.isPresenting || game.phone) return; pageCam.aspect = innerWidth / innerHeight; pageCam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 
 const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -81,7 +81,7 @@ const game = {
     for (const k of cells) {
       if (indoors && !w.tall[k % w.flat]) continue;
       if (count <= 0) break;
-      const p = w.spot(k); if (Math.abs(p.x - hx) > (this.mapId === 'compound' ? 47 : 66) || Math.abs(p.z - hz) > (this.mapId === 'compound' ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
+      const p = w.spot(k); if (Math.abs(p.x - hx) > (/compound|desert/.test(this.mapId) ? 47 : 66) || Math.abs(p.z - hz) > (/compound|desert/.test(this.mapId) ? 41 : 60) || this.mapId === 'beach' && p.z > 24) continue;
       if (p.distanceTo(me) < minAway || used.some(u => u.distanceTo(p) < gap)) continue;
       if (p.distanceTo(me) < 80 && w.clear(b.copy(p).setY(p.y + 1.6), c.copy(me).setY(me.y + 1.6))) continue; // nobody is already looking at you when you arrive
       used.push(p); count--; this.squad.add(pick(kinds), p);
@@ -251,7 +251,7 @@ veil.renderOrder = 15; veil.frustumCulled = false; veil.visible = false; scene.a
 const torch = new THREE.SpotLight(0xfff4e0, 0, 45, 0.3, 0.55, 1.6); scene.add(torch, torch.target);
 
 // ---------- Scope picture ----------
-const scopeCam = new THREE.PerspectiveCamera(10, 1, 1.4, 4000), eyes = [new THREE.Vector3(), new THREE.Vector3()];
+const scopeCam = new THREE.PerspectiveCamera(10, 1, 1.4, 10000), eyes = [new THREE.Vector3(), new THREE.Vector3()];
 function drawScope() {
   const p = game.player; p.scoping = null;
   for (const gun of [p.viewer, ...Object.values(p.guns)]) {
