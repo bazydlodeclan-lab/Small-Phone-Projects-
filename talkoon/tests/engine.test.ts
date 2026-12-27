@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildFocus, buildSession, choices, coach, due, find, handsFree, newQuota, nextUnit, pickType, unitItems, wordCount } from '../src/engine/coach'
+import { buildFocus, buildSession, choices, coach, due, find, handsFree, newQuota, nextUnit, pickType, testType, unitItems, wordCount } from '../src/engine/coach'
 import { review, shine } from '../src/engine/memory'
 import { answerCheck, checkItems, checkQuestion, fair, nextTopic, startCheck } from '../src/engine/placement'
 import { dayKey, emptyProgress, record, rhythm, skillPercent, KIND } from '../src/engine/profile'
-import { clean } from '../src/engine/text'
+import { clean, grade, joinTiles, tiles } from '../src/engine/text'
 import { parseState } from '../src/store'
 import type { Exercise, Progress, Skill } from '../src/types'
 import { LANGS, course, rng, settings } from './helpers'
@@ -173,6 +173,16 @@ describe('skill check', () => {
     expect(Math.max(...byDay.map((n, d) => n - (byDay[d - 1] ?? 0)))).toBeLessThan(35)
   })
   it('accepts either word when both mean the same in your language', () => { const v = fair(es, 'directions.w9').v; expect(v).toContain(es.t.items['opinions.w1'].v[0]) })
+  it('accepts every right answer, in every language', () => {
+    for (const l of LANGS) {
+      const c = course(l === 'en' ? 'es' : 'en', l)
+      for (const id of c.units.flatMap(checkItems)) {
+        const i = c.t.items[id], said = testType(c, id) === 'type' ? i.v[0] : joinTiles(tiles(i, l), l)
+        expect(grade(said, fair(c, id), l), `${l} ${id} ${said}`).toMatchObject({ ok: true })
+        if (testType(c, id) === 'type' && i.r) expect(grade(i.r.join(' '), fair(c, id), l).ok, `${l} ${id} ${i.r}`).toBe(true)
+      }
+    }
+  })
   it('takes back what the old two-minute check guessed, and nothing else', () => {
     const real = review(undefined, 'good', T0), guess = { ...review(undefined, 'easy', T0), stability: 14 }
     const s = parseState(JSON.stringify({ v: 1, settings, courses: { es: { ...emptyProgress(), mem: { a: real, b: guess } } } }))!
