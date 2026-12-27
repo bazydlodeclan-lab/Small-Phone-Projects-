@@ -11,6 +11,10 @@ import { Stalk } from './stalk.js';
 import { Match } from './versus.js';
 import { Duel } from './friend.js';
 import { Royale } from './royale.js';
+import { tanks, drive } from './tanks.js';
+import { dogfight, gunship } from './fly.js';
+import { field } from './field.js';
+import './quad.js';
 
 export const MISSIONS = {
   // ---------- Breach: clear the building and bring the hostages out ----------
@@ -31,6 +35,11 @@ export const MISSIONS = {
     this.objective = () => { const l = bad().length, t = tied.filter(x => x.tied).length; return [l && `${l} hostile${l > 1 ? 's' : ''}`, t && `${t} hostage${t > 1 ? 's' : ''} to free`].filter(Boolean).join(', ') || 'Clear'; };
   },
 
+  tanks() { return tanks(this); },
+  drive() { return drive(this); },
+  dogfight() { return dogfight(this); },
+  gunship() { return gunship(this); },
+  field() { return field(this); },
   fast() { this.versus({ mode: pick(['1v1', '2v2', '3v3', 'tdm']), kills: 10, rounds: 2 }); },
   aim() { this.trainer = new Aim(this); }, // drills are picked in the menu
 

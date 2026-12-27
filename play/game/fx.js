@@ -36,7 +36,7 @@ class Particles {
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: { map: { value: texture }, dim: additive ? { value: 1 } : DIM }, transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       vertexShader: 'attribute vec4 iPos; attribute vec4 iCol; varying vec2 vUv; varying vec4 vCol; void main(){ vUv=uv; vCol=iCol; vec4 p=viewMatrix*vec4(iPos.xyz,1.); p.xy+=position.xy*iPos.w; gl_Position=projectionMatrix*p; }',
-      fragmentShader: 'uniform sampler2D map; uniform float dim; varying vec2 vUv; varying vec4 vCol; void main(){ gl_FragColor=texture2D(map,vUv)*vCol*vec4(vec3(dim),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+      defines: additive ? { HOT: '0.95' } : {}, fragmentShader: '#include <common>\nuniform sampler2D map; uniform float dim; varying vec2 vUv; varying vec4 vCol; void main(){ gl_FragColor=texture2D(map,vUv)*vCol*vec4(vec3(dim),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; this.max = max; this.list = []; scene.add(this.mesh);
   }
@@ -103,10 +103,11 @@ export class Effects {
       const wall = this.game.world.hit(a, d, len), max = wall ? wall.distance : len; if (this.game.lights.lit) this.game.lights.shot(a, d, max); this.game.world.glass?.shot(this.game, a, d, max);
       if (this.game.struck(e, a, d, max)) { e.mesh?.removeFromParent(); return false; }
       const door = wall?.mover?.door; if (door && !e.cal.boom) { const on = door.shot(e, wall.point, d); play(door.steel ? 'steel' : 'dirt', { at: wall.point, volume: door.steel ? 0.5 : 0.9, rate: door.steel ? 1.5 : 1.4, far: 5 }); if (door.steel) this.spark(wall.point, d); this.game.landed(e, wall.point); if (!on) return false; e.p.copy(wall.point).addScaledVector(d, 0.07); return true; }
+      const ride = wall?.mover?.ride, on = ride && wall.point.clone(); if (ride && !e.cal.boom) ride.shot(e, on, d);
       if (wall && !e.cal.boom && this.game.world.soft?.(wall.point)) { this.impact(wall, d, e); e.v.multiplyScalar(0.9); e.p.copy(wall.point).addScaledVector(d, 0.03); return e.v.length() > 60; }
       if (wall && !e.cal.boom && this.pierce(wall, d, e)) return true;
-      if (wall) { e.mesh?.removeFromParent(); if (e.cal.boom) this.game.arrived(e, wall.point.clone().addScaledVector(d, -0.05)); this.impact(wall, d, e); return false; }
-      if (e.mesh) { e.mesh.position.copy(e.p); e.mesh.quaternion.setFromUnitVectors(FRONT, d); if (e.cal.boom === 'pg7') { this.smoke.add(e.p, { life: rand(1, 2), size: 0.15, grow: 0.9, color: [0.72, 0.72, 0.72], alpha: 0.35 }); this.glow.add(b.copy(e.p).addScaledVector(d, -0.3), { life: 0.05, size: 0.5, color: [4, 2.4, 1] }); } if (e.age > 4.5) { e.mesh.removeFromParent(); return false; } }
+      if (wall) { e.mesh?.removeFromParent(); if (e.cal.boom) { const way = d.clone(); this.game.arrived(e, wall.point.clone().addScaledVector(d, -0.05)); if (ride && on.distanceTo(e.start) > 5) ride.shell(e.cal.boom, on, way); d.copy(way); } this.impact(wall, d, e); return false; }
+      if (e.mesh) { e.mesh.position.copy(e.p); e.mesh.quaternion.setFromUnitVectors(FRONT, d); if (/pg7|pod/.test(e.cal.boom)) { this.smoke.add(e.p, { life: rand(1, 2), size: 0.15, grow: 0.9, color: [0.72, 0.72, 0.72], alpha: 0.35 }); this.glow.add(b.copy(e.p).addScaledVector(d, -0.3), { life: 0.05, size: 0.5, color: [4, 2.4, 1] }); } if (e.age > 4.5) { e.mesh.removeFromParent(); return false; } }
       if (n < 80 && e.tracer && e.age > 0.012) {
         const l = Math.min(len * 0.8, 9);
         q.setFromUnitVectors(Z, d);
@@ -194,6 +195,10 @@ export class Effects {
   flashbang(p) {
     flare(p, 260); this.glow.add(p, { life: 0.12, size: 5, color: [5, 5, 5] });
     for (let i = 0; i < 14; i++) this.smoke.add(p, { life: rand(1.5, 3), size: 0.4, grow: rand(1.5, 3), color: [0.75, 0.75, 0.75], alpha: 0.5, v: new THREE.Vector3(rand(-3, 3), rand(3), rand(-3, 3)) });
+  }
+  pop(p) { // a 30 mm shell: small and quick, so thirty a second stay smooth
+    const y = this.game.world.floor(p.x, p.y + 0.3, p.z, 3) ?? p.y - 1; flare(p, 40); this.glow.add(p, { life: 0.07, size: 1.5, color: [7, 5, 3] });
+    for (let i = 0; i < 4; i++) this.smoke.add(p, { life: rand(0.7, 1.8), size: 0.3, grow: rand(1.2, 2.2), color: i % 2 ? [0.42, 0.37, 0.3] : [0.2, 0.18, 0.16], alpha: 0.5, v: new THREE.Vector3(rand(-2.5, 2.5), rand(1, 6), rand(-2.5, 2.5)) }); if (p.y - y < 1) this.holes.add(a.copy(p).setY(y), new THREE.Vector3(0, 1, 0), 0.7);
   }
   explode(p, size, fire) { // flash, dirt thrown up, dark smoke and pieces. size 1 = hand grenade
     const y = this.game.world.floor(p.x, p.y + 0.3, p.z, 3) ?? p.y - 1;

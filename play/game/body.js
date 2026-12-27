@@ -169,6 +169,12 @@ export class Body {
     if (kPa > 200) { const bleed = (kPa - 200) / 45; this.add({ part: 'chest', side: '', bleed, start: bleed, inside: true }, kPa / 500, out); this.air = Math.max(0.36, this.air - kPa / 900); }
     this.check(); return out;
   }
+  // Hit by a vehicle. Real crash numbers: 1 in 10 dies at 37 km/h, half at 68, 9 in 10 at 93. A tank does not leave much to chance
+  crash(v, tank) {
+    const out = { push: 0.8, blast: true, part: 'chest' }; if (this.dead) return out; if (this.hp !== undefined) { this.lose(tank ? 400 : v * 7, 'chest', out, false, 'Run over'); delete out.stopped; return out; }
+    if (rand() < (tank ? 0.95 : 1 / (1 + Math.exp(-(v * 3.6 - 68) / 14.5)))) { this.dead = true; this.cause = 'Run over'; out.dead = true; return out; }
+    this.fallen = Math.max(this.fallen, rand(4, 9)); this.daze = Math.max(this.daze, 5); this.pain = Math.min(1, this.pain + v / 14); if (v > 7) { const s = rand() < 0.5 ? 'left' : 'right', L = this.limb('shin', s); L.broken = 'shin'; L.splint = false; this.add({ part: 'shin', side: s, bleed: 2, start: 2 }, 0.5, out); } if (v > 9) this.sleep = Math.max(this.sleep, rand(2, 10)); this.check(); return out;
+  }
   wound(h, dir, f, E, hole, energy, exp, out, lump) { // lump = a shotgun's pellets still close together
     let part = h.part, bleed = 0, shock = 0; const limb = this.limb(part, h.side);
     const rifle = energy > 900 && this.fast || energy > 2500 || lump, reach = 0.012 + 0.035 * clamp((energy * exp - 350) / 1000, 0, 1) * (rifle ? 1 : 0.35); // a pistol only wrecks what it touches, a rifle round everything within a few centimetres
