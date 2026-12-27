@@ -1,7 +1,7 @@
 // Night: moon, stars and the Milky Way
 import * as THREE from 'three';
 import { load, play } from './core.js';
-import { cells, lampLevels, lampAt, burning, flare } from './light.js';
+import { cells, lampLevels, lampAt, burning, flare, openSky } from './light.js';
 import { Mover, breathe } from './world.js';
 import { HEAT, gain } from './thermal.js';
 import { LAMPS } from './island.js';
@@ -65,11 +65,14 @@ const SPOTS = {
   valley: { yards: true, wall: [[6, 2.7, -140, 0, -1], [20, 2.7, -151, 1, 0], [-30, 3, -128, 0, -1], [-36, 1.8, -96, 0, -1], [-11, 1.8, -96, 0, -1], [24, 2.2, -124, 0, -1]], bulb: [[6, 1, -155], [34, 1, -151]], tower: [6, -108, 200], towers: [[-690, -182, 200], [698, -42, 0]] },
   ship: { wall: [[-5, 5.6, -30, 0, -1], [5, 5.6, -30, 0, -1], [0, 2.7, -31, 0, -1], [-4, 2.9, -58, 0, 1], [5, 6, -58, 0, 1], [-15, 2.6, -46, 1, 0], [15, 2.6, -46, -1, 0], [-3, 1.7, 40, 0, 1], [3, 1.7, 40, 0, 1], [0, 8, 24, 0, -1], [0, 8, 4, 0, 1]] },
   metro: { street: true },
+  // the hunters brought their own lamps, and sleep in the nearest flat
+  ghost: { rooms: true, towers: [[69, -74, 180], [-11, 26, 120], [256, -439, 150], [647, -70, 210], [75, 308, 30], [-104, 461, 150], [659, 296, 120], [-654, 111, 150], [956, 39, 330]], power: [] },
   estate: { wall: [[-13.6, 2.9, 6, 0, -1], [13.6, 2.9, 6, 0, -1], [19.5, 2.95, 6, 0, -1], [-22, 2.9, -14.4, 1, 0], [-6.4, 2.9, -26, 0, 1], [6.4, 2.9, -26, 0, 1], [14, 2.9, -26, 0, 1], [30, 2.6, -5, -1, 0], [-3.5, 2.6, 30, 0, 1], [3.5, 2.6, 30, 0, 1], [30, 2, 30, 0, 1], [-30, 2, 30, 0, 1]], bulb: [[-3.5, 1, 1.5], [3.5, 1, 1.5], [12.4, 1, -32.6], [12.4, 1, -37.4]], glow: [[-4, -0.5, -32, 7, 4], [4, -0.5, -32, 7, 4]] },
 };
 // the huge maps: a lamp on the front of the buildings in every place where people still live, and one inside each house
 const EMPTY = /Crash|Ruins|Scrapyard|Bunker|Campsite/, FRONT = { house: 9, barn: 12, shack: 7, hangar: 17 };
 const yards = (map, id) => map.places.flatMap(([name, x, z, r], i) => EMPTY.test(name) || !i && id !== 'island' ? [] : map.props.filter(p => FRONT[p[0]] && Math.hypot(p[1] - x, p[2] - z) < r + 6).slice(0, 7).map(([kind, X, Z]) => { const wide = Math.abs(x - X) > Math.abs(z - Z), dx = wide ? Math.sign(x - X) : 0, dz = wide ? 0 : Math.sign(z - Z) || 1, d = FRONT[kind]; return [X + dx * d, kind === 'shack' ? 2.1 : 2.7, Z + dz * d, -dx, -dz, undefined, kind === 'house' && id !== 'island' ? [X, 1, Z] : null]; }));
+const rooms = (map, S) => S.towers.flatMap(([x, z]) => { const b = map.props.filter(p => /town_(five|fivb|nine)/.test(p[0])).map(p => [Math.hypot(p[1] - x, p[2] - z), p]).sort((a, c) => a[0] - c[0])[0]; if (b[0] > 75) return []; const [, X, Z, turn] = b[1], t = turn * Math.PI / 180; return [[5, 1], [-5, 3]].map(([u, floor]) => [X + u * Math.cos(t) + 3.5 * Math.sin(t), 1.2 + floor * 3, Z - u * Math.sin(t) + 3.5 * Math.cos(t)]); });
 const HEAD = [0.3, 5.9]; // where the lamp of a street light sits
 const v = new THREE.Vector3(), w = new THREE.Vector3(), warm = new THREE.Color(1, 0.86, 0.62);
 let halo;
@@ -78,7 +81,7 @@ const glare = () => halo ??= (() => { const c = document.createElement('canvas')
 export class Lights {
   constructor(game) { this.game = game; this.lamps = []; this.power = []; }
   async build(group) {
-    const S = this.game.world.night && SPOTS[this.game.world.id], W = this.game.world; this.lamps = []; this.power = []; if (!S) { if (this.lit) lampLevels(); this.lit = false; return; } this.lit = true; const more = S.yards ? yards(W.map, W.id) : [];
+    const S = this.game.world.night && SPOTS[this.game.world.id], W = this.game.world; this.lamps = []; this.power = []; if (!S) { if (this.lit) lampLevels(); this.lit = false; return; } this.lit = true; const more = S.yards ? yards(W.map, W.id) : [], inside = S.rooms ? rooms(W.map, S) : []; if (S.rooms) for (const [x, z] of S.towers) openSky(x, W.map.height(x, z) - 0.5, z, 150, 21, 1.5);
     const [flood, tower] = await Promise.all([load('props/floodlight'), load('props/lighttower')]), mains = -1;
     const add = (o, at, dir, power, size, reach, strength) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare(), color: warm.clone().multiplyScalar(2.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); s.position.copy(at); if (dir.y > -0.99) s.position.addScaledVector(dir, 0.12); s.scale.setScalar(size); s.renderOrder = 4; if (size > 0.1) s.onBeforeRender = (r, sc, cam) => { const k = Math.max(size, cam.position.distanceTo(s.position) * 0.011); if (s.scale.x !== k) { s.scale.setScalar(k); } }; // a lamp far away is still a bright point
       group.add(s); if (o) group.add(o); this.lamps.push({ o, s, at: at.clone(), dir: dir.clone(), power, reach, strength, alive: true, cells: null }); };
@@ -87,7 +90,7 @@ export class Lights {
       add(o, o.position.clone().addScaledVector(out, 0.1).add(w.set(0, -0.04, 0)), out.setY(-0.75).normalize(), p ?? mains, 1.7, 17, 5.2);
     }
     const wire = new THREE.MeshStandardMaterial({ color: 0x15130f, roughness: 0.8 });
-    for (const [x, y, z, p] of [...S.bulb ?? [], ...more.flatMap(l => l[6] ? [l[6]] : [])]) {
+    for (const [x, y, z, p] of [...S.bulb ?? [], ...inside, ...more.flatMap(l => l[6] ? [l[6]] : [])]) {
       const h = W.hit(v.set(x, y + W.map.height(x, z), z), w.set(0, 1, 0), 4); if (!h) continue; const o = new THREE.Group(), glass = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), new THREE.MeshStandardMaterial({ color: 0xfff2d8, roughness: 0.3, emissive: 0xffd9a0, emissiveIntensity: 9 })); glass.name = 'glass';
       o.add(new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.32, 5).translate(0, 0.21, 0), wire), new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.05, 10).translate(0, 0.045, 0), wire), glass); o.position.copy(h.point).y -= 0.37;
       add(o, o.position, new THREE.Vector3(0, -1, 0), p ?? mains, 0.6, 12, 4.5); this.lamps[this.lamps.length - 1].round = true;

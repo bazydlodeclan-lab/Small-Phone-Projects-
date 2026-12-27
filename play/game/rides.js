@@ -24,7 +24,7 @@ const shade = (() => { const c = document.createElement('canvas'); c.width = c.h
 const under = new THREE.MeshBasicMaterial({ map: shade, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), iron = new THREE.MeshStandardMaterial({ color: 0x2b2d28, roughness: 0.6, metalness: 0.5 });
 
 export async function park(game, kind, x, z, turn = 0, o = {}) { // puts one on the map
-  const r = new (MAKE[KINDS[kind].air ?? kind] ?? Ride)(game, kind, x, z, turn, o); await r.build(); game.rides.push(r); return r;
+  const r = new (MAKE[KINDS[kind].air ?? kind] ?? Ride)(game, kind, x, z, turn, o); await r.build(); await game.world.herds.addOne(r.group); game.rides.push(r); return r;
 }
 
 export class Ride {

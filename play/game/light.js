@@ -77,6 +77,10 @@ export function skyAt(p) { // 1 out in the open, near 0 deep inside a building
   return i < 0 || j < 0 || k < 0 || i >= f.nx || j >= f.ny || k >= f.nz ? 1 : f.two ? Math.min(1, f.data[(i + f.nx * (j + f.ny * k)) * 2] / 240 + (f.data[(i + f.nx * (j + f.ny * k)) * 2 + 1] / 240) ** 2 * 0.8) : f.data[i + f.nx * (j + f.ny * k)] / 240;
 }
 
+export function openSky(x, y, z, wide, tall, step) { // a place with no walls worked out ahead, so its lamps have something to fill
+  const nx = Math.ceil(wide / step), ny = Math.ceil(tall / step), data = new Uint8Array(nx * nx * ny * 2); for (let i = 0; i < data.length; i += 2) data[i] = 240;
+  const f = { two: 1, data, nx, ny, nz: nx, x: x - wide / 2, y, z: z - wide / 2, step, up: step }; fields.push(f); if (!field) show(f);
+}
 export const cells = p => fields.find(f => p.x > f.x && p.z > f.z && p.x < f.x + f.nx * f.step && p.z < f.z + f.nz * f.step) ?? (fields.length === 1 ? field : null);
 // the light of lamps at night: how bright each spot is. Leave out to go back to the map's own lamps
 export function lampLevels(f, sum) {
