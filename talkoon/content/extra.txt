@@ -1,0 +1,189 @@
+@greet
+W|🌆|good evening|buenas tardes|bonsoir|guten Abend|buonasera|boa tarde|こんばんは|좋은 저녁이에요|晚上好|مَساءُ الخَيْر|शुभ संध्या
+W|💫|very|muy|très|sehr|molto|muito|とても|아주|很|جِدًّا|बहुत
+W|➕|and|y|et|und|e|e|と|그리고|和|وَ|और
+W|🔀|or|o|ou|oder|o|ou|それとも|또는|或者|أَوْ|या
+W|↔️|but|pero|mais|aber|ma|mas|でも|하지만|但是|لَكِنْ|लेकिन
+W|🎉|welcome|bienvenido|bienvenue|willkommen|benvenuto|bem-vindo|ようこそ|환영합니다|欢迎|أَهْلًا وَسَهْلًا|स्वागत है
+@intro
+W|🫂|we|nosotros|nous|wir|noi|nós|私たち|우리|我们|نَحْنُ|हम
+W|👤|he|él|il|er|lui|ele|彼|그|他|هُوَ|वह
+W|👩|she|ella|elle|sie|lei|ela|彼女|그녀|她|هِيَ|वह
+W|👧|girl|la niña~la chica|la fille|das Mädchen|la ragazza|a menina|女の子|여자아이|女孩|بِنْت|लड़की
+W|👦|boy|el niño~el chico|le garçon|der Junge|il ragazzo|o menino|男の子|남자아이|男孩|وَلَد|लड़का
+W|❔|what|qué|quoi|was|cosa~che|o que|何|무엇|什么|ماذا|क्या
+W|🗯️|to speak|hablar|parler|sprechen|parlare|falar|話す|말하다|说话|تَكَلَّمَ|बोलना
+W|🏘️|to live|vivir|habiter|wohnen|abitare~vivere|morar|住む|살다|住|سَكَنَ|रहना
+@cafe
+W|🍺|beer|la cerveza|la bière|das Bier|la birra|a cerveja|ビール|맥주|啤酒|بيرَة|बीयर
+W|🍷|wine|el vino|le vin|der Wein|il vino|o vinho|ワイン|와인|葡萄酒|نَبيذ|वाइन
+W|🥛|glass|el vaso|le verre|das Glas|il bicchiere|o copo|コップ|컵|杯子|كوب|गिलास
+W|🍫|chocolate|el chocolate|le chocolat|die Schokolade|il cioccolato|o chocolate|チョコレート|초콜릿|巧克力|شوكولاتَة|चॉकलेट
+W|🍦|ice cream|el helado|la glace|das Eis|il gelato|o sorvete|アイスクリーム|아이스크림|冰淇淋|آيْس كْريم|आइसक्रीम
+W|🍪|biscuit|la galleta|le biscuit|der Keks|il biscotto|o biscoito|クッキー|쿠키|饼干|بَسْكَويت|बिस्कुट
+W|➕|with|con|avec|mit|con|com|いっしょに|함께|一起|مَعَ|के साथ
+W|➖|without|sin|sans|ohne|senza|sem|なしで|없이|没有|بِدونِ|के बिना
+@food
+W|🍌|banana|el plátano|la banane|die Banane|la banana|a banana|バナナ|바나나|香蕉|مَوْزَة|केला
+W|🍊|orange|la naranja|l'orange|die Orange|l'arancia|a laranja|オレンジ|오렌지|橙子|بُرْتُقالَة|संतरा
+W|🍓|strawberry|la fresa|la fraise|die Erdbeere|la fragola|o morango|いちご|딸기|草莓|فَراوِلَة|स्ट्रॉबेरी
+W|🍅|tomato|el tomate|la tomate|die Tomate|il pomodoro|o tomate|トマト|토마토|西红柿|طَماطِم|टमाटर
+W|🥔|potato|la papa~la patata|la pomme de terre|die Kartoffel|la patata|a batata|じゃがいも|감자|土豆|بَطاطا|आलू
+W|🧅|onion|la cebolla|l'oignon|die Zwiebel|la cipolla|a cebola|玉ねぎ|양파|洋葱|بَصَل|प्याज़
+W|🍋|lemon|el limón|le citron|die Zitrone|il limone|o limão|レモン|레몬|柠檬|لَيْمون|नींबू
+W|🧈|butter|la mantequilla|le beurre|die Butter|il burro|a manteiga|バター|버터|黄油|زُبْدَة|मक्खन
+W|🍴|hungry|hambriento|affamé|hungrig|affamato|faminto|空腹|배고프다|饿|جائِع|भूखा
+@family
+W|👪|parents|los padres|les parents|die Eltern|i genitori|os pais|両親|부모님|父母|والِدانِ|माता-पिता
+W|💍|husband|el marido~el esposo|le mari|der Mann|il marito|o marido|夫|남편|丈夫|زَوْج|पति
+W|👰|wife|la esposa~la mujer|la femme|die Frau|la moglie|a esposa|妻|아내|妻子|زَوْجَة|पत्नी
+W|👶|baby|el bebé|le bébé|das Baby|il bebè~il neonato|o bebê|赤ちゃん|아기|宝宝|رَضيع|शिशु
+W|🐦|bird|el pájaro|l'oiseau|der Vogel|l'uccello|o pássaro|鳥|새|鸟|طائِر|चिड़िया
+W|🐴|horse|el caballo|le cheval|das Pferd|il cavallo|o cavalo|馬|말|马|حِصان|घोड़ा
+W|🐮|cow|la vaca|la vache|die Kuh|la mucca|a vaca|牛|소|牛|بَقَرَة|गाय
+W|🐰|rabbit|el conejo|le lapin|das Kaninchen|il coniglio|o coelho|うさぎ|토끼|兔子|أَرْنَب|ख़रगोश
+@numbers
+W|0️⃣|zero|cero|zéro|null|zero|zero|ゼロ|영|零|صِفْر|शून्य
+W|⑪|eleven|once|onze|elf|undici|onze|十一|열하나|十一|أَحَدَ عَشَر|ग्यारह
+W|⑫|twelve|doce|douze|zwölf|dodici|doze|十二|열둘|十二|اثْنا عَشَر|बारह
+W|⑳|twenty|veinte|vingt|zwanzig|venti|vinte|二十|스물|二十|عِشْرون|बीस
+W|㉚|thirty|treinta|trente|dreißig|trenta|trinta|三十|서른|三十|ثَلاثون|तीस
+W|㊵|forty|cuarenta|quarante|vierzig|quaranta|quarenta|四十|마흔|四十|أَرْبَعون|चालीस
+W|㊿|fifty|cincuenta|cinquante|fünfzig|cinquanta|cinquenta|五十|쉰|五十|خَمْسون|पचास
+W|🔢|thousand|mil|mille|tausend|mille|mil|千|천|一千|أَلْف|हज़ार
+@home
+W|🛋️|sofa|el sofá|le canapé|das Sofa|il divano|o sofá|ソファー|소파|沙发|أَريكَة|सोफ़ा
+W|💡|lamp|la lámpara|la lampe|die Lampe|la lampada|a lâmpada~o abajur|ランプ|램프|灯|مِصْباح|लैंप
+W|📺|television|la televisión~el televisor|la télévision|der Fernseher|la televisione|a televisão|テレビ|텔레비전|电视|تِلْفاز|टीवी
+W|🌷|garden|el jardín|le jardin|der Garten|il giardino|o jardim|庭|정원|花园|بُسْتان|बग़ीचा
+W|🧊|fridge|el refrigerador~la nevera|le frigo|der Kühlschrank|il frigorifero|a geladeira|冷蔵庫|냉장고|冰箱|ثَلّاجَة|फ़्रिज
+W|👇|under|debajo|sous|unter|sotto|embaixo|下|아래|下面|تَحْتَ|नीचे
+W|👆|on|sobre|sur|auf|su|em cima|上|위|上面|فَوْقَ|ऊपर
+W|📦|in|en|dans|in|in~dentro|em~dentro|中|안|里面|في|अंदर
+@directions
+W|🌉|bridge|el puente|le pont|die Brücke|il ponte|a ponte|橋|다리|桥|جِسْر|पुल
+W|🏛️|museum|el museo|le musée|das Museum|il museo|o museu|博物館|박물관|博物馆|مُتْحَف|संग्रहालय
+W|⛪|church|la iglesia|l'église|die Kirche|la chiesa|a igreja|教会|교회|教堂|كَنيسَة|गिरजाघर
+W|🏬|supermarket|el supermercado|le supermarché|der Supermarkt|il supermercato|o supermercado|スーパー|슈퍼마켓|超市|سوبَرْمارْكِت|सुपरमार्केट
+W|🗺️|map|el mapa|la carte|die Karte|la mappa|o mapa|地図|지도|地图|خَريطَة|नक़्शा
+W|🚦|traffic light|el semáforo|le feu|die Ampel|il semaforo|o semáforo|信号|신호등|红绿灯|إِشارَةُ المُرور|ट्रैफ़िक लाइट
+W|📐|corner|la esquina|le coin|die Ecke|l'angolo|a esquina|角|모퉁이|拐角|زاوِيَة|कोना
+W|🧍|next to|al lado|à côté|neben|accanto|ao lado|となり|옆|旁边|بِجانِبِ|बग़ल में
+@shopping
+W|🟢|green|verde|vert|grün|verde|verde|緑|초록색|绿色|أَخْضَر|हरा
+W|🟡|yellow|amarillo|jaune|gelb|giallo|amarelo|黄色い|노란색|黄色|أَصْفَر|पीला
+W|🟤|brown|marrón~café|marron|braun|marrone|marrom|茶色|갈색|棕色|بُنِّيّ|भूरा
+W|🧢|hat|el sombrero|le chapeau|der Hut|il cappello|o chapéu|帽子|모자|帽子|قُبَّعَة|टोपी
+W|🧦|socks|los calcetines|les chaussettes|die Socken|i calzini|as meias|靴下|양말|袜子|جَوارِب|मोज़े
+W|⌚|watch|el reloj|la montre|die Uhr|l'orologio|o relógio|時計|시계|手表|ساعَةُ يَد|घड़ी
+W|🏷️|price|el precio|le prix|der Preis|il prezzo|o preço|値段|가격|价格|سِعْر|दाम
+W|💳|card|la tarjeta|la carte|die Karte|la carta|o cartão|カード|카드|卡|بِطاقَة|कार्ड
+@time
+W|2️⃣|Tuesday|el martes|mardi|der Dienstag|il martedì|a terça-feira|火曜日|화요일|星期二|الثُّلاثاء|मंगलवार
+W|3️⃣|Wednesday|el miércoles|mercredi|der Mittwoch|il mercoledì|a quarta-feira|水曜日|수요일|星期三|الأَرْبِعاء|बुधवार
+W|4️⃣|Thursday|el jueves|jeudi|der Donnerstag|il giovedì|a quinta-feira|木曜日|목요일|星期四|الخَميس|गुरुवार
+W|6️⃣|Saturday|el sábado|samedi|der Samstag|il sabato|o sábado|土曜日|토요일|星期六|السَّبْت|शनिवार
+W|7️⃣|Sunday|el domingo|dimanche|der Sonntag|la domenica|o domingo|日曜日|일요일|星期天|الأَحَد|रविवार
+W|⌛|time|el tiempo|le temps|die Zeit|il tempo|o tempo|時間|시간|时间|وَقْت|समय
+W|🐓|early|temprano|tôt|früh|presto|cedo|早い|이르다|早|مُبَكِّر|जल्दी
+@routine
+W|🥪|lunch|el almuerzo|le déjeuner|das Mittagessen|il pranzo|o almoço|昼ご飯|점심 식사|午饭|غَداء|दोपहर का खाना
+W|🚿|shower|la ducha|la douche|die Dusche|la doccia|o chuveiro|シャワー|샤워|淋浴|دُشّ|शावर
+W|🧹|to clean|limpiar|nettoyer|putzen|pulire|limpar|掃除する|청소하다|打扫|نَظَّفَ|साफ़ करना
+W|🚫|never|nunca|jamais|nie|mai|nunca|全然|절대|从来不|أَبَدًا|कभी नहीं
+W|🔂|often|a menudo|souvent|oft|spesso|muitas vezes|よく|자주|经常|غالِبًا|अक्सर
+W|🔨|to do|hacer|faire|machen~tun|fare|fazer|する|하다|做|فَعَلَ|करना
+W|🛋️|to rest|descansar|se reposer|sich ausruhen|riposare|descansar|休む|쉬다|休息|اسْتَراحَ|आराम करना
+@weather
+W|☁️|cloud|la nube|le nuage|die Wolke|la nuvola|a nuvem|雲|구름|云|سَحابَة|बादल
+W|⛈️|storm|la tormenta|l'orage|der Sturm|la tempesta|a tempestade|嵐|폭풍|暴风雨|عاصِفَة|तूफ़ान
+W|🌕|moon|la luna|la lune|der Mond|la luna|a lua|月|달|月亮|قَمَر|चाँद
+W|⭐|star|la estrella|l'étoile|der Stern|la stella|a estrela|星|별|星星|نَجْمَة|तारा
+W|🌳|tree|el árbol|l'arbre|der Baum|l'albero|a árvore|木|나무|树|شَجَرَة|पेड़
+W|🌸|flower|la flor|la fleur|die Blume|il fiore|a flor|花|꽃|花|زَهْرَة|फूल
+W|⛰️|mountain|la montaña|la montagne|der Berg|la montagna|a montanha|山|산|山|جَبَل|पहाड़
+W|🏞️|river|el río|la rivière|der Fluss|il fiume|o rio|川|강|河|نَهْر|नदी
+@transport
+W|🚲|bicycle|la bicicleta|le vélo|das Fahrrad|la bicicletta|a bicicleta|自転車|자전거|自行车|دَرّاجَة|साइकिल
+W|⛴️|boat|el barco|le bateau|das Boot~das Schiff|la barca~la nave|o barco|船|배|船|سَفينَة|नाव
+W|🚇|underground|el metro|le métro|die U-Bahn|la metropolitana|o metrô|地下鉄|지하철|地铁|مِتْرو|मेट्रो
+W|💺|seat|el asiento|la place|der Platz|il posto|o assento|席|자리|座位|مَقْعَد|सीट
+W|🐢|slow|lento|lent|langsam|lento|lento|ゆっくり|느리다|慢|بَطيء|धीमा
+W|🏋️|heavy|pesado|lourd|schwer|pesante|pesado|重い|무겁다|重|ثَقيل|भारी
+W|↩️|to return|volver~regresar|revenir|zurückkommen|tornare|voltar|帰る|돌아오다|回来|رَجَعَ|लौटना
+@hotel
+W|🧴|soap|el jabón|le savon|die Seife|il sapone|o sabonete|石けん|비누|肥皂|صابون|साबुन
+W|🧖|towel|la toalla|la serviette|das Handtuch|l'asciugamano|a toalha|タオル|수건|毛巾|مِنْشَفَة|तौलिया
+W|🛏️|blanket|la manta~la cobija|la couverture|die Decke|la coperta|o cobertor|毛布|담요|毯子|بَطّانِيَّة|कंबल
+W|🧽|dirty|sucio|sale|schmutzig|sporco|sujo|汚い|더럽다|脏|وَسِخ|गंदा
+W|🔨|broken|roto|cassé|kaputt|rotto|quebrado|壊れた|고장 난|坏了|مَكْسور|टूटा
+W|🆓|free|libre|libre|frei|libero|livre|自由|자유롭다|自由|حُرّ|आज़ाद
+W|🪜|stairs|las escaleras|l'escalier|die Treppe|le scale|a escada|階段|계단|楼梯|سُلَّم|सीढ़ियाँ
+@restaurant
+W|🍴|fork|el tenedor|la fourchette|die Gabel|la forchetta|o garfo|フォーク|포크|叉子|شَوْكَة|काँटा
+W|🔪|knife|el cuchillo|le couteau|das Messer|il coltello|a faca|ナイフ|칼|刀|سِكّين|चाकू
+W|🍽️|plate|el plato|l'assiette|der Teller|il piatto|o prato|皿|접시|盘子|طَبَق|प्लेट
+W|🍕|pizza|la pizza|la pizza|die Pizza|la pizza|a pizza|ピザ|피자|比萨|بيتْزا|पिज़्ज़ा
+W|🍜|noodles|los fideos|les nouilles|die Nudeln|le tagliatelle|o macarrão|麺|국수|面条|مَعْكَرونَة|नूडल्स
+W|🍭|sweet|dulce|sucré|süß|dolce|doce|甘い|달다|甜|حُلْو|मीठा
+W|🌿|vegetarian|vegetariano|végétarien|vegetarisch|vegetariano|vegetariano|ベジタリアン|채식주의자|素食|نَباتِيّ|शाकाहारी
+@work
+W|📧|email|el correo electrónico|l'e-mail|die E-Mail|l'e-mail|o e-mail|メール|이메일|电子邮件|بَريد إِلِكْتْرونِيّ|ईमेल
+W|📱|phone|el teléfono|le téléphone|das Telefon~das Handy|il telefono|o telefone|電話|전화|电话|هاتِف|फ़ोन
+W|🧑‍💼|boss|el jefe~la jefa|le chef|der Chef|il capo|o chefe|上司|상사|老板|مُدير|बॉस
+W|🙋|question|la pregunta|la question|die Frage|la domanda|a pergunta|質問|질문|问题|سُؤال|सवाल
+W|💬|answer|la respuesta|la réponse|die Antwort|la risposta|a resposta|答え|대답|回答|جَواب|जवाब
+W|🖊️|pen|el bolígrafo|le stylo|der Stift|la penna|a caneta|ペン|펜|笔|قَلَم|क़लम
+W|📄|paper|el papel|le papier|das Papier|la carta|o papel|紙|종이|纸|وَرَق|काग़ज़
+W|🏆|test|el examen|l'examen|die Prüfung|l'esame|a prova|試験|시험|考试|امْتِحان|परीक्षा
+@hobbies
+W|🎸|guitar|la guitarra|la guitare|die Gitarre|la chitarra|o violão~a guitarra|ギター|기타|吉他|غيتار|गिटार
+W|🎹|piano|el piano|le piano|das Klavier|il pianoforte|o piano|ピアノ|피아노|钢琴|بِيانو|पियानो
+W|🏅|sport|el deporte|le sport|der Sport|lo sport|o esporte|スポーツ|운동|运动|رِياضَة|खेलकूद
+W|🎾|tennis|el tenis|le tennis|das Tennis|il tennis|o tênis|テニス|테니스|网球|تِنِس|टेनिस
+W|🖌️|to draw|dibujar|dessiner|zeichnen|disegnare|desenhar|描く|그리다|画画|رَسَمَ|चित्र बनाना
+W|😂|to laugh|reír|rire|lachen|ridere|rir|笑う|웃다|笑|ضَحِكَ|हँसना
+W|🏅|to win|ganar|gagner|gewinnen|vincere|ganhar~vencer|勝つ|이기다|赢|فازَ|जीतना
+@health
+W|👃|nose|la nariz|le nez|die Nase|il naso|o nariz|鼻|코|鼻子|أَنْف|नाक
+W|👂|ear|la oreja~el oído|l'oreille|das Ohr|l'orecchio|a orelha|耳|귀|耳朵|أُذُن|कान
+W|👄|mouth|la boca|la bouche|der Mund|la bocca|a boca|口|입|嘴|فَم|मुँह
+W|🦶|foot|el pie|le pied|der Fuß|il piede|o pé|足先|발|脚|قَدَم|पैर
+W|💪|arm|el brazo|le bras|der Arm|il braccio|o braço|腕|팔|胳膊|ذِراع|बाँह
+W|❤️|heart|el corazón|le cœur|das Herz|il cuore|o coração|心|심장|心|قَلْب|दिल
+W|🏋️|strong|fuerte|fort|stark|forte|forte|強い|강하다|强壮|قَوِيّ|मज़बूत
+W|🥗|healthy|sano~saludable|sain~en bonne santé|gesund|sano|saudável|健康|건강하다|健康|صِحِّيّ|स्वस्थ
+@feelings
+W|😬|nervous|nervioso|nerveux|nervös|nervoso|nervoso|緊張した|긴장되다|紧张|مُتَوَتِّر|घबराया हुआ
+W|😲|surprise|la sorpresa|la surprise|die Überraschung|la sorpresa|a surpresa|サプライズ|놀람|惊喜|مُفاجَأَة|आश्चर्य
+W|🥰|nice|simpático~amable|gentil|nett|gentile~simpatico|simpático~legal|優しい|친절하다|友好|لَطيف|दयालु
+W|🙂|to smile|sonreír|sourire|lächeln|sorridere|sorrir|ほほえむ|미소 짓다|微笑|ابْتَسَمَ|मुस्कुराना
+W|😭|to cry|llorar|pleurer|weinen|piangere|chorar|泣く|울다|哭|بَكى|रोना
+W|🤯|to forget|olvidar|oublier|vergessen|dimenticare|esquecer|忘れる|잊다|忘记|نَسِيَ|भूलना
+W|🧠|to remember|recordar|se souvenir|sich erinnern|ricordare|lembrar|覚える|기억하다|记得|تَذَكَّرَ|याद रखना
+@past
+W|🎂|birthday|el cumpleaños|l'anniversaire|der Geburtstag|il compleanno|o aniversário|誕生日|생일|生日|عيد ميلاد|जन्मदिन
+W|🗝️|to open|abrir|ouvrir|öffnen|aprire|abrir|開ける|열다|打开|فَتَحَ|खोलना
+W|🔒|to close|cerrar|fermer|schließen|chiudere|fechar|閉める|닫다|关|أَغْلَقَ|बंद करना
+W|📞|to call|llamar|appeler|anrufen|chiamare|ligar~chamar|電話する|전화하다|打电话|اتَّصَلَ|फ़ोन करना
+W|🎁|to give|dar|donner|geben|dare|dar|あげる|주다|给|أَعْطى|देना
+W|🫴|to take|tomar~llevar|prendre|nehmen|prendere|pegar~levar|取る|가져가다|拿|أَخَذَ|लेना
+W|⏪|before|antes|avant|vorher|prima|antes|前|전에|以前|قَبْلَ|पहले
+W|⏩|after|después|après|danach|dopo|depois|後|후에|以后|بَعْدَ|बाद में
+@plans
+W|🏡|to visit|visitar|visiter|besuchen|visitare|visitar|訪ねる|방문하다|拜访|زارَ|मिलने जाना
+W|⏳|to wait|esperar|attendre|warten|aspettare|esperar|待つ|기다리다|等|انْتَظَرَ|इंतज़ार करना
+W|🎯|to try|intentar|essayer|versuchen|provare|tentar|試す|해 보다|试|حاوَلَ|कोशिश करना
+W|🔄|to change|cambiar|changer|ändern|cambiare|mudar|変える|바꾸다|改变|غَيَّرَ|बदलना
+W|🤷|maybe|quizás~tal vez|peut-être|vielleicht|forse|talvez|たぶん|아마|也许|رُبَّما|शायद
+W|🛤️|together|juntos|ensemble|zusammen|insieme|juntos|一緒に|같이|一起|مَعًا|साथ में
+W|💰|rich|rico|riche|reich|ricco|rico|金持ち|부유하다|有钱|غَنِيّ|अमीर
+@opinions
+W|🤥|truth|la verdad|la vérité|die Wahrheit|la verità|a verdade|本当|사실|真相|حَقيقَة|सच
+W|📋|example|el ejemplo|l'exemple|das Beispiel|l'esempio|o exemplo|例|예|例子|مِثال|उदाहरण
+W|🎭|culture|la cultura|la culture|die Kultur|la cultura|a cultura|文化|문화|文化|ثَقافَة|संस्कृति
+W|📜|history|la historia|l'histoire|die Geschichte|la storia|a história|歴史|역사|历史|تاريخ|इतिहास
+W|🗞️|newspaper|el periódico|le journal|die Zeitung|il giornale|o jornal|新聞|신문|报纸|جَريدَة|अख़बार
+W|🧑‍⚖️|different|diferente|différent|anders~verschieden|diverso|diferente|違う|다르다|不同|مُخْتَلِف|अलग
+W|🟰|same|igual~mismo|pareil~même|gleich|uguale~stesso|igual~mesmo|同じ|같다|一样|نَفْس|वही~समान
+W|🌟|best|el mejor|le meilleur|der beste|il migliore|o melhor|一番いい|최고|最好|الأَفْضَل|सबसे अच्छा

@@ -1,0 +1,34 @@
+#|intro|🙋|everyday,friends,travel|1
+T|Meet someone new|Conocer gente|Faire connaissance|Leute kennenlernen|Conoscere qualcuno|Conhecer pessoas|はじめまして|새로운 사람 만나기|认识 新 朋友|التعارف|नए लोगों से मिलना
+G|Say your name and where you're from|Decir tu nombre y de dónde eres|Dire ton nom et d'où tu viens|Sagen, wie du heißt und woher du kommst|Dire come ti chiami e di dove sei|Dizer seu nome e de onde você é|名前 と 出身 を 言う|이름과 출신 말하기|说 名字 和 来自 哪里|أن تقول اسمك ومن أين أنت|अपना नाम और देश बताना
+W|🙋|I|yo|je|ich|io|eu|私|저|我|أَنا|मैं
+W|👉|you|tú|tu~vous|du~Sie|tu|você|あなた|당신|你|أَنْت|आप
+W|🏷️|name|el nombre|le nom|der Name|il nome|o nome|名前|이름|名字|اسْم|नाम
+W|👨|man|el hombre|l'homme|der Mann|l'uomo|o homem|男の人|남자|男人|رَجُل|आदमी
+W|👩|woman|la mujer|la femme|die Frau|la donna|a mulher|女の人|여자|女人|امْرَأَة|औरत
+W|🧒|child|el niño|l'enfant|das Kind|il bambino|a criança|子供|아이|孩子|طِفْل|बच्चा
+W|🤝|friend|el amigo~la amiga|l'ami~l'amie|der Freund~die Freundin|l'amico~l'amica|o amigo~a amiga|友達|친구|朋友|صَديق|दोस्त
+W|🌍|country|el país|le pays|das Land|il paese|o país|国|나라|国家|بَلَد|देश
+W|🏙️|city|la ciudad|la ville|die Stadt|la città|a cidade|町|도시|城市|مَدينَة|शहर
+W|🗣️|language|el idioma~la lengua|la langue|die Sprache|la lingua|a língua~o idioma|言葉|언어|语言|لُغَة|भाषा
+W|❓|who|quién|qui|wer|chi|quem|誰|누구|谁|مَنْ|कौन
+W|📍|where|dónde|où|wo|dove|onde|どこ|어디|哪儿~哪里|أَيْنَ|कहाँ
+S|My name is Leo.|Me llamo Leo.~Mi nombre es Leo.|Je m'appelle Leo.|Ich heiße Leo.~Mein Name ist Leo.|Mi chiamo Leo.~Il mio nome è Leo.|Meu nome é Leo.~Eu me chamo Leo.|私 の 名前 は レオ です。|제 이름은 레오예요.|我 叫 里奥。~我 的 名字 是 里奥。|اسْمي لِيو.|मेरा नाम लियो है।
+S|What's your name?|¿Cómo te llamas?|Comment vous appelez-vous ?~Comment t'appelles-tu ?|Wie heißt du?~Wie heißen Sie?|Come ti chiami?|Qual é o seu nome?~Como você se chama?|お名前 は 何 です か。|이름이 뭐예요?|你 叫 什么 名字？|ما اسْمُك؟|आपका नाम क्या है?
+S|Nice to meet you.|Mucho gusto.~Encantado.~Encantada.|Enchanté.~Enchantée.|Freut mich.|Piacere.|Prazer.~Muito prazer.|はじめまして。|만나서 반가워요.|很 高兴 认识 你。|تَشَرَّفْنا.|आपसे मिलकर ख़ुशी हुई।
+S|Where are you from?|¿De dónde eres?|D'où venez-vous ?~D'où viens-tu ?|Woher kommst du?~Woher kommen Sie?|Di dove sei?|De onde você é?|どこ から 来ました か。|어디에서 왔어요?|你 是 哪里 人？|مِنْ أَيْنَ أَنْت؟|आप कहाँ से हैं?
+S|I'm from Canada.|Soy de Canadá.|Je viens du Canada.|Ich komme aus Kanada.|Vengo dal Canada.|Eu sou do Canadá.~Sou do Canadá.|カナダ から 来ました。|캐나다에서 왔어요.|我 是 加拿大 人。|أَنا مِنْ كَنَدا.|मैं कनाडा से हूँ।
+S|I live in a big city.|Vivo en una ciudad grande.|J'habite dans une grande ville.|Ich wohne in einer großen Stadt.|Vivo in una grande città.|Eu moro em uma cidade grande.~Moro em uma cidade grande.~Moro numa cidade grande.|大きい 町 に 住んで います。|큰 도시에 살아요.|我 住 在 一 个 大 城市。|أَسْكُنُ في مَدينَة كَبيرَة.|मैं एक बड़े शहर में रहता हूँ।
+S|This is my friend.|Este es mi amigo.~Esta es mi amiga.|C'est mon ami.~C'est mon amie.|Das ist mein Freund.~Das ist meine Freundin.|Questo è il mio amico.~Questa è la mia amica.|Este é o meu amigo.~Esta é a minha amiga.~Este é meu amigo.|こちら は 私 の 友達 です。|이쪽은 제 친구예요.|这 是 我 的 朋友。|هَذا صَديقي.|यह मेरा दोस्त है।
+S|Do you speak English?|¿Hablas inglés?|Parlez-vous anglais ?~Vous parlez anglais ?|Sprichst du Englisch?~Sprechen Sie Englisch?|Parli inglese?|Você fala inglês?|英語 を 話します か。|영어를 하세요?|你 会 说 英语 吗？|هَلْ تَتَكَلَّمُ الإِنْجِليزِيَّة؟|क्या आप अंग्रेज़ी बोलते हैं?
+S|I speak a little.|Hablo un poco.|Je parle un peu.|Ich spreche ein bisschen.|Parlo un po'.|Eu falo um pouco.~Falo um pouco.|少し 話します。|조금 해요.|我 会 说 一点儿。|أَتَكَلَّمُ قَليلًا.|मैं थोड़ी बोलता हूँ।
+S|Who is that woman?|¿Quién es esa mujer?|Qui est cette femme ?|Wer ist diese Frau?|Chi è quella donna?|Quem é aquela mulher?|あの 女の人 は 誰 です か。|저 여자는 누구예요?|那 个 女人 是 谁？|مَنْ تِلْكَ المَرْأَة؟|वह औरत कौन है?
+D|At a party|En una fiesta|À une fête|Auf einer Party|A una festa|Numa festa|パーティー で|파티에서|在 聚会 上|في حفلة|एक पार्टी में
+A|Hello! What's your name?|¡Hola! ¿Cómo te llamas?|Bonjour ! Comment vous appelez-vous ?|Hallo! Wie heißt du?|Ciao! Come ti chiami?|Olá! Qual é o seu nome?|こんにちは！ お名前 は 何 です か。|안녕하세요! 이름이 뭐예요?|你好！ 你 叫 什么 名字？|مَرْحَبًا! ما اسْمُك؟|नमस्ते! आपका नाम क्या है?
+B|My name is Leo. And you?|Me llamo Leo. ¿Y tú?|Je m'appelle Leo. Et vous ?|Ich heiße Leo. Und du?|Mi chiamo Leo. E tu?|Meu nome é Leo. E você?|レオ です。 あなた は？|제 이름은 레오예요. 당신은요?|我 叫 里奥。 你 呢？|اسْمي لِيو. وَأَنْت؟|मेरा नाम लियो है। और आपका?
+A|I'm Mia. Nice to meet you! Where are you from?|Soy Mia. ¡Mucho gusto! ¿De dónde eres?|Je suis Mia. Enchantée ! D'où venez-vous ?|Ich bin Mia. Freut mich! Woher kommst du?|Sono Mia. Piacere! Di dove sei?|Eu sou a Mia. Prazer! De onde você é?|ミア です。 はじめまして！ どこ から 来ました か。|저는 미아예요. 만나서 반가워요! 어디에서 왔어요?|我 是 米娅。 很 高兴 认识 你！ 你 是 哪里 人？|أَنا مِيا. تَشَرَّفْنا! مِنْ أَيْنَ أَنْت؟|मैं मिया हूँ। आपसे मिलकर ख़ुशी हुई! आप कहाँ से हैं?
+B|I'm from Canada. I speak English and a little Spanish.|Soy de Canadá. Hablo inglés y un poco de español.|Je viens du Canada. Je parle anglais et un peu espagnol.|Ich komme aus Kanada. Ich spreche Englisch und ein bisschen Spanisch.|Vengo dal Canada. Parlo inglese e un po' di spagnolo.|Sou do Canadá. Falo inglês e um pouco de espanhol.|カナダ から 来ました。 英語 と 少し スペイン語 を 話します。|캐나다에서 왔어요. 영어와 스페인어를 조금 해요.|我 是 加拿大 人。 我 会 说 英语 和 一点儿 西班牙语。|أَنا مِنْ كَنَدا. أَتَكَلَّمُ الإِنْجِليزِيَّة وَقَليلًا مِنَ الإِسْبانِيَّة.|मैं कनाडा से हूँ। मैं अंग्रेज़ी और थोड़ी स्पेनिश बोलता हूँ।
+A|Great! This is my friend Sam.|¡Qué bien! Este es mi amigo Sam.|Super ! C'est mon ami Sam.|Toll! Das ist mein Freund Sam.|Che bello! Questo è il mio amico Sam.|Que legal! Este é o meu amigo Sam.|いい です ね！ こちら は 友達 の サム さん です。|좋네요! 이쪽은 제 친구 샘이에요.|太 好 了！ 这 是 我 的 朋友 山姆。|رائِع! هَذا صَديقي سام.|बहुत बढ़िया! यह मेरा दोस्त सैम है।
+B|Hello, Sam! Nice to meet you.|¡Hola, Sam! Mucho gusto.|Bonjour, Sam ! Enchanté.~Bonjour, Sam ! Enchantée.|Hallo, Sam! Freut mich.|Ciao, Sam! Piacere.|Olá, Sam! Prazer.|サム さん、 こんにちは！ はじめまして。|안녕하세요, 샘! 만나서 반가워요.|你好， 山姆！ 很 高兴 认识 你。|مَرْحَبًا يا سام! تَشَرَّفْنا.|नमस्ते, सैम! आपसे मिलकर ख़ुशी हुई।
++|Leo is from Canada.|Leo es de Canadá.|Leo vient du Canada.|Leo kommt aus Kanada.|Leo viene dal Canada.|Leo é do Canadá.|レオ は カナダ から 来ました。|레오는 캐나다에서 왔어요.|里奥 是 加拿大 人。|ليو من كندا.|लियो कनाडा से है।
+-|Mia and Leo are old friends.|Mia y Leo son viejos amigos.|Mia et Leo sont de vieux amis.|Mia und Leo sind alte Freunde.|Mia e Leo sono vecchi amici.|Mia e Leo são velhos amigos.|ミア と レオ は 昔 から の 友達 です。|미아와 레오는 오랜 친구예요.|米娅 和 里奥 是 老 朋友。|ميا وليو صديقان قديمان.|मिया और लियो पुराने दोस्त हैं।

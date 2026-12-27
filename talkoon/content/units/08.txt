@@ -1,0 +1,33 @@
+#|directions|🧭|travel|1
+T|Finding your way|Encontrar el camino|Trouver son chemin|Den Weg finden|Trovare la strada|Encontrar o caminho|道 を 聞く|길 찾기|问 路|السؤال عن الطريق|रास्ता पूछना
+G|Ask for and understand directions|Pedir y entender indicaciones|Demander et comprendre un itinéraire|Nach dem Weg fragen und ihn verstehen|Chiedere e capire le indicazioni|Pedir e entender direções|道 を 聞いて 理解 する|길을 묻고 이해하기|问 路 并 听懂 回答|أن تسأل عن الطريق وتفهم الجواب|रास्ता पूछना और समझना
+W|🛣️|street|la calle|la rue|die Straße|la strada~la via|a rua|道|길|街|شارِع|सड़क
+W|🚉|station|la estación|la gare|der Bahnhof|la stazione|a estação|駅|역|车站|مَحَطَّة|स्टेशन
+W|🏥|hospital|el hospital|l'hôpital|das Krankenhaus|l'ospedale|o hospital|病院|병원|医院|مُسْتَشْفى|अस्पताल
+W|🏫|school|la escuela|l'école|die Schule|la scuola|a escola|学校|학교|学校|مَدْرَسَة|स्कूल
+W|🏪|shop|la tienda|le magasin|das Geschäft~der Laden|il negozio|a loja|店|가게|商店|مَحَلّ~دُكّان|दुकान
+W|🏦|bank|el banco|la banque|die Bank|la banca|o banco|銀行|은행|银行|بَنْك|बैंक
+W|🌳|park|el parque|le parc|der Park|il parco|o parque|公園|공원|公园|حَديقَة|पार्क
+W|⬅️|left|la izquierda|la gauche|links|la sinistra|a esquerda|左|왼쪽|左边|يَسار|बाएँ
+W|➡️|right|la derecha|la droite|rechts|la destra|a direita|右|오른쪽|右边|يَمين|दाएँ
+W|⬆️|straight ahead|todo recto~derecho|tout droit|geradeaus|sempre dritto~dritto|em frente~reto|まっすぐ|똑바로|一直|عَلى طول|सीधे
+W|🤏|near|cerca|près|nah~in der Nähe|vicino|perto|近い|가깝다|近|قَريب|पास
+W|🔭|far|lejos|loin|weit|lontano|longe|遠い|멀다|远|بَعيد|दूर
+W|🚶|to go|ir|aller|gehen|andare|ir|行く|가다|去|ذَهَبَ|जाना
+S|Excuse me, where is the station?|Disculpe, ¿dónde está la estación?~Perdón, ¿dónde está la estación?|Excusez-moi, où est la gare ?|Entschuldigung, wo ist der Bahnhof?|Scusi, dov'è la stazione?|Com licença, onde fica a estação?|すみません、 駅 は どこ です か。|실례합니다, 역이 어디예요?|请问， 车站 在 哪儿？|عَفْوًا، أَيْنَ المَحَطَّة؟|माफ़ कीजिए, स्टेशन कहाँ है?
+S|Turn left here.|Gira a la izquierda aquí.~Gire a la izquierda aquí.|Tournez à gauche ici.|Biegen Sie hier links ab.~Hier links abbiegen.|Gira a sinistra qui.~Giri a sinistra qui.|Vire à esquerda aqui.|ここ で 左 に 曲がって ください。|여기에서 왼쪽으로 가세요.|在 这里 左 转。|انْعَطِفْ يَسارًا هُنا.|यहाँ बाएँ मुड़िए।
+S|Go straight ahead.|Sigue todo recto.~Siga todo recto.|Allez tout droit.|Gehen Sie geradeaus.|Vai sempre dritto.~Vada sempre dritto.|Siga em frente.|まっすぐ 行って ください。|똑바로 가세요.|一直 走。|اِمْشِ عَلى طول.|सीधे जाइए।
+S|Is it far from here?|¿Está lejos de aquí?|C'est loin d'ici ?|Ist es weit von hier?|È lontano da qui?|É longe daqui?~Fica longe daqui?|ここ から 遠い です か。|여기에서 멀어요?|离 这里 远 吗？|هَلْ هُوَ بَعيد مِنْ هُنا؟|क्या यह यहाँ से दूर है?
+S|The bank is next to the school.|El banco está al lado de la escuela.~El banco está junto a la escuela.|La banque est à côté de l'école.|Die Bank ist neben der Schule.|La banca è accanto alla scuola.|O banco fica ao lado da escola.~O banco está ao lado da escola.|銀行 は 学校 の となり に あります。|은행은 학교 옆에 있어요.|银行 在 学校 旁边。|البَنْكُ بِجانِبِ المَدْرَسَة.|बैंक स्कूल के पास है।
+S|I'm going to the park.|Voy al parque.|Je vais au parc.|Ich gehe in den Park.|Vado al parco.|Vou ao parque.~Eu vou ao parque.~Vou para o parque.|公園 に 行きます。|공원에 가요.|我 去 公园。|أَنا ذاهِب إِلى الحَديقَة.|मैं पार्क जा रहा हूँ।
+S|The shop is on the right.|La tienda está a la derecha.|Le magasin est à droite.|Das Geschäft ist rechts.~Der Laden ist rechts.|Il negozio è a destra.|A loja fica à direita.~A loja está à direita.|店 は 右 に あります。|가게는 오른쪽에 있어요.|商店 在 右边。|المَحَلُّ عَلى اليَمين.|दुकान दाएँ है।
+S|Is there a hospital near here?|¿Hay un hospital cerca de aquí?|Il y a un hôpital près d'ici ?~Y a-t-il un hôpital près d'ici ?|Gibt es hier in der Nähe ein Krankenhaus?|C'è un ospedale qui vicino?|Tem um hospital perto daqui?~Há um hospital perto daqui?|この 近く に 病院 は あります か。|이 근처에 병원이 있어요?|这 附近 有 医院 吗？|هَلْ يوجَدُ مُسْتَشْفى قَريب مِنْ هُنا؟|क्या यहाँ पास में अस्पताल है?
+D|Lost in the city|Perdido en la ciudad|Perdu en ville|Verloren in der Stadt|Persi in città|Perdido na cidade|町 で 迷子|도시에서 길을 잃다|在 城市 里 迷路|ضائع في المدينة|शहर में रास्ता भूलना
+A|Excuse me, where is the station?|Disculpe, ¿dónde está la estación?~Perdón, ¿dónde está la estación?|Excusez-moi, où est la gare ?|Entschuldigung, wo ist der Bahnhof?|Scusi, dov'è la stazione?|Com licença, onde fica a estação?|すみません、 駅 は どこ です か。|실례합니다, 역이 어디예요?|请问， 车站 在 哪儿？|عَفْوًا، أَيْنَ المَحَطَّة؟|माफ़ कीजिए, स्टेशन कहाँ है?
+B|Go straight ahead and then turn right.|Siga todo recto y luego gire a la derecha.~Sigue todo recto y luego gira a la derecha.|Allez tout droit, puis tournez à droite.|Gehen Sie geradeaus und dann rechts.|Vada sempre dritto e poi giri a destra.|Siga em frente e depois vire à direita.|まっすぐ 行って、 右 に 曲がって ください。|똑바로 가서 오른쪽으로 가세요.|一直 走， 然后 右 转。|اِمْشِ عَلى طول ثُمَّ انْعَطِفْ يَمينًا.|सीधे जाइए और फिर दाएँ मुड़िए।
+A|Is it far from here?|¿Está lejos de aquí?|C'est loin d'ici ?|Ist es weit von hier?|È lontano da qui?|É longe daqui?|ここ から 遠い です か。|여기에서 멀어요?|离 这里 远 吗？|هَلْ هِيَ بَعيدَة مِنْ هُنا؟|क्या यह यहाँ से दूर है?
+B|No, it's near. Five minutes.|No, está cerca. Cinco minutos.|Non, c'est près. Cinq minutes.|Nein, es ist nah. Fünf Minuten.|No, è vicino. Cinque minuti.|Não, é perto. Cinco minutos.|いいえ、 近い です。 五分 です。|아니요, 가까워요. 오 분이요.|不 远， 很 近。 五 分钟。|لا، هِيَ قَريبَة. خَمْسُ دَقائِق.|नहीं, पास है। पाँच मिनट।
+A|Is there a bank near the station?|¿Hay un banco cerca de la estación?|Il y a une banque près de la gare ?|Gibt es eine Bank in der Nähe vom Bahnhof?|C'è una banca vicino alla stazione?|Tem um banco perto da estação?|駅 の 近く に 銀行 は あります か。|역 근처에 은행이 있어요?|车站 附近 有 银行 吗？|هَلْ يوجَدُ بَنْك قَريب مِنَ المَحَطَّة؟|क्या स्टेशन के पास बैंक है?
+B|Yes, it's next to the park.|Sí, está al lado del parque.~Sí, está junto al parque.|Oui, c'est à côté du parc.~Oui, elle est à côté du parc.|Ja, sie ist neben dem Park.|Sì, è accanto al parco.|Sim, fica ao lado do parque.|はい、 公園 の となり に あります。|네, 공원 옆에 있어요.|有， 在 公园 旁边。|نَعَم، هُوَ بِجانِبِ الحَديقَة.|हाँ, वह पार्क के पास है।
++|The station is five minutes away.|La estación está a cinco minutos.|La gare est à cinq minutes.|Der Bahnhof ist fünf Minuten entfernt.|La stazione è a cinque minuti.|A estação fica a cinco minutos.|駅 まで 五分 です。|역은 오 분 거리에 있어요.|到 车站 要 五 分钟。|المحطة على بعد خمس دقائق.|स्टेशन पाँच मिनट दूर है।
+-|The bank is next to the hospital.|El banco está al lado del hospital.|La banque est à côté de l'hôpital.|Die Bank ist neben dem Krankenhaus.|La banca è accanto all'ospedale.|O banco fica ao lado do hospital.|銀行 は 病院 の となり に あります。|은행은 병원 옆에 있어요.|银行 在 医院 旁边。|البنك بجانب المستشفى.|बैंक अस्पताल के पास है।

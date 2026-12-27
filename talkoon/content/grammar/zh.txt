@@ -1,0 +1,57 @@
+@shi|intro|是 joins two things
+Verbs never change in Chinese: 我是, 你是, 他是. Use 是 to link nouns. For describing words, use 很 instead of 是.
+> 我 是 学生。|I am a student.
+> 咖啡 很 热。|The coffee is hot.
+? 我 ___ 学生。|是|很,有|I am a student.
+? 咖啡 ___ 热。|很|是,有|The coffee is hot.
+? 她 ___ 老师。|是|很,在|She is a teacher.
+? 我 今天 ___ 累。|很|是,有|I'm tired today.
+@ma|greet|Questions with 吗 and 呢
+Add 吗 to any statement to make a yes-or-no question. 呢 asks "and what about...?"
+> 你 有 狗 吗？|Do you have a dog?
+> 我 很 好， 你 呢？|I'm well, and you?
+? 你 好 ___？|吗|是,很|How are you?
+? 我 是 里奥， 你 ___？|呢|吗,是|I'm Leo, and you?
+? 有 茶 ___？|吗|呢,不|Is there tea?
+@bu-mei|food|Not: 不 and 没
+Put 不 before the verb for "don't". 有 is special: its opposite is always 没有. 没 also means something did not happen.
+> 我 不 吃 肉。|I don't eat meat.
+> 我 没有 时间。|I don't have time.
+? 我 ___ 喝 牛奶。|不|没有,是|I don't drink milk.
+? 我 今天 ___ 时间。|没有|不,不是|I have no time today.
+? 她 ___ 是 老师。|不|没,没有|She is not a teacher.
+@measure|numbers|Counting words
+Between a number and a noun you need a measure word. 个 works for most things. 本 is for books, 杯 for cups, 只 for animals. Two of something is 两, not 二.
+> 三 本 书|three books
+> 两 只 猫|two cats
+? 三 ___ 书|本|个人,杯|three books
+? 一 ___ 咖啡|杯|本,只|a cup of coffee
+? ___ 只 猫|两|二,双|two cats
+? 五 ___ 人|个|本,杯|five people
+@zai|directions|Where things are: 在
+在 says where something is. When you do something at a place, the place comes before the verb: 我在家工作.
+> 钥匙 在 桌子 上。|The key is on the table.
+> 我 在 家 工作。|I work at home.
+? 车站 ___ 哪儿？|在|是,有|Where is the station?
+? 我 ___ 家。|在|是,去|I am at home.
+? 她 ___ 银行 工作。|在|是,去了|She works at a bank.
+@time|time|Time comes early
+Say when before you say what: 我七点起床, "I seven o'clock get up". Never put the time at the end.
+> 我 每天 喝 水。|I drink water every day.
+? 我 ___ 起床。|七 点|吃饭,水|I get up at seven.
+? 我们 ___ 见面。|星期五|喝水,学生|We meet on Friday.
+? 我 ___ 喝 咖啡。|早上|咖啡馆 是,吃|I drink coffee in the morning.
+@le|past|Finished: 了
+Put 了 after a verb to show the action is complete. At the end of a sentence, 了 shows something has changed: 我饿了.
+> 我 看 了 一 部 电影。|I watched a film.
+> 下雨 了。|It has started to rain.
+? 昨天 我 去 ___ 公园。|了|吗,在|Yesterday I went to the park.
+? 我们 吃 ___ 比萨。|了|在,呢|We ate pizza.
+? 我 饿 ___。|了|在,是|I'm hungry now.
+@xiang|plans|Want and plan: 想 and 要
+想 + verb means "would like to". 要 + verb is stronger: "want to" or "going to". 会 means you have learned how to do something.
+> 我 想 看 电影。|I'd like to watch a film.
+> 我 不 会 游泳。|I can't swim.
+? 我 ___ 学 做饭。|想|是,很|I'd like to learn to cook.
+? 我 不 ___ 游泳。|会|是,了|I can't swim.
+? 明年 我们 ___ 去 日本。|要|了,很|Next year we're going to Japan.

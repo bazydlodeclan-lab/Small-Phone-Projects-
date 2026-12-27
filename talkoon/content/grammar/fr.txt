@@ -1,0 +1,55 @@
+@etre-avoir|intro|To be and to have
+Être (to be): je suis, tu es, il est, nous sommes, vous êtes, ils sont. Avoir (to have): j'ai, tu as, il a, nous avons, vous avez, ils ont. French uses avoir for age and hunger.
+> Je suis Mia. J'ai vingt ans.|I'm Mia. I'm twenty.
+? Je ___ étudiante.|suis|ai,es|I'm a student.
+? J'___ vingt ans.|ai|suis,as|I'm twenty years old.
+? Vous ___ des enfants ?|avez|êtes,ont|Do you have children?
+? Elle ___ très fatiguée.|est|a,es|She is very tired.
+? Nous ___ un chien.|avons|sommes,ont|We have a dog.
+@gender|home|Le, la and l'
+Every noun is masculine (le, un) or feminine (la, une). Before a vowel both become l'. Describing words often add -e for feminine: petit, petite.
+> le livre, la maison, l'eau|the book, the house, the water
+? ___ maison est petite.|La|Le,Les|The house is small.
+? C'est ___ livre.|un|une,des|It's a book.
+? La robe est ___.|verte|vert,verts|The dress is green.
+? ___ eau est froide.|L'|Le,La|The water is cold.
+? C'est une ___ ville.|grande|grand,grands|It's a big city.
+@partitive|food|Some: du, de la, des
+When you mean "some", French needs a word for it: du (masculine), de la (feminine), de l' (vowel), des (plural). After "not", all of them become de.
+> Je mange du pain.|I eat (some) bread.
+> Je ne bois pas de lait.|I don't drink milk.
+? Je mange ___ pain.|du|de la,des|I eat bread.
+? Elle ne mange pas ___ viande.|de|de la,du|She doesn't eat meat.
+? Je bois de ___ eau.|l'|la,le|I drink water.
+? Vous avez ___ légumes ?|des|du,de la|Do you have vegetables?
+@negation|cafe|Saying no: ne ... pas
+Put ne before the verb and pas after it. Before a vowel, ne becomes n'. In relaxed speech people often drop the ne.
+> Je ne comprends pas.|I don't understand.
+> Je n'aime pas le poisson.|I don't like fish.
+? Je ne comprends ___.|pas|ne,non|I don't understand.
+? Je ___ aime pas le café.|n'|ne,pas|I don't like coffee.
+? Elle ___ travaille pas.|ne|n',non|She doesn't work.
+? Ce n'est ___ facile.|pas|ne,non|It's not easy.
+@present|routine|Everyday verbs
+Most verbs end in -er: je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent. Parle, parles and parlent all sound the same.
+> Je parle un peu.|I speak a little.
+> Nous écoutons de la musique.|We listen to music.
+? Je ___ un peu.|parle|parles,parlez|I speak a little.
+? Nous ___ de la musique.|écoutons|écoutez,écoute|We listen to music.
+? Vous ___ anglais ?|parlez|parlons,parles|Do you speak English?
+? Tu ___ où ?|habites|habite,habitez|Where do you live?
+@futur|plans|Talking about the future
+Use aller + a verb: je vais, tu vas, il va, nous allons, vous allez, ils vont. It works like "going to".
+> Je vais voyager au Japon.|I'm going to travel to Japan.
+? Je ___ prendre le poisson.|vais|va,suis|I'm going to have the fish.
+? Nous ___ manger.|allons|allez,avons|We're going to eat.
+? Elle ___ commencer demain.|va|vais,vont|She's going to start tomorrow.
+? Tu ___ faire quoi ?|vas|va,es|What are you going to do?
+@past|past|Finished actions
+Use avoir + the past form: j'ai mangé, tu as vu. A few movement verbs use être: je suis allé(e), il est arrivé.
+> J'ai perdu mes clés.|I lost my keys.
+> Je suis allé au parc.|I went to the park.
+? J'___ mangé un gâteau.|ai|suis,as|I ate a cake.
+? Le train ___ arrivé.|est|a,ai|The train has arrived.
+? Elle ___ acheté un cadeau.|a|est,ai|She bought a gift.
+? Hier, je ___ allé au parc.|suis|ai,vais|Yesterday I went to the park.

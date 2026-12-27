@@ -1,0 +1,57 @@
+@yeyo|intro|A is B: 예요 and 이에요
+Add 예요 after a vowel and 이에요 after a consonant. There is no space before it. Questions use the same words with a rising voice.
+> 저는 미아예요.|I'm Mia.
+> 저는 학생이에요.|I'm a student.
+? 저는 학생___.|이에요|예요,있어요|I'm a student.
+? 저는 레오___.|예요|이에요,있어요|I'm Leo.
+? 이것은 책___.|이에요|예요,해요|This is a book.
+@topic|family|Topic markers: 은 and 는
+은 (after a consonant) and 는 (after a vowel) mark what you are talking about, like "as for me". 저 + 는 = 저는.
+> 저는 고기를 안 먹어요.|I don't eat meat.
+> 오늘은 추워요.|Today it's cold.
+? 저___ 학생이에요.|는|은,를|I'm a student.
+? 오늘___ 월요일이에요.|은|는,를|Today is Monday.
+? 커피___ 뜨거워요.|는|은,을|The coffee is hot.
+@object|cafe|Object markers: 을 and 를
+The verb comes last. 을 (after a consonant) or 를 (after a vowel) marks the thing the action happens to.
+> 물을 마셔요.|I drink water.
+> 커피를 마셔요.|I drink coffee.
+? 물___ 마셔요.|을|를,은|I drink water.
+? 커피___ 마셔요.|를|을,는|I drink coffee.
+? 빵___ 먹어요.|을|를,에|I eat bread.
+? 영화___ 봐요.|를|을,에서|I watch a film.
+@isseoyo|home|있어요 and 없어요
+있어요 means both "there is" and "have". 없어요 is the opposite. The thing takes 이 (consonant) or 가 (vowel).
+> 개가 있어요.|I have a dog.
+> 시간이 없어요.|I don't have time.
+? 고양이가 ___.|있어요|이에요,마셔요|I have a cat.
+? 시간___ 없어요.|이|가,을|I have no time.
+? 의자___ 두 개 있어요.|가|이,를|There are two chairs.
+@e-eseo|directions|에 and 에서
+에 marks where you go, where something is, or a time. 에서 marks where an action happens, or where you come from.
+> 공원에 가요.|I go to the park.
+> 공원에서 달려요.|I run in the park.
+? 학교___ 가요.|에|에서,를|I go to school.
+? 집___ 일해요.|에서|에,을|I work at home.
+? 일곱 시___ 일어나요.|에|에서,를|I get up at seven.
+? 캐나다___ 왔어요.|에서|에,를|I come from Canada.
+@an-mot|food|Not: 안 and 못
+Put 안 before the verb for "don't", and 못 for "can't".
+> 우유를 안 마셔요.|I don't drink milk.
+> 수영을 못 해요.|I can't swim.
+? 고기를 ___ 먹어요.|안|이,를|I don't eat meat.
+? 수영을 ___ 해요.|못|안이,는|I can't swim.
+? 생선을 ___ 좋아해요.|안|에,은|I don't like fish.
+@past|past|Finished actions
+The past slips 았, 었 or 했 in before 어요: 가요 → 갔어요, 먹어요 → 먹었어요, 해요 → 했어요.
+> 어제 공원에 갔어요.|I went to the park yesterday.
+? 어제 공원에 ___.|갔어요|가요,갈 거예요|I went to the park yesterday.
+? 피자를 ___.|먹었어요|먹어요는,먹을|I ate pizza.
+? 주말에 뭐 ___?|했어요|할,해는|What did you do at the weekend?
+@future|plans|Future and wishes
+Use (으)ㄹ 거예요 for plans, and 고 싶어요 for "I want to".
+> 일본에 갈 거예요.|I'm going to go to Japan.
+> 새 가방을 사고 싶어요.|I want to buy a new bag.
+? 내일 공원에 ___.|갈 거예요|갔어요,갔을|I'll go to the park tomorrow.
+? 바다에 가고 ___.|싶어요|거예요,있었어요|I want to go to the sea.
+? 요리를 배우___ 싶어요.|고|을,에|I want to learn to cook.

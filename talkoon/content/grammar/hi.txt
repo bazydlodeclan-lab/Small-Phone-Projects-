@@ -1,0 +1,61 @@
+@hona|intro|Am, is, are: हूँ, है, हैं
+The verb comes last. मैं takes हूँ, यह and वह take है, and आप and हम take हैं.
+> मैं मिया हूँ।|I am Mia.
+> यह किताब है।|This is a book.
+? मैं छात्र ___।|हूँ|है,हैं|I am a student.
+? आप कैसे ___?|हैं|हूँ,है|How are you?
+? यह नई किताब ___।|है|हूँ,हैं|This is a new book.
+? हम घर पर ___।|हैं|है,हूँ|We are at home.
+@gender|home|Masculine and feminine
+Every noun has a gender, and describing words ending in आ change to match: बड़ा घर (big house, masculine), बड़ी मेज़ (big table, feminine), बड़े घर (big houses).
+> छोटा घर|a small house
+> छोटी मेज़|a small table
+? यह ___ घर है।|बड़ा|बड़ी,बड़े|This is a big house.
+? यह ___ किताब है।|नई|नया,नए|This is a new book.
+? वह मेरी ___ बहन है।|छोटी|छोटा,छोटे|She's my little sister.
+? मुझे ___ कॉफ़ी चाहिए।|बड़ी|बड़ा,बड़े|I want a big coffee.
+@chahiye|cafe|I want: मुझे ... चाहिए
+To ask for something say मुझे (to me) + the thing + चाहिए. It is polite and works in any shop.
+> मुझे चाय चाहिए।|I want tea.
+? ___ चाय चाहिए।|मुझे|मैं,मेरा|I want tea.
+? मुझे छाता ___।|चाहिए|हूँ,हैं|I need an umbrella.
+? आपको क्या ___?|चाहिए|हूँ,है पास|What would you like?
+@pasand|food|I like: मुझे ... पसंद है
+Liking also uses मुझे: "to me it is pleasing". Use है for one thing and हैं for several. For "don't", put नहीं before है.
+> मुझे चावल पसंद है।|I like rice.
+> मुझे मछली पसंद नहीं है।|I don't like fish.
+? मुझे सेब ___ हैं।|पसंद|चाहिए,अच्छा|I like apples.
+? मुझे मछली पसंद ___ है।|नहीं|मत,ना|I don't like fish.
+? ___ क्या पसंद है?|आपको|आप,आपका|What do you like?
+@present|routine|Everyday verbs
+Take the verb stem and add ता (man), ती (woman) or ते (plural and आप), then हूँ, है or हैं.
+> मैं चाय पीता हूँ।|I drink tea. (man)
+> मैं चाय पीती हूँ।|I drink tea. (woman)
+? वह (she) बैंक में काम ___ है।|करती|करता,करते|She works in a bank.
+? हम सब्ज़ी ___ हैं।|खाते|खाता,खाती हूँ|We eat vegetables.
+? आप कहाँ ___ हैं?|रहते|रहता,रहती हूँ|Where do you live?
+@postpositions|directions|में, पर, से
+These little words come after the noun: में (in), पर (on, at), से (from, by). Nouns ending in आ change to ए before them: कमरा becomes कमरे में.
+> चाबी मेज़ पर है।|The key is on the table.
+? चाबी मेज़ ___ है।|पर|में,से|The key is on the table.
+? मैं कनाडा ___ हूँ।|से|में,पर|I'm from Canada.
+? रसोई ___ दो कुर्सियाँ हैं।|में|से,का|There are two chairs in the kitchen.
+@ka|family|My, your, whose
+Possession matches the thing owned: मेरा भाई (my brother), मेरी बहन (my sister), मेरे दोस्त (my friends). का, की, के work the same way for names.
+> यह मेरी माँ हैं।|This is my mother.
+? यह ___ भाई है।|मेरा|मेरी,मेरे|This is my brother.
+? यह ___ बहन है।|मेरी|मेरा,मेरे|This is my sister.
+? ___ नाम क्या है?|आपका|आपकी,आपके|What is your name?
+@past|past|Finished actions with ने
+For actions done to something, the doer takes ने: मैं + ने = मैंने. The verb then matches the thing. Movement verbs like जाना don't use ने.
+> मैंने फ़िल्म देखी।|I watched a film.
+> मैं पार्क गया।|I went to the park. (man)
+? ___ पिज़्ज़ा खाया।|मैंने|मैं,मुझे|I ate pizza.
+? हमने फ़िल्म ___।|देखी|देखा,देखते|We watched a film.
+? ट्रेन देर से ___।|पहुँची|पहुँचा,पहुँचते|The train arrived late.
+@future|plans|Will
+Add ऊँगा (I, man), ऊँगी (I, woman), एगा (he), एगी (she) or एँगे (we, you) to the verb stem.
+> मैं कल आऊँगा।|I will come tomorrow. (man)
+? हम जापान ___।|जाएँगे|जाऊँगा,जाएगा|We will go to Japan.
+? मैं कल ___।|आऊँगा|आएँगे,आया|I will come tomorrow.
+? वह (she) कल काम ___।|करेगी|करूँगी,करेंगे|She will work tomorrow.

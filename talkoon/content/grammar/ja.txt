@@ -1,0 +1,58 @@
+@desu|intro|A は B です
+は (said "wa") marks what you are talking about, and です works like "is" or "am". To ask a question, add か at the end. Word order never changes for questions.
+> 私 は 学生 です。|I am a student.
+> 学生 です か。|Are you a student?
+? 私 ___ 学生 です。|は|を,に|I am a student.
+? これ は 本 ___。|です|ます,を|This is a book.
+? お名前 は 何 です ___。|か|は,を|What is your name?
+? 母 は 先生 ___。|です|ます,ません|My mother is a teacher.
+@wo|cafe|The object particle を
+Japanese puts the verb last. を (said "o") comes after the thing the action happens to: coffee を drink.
+> コーヒー を 飲みます。|I drink coffee.
+? 水 ___ 飲みます。|を|は,に|I drink water.
+? パン ___ 食べます。|を|に,で|I eat bread.
+? 本 を ___。|読みます|です,飲みます|I read a book.
+? お茶 ___ お願いします。|を|が,で|Tea, please.
+@suki|food|Saying what you like
+The thing you like takes が, not を: りんご が 好き です. For actions, add の: 料理する の が 好き です.
+> りんご が 好き です。|I like apples.
+? 魚 ___ 好き です。|が|を,に|I like fish.
+? 音楽 が ___ です。|好き|食べます,を|I like music.
+? 泳ぐ ___ が 好き です。|の|を,は|I like swimming.
+@aru-iru|family|There is: います and あります
+Use います for people and animals, and あります for things and places. The place takes に.
+> 猫 が います。|There is a cat. / I have a cat.
+> 本 が あります。|There is a book.
+? 犬 が ___。|います|あります,です|There is a dog.
+? 台所 に いす が ___。|あります|います,です|There is a chair in the kitchen.
+? 駅 の 近く ___ 銀行 が あります。|に|を,で|There is a bank near the station.
+? 妹 が ___。|います|あります,ます|I have a younger sister.
+@ni-de|directions|に and で
+Use に for the place you go to or the time something happens. Use で for the place where an action happens or the tool you use.
+> 公園 に 行きます。|I go to the park.
+> 公園 で 走ります。|I run in the park.
+? 学校 ___ 行きます。|に|で,を|I go to school.
+? 家 ___ 食べます。|で|に,が|I eat at home.
+? 七 時 ___ 起きます。|に|で,を|I get up at seven.
+? タクシー ___ 行きます。|で|に,が|I go by taxi.
+@masen|routine|Not and did: ません, ました
+ます is the polite verb ending. Change it to ません for "don't", ました for "did", and ませんでした for "didn't".
+> 肉 を 食べません。|I don't eat meat.
+> 公園 に 行きました。|I went to the park.
+? 牛乳 は 飲み___。|ません|です,を|I don't drink milk.
+? 昨日 映画 を 見___。|ました|ます,ません|I saw a film yesterday.
+? 毎日 水 を 飲み___。|ます|ました,ませんでした|I drink water every day.
+? 昨日 は 行き___。|ませんでした|ません,ます|I didn't go yesterday.
+@adjectives|home|Describing things
+Describing words ending in い go straight before the noun: 新しい本. Others need な: 静かな部屋. For "not" with い words, い becomes くない.
+> 静か な 部屋|a quiet room
+> 安く ない です。|It's not cheap.
+? 新しい ___ です。|本|な,を|It's a new book.
+? 静か ___ 部屋 です。|な|い,を|It's a quiet room.
+? 辛___ です。|くない|じゃない,な|It's not spicy.
+@tai|plans|Want to: たい
+Swap ます for たい です to say what you want to do. 行きます becomes 行きたい です.
+> 日本 に 行きたい です。|I want to go to Japan.
+? 映画 を 見___ です。|たい|ます,ました|I want to see a film.
+? 料理 を 習い___ です。|たい|ます,ません|I want to learn to cook.
+? 海 に 行き___ です。|たい|ます,く|I want to go to the sea.

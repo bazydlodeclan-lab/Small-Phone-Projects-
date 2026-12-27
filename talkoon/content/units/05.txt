@@ -1,0 +1,34 @@
+#|family|👨‍👩‍👧|friends,everyday|1
+T|My family|Mi familia|Ma famille|Meine Familie|La mia famiglia|Minha família|私 の 家族|우리 가족|我 的 家人|عائلتي|मेरा परिवार
+G|Talk about your family|Hablar de tu familia|Parler de ta famille|Über deine Familie sprechen|Parlare della tua famiglia|Falar sobre sua família|家族 に ついて 話す|가족에 대해 말하기|谈谈 你 的 家人|أن تتحدث عن عائلتك|अपने परिवार के बारे में बताना
+W|👨‍👩‍👧|family|la familia|la famille|die Familie|la famiglia|a família|家族|가족|家人|عائِلَة|परिवार
+W|👩‍🦰|mother|la madre|la mère|die Mutter|la madre|a mãe|お母さん|어머니|妈妈|أُمّ|माँ
+W|🧔|father|el padre|le père|der Vater|il padre|o pai|お父さん|아버지|爸爸|أَب|पिता
+W|👦|brother|el hermano|le frère|der Bruder|il fratello|o irmão|兄弟|형제|兄弟|أَخ|भाई
+W|👧|sister|la hermana|la sœur|die Schwester|la sorella|a irmã|姉妹|자매|姐妹|أُخْت|बहन
+W|👵|grandmother|la abuela|la grand-mère|die Großmutter~die Oma|la nonna|a avó|おばあさん|할머니|奶奶|جَدَّة|दादी
+W|👴|grandfather|el abuelo|le grand-père|der Großvater~der Opa|il nonno|o avô|おじいさん|할아버지|爷爷|جَدّ|दादा
+W|👦|son|el hijo|le fils|der Sohn|il figlio|o filho|息子|아들|儿子|ابْن|बेटा
+W|👧|daughter|la hija|la fille|die Tochter|la figlia|a filha|娘|딸|女儿|ابْنَة|बेटी
+W|🐶|dog|el perro|le chien|der Hund|il cane|o cachorro|犬|개|狗|كَلْب|कुत्ता
+W|🐱|cat|el gato|le chat|die Katze|il gatto|o gato|猫|고양이|猫|قِطَّة|बिल्ली
+W|🤲|to have|tener|avoir|haben|avere|ter|ある~いる|있다|有|عِنْدَ|के पास होना
+W|🌱|young|joven|jeune|jung|giovane|jovem|若い|젊다|年轻|شابّ|जवान
+W|🕰️|old|viejo~mayor|vieux|alt|vecchio~anziano|velho|古い|늙다|老|كَبير السِّنّ~عَجوز|बूढ़ा
+S|I have a brother and a sister.|Tengo un hermano y una hermana.|J'ai un frère et une sœur.|Ich habe einen Bruder und eine Schwester.|Ho un fratello e una sorella.|Eu tenho um irmão e uma irmã.~Tenho um irmão e uma irmã.|兄 と 妹 が います。|저는 오빠와 여동생이 있어요.|我 有 一 个 哥哥 和 一 个 妹妹。|عِنْدي أَخ وَأُخْت.|मेरा एक भाई और एक बहन है।
+S|My mother is a teacher.|Mi madre es profesora.~Mi madre es maestra.|Ma mère est professeure.~Ma mère est professeur.|Meine Mutter ist Lehrerin.|Mia madre è insegnante.|Minha mãe é professora.|母 は 先生 です。|우리 어머니는 선생님이에요.|我 妈妈 是 老师。|أُمّي مُعَلِّمَة.|मेरी माँ शिक्षक हैं।
+S|How old is your son?|¿Cuántos años tiene tu hijo?|Quel âge a votre fils ?~Quel âge a ton fils ?|Wie alt ist dein Sohn?~Wie alt ist Ihr Sohn?|Quanti anni ha tuo figlio?|Quantos anos tem o seu filho?~Quantos anos seu filho tem?|息子 さん は 何 歳 です か。|아들이 몇 살이에요?|你 儿子 多大 了？~你 儿子 几 岁 了？|كَمْ عُمْرُ ابْنِك؟|आपका बेटा कितने साल का है?
+S|My grandparents live in Italy.|Mis abuelos viven en Italia.|Mes grands-parents habitent en Italie.~Mes grands-parents vivent en Italie.|Meine Großeltern wohnen in Italien.~Meine Großeltern leben in Italien.|I miei nonni vivono in Italia.~I miei nonni abitano in Italia.|Meus avós moram na Itália.|祖父母 は イタリア に 住んで います。|우리 조부모님은 이탈리아에 사세요.|我 的 爷爷 奶奶 住 在 意大利。|جَدّي وَجَدَّتي يَسْكُنانِ في إيطالِيا.|मेरे दादा-दादी इटली में रहते हैं।
+S|We have a dog.|Tenemos un perro.|Nous avons un chien.~On a un chien.|Wir haben einen Hund.|Abbiamo un cane.|Nós temos um cachorro.~Temos um cachorro.|うち に 犬 が います。|우리는 개가 있어요.|我们 有 一 只 狗。|عِنْدَنا كَلْب.|हमारे पास एक कुत्ता है।
+S|Do you have children?|¿Tienes hijos?|Vous avez des enfants ?~Avez-vous des enfants ?~Tu as des enfants ?|Hast du Kinder?~Haben Sie Kinder?|Hai figli?|Você tem filhos?|お子さん が います か。|아이가 있어요?|你 有 孩子 吗？|هَلْ عِنْدَكَ أَطْفال؟|क्या आपके बच्चे हैं?
+S|Her cat is very old.|Su gato es muy viejo.|Son chat est très vieux.|Ihre Katze ist sehr alt.|Il suo gatto è molto vecchio.|O gato dela é muito velho.|彼女 の 猫 は とても 年 を とって います。|그녀의 고양이는 아주 늙었어요.|她 的 猫 很 老。|قِطَّتُها كَبيرَة جِدًّا في السِّنّ.|उसकी बिल्ली बहुत बूढ़ी है।
+S|I love my family.|Quiero a mi familia.~Amo a mi familia.|J'aime ma famille.|Ich liebe meine Familie.|Amo la mia famiglia.|Eu amo minha família.~Eu amo a minha família.~Amo minha família.|家族 が 大好き です。|저는 우리 가족을 사랑해요.|我 爱 我 的 家人。|أُحِبُّ عائِلَتي.|मैं अपने परिवार से प्यार करता हूँ।
+D|A family photo|Una foto de familia|Une photo de famille|Ein Familienfoto|Una foto di famiglia|Uma foto de família|家族 の 写真|가족사진|一 张 全家福|صورة عائلية|परिवार की तस्वीर
+A|Is this your family?|¿Es esta tu familia?|C'est ta famille ?|Ist das deine Familie?|È questa la tua famiglia?|Esta é a sua família?|これ は あなた の 家族 です か。|이분들이 가족이에요?|这 是 你 的 家人 吗？|هَلْ هَذِهِ عائِلَتُك؟|क्या यह आपका परिवार है?
+B|Yes. This is my mother and this is my father.|Sí. Esta es mi madre y este es mi padre.|Oui. C'est ma mère et c'est mon père.~Oui. Voici ma mère et voici mon père.|Ja. Das ist meine Mutter und das ist mein Vater.|Sì. Questa è mia madre e questo è mio padre.|Sim. Esta é a minha mãe e este é o meu pai.|はい。 これ が 母 で、 これ が 父 です。|네. 이분은 어머니이고 이분은 아버지예요.|是 的。 这 是 我 妈妈， 这 是 我 爸爸。|نَعَم. هَذِهِ أُمّي وَهَذا أَبي.|हाँ। यह मेरी माँ हैं और यह मेरे पिता हैं।
+A|And who is the girl?|¿Y quién es la niña?|Et qui est la fille ?|Und wer ist das Mädchen?|E chi è la ragazza?|E quem é a menina?|この 女の子 は 誰 です か。|그리고 이 여자아이는 누구예요?|这 个 女孩 是 谁？|وَمَنْ هَذِهِ البِنْت؟|और यह लड़की कौन है?
+B|She's my little sister. She is ten years old.|Es mi hermana pequeña. Tiene diez años.~Es mi hermana menor. Tiene diez años.|C'est ma petite sœur. Elle a dix ans.|Sie ist meine kleine Schwester. Sie ist zehn Jahre alt.~Das ist meine kleine Schwester. Sie ist zehn Jahre alt.|È la mia sorellina. Ha dieci anni.|É a minha irmã mais nova. Ela tem dez anos.|妹 です。 十 歳 です。|제 여동생이에요. 열 살이에요.|她 是 我 妹妹。 她 十 岁。|هِيَ أُخْتي الصَّغيرَة. عُمْرُها عَشْرُ سَنَوات.|वह मेरी छोटी बहन है। वह दस साल की है।
+A|Do you have a dog?|¿Tienes perro?~¿Tienes un perro?|Tu as un chien ?|Hast du einen Hund?|Hai un cane?|Você tem cachorro?~Você tem um cachorro?|犬 が います か。|개가 있어요?|你 有 狗 吗？|هَلْ عِنْدَكَ كَلْب؟|क्या आपके पास कुत्ता है?
+B|No, but we have two cats!|No, ¡pero tenemos dos gatos!|Non, mais nous avons deux chats !~Non, mais on a deux chats !|Nein, aber wir haben zwei Katzen!|No, ma abbiamo due gatti!|Não, mas temos dois gatos!|いいえ、 でも 猫 が 二匹 います！|아니요, 하지만 고양이가 두 마리 있어요!|没有， 但是 我们 有 两 只 猫！|لا، لَكِنْ عِنْدَنا قِطَّتان!|नहीं, लेकिन हमारे पास दो बिल्लियाँ हैं!
++|The little sister is ten.|La hermana pequeña tiene diez años.|La petite sœur a dix ans.|Die kleine Schwester ist zehn.|La sorellina ha dieci anni.|A irmã mais nova tem dez anos.|妹 は 十 歳 です。|여동생은 열 살이에요.|妹妹 十 岁。|الأخت الصغيرة عمرها عشر سنوات.|छोटी बहन दस साल की है।
+-|The family has a dog.|La familia tiene un perro.|La famille a un chien.|Die Familie hat einen Hund.|La famiglia ha un cane.|A família tem um cachorro.|家族 は 犬 を 飼って います。|가족은 개를 키워요.|这 家 人 有 一 只 狗。|العائلة عندها كلب.|परिवार के पास एक कुत्ता है।

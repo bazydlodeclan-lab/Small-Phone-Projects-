@@ -1,0 +1,229 @@
+# char|sound|hint word or note (English)
+@ja|Hiragana 1|vowels and K
+あ|a|as in father
+い|i|as in machine
+う|u|as in flute
+え|e|as in get
+お|o|as in or
+か|ka|
+き|ki|
+く|ku|
+け|ke|
+こ|ko|
+@ja|Hiragana 2|S and T
+さ|sa|
+し|shi|
+す|su|
+せ|se|
+そ|so|
+た|ta|
+ち|chi|
+つ|tsu|as in cats + u
+て|te|
+と|to|
+@ja|Hiragana 3|N and H
+な|na|
+に|ni|
+ぬ|nu|
+ね|ne|
+の|no|
+は|ha|said "wa" as a particle
+ひ|hi|
+ふ|fu|
+へ|he|said "e" as a particle
+ほ|ho|
+@ja|Hiragana 4|M, Y, R, W, N
+ま|ma|
+み|mi|
+む|mu|
+め|me|
+も|mo|
+や|ya|
+ゆ|yu|
+よ|yo|
+ら|ra|a light tap, between r and l
+り|ri|
+る|ru|
+れ|re|
+ろ|ro|
+わ|wa|
+を|o|the object particle
+ん|n|
+@ja|Katakana 1|vowels, K, S
+ア|a|
+イ|i|
+ウ|u|
+エ|e|
+オ|o|
+カ|ka|
+キ|ki|
+ク|ku|
+ケ|ke|
+コ|ko|
+サ|sa|
+シ|shi|
+ス|su|
+セ|se|
+ソ|so|
+@ja|Katakana 2|T, N, H
+タ|ta|
+チ|chi|
+ツ|tsu|
+テ|te|
+ト|to|
+ナ|na|
+ニ|ni|
+ヌ|nu|
+ネ|ne|
+ノ|no|
+ハ|ha|
+ヒ|hi|
+フ|fu|
+ヘ|he|
+ホ|ho|
+@ja|Katakana 3|M, Y, R, W, N
+マ|ma|
+ミ|mi|
+ム|mu|
+メ|me|
+モ|mo|
+ヤ|ya|
+ユ|yu|
+ヨ|yo|
+ラ|ra|
+リ|ri|
+ル|ru|
+レ|re|
+ロ|ro|
+ワ|wa|
+ン|n|
+@ko|Hangul vowels|the basic vowels
+아|a|as in father
+어|eo|like "u" in fun, lips open
+오|o|as in or
+우|u|as in flute
+으|eu|say "oo" with flat lips
+이|i|as in machine
+애|ae|as in bed
+에|e|as in bed
+야|ya|
+여|yeo|
+요|yo|
+유|yu|
+@ko|Hangul consonants|each shown with the vowel a
+가|ga|ㄱ
+나|na|ㄴ
+다|da|ㄷ
+라|ra|ㄹ, a light tap
+마|ma|ㅁ
+바|ba|ㅂ
+사|sa|ㅅ
+자|ja|ㅈ
+하|ha|ㅎ
+차|cha|ㅊ, a puff of air
+카|ka|ㅋ, a puff of air
+타|ta|ㅌ, a puff of air
+파|pa|ㅍ, a puff of air
+@ko|Building blocks|syllables stack two to four letters
+한|han|ㅎ + ㅏ + ㄴ
+국|guk|ㄱ + ㅜ + ㄱ
+말|mal|ㅁ + ㅏ + ㄹ
+물|mul|ㅁ + ㅜ + ㄹ
+밥|bap|ㅂ + ㅏ + ㅂ
+집|jip|ㅈ + ㅣ + ㅂ
+강|gang|ㅇ at the end says "ng"
+꽃|kkot|ㄲ is tense, ㅊ at the end says "t"
+@zh|Tones|the same syllable, different tones
+妈|mā|1st tone: high and flat (mum)
+麻|má|2nd tone: rising, like asking "huh?"
+马|mǎ|3rd tone: dips low (horse)
+骂|mà|4th tone: falls sharply (to scold)
+@zh|First characters|small pictures that became writing
+人|rén|person
+口|kǒu|mouth
+日|rì|sun, day
+月|yuè|moon, month
+山|shān|mountain
+水|shuǐ|water
+火|huǒ|fire
+木|mù|tree, wood
+大|dà|big
+小|xiǎo|small
+女|nǚ|woman
+子|zǐ|child
+@ar|Arabic letters 1|read right to left
+ا|ā|a tall line, a long "a"
+ب|b|one dot below
+ت|t|two dots above
+ث|th|three dots, as in think
+ج|j|as in jam
+ح|ḥ|a strong breathy h
+خ|kh|as in Scottish loch
+@ar|Arabic letters 2|
+د|d|
+ذ|dh|as in this
+ر|r|a rolled r
+ز|z|
+س|s|
+ش|sh|
+ص|ṣ|a deep s
+ض|ḍ|a deep d
+@ar|Arabic letters 3|
+ط|ṭ|a deep t
+ظ|ẓ|a deep dh
+ع|ʿ|squeezed deep in the throat
+غ|gh|like gargling, a French r
+ف|f|
+ق|q|a k from far back
+ك|k|
+@ar|Arabic letters 4|
+ل|l|
+م|m|
+ن|n|
+ه|h|
+و|w, ū|
+ي|y, ī|
+ة|a, at|marks most feminine words
+@hi|Devanagari vowels|
+अ|a|as in about
+आ|ā|as in father
+इ|i|as in sit
+ई|ī|as in machine
+उ|u|as in put
+ऊ|ū|as in flute
+ए|e|as in they
+ऐ|ai|as in cat
+ओ|o|as in go
+औ|au|as in caught
+@hi|Devanagari 1|k to ñ rows
+क|ka|
+ख|kha|with a puff of air
+ग|ga|
+घ|gha|with a puff of air
+च|cha|
+छ|chha|with a puff of air
+ज|ja|
+झ|jha|with a puff of air
+@hi|Devanagari 2|t and d, tongue curled or on teeth
+ट|ṭa|tongue curled back
+ठ|ṭha|tongue curled back, with air
+ड|ḍa|tongue curled back
+ढ|ḍha|tongue curled back, with air
+त|ta|tongue on the teeth
+थ|tha|tongue on the teeth, with air
+द|da|tongue on the teeth
+ध|dha|tongue on the teeth, with air
+न|na|
+@hi|Devanagari 3|
+प|pa|
+फ|pha|with a puff of air
+ब|ba|
+भ|bha|with a puff of air
+म|ma|
+य|ya|
+र|ra|
+ल|la|
+व|va|between v and w
+श|sha|
+स|sa|
+ह|ha|

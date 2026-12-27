@@ -1,0 +1,55 @@
+@essere-avere|intro|To be and to have
+Essere (to be): sono, sei, è, siamo, siete, sono. Avere (to have): ho, hai, ha, abbiamo, avete, hanno. Italian uses avere for age and hunger. The h is silent.
+> Sono Mia. Ho vent'anni.|I'm Mia. I'm twenty.
+? Io ___ di Roma.|sono|ho,sei|I'm from Rome.
+? ___ fame.|Ho|Sono,È|I'm hungry.
+? Mia madre ___ insegnante.|è|ha,sono|My mother is a teacher.
+? Noi ___ un cane.|abbiamo|siamo,hanno|We have a dog.
+? Quanti anni ___?|hai|sei,ho|How old are you?
+@gender|home|Il and la
+Nouns are masculine (il, un) or feminine (la, una). Most end in -o or -a. Before a vowel use l'. Before s + consonant or z, masculine uses lo and uno. Describing words match: libro nuovo, casa nuova.
+> il libro, la casa, l'acqua, lo zucchero|the book, the house, the water, the sugar
+? ___ casa è piccola.|La|Il,Lo|The house is small.
+? ___ zucchero è bianco.|Lo|Il,La|The sugar is white.
+? La borsa è ___.|nuova|nuovo,nuovi|The bag is new.
+? ___ libro è interessante.|Il|La,Lo|The book is interesting.
+? Vorrei ___ caffè.|un|una,uno|I'd like a coffee.
+@piacere|food|Saying what you like
+Mi piace means "it pleases me". Use piace for one thing or an action, and piacciono for several things.
+> Mi piace il pane.|I like bread.
+> Mi piacciono le mele.|I like apples.
+? Mi ___ le mele.|piacciono|piace,piaccio|I like apples.
+? Mi ___ cucinare.|piace|piacciono,piaccio|I like to cook.
+? Ti ___ il pesce?|piace|piacciono,piaci|Do you like fish?
+? Non mi ___ i gatti.|piacciono|piace,piaccio|I don't like cats.
+@present|routine|Everyday verbs
+The ending tells you who does it, so io and tu are often dropped. Parlare: parlo, parli, parla, parliamo, parlate, parlano. Leggere: leggo, leggi, legge.
+> Parlo un po'.|I speak a little.
+> Lavora in banca.|She works in a bank.
+? Io ___ acqua ogni giorno.|bevo|beve,bevi|I drink water every day.
+? Lei ___ in banca.|lavora|lavoro,lavori|She works in a bank.
+? Tu ___ inglese?|parli|parlo,parla|Do you speak English?
+? Noi ___ la musica.|ascoltiamo|ascoltate,ascolto|We listen to music.
+@prep|directions|In the, at the
+Small words melt into the article: a + il = al, in + il = nel, su + il = sul, di + il = del. In a few set phrases there is no article: a casa, in cucina, in centro.
+> Vado al parco.|I'm going to the park.
+> Il pane è sul tavolo.|The bread is on the table.
+? Vado ___ parco.|al|a,nel|I'm going to the park.
+? La chiave è ___ tavolo.|sul|su,al|The key is on the table.
+? Il gatto è ___ giardino.|nel|in,sul|The cat is in the garden.
+? Sono ___ casa.|a|al,alla|I'm at home.
+@past|past|Finished actions
+Use avere + the past form: ho mangiato, ho visto. Movement verbs use essere, and the ending matches the person: sono andato (man), sono andata (woman).
+> Ho perso le chiavi.|I lost the keys.
+> Sono andato al parco.|I went to the park.
+? ___ mangiato la pizza.|Ho|Sono,È|I ate pizza.
+? Il treno ___ arrivato tardi.|è|ha,sono|The train arrived late.
+? Ieri ___ andato al parco.|sono|ho,è|Yesterday I went to the park.
+? Lei ha ___ un regalo.|comprato|comprare,compra|She bought a gift.
+@future|plans|Talking about the future
+With a time word, the present is enough: Domani vado a Roma. The future form adds stress at the end: andrò, andrai, andrà, andremo.
+> Domani vado al mare.|Tomorrow I'm going to the sea.
+> L'anno prossimo andremo in Giappone.|Next year we'll go to Japan.
+? L'anno prossimo ___ in Giappone.|andremo|andiamo ieri,andato|Next year we'll go to Japan.
+? Domani ___ al mare.|vado|andato,andare|Tomorrow I'm going to the sea.
+? Dopo ___ un nuovo lavoro.|inizierò|iniziato,iniziare|After that I'll start a new job.
