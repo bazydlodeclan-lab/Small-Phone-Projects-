@@ -87,7 +87,7 @@ export class Lights {
       group.add(s); if (o) group.add(o); this.lamps.push({ o, s, at: at.clone(), dir: dir.clone(), power, reach, strength, alive: true, cells: null }); };
     for (const [x, y, z, dx, dz, p] of [...S.wall ?? [], ...more]) {
       const h = W.hit(v.set(x, y + W.map.height(x, z), z), w.set(dx, 0, dz), 16); if (!h) continue; const o = flood.scene.clone(true), out = new THREE.Vector3(-dx, 0, -dz); o.position.copy(h.point).addScaledVector(out, 0.15); o.lookAt(v.copy(o.position).add(out)); o.scale.setScalar(1.25);
-      add(o, o.position.clone().addScaledVector(out, 0.1).add(w.set(0, -0.04, 0)), out.setY(-0.75).normalize(), p ?? mains, 1.7, 17, 5.2);
+      add(o, o.position.clone().addScaledVector(out, 0.1).add(w.set(0, -0.04, 0)), out.setY(-0.75).normalize(), p ?? mains, 1.7, 17, 5.2); await W.herds.addOne(o);
     }
     const wire = new THREE.MeshStandardMaterial({ color: 0x15130f, roughness: 0.8 });
     for (const [x, y, z, p] of [...S.bulb ?? [], ...inside, ...more.flatMap(l => l[6] ? [l[6]] : [])]) {
@@ -97,7 +97,7 @@ export class Lights {
     }
     for (const [x, z] of S.power ?? []) this.power.push({ at: new THREE.Vector3(x, W.map.height(x, z) + 0.6, z), on: true, hurt: 0 });
     for (const [x, z, turn] of [...S.tower ? [S.tower] : [], ...S.towers ?? []]) { // four big lamps on a mast with its own engine
-      const o = tower.scene.clone(true), y = W.floor(x, 20, z) ?? 0, t = turn * Math.PI / 180; o.position.set(x, y, z); o.rotation.y = t; group.add(o); o.updateMatrixWorld(true); const out = new THREE.Vector3(0, 0, -1).applyQuaternion(o.quaternion);
+      const o = tower.scene.clone(true), y = W.floor(x, 20, z) ?? 0, t = turn * Math.PI / 180; o.position.set(x, y, z); o.rotation.y = t; group.add(o); o.updateMatrixWorld(true); await W.herds.addOne(o); const out = new THREE.Vector3(0, 0, -1).applyQuaternion(o.quaternion);
       this.power.push({ at: new THREE.Vector3(x, y + 0.7, z), on: true, hurt: 0, tower: true }); W.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-0.7, 0, -1.1), new THREE.Vector3(0.7, 1.5, 1.1)), o.matrixWorld));
       for (const s of [-0.45, 0.45]) add(null, new THREE.Vector3(s, 4.95, -0.35).applyMatrix4(o.matrixWorld), out.clone().setY(-0.45).normalize(), this.power.length - 1, 2.4, 30, 15);
     }

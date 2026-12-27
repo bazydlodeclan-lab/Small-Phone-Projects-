@@ -117,7 +117,7 @@ export async function makeBuilding(B, group, solid) {
 class Glass {
   constructor(panes, group) {
     this.panes = panes; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-    this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x9fb4b4, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.2, side: THREE.DoubleSide, depthWrite: false }), panes.length); this.mesh.renderOrder = 2;
+    this.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ color: 0x9fb4b4, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.2, side: THREE.DoubleSide, forceSinglePass: true, depthWrite: false }), panes.length); this.mesh.renderOrder = 2;
     panes.forEach((p, i) => this.mesh.setMatrixAt(i, m.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromAxisAngle(up, p.X ? 0 : Math.PI / 2), new THREE.Vector3(p.w, p.h, 1)))); this.mesh.computeBoundingSphere(); group.add(this.mesh);
   }
   shot(game, from, dir, max) {

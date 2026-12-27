@@ -5,6 +5,7 @@ import { FIT } from './body.js';
 import { BodyView } from './bodyview.js';
 import { play } from './core.js';
 import { FORM, TOPICS, note, send, type } from './feedback.js';
+import { slowest } from './speed.js';
 import { LETTERS, LONG, nice } from './net.js';
 import { DRILLS, SAVED, levelOf, setLevel, rating, plan, overall } from './aim.js';
 import { STOPS } from './yard.js';
@@ -182,8 +183,8 @@ export class UI {
     row(140, 'Gun angle in your hand', s.aim ? `${s.aim > 0 ? '+' : ''}${s.aim}°` : 'Natural', () => { s.aim -= 1; p.save(); }, () => { s.aim += 1; p.save(); });
     row(240, 'Turning speed', `${s.turn}°/s`, () => { s.turn = Math.max(40, s.turn - 15); p.save(); }, () => { s.turn = Math.min(240, s.turn + 15); p.save(); });
     row(340, 'Your height', `${(p.head.y - p.feet.y).toFixed(2)} m`, () => { p.boost -= 0.05; }, () => { p.boost += 0.05; });
-    const f = this.game.fps; this.label(`Speed: ${f.now} frames a second (72 is smooth). Slowest in this mission: ${f.low}. Sharpness ${Math.round((this.game.sharp?.now ?? 1) * 100)}%${this.game.sharp?.stuck ? ' (S)' : ''}`, 60, 600, 30, INK);
-    this.label(FORM.url ? 'If the game feels jumpy, press Give feedback below. This line is sent with it.' : 'Tell Claude everything on this line if the game feels jumpy.', 60, 645, 26); if (FORM.url) this.button(60, 690, 330, 70, 'Give feedback', () => { note.state = ''; this.page = 'feedback'; }, { small: true });
+    const f = this.game.fps; this.label(`Speed: ${f.now} pictures a second (72 is smooth), slowest ${f.low}, sharpness ${Math.round((this.game.sharp?.now ?? 1) * 100)}%${this.game.sharp?.stuck ? ' (S)' : ''}`, 60, 480, 30, INK);
+    const slow = slowest(4); this.label(FORM.url ? 'If the game feels jumpy, press Give feedback below. These lines are sent with it.' : slow.length ? 'Tell Claude these lines, slowest first:' : 'Play a few missions, then look here: it lists the slowest ones.', 60, 526, 26); slow.forEach((t, i) => this.label(t, 60, 566 + i * 34, 26, INK)); if (FORM.url) this.button(60, 690, 330, 70, 'Give feedback', () => { note.state = ''; this.page = 'feedback'; }, { small: true });
     this.label('Model credits are on the web page you started from.', 60, H - 60, 24);
   }
   range() {
