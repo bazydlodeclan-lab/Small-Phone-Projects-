@@ -6,20 +6,24 @@ const NEAR = 14, ROUGH = 0.015; // metres: from here on use the simpler shape, w
 const TOP = { x: 0, y: 99, z: 0 }; // the street of a map with rooms below it
 const eye = new THREE.Vector3(), look = new THREE.Vector3(), m = new THREE.Matrix4(), v = new THREE.Vector3();
 
-async function simpler(g, size) { // the same points with fewer triangles between them
+async function simpler(g, size) {
   if (g.userData.far !== undefined) return g.userData.far;
-  g.userData.far = null; if (!g.index || g.index.count < 1500) return null; await MeshoptSimplifier.ready;
-  const n = g.attributes.position.count, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.attributes.position, i).toArray(pos, i * 3); if (g.attributes.normal) v.fromBufferAttribute(g.attributes.normal, i).toArray(nor, i * 3); }
-  const [index] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(g.index.array), pos, 3, nor, 3, [0.01 / size, 0.01 / size, 0.01 / size], null, 0, ROUGH / size, ['ErrorAbsolute']);
+  g.userData.far = null; return g.userData.far = await fewer(g, size, ROUGH);
+}
+
+export async function fewer(g, size, rough, hard) { // the same points with fewer triangles between them. hard = more go, but shine can shift: only for small dark things
+  if (!g.index || g.index.count < 1500) return null; await MeshoptSimplifier.ready;
+  const n = g.attributes.position.count, pos = new Float32Array(n * 3), more = new Float32Array(n * 5), w = (hard ? 0.01 : 0.2) / size, paint = (hard ? 0.1 : 0.5) / size;
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(g.attributes.position, i).toArray(pos, i * 3); if (g.attributes.normal) v.fromBufferAttribute(g.attributes.normal, i).toArray(more, i * 5); if (g.attributes.uv) { more[i * 5 + 3] = g.attributes.uv.getX(i); more[i * 5 + 4] = g.attributes.uv.getY(i); } }
+  const [index] = MeshoptSimplifier.simplifyWithAttributes(new Uint32Array(g.index.array), pos, 3, more, 5, [w, w, w, paint, paint], null, 0, rough / size, hard ? ['ErrorAbsolute', 'Permissive', 'Prune'] : ['ErrorAbsolute']);
   if (index.length > g.index.count * 0.75) return null;
-  const far = g.userData.far = new THREE.BufferGeometry(); for (const k in g.attributes) far.setAttribute(k, g.attributes[k]); far.setIndex(new THREE.BufferAttribute(n > 65535 ? index : new Uint16Array(index), 1));
+  const far = new THREE.BufferGeometry(); for (const k in g.attributes) far.setAttribute(k, g.attributes[k]); far.setIndex(new THREE.BufferAttribute(n > 65535 ? index : new Uint16Array(index), 1));
   far.boundingSphere = g.boundingSphere; g.addEventListener('dispose', () => far.dispose()); return far;
 }
 
 export class Herds {
   constructor(renderer, scene) { this.clear(); scene.onBeforeRender = (_, s, camera) => this.sort(camera, renderer.shadowMap.needsUpdate); }
-  clear() { this.list = []; this.hide = null; this.tiny = this.window = 0; this.tops = []; }
+  clear() { this.list = []; this.parts = []; this.hide = null; this.tiny = this.window = 0; this.tops = []; }
   async add(inst) { // call when every copy has its place
     const n = inst.count, at = inst.instanceMatrix.array.slice(0, n * 16), color = inst.instanceColor?.array.slice(0, n * 3), size = m.fromArray(at).getMaxScaleOnAxis(), balls = [];
     inst.geometry.boundingSphere ?? inst.geometry.computeBoundingSphere();
@@ -28,10 +32,15 @@ export class Herds {
     if (g) { far = new THREE.InstancedMesh(g, inst.material, n); if (color) far.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3); far.count = 0; far.receiveShadow = inst.receiveShadow; far.boundingSphere = inst.boundingSphere; inst.parent.add(far); }
     this.list.push({ most: inst.most ?? 1e9, reach: inst.geometry.userData.reach, inst, far, n, at, color, balls, now: new Uint8Array(n).fill(1) });
   }
+  async addOne(root) { // something there is only one of, such as a parked tank: every part takes its simpler shape while you are far from it
+    const parts = []; root.traverse(o => { if (o.isMesh && !o.material.transparent) parts.push(o); }); this.parts = this.parts.filter(p => p.root.parent);
+    for (const o of parts) { const g = o.geometry, far = await (g.userData.lite ??= fewer(g, o.getWorldScale(v).x, ROUGH)); if (far) { g.boundingSphere ?? g.computeBoundingSphere(); this.parts.push({ root, o, g, far }); } }
+  }
   sort(camera, all) { // all: the shadow picture needs everything
     const P = camera.projectionMatrix.elements, wide = Math.min(1.5, Math.atan(Math.hypot((1 + Math.abs(P[8])) / P[0], (1 + Math.abs(P[9])) / P[5])) + 0.12), near = NEAR * Math.max(1, P[5]), cos = Math.cos(wide), sin = Math.sin(wide);
     const tiny = this.tiny / Math.max(1, P[5] * 0.8); eye.setFromMatrixPosition(camera.matrixWorld); look.setFromMatrixColumn(camera.matrixWorld, 2).normalize().negate();
     for (const o of this.tops) o.visible = all || !this.hide(eye, TOP);
+    for (const { o, g, far } of this.parts) o.geometry = v.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld).distanceTo(eye) - g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis() > near ? far : g;
     for (const h of this.list) {
       let changed = false;
       for (let i = 0; i < h.n; i++) {

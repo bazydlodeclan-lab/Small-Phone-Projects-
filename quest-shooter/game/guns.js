@@ -6,6 +6,13 @@ import { load, play, clamp, rand } from './core.js';
 
 const at = ([d, y, x = 0]) => new THREE.Vector3(x / 100, y / 100, -d / 100);
 const v = new THREE.Vector3(), w = new THREE.Vector3();
+// Sights that come off when you mount another one, so they never block your view: [from, to, above] along the barrel. And how much taller a small red dot sits to look over a fixed front post
+const OFF = { hk416: [[30, 37, 23.8], [79, 84, 24.4]], vector: [[27, 30.5, 27.4], [50, 54, 27.4]], scarl: [[22, 27.6, 24.6], [64, 68, 24.6]], scarh: [[7.5, 13, 21.9], [47, 51, 21.9]], mpx: [[25, 29.5, 24.7], [53.5, 58, 24.7]], saiga12: [[60, 70, 35.9]], m249: [[22.5, 26, 26.9], [30.5, 44.8, 27.5]] }, TALL = { m4a1: 2.2, ar15: 1.4 };
+function strip(model, boxes) {
+  model.updateWorldMatrix(true, true); const back = model.matrixWorld.clone().invert(), m = new THREE.Matrix4();
+  model.traverse(o => { if (!o.isMesh) return; const g = o.geometry; if (!g.userData.bare) { const p = g.attributes.position, ix = g.index.array, keep = []; m.multiplyMatrices(back, o.matrixWorld); for (let i = 0; i < ix.length; i += 3) { v.set(0, 0, 0); for (let k = 0; k < 3; k++) v.add(w.fromBufferAttribute(p, ix[i + k])); v.divideScalar(3).applyMatrix4(m).multiplyScalar(100); if (!boxes.some(([a, b, y]) => -v.z > a && -v.z < b && v.y > y)) keep.push(ix[i], ix[i + 1], ix[i + 2]); }
+    g.userData.bare = keep.length < ix.length ? new THREE.BufferGeometry() : g; if (g.userData.bare !== g) { Object.assign(g.userData.bare.attributes, g.attributes); g.userData.bare.setIndex(keep); g.userData.bare.boundingSphere = g.boundingSphere; } } o.geometry = g.userData.bare; });
+}
 export const scopePicture = new THREE.WebGLRenderTarget(1024, 1024, { type: THREE.HalfFloatType, samples: 4 });
 export const SCOPE_VIEW = 0.2; // how wide the scope picture looks to your eye
 
@@ -118,6 +125,7 @@ export class Gun {
     this.group.updateMatrixWorld(true); this.build2(model, N);
     const own = this.kit.optic === 'builtin' || !this.kit.optic;
     if (N.optic && !own) N.optic.visible = false;
+    if (OFF[this.id] && (this.id === 'saiga12' || !own && this.kit.optic !== 'irons')) strip(model, OFF[this.id]);
     if (N.muzzle && this.kit.supp) N.muzzle.visible = false;
     // ---- sights ----
     const o = OPTICS[this.kit.optic];
@@ -125,6 +133,7 @@ export class Gun {
     if (!own && this.kit.optic !== 'irons') {
       const m = (await load(`acc/${this.kit.optic}`)).scene.clone(true), size = new THREE.Box3().setFromObject(m).getSize(v);
       m.position.copy(at(this.r)); if (this.cat !== 'pistol') m.position.z += size.z / 2;
+      const tall = this.kit.optic === 'dot' && TALL[this.id]; if (tall) { m.position.y += tall / 100; const b = new THREE.Mesh(new THREE.BoxGeometry(0.024, tall / 100 + 0.004, 0.042), new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.55, metalness: 0.4 })); b.position.copy(at(this.r)); b.position.y += tall / 200; this.group.add(b); }
       this.group.add(m); this.opticAt = m.position;
     } else this.opticAt = new THREE.Vector3();
     if (glass?.lens) {

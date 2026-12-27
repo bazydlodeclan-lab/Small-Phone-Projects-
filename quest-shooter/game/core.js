@@ -32,6 +32,8 @@ export function load(path) {
         if (glass) m.onBeforeCompile = x => { lit(x); x.uniforms.tGlass = { value: glass }; x.fragmentShader = x.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tGlass;').replace('#include <map_fragment>', '#include <map_fragment>\nif (texture2D(tGlass, vMapUv).r > 0.5) discard;'); };
         else { m.transparent = true; m.opacity = 0.25; m.depthWrite = false; }
       }
+      // a solid part marked see-through because of one small window: its inside got painted over its outside
+      if (m.transparent && m.map && m.opacity > 0.95 && o.geometry.index?.count > 1200) Object.assign(m, { depthWrite: true }, /^(guns|acc)\//.test(path) ? { alphaTest: 0.1 } : { alphaTest: 0.42, transparent: false });
       for (const k of ['map', 'normalMap']) if (m[k]) m[k].anisotropy = 4;
       for (const v of Object.values(m)) if (v?.isTexture) pictures.add(v);
     });

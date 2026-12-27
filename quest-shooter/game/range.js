@@ -4,6 +4,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { load, play, rand, clamp, pick } from './core.js';
 import { GUNS, BOMBS } from './data.js';
 import { hold, rod } from './hands.js';
+import { fewer } from './lod.js';
+import { breathe } from './world.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), ONE = V(1, 1, 1), glow = new THREE.Color(), HID = new THREE.Matrix4().makeScale(0, 0, 0);
 const box = (w, h, d, x, y, z, turn = 0) => new THREE.BoxGeometry(w, h, d).rotateY(turn).translate(x, y, z).toNonIndexed(), FONT = 'system-ui, sans-serif';
@@ -65,14 +67,15 @@ export class Range {
     const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; const g = cv.getContext('2d'), quads = []; g.textAlign = 'center'; g.textBaseline = 'middle'; let n = 0; // every label shares one picture
     const label = (text, z, y, big, wide = big ? 1.15 : 0.46) => { const k = n++, u = (k % 4) * 512, v = Math.floor(k / 4) * 85, w = wide, h = w * 85 / 512; g.fillStyle = big ? '#f0a23a' : '#15181a'; g.fillRect(u, v, 512, 85); g.fillStyle = big ? '#14170f' : '#f1efe6'; g.font = `${big ? 800 : 600} ${big ? 46 : 52}px ${FONT}`; g.fillText(text, u + 256, v + 45, 490); const geo = new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(WALL.x + (big ? 0.036 : 0.116), y, z), t = geo.attributes.uv; for (let i = 0; i < 4; i++) t.setXY(i, (u + 2 + t.getX(i) * 508) / 2048, 1 - (v + 2 + (1 - t.getY(i)) * 81) / 1024); quads.push(geo); };
     let verts = 0, index = 0, count = 0; for (const o of all.children) { verts += o.geometry.attributes.position.count; index += o.geometry.index.count; count++; }
+    const lite = {}; for (const o of all.children) { const s = o.getWorldScale(a).x; lite[o.name] = [await fewer(o.geometry, s, 0.0015, true), await fewer(o.geometry, s, 0.004, true)]; await breathe(); for (const g of lite[o.name]) if (g) { verts += g.attributes.position.count; index += g.index.count; } }
     let mesh = null, z = WALL.z1 - 0.15; const pegs = [];
     for (const [title, wide, cols, extra] of SECTIONS) {
       label(title, z - wide / 2, y0 + 2.34, true, Math.min(wide - 0.05, 1.15));
       cols.forEach((ids, ci) => ids.forEach((id, row) => {
         const o = all.getObjectByName(id), cz = z - wide / cols.length * (ci + 0.5), y = y0 + 1.86 - row * 0.345; o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld), M = new THREE.Matrix4().makeTranslation(WALL.x + 0.075 - Math.min(bb.min.x, -0.03) - 0.03, y - bb.max.y + 0.12, cz - (bb.min.z + bb.max.z) / 2);
         if (!mesh) { mesh = this.wallMesh = new THREE.BatchedMesh(count, verts, index, o.material); mesh.perObjectFrustumCulled = false; mesh.sortObjects = false; mesh.receiveShadow = true; root.add(mesh); }
-        const slot = mesh.addInstance(mesh.addGeometry(o.geometry)); mesh.setMatrixAt(slot, m.multiplyMatrices(M, o.matrixWorld)); const grip = V(0, GUNS[id].g[1] / 100, -GUNS[id].g[0] / 100).applyMatrix4(M);
-        this.wall[id] = { slot, on: true, rest: new THREE.Matrix4().multiplyMatrices(M, o.matrixWorld), out: 0, spot: V().setFromMatrixPosition(M), grip, from: V(0, grip.y, bb.max.z + M.elements[14] - 0.05).setX(grip.x), to: V(grip.x, grip.y, bb.min.z + M.elements[14] + 0.05), src: o }; let low = 99, back = 99; const P = o.geometry.attributes.position, front = bb.min.z; for (let i = 0; i < P.count; i += 2) { c.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (c.z < front + 0.28) low = Math.min(low, c.y); if (c.z > bb.max.z - 0.12) back = Math.min(back, c.y); } label(GUNS[id].name, front + M.elements[14] + 0.14, low + M.elements[13] - 0.035, false, 0.29); // the name goes under the front of the barrel, where nothing hides it
+        const looks = [mesh.addGeometry(o.geometry)], slot = mesh.addInstance(looks[0]); for (const [i, g] of lite[id].entries()) looks.push(g ? mesh.addGeometry(g) : looks[i]); mesh.setMatrixAt(slot, m.multiplyMatrices(M, o.matrixWorld)); const grip = V(0, GUNS[id].g[1] / 100, -GUNS[id].g[0] / 100).applyMatrix4(M);
+        this.wall[id] = { slot, looks, look: 0, on: true, rest: new THREE.Matrix4().multiplyMatrices(M, o.matrixWorld), out: 0, spot: V().setFromMatrixPosition(M), grip, from: V(0, grip.y, bb.max.z + M.elements[14] - 0.05).setX(grip.x), to: V(grip.x, grip.y, bb.min.z + M.elements[14] + 0.05), src: o }; let low = 99, back = 99; const P = o.geometry.attributes.position, front = bb.min.z; for (let i = 0; i < P.count; i += 2) { c.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); if (c.z < front + 0.28) low = Math.min(low, c.y); if (c.z > bb.max.z - 0.12) back = Math.min(back, c.y); } label(GUNS[id].name, front + M.elements[14] + 0.14, low + M.elements[13] - 0.035, false, 0.29); // the name goes under the front of the barrel, where nothing hides it
         for (const [h, at] of [[low, front + 0.1], [back, bb.max.z - 0.05]]) pegs.push(box(0.1, 0.012, 0.012, WALL.x + 0.065, h + M.elements[13] - 0.004, at + M.elements[14]));
       }));
       for (const [i, k] of (extra ?? []).entries()) { const y = y0 + (cols.length ? 1.0 : 1.72 - i * 0.36), cz = z - wide / 2; pegs.push(box(0.24, 0.02, wide - 0.1, WALL.x + 0.14, y, cz)); label(BOMBS[k].name, cz, y - 0.055, false); for (let j = 0; j < 4; j++) { const o = this.game.player.bombModels[k].clone(true), bb = new THREE.Box3().setFromObject(o); o.position.set(WALL.x + 0.15, y + 0.011 - bb.min.y, cz + (j - 1.5) * (wide - 0.2) / 4.2); o.rotation.y = 1.3 + j * 0.3; root.add(o); this.shelf.push({ kind: k, o, x: o.position.x, out: 0, at: o.position.clone().add(a.set(0, (bb.max.y - bb.min.y) / 2, 0)) }); } }
@@ -105,6 +108,7 @@ export class Range {
     const shape = this.game.player.bombModels[w.kind].clone(true); this.game.scene.add(shape); play('switch', { at: w.at, volume: 0.5, rate: 0.8 }); this.flying.push({ h, shape, kind: w.kind, from: w.at.clone(), t: 0, time: 0.16 + w.at.distanceTo(h.pos) * 0.07 });
   }
   fetch(dt) {
+    for (const id in this.wall) { const w = this.wall[id], d = w.spot.distanceTo(this.game.player.feet), k = d > 12 ? 2 : d > 3.5 ? 1 : 0; if (k !== w.look) this.wallMesh.setGeometryIdAt(w.slot, w.looks[w.look = k]); } // simpler shapes from further away
     const hands = Object.values(this.game.player.hands), C = this.coming; if (C && !hands.some(h => h.item === C)) { C.fly?.done(); this.coming = null; } // let go halfway
     for (const h of hands) { const e = this.look(h); if (e && e !== h.eyed) h.buzz(0.15, 12); h.eyed = e; }
     const eyed = hands.map(h => h.eyed);
