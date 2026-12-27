@@ -12,6 +12,8 @@ Talkoon is a language app with a coach. Rac the raccoon notices what you find ea
 • Listen, speak, read and write in every course
 • Tells you what to work on next, and why
 • Brings words back just before you forget them
+• Hands-free practice: hear it, say it, check it, while you walk or do chores
+• Search for any phrase in the course, star it, and your next session teaches it
 • Real conversations to follow and then act out
 • Learn to read Japanese, Korean, Chinese, Arabic and Hindi scripts
 • Pick 5 to 30 minutes and the days that suit you. Rest days are part of the plan

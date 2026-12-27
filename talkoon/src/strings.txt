@@ -291,3 +291,4 @@ hf_text|Hear it in your language, say it in the new one, then hear the answer. G
 hf_done|Phrases practised: {n}|Frases practicadas: {n}|Phrases travaillées : {n}|Geübte Sätze: {n}|Frasi ripassate: {n}|Frases praticadas: {n}|練習したフレーズ：{n}|연습한 표현: {n}|已练习的句子：{n}|العبارات التي تدرّبت عليها: {n}|अभ्यास किए गए वाक्यांश: {n}
 pause|Pause|Pausa|Pause|Pause|Pausa|Pausar|一時停止|일시정지|暂停|إيقاف مؤقت|रोकें
 next|Next|Siguiente|Suivant|Weiter|Avanti|Próximo|次へ|다음|下一个|التالي|अगला
+say_now|You can say this now|Ahora sabes decir esto|Tu sais dire ça maintenant|Das kannst du jetzt sagen|Ora sai dire questo|Agora você sabe dizer isto|これが言えるようになりました|이제 이렇게 말할 수 있어요|你现在会说这些了|يمكنك الآن أن تقول هذا|अब आप यह कह सकते हैं

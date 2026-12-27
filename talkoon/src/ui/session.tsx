@@ -9,6 +9,7 @@ import type { Course, Exercise } from '../types'
 import { Bar, Btn, Icon, Rac, Sheet } from './bits'
 import { ExerciseView, type Done } from './exercise'
 import { TipCard } from './today'
+import { Row } from './explore'
 
 /** Rewrites what's left when the learner says they can't speak or listen right now. */
 export function without(list: Exercise[], skill: 'speak' | 'listen'): Exercise[] {
@@ -18,7 +19,7 @@ export function without(list: Exercise[], skill: 'speak' | 'listen'): Exercise[]
 
 export function SessionView({ c, list, onExit, onTip }: { c: Course; list: Exercise[]; onExit: () => void; onTip: (t: ReturnType<typeof coach>[number]) => void }) {
   const [queue, setQueue] = useState(list), [i, setI] = useState(0), [menu, setMenu] = useState(false), [leave, setLeave] = useState(false)
-  const began = useRef(performance.now()), stats = useRef({ secs: 0, right: 0, n: 0, fresh: 0, polished: new Set<string>(), misses: {} as Record<string, number> })
+  const began = useRef(performance.now()), stats = useRef({ secs: 0, right: 0, n: 0, fresh: 0, polished: new Set<string>(), said: new Set<string>(), misses: {} as Record<string, number> })
   const before = useMemo(() => wordCount(get().courses[c.target]!), [])
   useEffect(() => { warm(c.target, list.map(e => e.id)) }, [])
   useEffect(() => { began.current = performance.now(); scrollTo(0, 0) }, [i])
@@ -37,7 +38,7 @@ export function SessionView({ c, list, onExit, onTip }: { c: Course; list: Exerc
       setProgress(p => record(p, c, { ex, ok: d.ok, mistake: d.mistake, hinted: d.hinted, seconds }))
       const scored = !['intro', 'note', 'match'].includes(ex.type) && !(ex.type === 'char' && !ex.opts)
       if (ex.type === 'intro') s.fresh++
-      if (scored && ex.why !== 'again') { s.n++; if (d.ok) { s.right++; if (ex.why === 'review') s.polished.add(ex.id) } }
+      if (scored && ex.why !== 'again') { s.n++; if (d.ok) { s.right++; if (ex.why === 'review') s.polished.add(ex.id); if (['build', 'type', 'speak'].includes(ex.type)) s.said.add(ex.id) } }
       if (scored && !d.ok) {
         const m = (s.misses[ex.id] ?? 0) + 1; s.misses[ex.id] = m
         // Comes back a few questions later, so you get it right before you leave.
@@ -63,7 +64,7 @@ export function SessionView({ c, list, onExit, onTip }: { c: Course; list: Exerc
   </main>
 }
 
-function Summary({ c, s, before, onExit, onTip }: { c: Course; s: { secs: number; right: number; n: number; fresh: number; polished: Set<string> }; before: number; onExit: () => void; onTip: (t: ReturnType<typeof coach>[number]) => void }) {
+function Summary({ c, s, before, onExit, onTip }: { c: Course; s: { secs: number; right: number; n: number; fresh: number; polished: Set<string>; said: Set<string> }; before: number; onExit: () => void; onTip: (t: ReturnType<typeof coach>[number]) => void }) {
   const st = get(), p = st.courses[c.target]!, r = rhythm(p, st.settings.daysPerWeek)
   const [felt, setFelt] = useState(0)
   const tip = useMemo(() => coach(c, p, st.settings)[0], [])
@@ -71,9 +72,11 @@ function Summary({ c, s, before, onExit, onTip }: { c: Course; s: { secs: number
   useEffect(() => { h.current?.focus(); if (st.settings.sounds) chime('done') }, [])
   const feel = (d: number) => { setFelt(d || 9); setProgress(q => ({ ...q, likes: { ...q.likes, pace: Math.max(-2, Math.min(2, (q.likes.pace ?? 0) + d)) } })) }
   const acc = s.n ? Math.round((s.right / s.n) * 100) : 100
+  const can = [...s.said].sort((a, b) => c.t.items[b].v[0].length - c.t.items[a].v[0].length).slice(0, 3)
   const hitGoal = r.thisWeek === st.settings.daysPerWeek && Object.keys(p.days).at(-1) === dayKey()
   return <main class="summary"><Rac mood="yay" size={120} /><h1 ref={h} tabIndex={-1}>{t(hitGoal ? 'week_done' : acc >= 85 ? 'sum_great' : acc >= 60 ? 'sum_good' : 'sum_tough')}</h1>
     <dl class="stats"><div><dt>{t('st_new')}</dt><dd>{num(Math.max(0, wordCount(p) - before))}</dd></div><div><dt>{t('st_polished')}</dt><dd>{num(s.polished.size)}</dd></div><div><dt>{t('st_right')}</dt><dd>{num(acc)}%</dd></div><div><dt>{t('minutes')}</dt><dd>{num(Math.max(1, Math.round(s.secs / 60)))}</dd></div></dl>
+    {can.length > 0 && <section class="card can"><h2>{t('say_now')}</h2><ul class="list">{can.map(id => <Row key={id} c={c} id={id} />)}</ul></section>}
     <Week />
     <section class="card feel"><p>{t('felt_q')}</p>{felt ? <p role="status"><b>{t('felt_thanks')}</b></p> : <div class="row"><Btn kind="soft" onClick={() => feel(1)}>{t('felt_easy')}</Btn><Btn kind="soft" onClick={() => feel(0)}>{t('felt_right')}</Btn><Btn kind="soft" onClick={() => feel(-1)}>{t('felt_hard')}</Btn></div>}</section>
     {tip && <section><h2>{t('next_up')}</h2><TipCard c={c} tip={tip} onGo={() => onTip(tip)} /></section>}

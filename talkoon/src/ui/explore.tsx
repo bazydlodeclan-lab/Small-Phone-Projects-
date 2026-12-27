@@ -8,7 +8,7 @@ import type { Course, Unit } from '../types'
 import { Bar, Base, Btn, Icon, Rac, Target } from './bits'
 
 /** One word or sentence: hear it, read it, star it. */
-function Row({ c, id }: { c: Course; id: string }) {
+export function Row({ c, id }: { c: Course; id: string }) {
   const p = get().courses[c.target]!, on = p.saved.includes(id)
   return <li><button type="button" class="round small" aria-label={t('play')} onClick={() => say(c.target, id, get().settings.slow)}><Icon n="play" size={18} /></button><span class="grow"><Target c={c} id={id} size="small" /><span class="muted"><Base c={c} id={id} /></span></span><Shine v={shine(p.mem[id])} known={!!p.mem[id]} />
     <button type="button" class="round small star" aria-pressed={on} aria-label={`${t('save')}: ${c.b.items[id].v[0]}`} onClick={() => setProgress(q => ({ ...q, saved: on ? q.saved.filter(x => x !== id) : [...q.saved, id] }))}><Icon n="star" size={18} /></button></li>

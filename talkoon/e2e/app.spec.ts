@@ -27,6 +27,7 @@ test('a newcomer goes from the welcome screen to a finished first session @wide'
   const kinds = await playSession(page, 'es')
   expect(kinds.length).toBeGreaterThan(8)
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+  await expect(page.locator('.can li').first()).toBeVisible()
   await page.getByRole('button', { name: 'Too easy' }).click()
   await page.getByRole('button', { name: 'Done' }).click()
   await expect(page.getByText('1 of 4 days this week')).toBeVisible()

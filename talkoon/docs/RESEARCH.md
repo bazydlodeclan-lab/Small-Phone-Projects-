@@ -14,6 +14,9 @@
 | Reading and listening alone teach only about 15% of new words met | 2023 meta-analysis of incidental learning | New words are taught on purpose, then met again in conversations |
 | Separating the daily goal from the streak raised 14-day retention by 3.3% | [Duolingo](https://blog.duolingo.com/improving-the-streak/) | A weekly rhythm, not a daily streak |
 | Losing a streak makes people quit and feel anxious | [arXiv 2203.16175](https://arxiv.org/abs/2203.16175) | Rest days are planned, and one missed week is forgiven |
+| Learners who enjoy it do better, and anxious learners do worse (r about 0.3 and -0.39) | [Botes, Dewaele & Greiff 2022](https://orbilu.uni.lu/handle/10993/64138); [2020](https://orbilu.uni.lu/bitstream/10993/64129/1/FLCA_Meta_Analysis_Botes_Dewaele_Greiff_2020.pdf) | No hearts, no countdowns, kind wording after mistakes |
+| Noticing your own progress and having a say in what you learn are common sources of enjoyment | [Studies of classroom learners](https://orbilu.uni.lu/bitstream/10993/64145/1/DewaeleBotesGreiff%20Preprint.pdf) | Sessions end with sentences you can now say. Star any phrase and it's taught next |
+| 41% of app learners in one survey don't speak with others because they lack confidence (a tutoring company's survey, so read it with care) | [Preply](https://preply.com/en/blog/self-learning-app-users-study) | Speaking alone first: say it aloud, hands-free practice, role play |
 
 ## What people like and dislike in popular apps
 
@@ -21,7 +24,7 @@
 |---|---|---|---|
 | Duolingo | Easy to start, playful, short | [Energy that drains even on correct answers](https://www.classcentral.com/report/duolingo-breaks-hearts-for-energy/), ads, one fixed path | Short and playful, with no hearts, no ads and nothing locked |
 | Babbel | Clear grammar, real dialogues | Paid from the start | Short grammar tips placed inside the unit that needs them |
-| Pimsleur | Speaking from day one | Price, little reading | Say-it-aloud exercises and role play |
+| Pimsleur | Speaking from day one | Price, little reading | Say-it-aloud exercises, role play and [hands-free practice](https://www.vice.com/en/via/pimsleur-review/) for walks and chores |
 | Memrise | Vocabulary that sticks, real voices | Weak grammar | Memory-timed words in several voices |
 | Busuu | Useful topics, feedback | Paywalls | Units built around things you can do |
 | Speak | Lots of speaking | Price | Role play now, AI conversation as the paid extra |
