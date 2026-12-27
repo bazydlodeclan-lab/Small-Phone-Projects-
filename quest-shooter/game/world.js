@@ -16,6 +16,7 @@ import { METRO, makeMetro } from './metro.js';
 import { SHIP, makeShip, shutbox } from './ship.js';
 import { AIRPORT, makeAirport } from './airport.js';
 import { FIELD, pave } from './field.js';
+import { STRIP } from './strip.js';
 import { BOWL } from './bowl.js';
 import { ISLAND } from './island.js';
 import { MeshoptSimplifier } from '../vendor/addons/libs/meshopt_simplifier.module.js';
@@ -50,14 +51,15 @@ const MAPS = {
     height(x, z) {
       const lane = smooth(-z, 60, 400) * (hills(x * 0.006, z * 0.006) - 0.4) * 26;
       const side = smooth(Math.abs(x), 45, 260) * hills(x * 0.008, z * 0.008) * 70;
-      return (lane * smooth(Math.abs(x), 6 + Math.abs(z) * 0.02, 60 + Math.abs(z) * 0.05) + side) * smooth(Math.hypot(x, Math.max(z, 0)), 14, 60) + smooth(-z, 1650, 1950) * 90 + smooth(z, 60, 300) * 40;
+      const level = 1 - (1 - smooth(Math.abs(x - STRIP.x), 17, 36)) * (1 - smooth(-z, 350, 430)); // the runway is flat
+      return (lane * smooth(Math.abs(x), 6 + Math.abs(z) * 0.02, 60 + Math.abs(z) * 0.05) + side) * level * smooth(Math.hypot(x, Math.max(z, 0)), 14, 60) + smooth(-z, 1650, 1950) * 90 + smooth(z, 60, 300) * 40;
     },
-    inner: 70, reach: [-900, 900, -2300, 500], nav: 45, gravel: [0, 2, 22, 12], spawn: [0, 4, 0], walls: [[0.16, 2.5, 10.2, -4.36, 1.25, 3.35], [1.9, 0.76, 0.9, 4.3, 0.39, -4.2], [1.9, 0.76, 0.9, 7, 0.39, -5.4]],
+    inner: 70, reach: [-1700, 1700, -2600, 1700], nav: 45, track: 420, air: 1500, gravel: [0, 2, 22, 12], spawn: [0, 4, 0], walls: [[0.16, 2.5, 10.2, -4.36, 1.25, 3.35], [1.9, 0.76, 0.9, 4.3, 0.39, -4.2], [1.9, 0.76, 0.9, 7, 0.39, -5.4]],
     sun: [44, 62], light: 7, env: 0.3, back: 0.62, plants: 420, sky: { cover: 0.35, density: 0.35 }, fog: [0x9db4c8, 0.0002],
     props: [
       ...row('hesco', -21, -4.5, 1.55, 0, 7, 0), ...row('hesco', 11.7, -4.5, 1.55, 0, 7, 0),
-      ['truck', -15, 10, 70], ['pickup', 13, 9, 110], ['shack', -7, 11, 180], ['generator', -3, 11, 20], ['ammobox', -3.2, -3.4, 90], ['ammobox', 3.4, 1, 90], ['ammobox', 3.4, 2.2, 88],
-      ['container', 32, -8, 0], ['container', 32, -16, 90], ['container', 40, -20, 0], ['container', 46, -9, 90], ['shack', 38, -12, 90], ['jersey', 27, -12, 0], ...stack(36, -5, 30), ['barrel', 29.5, -13, 0], ['barrel', 30, -13.7, 40], ['fence', 40, 1, 0],
+      ['truck', -15, 10, 70], ['shack', -7, 11, 180], ['generator', -3, 11, 20], ['ammobox', -3.2, -3.4, 90], ['ammobox', 3.4, 1, 90], ['ammobox', 3.4, 2.2, 88],
+      ['container', 32, -8, 0], ['container', 32, -16, 90], ['container', 40, -20, 0], ['container', 46, -9, 90], ['shack', 38, -12, 90], ['jersey', 27, -12, 0], ...stack(36, -5, 30), ['barrel', 29.5, -13, 0], ['barrel', 30, -13.7, 40],
       ...row('jersey', -9, -10.5, 6, 0, 4, 90),
     ],
   },
@@ -440,7 +442,7 @@ export class World {
       const a = hash(i, 1) * 6.28, r = map.nav * 0.72 + hash(i, 2) * 150, [sx, sz] = map.spawn;
       let x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (map.wide) { x = (hash(i, 1) - 0.5) * 2.1 * map.nav; z = (hash(i, 2) - 0.5) * 2.1 * map.nav; if (map.bare?.(x, z) || map.trails?.on(x, z)) continue; } else if (i < 9) { x = sx + (hash(i, 5) - 0.5) * 34; z = sz - 5 - hash(i, 6) * 14; }
-      if (this.id === 'range' && Math.abs(x) < 25 || Math.hypot(x - sx, z - sz) < 3 || map.building && Math.abs(x) < 32 && Math.abs(z + 8) < 32 || map.sea && (i < 9 || Math.abs(x) < 70 && z > -62) || map.clean && Math.abs(x) < 52 && Math.abs(z) < 60) continue;
+      if (this.id === 'range' && x > STRIP.x - 20 && x < 60 || Math.hypot(x - sx, z - sz) < 3 || map.building && Math.abs(x) < 32 && Math.abs(z + 8) < 32 || map.sea && (i < 9 || Math.abs(x) < 70 && z > -62) || map.clean && Math.abs(x) < 52 && Math.abs(z) < 60) continue;
       const s = 0.3 + hash(i, 3) ** 3 * 2.4 + (i < 9 ? 0.25 : 0);
       m4.compose(new THREE.Vector3(x, map.height(x, z) + s * 0.12, z), q4.setFromEuler(new THREE.Euler(hash(i, 7) - 0.5, a * 5, 0)), v3.setScalar(s));
       inst.setMatrixAt(count++, m4);

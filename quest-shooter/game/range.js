@@ -11,7 +11,7 @@ const WALL = { x: -4.3, z0: -1.75, z1: 9.51 }; // it stands on your left, facing
 const SECTIONS = [ // from left to right as you look at it: heading, width, guns in each column
   ['Rifles', 2.2, [['hk416', 'm4a1', 'm16', 'scarl', 'scarh'], ['akm', 'ak74m', 'ar15', 'aug']]], ['SMGs', 1.62, [['mp5', 'mp5sd', 'mp7', 'mpx'], ['p90', 'vector', 'uzi']]], ['Shotguns, machine gun', 2.2, [['benelli', 'spas12', 'saiga12'], ['r870', 'm590', 'm249']]],
   ['Snipers', 1.6, [['awm', 'm24', 'm82', 'svd', 'mk14']]], ['Pistols', 0.86, [['m1911', 'glock', 'm9', 'usp'], ['mk23', 'cz75', 'fn502', 'deagle']]], ['Explosives', 1.46, [['rpg', 'mgl']], ['c4']], ['Grenades', 0.72, [], ['frag', 'smoke', 'flash']]];
-const DRILLS = ['off', 'standing', 'walking', 'shooting back'];
+const DRILLS = ['off', 'standing', 'walking', 'shooting back'], SHOOT = 5; // so many of them shoot at once. When one drops, the next joins in
 
 // the outline of an army pop-up target, bent like the real plastic ones
 function dummy() {
@@ -136,9 +136,14 @@ export class Range {
       if (deep && !k.in) { k.in = 1; play('click', { at: k.o.getWorldPosition(b), volume: 1 }); who.buzz(0.6, 40); k.act(); k.done = true; this.drawPanel(); } else if (!deep) k.in = 0; k.o.position.z += ((k.in ? 0.004 : 0.012) - k.o.position.z) * Math.min(1, dt * 25);
     }
   }
-  setDrill(n) { this.drill = n; for (const x of this.men) { this.game.squad.list = this.game.squad.list.filter(y => y !== x); x.root.removeFromParent(); } this.men = []; if (n) [[-1.6, -9], [2.2, -13], [-6, -18], [6.5, -24], [0.5, -33]].forEach(p => this.soldier(p)); this.drawPanel?.(); }
-  soldier([x, z], still) { const how = still ? 'standing' : DRILLS[this.drill], y = this.h(x, z), s = this.game.squad.add(pick(['thug', 'militia', 'fsb', 'swat']), a.set(x, y, z), { drill: how }); s.spot = [x, z]; s.yaw = Math.atan2(this.eye.x - x, this.eye.z - z); this.men.push(s); return s; }
-  reset() { for (const t of this.flats) { t.back = 0; if (t.mode !== 'rise') t.want = 1; } for (const t of this.things) this.stand(t); this.marks = []; if (this.drill) this.setDrill(this.drill); }
+  setDrill(n) { this.drill = n; for (const x of this.men) { this.game.squad.list = this.game.squad.list.filter(y => y !== x); x.root.removeFromParent(); } this.men = []; if (n) this.posts().forEach(p => this.soldier(p)); this.drawPanel?.(); }
+  posts() { // 50 places to stand, in loose rows from 9 to 80 m, not on top of the targets
+    const all = [[-1.6, -9], [2.2, -13], [-6, -18], [6.5, -24], [0.5, -33]], used = [...this.flats, ...this.things.map(t => t.home), ...this.houses];
+    for (let row = 0; all.length < 50; row++) for (let x = -18 + row % 2 * 2.6; x < 21 && all.length < 50; x += 5.2) { const p = [x + rand(-0.8, 0.8), -14 - row * 5.5 + rand(-1, 1)]; if (!used.some(t => Math.hypot(t.x - p[0], t.z - p[1]) < 1.1) && !all.some(t => Math.hypot(t[0] - p[0], t[1] - p[1]) < 2)) all.push(p); }
+    return all;
+  }
+  soldier([x, z], still) { const how = still ? 'standing' : this.drill === 3 && this.men.filter(m => !m.dead && !m.calm).length >= SHOOT ? 'walking' : DRILLS[this.drill], y = this.h(x, z), s = this.game.squad.add(pick(['thug', 'militia', 'fsb', 'swat']), a.set(x, y, z), { drill: how }); s.spot = [x, z]; s.yaw = Math.atan2(this.eye.x - x, this.eye.z - z); this.men.push(s); return s; }
+  reset() { this.game.yard?.reset(); for (const t of this.flats) { t.back = 0; if (t.mode !== 'rise') t.want = 1; } for (const t of this.things) this.stand(t); this.marks = []; if (this.drill) this.setDrill(this.drill); }
   stand(t) { t.on = true; t.back = 0; t.p.copy(t.home); t.v.set(0, 0, 0); t.w.set(0, 0, 0); t.e.set(0, rand(6), 0); t.loose = false; }
 
   // ---------- Clays: 108 mm discs, thrown at about 45 mph like in trap and skeet ----------
@@ -211,6 +216,7 @@ export class Range {
       const K = this.kinds[t.kind]; K.mesh.setMatrixAt(t.i, t.on ? m.compose(t.p, q.setFromEuler(t.e), ONE) : HID); K.mesh.instanceMatrix.needsUpdate = true;
     }
     if ((this.burn = (this.burn ?? 0) - dt) < 0) { this.burn = 0.07; for (const f of this.flares) g.fx.glow.add(f, { life: 0.12, size: rand(0.1, 0.22), color: [4, 0.8, 0.5] }); } // a lit flare by every tank sets off the leaking gas
+    if (this.drill === 3) { const up = this.men.filter(m => !m.dead), next = up.find(m => m.calm); if (next && up.filter(m => !m.calm).length < SHOOT) { next.calm = false; next.drill = DRILLS[3]; next.path = []; } }
     for (const x of [...this.men]) if (x.dead && (x.gone = (x.gone ?? 0) + dt) > 9) { this.men = this.men.filter(y => y !== x); g.squad.list = g.squad.list.filter(y => y !== x); x.root.removeFromParent(); if (this.drill) this.soldier(x.spot); }
   }
 }

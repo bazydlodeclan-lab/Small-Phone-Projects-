@@ -153,7 +153,7 @@ export const BOMBS = {
 };
 export const MAPS = {
   fast:     { name: 'Fast Match', text: 'One press: a random map, a few minutes, bots on both sides', map: 'bowl' },
-  range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
+  range:    { name: 'Training Range', text: 'Targets out to one mile, turrets, cars, tanks, helicopters, planes' },
   aim:      { name: 'Aim Trainer', text: 'Seven drills and a coach who tells you what to fix', map: 'range' },
   compound: { name: 'Desert Compound', text: 'Take out the warlord, then reach the truck' },
   city:     { name: 'Industrial District', text: 'A gang with pistols and shotguns. Clear them all' },
