@@ -25,7 +25,7 @@ export function TipCard({ c, tip, onGo }: { c: Course; tip: Tip; onGo: () => voi
   const [a, b] = tipText(c, tip)
   return <button type="button" class="tip" data-kind={tip.kind} onClick={onGo}><span class="temo" aria-hidden="true">{tip.kind === 'unit' ? c.units.find(u => u.id === tip.unit)!.e : EMO[tip.kind]}</span><span><strong dir="auto">{a}</strong><span class="muted" dir="auto">{b}</span></span></button>
 }
-export function Today({ c, onStart, onTip, onListen }: { c: Course; onStart: (p: Plan) => void; onTip: (t: Tip) => void; onListen: () => void }) {
+export function Today({ c, onCheck, onStart, onTip, onListen }: { c: Course; onCheck: () => void; onStart: (p: Plan) => void; onTip: (t: Tip) => void; onListen: () => void }) {
   const st = get(), p = st.courses[c.target]!
   const plan = useMemo(() => buildSession(c, p, st.settings), [p, st.settings])
   const tips = useMemo(() => coach(c, p, st.settings), [p, st.settings])
@@ -35,6 +35,7 @@ export function Today({ c, onStart, onTip, onListen }: { c: Course; onStart: (p:
     <section class="hero"><Rac mood={first ? 'yay' : 'happy'} size={104} /><div><h1>{t(first ? 'hello_first' : plan.mix.review > 15 ? 'hello_review' : 'hello')}</h1>
       <p class="why">{t('today_has')} {mix.join(' · ')}</p>
       <Btn class="start" onClick={() => onStart(plan)}>{t('start_session', { n: num(st.settings.minutes) })}</Btn></div></section>
+    {p.check && p.check.unit < c.units.length && <section><button type="button" class="tip" onClick={onCheck}><span class="temo" aria-hidden="true">🧭</span><span><strong>{t('quick_check')}</strong><span class="muted">{t('chk_at', { n: num(p.check.unit + 1), m: num(c.units.length) })}</span></span></button></section>}
     <Week />
     <section><h2>{t('or_pick')}</h2><p class="muted">{t('or_pick_text')}</p><div class="tips">{tips.slice(0, 4).map(x => <TipCard key={x.kind} c={c} tip={x} onGo={() => onTip(x)} />)}
       <button type="button" class="tip" onClick={onListen}><span class="temo" aria-hidden="true">🎧</span><span><strong>{t('hf')}</strong><span class="muted">{t('hf_text')}</span></span></button></div></section>

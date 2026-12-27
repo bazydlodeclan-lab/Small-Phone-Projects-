@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildFocus, buildSession, choices, coach, due, find, handsFree, newQuota, nextUnit, pickType, unitItems, unitProgress, wordCount } from '../src/engine/coach'
+import { buildFocus, buildSession, choices, coach, due, find, handsFree, newQuota, nextUnit, pickType, unitItems, wordCount } from '../src/engine/coach'
 import { review, shine } from '../src/engine/memory'
-import { answerPlacement, applyPlacement, placementQuestion, startPlacement } from '../src/engine/placement'
+import { answerCheck, checkItems, checkQuestion, fair, nextTopic, startCheck } from '../src/engine/placement'
 import { dayKey, emptyProgress, record, rhythm, skillPercent, KIND } from '../src/engine/profile'
 import { clean } from '../src/engine/text'
+import { parseState } from '../src/store'
 import type { Exercise, Progress, Skill } from '../src/types'
 import { LANGS, course, rng, settings } from './helpers'
 
@@ -22,6 +23,18 @@ function live(days: number, good: (e: Exercise, now: Date, p: Progress) => numbe
     for (const ex of plan.list) p = record(p, c, { ex, ok: rnd() < good(ex, now, p), seconds: 9 }, now)
   }
   return { p, sizes, news }
+}
+
+const checkTotal = es.units.flatMap(checkItems).length
+/** Takes the whole skill check, answering right wherever `knows` says so. */
+function takeCheck(knows: (id: string) => boolean, each: (e: Exercise) => void = () => {}): Progress {
+  const r = rng(1); let p: Progress = { ...emptyProgress(), check: startCheck() }
+  while (p.check!.unit < es.units.length) {
+    const ex = checkQuestion(es, p.check!)
+    if (!ex) { p = { ...p, check: nextTopic(es, p.check!) }; continue }
+    each(ex); p = answerCheck(p, es, { ex, ok: knows(ex.id), seconds: 9 }, T0, r)
+  }
+  return p
 }
 
 describe('memory', () => {
@@ -111,7 +124,7 @@ describe('adapting to the learner', () => {
     expect(coach(es, weakAt('listen'), settings, at(16))).not.toEqual(coach(es, weakAt('write'), settings, at(16)))
   })
   it('interests change which unit comes next', () => {
-    const p = applyPlacement(es, emptyProgress(), { lo: 4, hi: 4, at: 4, asked: 9, ok: [], done: true }, T0, rng(1))
+    const p = takeCheck(id => es.units.indexOf(es.unitOf[id]) < 4)
     expect(nextUnit(es, p, ['travel'])!.tags).toContain('travel')
   })
 })
@@ -125,6 +138,9 @@ describe('over months', () => {
     expect(avg).toBeGreaterThan(0.85); expect(Math.max(...sizes)).toBeLessThan(110)
     expect(due(p, now).length).toBeLessThan(80)
   })
+  it('every first session has you make something yourself', () => {
+    for (let i = 0; i < 300; i++) expect(buildSession(es, emptyProgress(), { ...settings, minutes: 5 }, rng(i * 31 + 1)).list.some(e => ['build', 'type', 'speak'].includes(e.type))).toBe(true)
+  })
   it('sessions never run dry', () => {
     const { sizes } = live(150, () => 1, es, 22)
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(8)
@@ -133,22 +149,36 @@ describe('over months', () => {
     const { p, news } = live(14, () => 0.9); expect(news.slice(0, 5).every(n => n >= 3)).toBe(true); expect(wordCount(p)).toBeGreaterThan(45)
   })
 })
-describe('placement', () => {
-  const run = (level: number, seed: number) => {
-    const r = rng(seed); let s = startPlacement(es)
-    while (!s.done) { const q = placementQuestion(es, s, r), u = es.units.indexOf(es.unitOf[q.id]); s = answerPlacement(s, u < level ? r() < 0.97 : r() < 0.25) }
-    return s
-  }
-  it('lands near the real level within 14 questions', () => {
-    for (const level of [0, 5, 11, 17, 22]) {
-      const got = Array.from({ length: 40 }, (_, i) => run(level, i * 77 + 5))
-      const err = got.reduce((a, s) => a + Math.abs(s.lo - level), 0) / got.length
-      expect(err, `level ${level}`).toBeLessThan(3); expect(Math.max(...got.map(s => s.asked))).toBeLessThanOrEqual(16)
-    }
+describe('skill check', () => {
+  it('someone who knows everything is asked everything, always by writing it', () => {
+    const seen: Exercise[] = [], p = takeCheck(() => true, e => seen.push(e))
+    expect(seen.length).toBe(es.units.flatMap(checkItems).length); expect(p.check!.total).toBe(seen.length)
+    expect(new Set(seen.map(e => e.type))).toEqual(new Set(['type', 'build'])); expect(seen.some(e => e.opts)).toBe(false)
   })
-  it('does not flood the next day with reviews', () => {
-    const p = applyPlacement(es, emptyProgress(), { lo: 22, hi: 22, at: 21, asked: 9, ok: [], done: true }, T0, rng(1))
-    expect(due(p, at(1)).length).toBe(0); expect(due(p, at(15)).length).toBe(Object.keys(p.mem).length); expect(unitProgress(p, es.units[21])).toBe(1)
+  it('only counts what was answered right, never the topics or words around it', () => {
+    const right = new Set(['greet.w1', 'food.w2', 'food.w4'])
+    expect(Object.keys(takeCheck(i => right.has(i)).mem).sort()).toEqual([...right].sort())
+    expect(Object.keys(takeCheck(() => false).mem)).toEqual([])
+  })
+  it('stops a topic after five misses in a row', () => { let n = 0; takeCheck(() => false, () => n++); expect(n).toBe(es.units.length * 5) })
+  it('a retake takes back a word you no longer know, and keeps one you practised', () => {
+    let p = takeCheck(() => true); const id = checkQuestion(es, startCheck())!.id
+    const miss = (x: Progress) => answerCheck({ ...x, check: startCheck() }, es, { ex: checkQuestion(es, startCheck())!, ok: false, seconds: 5 }, at(1))
+    expect(miss(p).mem[id]).toBeUndefined()
+    p = record(p, es, { ex: { type: 'type', id }, ok: true, seconds: 9 }, at(1)); expect(miss(p).mem[id]).toBeDefined()
+  })
+  it('a finished check does not flood you with reviews', () => {
+    const p = takeCheck(() => true), byDay = Array.from({ length: 46 }, (_, d) => due(p, at(d)).length)
+    expect(byDay[9]).toBe(0); expect(byDay[45]).toBe(Object.keys(p.mem).length)
+    expect(Math.max(...byDay.map((n, d) => n - (byDay[d - 1] ?? 0)))).toBeLessThan(35)
+  })
+  it('accepts either word when both mean the same in your language', () => { const v = fair(es, 'directions.w9').v; expect(v).toContain(es.t.items['opinions.w1'].v[0]) })
+  it('takes back what the old two-minute check guessed, and nothing else', () => {
+    const real = review(undefined, 'good', T0), guess = { ...review(undefined, 'easy', T0), stability: 14 }
+    const s = parseState(JSON.stringify({ v: 1, settings, courses: { es: { ...emptyProgress(), mem: { a: real, b: guess } } } }))!
+    expect(Object.keys(s.courses.es!.mem)).toEqual(['a']); expect(s.courses.es!.check).toEqual(startCheck())
+    const mine = parseState(JSON.stringify({ v: 1, settings, courses: { es: takeCheck(() => true) } }))!
+    expect(Object.keys(mine.courses.es!.mem).length).toBe(checkTotal)
   })
 })
 describe('rhythm', () => {

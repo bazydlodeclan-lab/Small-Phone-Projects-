@@ -17,7 +17,7 @@ function Toggle({ k, label, hint }: { k: 'sounds' | 'roman' | 'slow'; label: str
   return <label class="toggle"><span>{label}{hint && <small class="muted">{hint}</small>}</span><input type="checkbox" role="switch" checked={s[k]} onChange={e => setSettings({ [k]: e.currentTarget.checked } as Partial<Settings>)} /></label>
 }
 export function You({ c, go }: { c: Course; go: (h: string) => void }) {
-  const st = useStore(), s = st.settings
+  const st = useStore(), s = st.settings, check = st.courses[c.target]?.check
   const [dl, setDl] = useState<number | null>(null), [msg, setMsg] = useState(''), [ask, setAsk] = useState(false)
   const save = async () => {
     const name = `talkoon-${dayKey()}.json`, f = new Blob([JSON.stringify(get())], { type: 'application/json' })
@@ -35,6 +35,7 @@ export function You({ c, go }: { c: Course; go: (h: string) => void }) {
   return <div class="page you"><h1>{t('you')}</h1>{!canSave() && <p class="card warn" role="alert">{t('cant_save')}</p>}
     <section><h2>{t('my_langs')}</h2><div class="chips big">{(Object.keys(st.courses) as Lang[]).map(l => <button key={l} type="button" class="chip" aria-pressed={s.active === l} onClick={() => setSettings({ active: l })}>{langName(l, s.base)}</button>)}<button type="button" class="chip add" onClick={() => go('add')}>+ {t('add_lang')}</button></div>
       <label class="pick">{t('i_speak')}<select value={s.base} onChange={e => setSettings({ base: e.currentTarget.value as Lang })}>{LANGS.filter(l => l !== s.active).map(l => <option key={l} value={l} lang={l}>{INFO[l].name}</option>)}</select></label></section>
+    <section><h2>{t('quick_check')}</h2><p class="muted">{t('chk_text')}</p><Btn kind="soft" onClick={() => go('check')}>{t(!check ? 'start' : check.unit < c.units.length ? 'continue' : 'chk_again')}</Btn></section>
     <section><Time /></section>
     <section><h2>{t('interests')}</h2><div class="chips big">{TAGS.map(x => <button key={x} type="button" class="chip" aria-pressed={s.interests.includes(x)} onClick={() => setSettings({ interests: s.interests.includes(x) ? s.interests.filter(i => i !== x) : [...s.interests, x] })}>{t(`tag_${x}`)}</button>)}</div></section>
     <section><h2>{t('comfort')}</h2><div class="card list-card"><Toggle k="slow" label={t('set_slow')} /><Toggle k="sounds" label={t('set_sounds')} />{c.t.script && <Toggle k="roman" label={t('set_roman')} hint={t('set_roman_hint')} />}

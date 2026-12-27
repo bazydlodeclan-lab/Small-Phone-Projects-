@@ -110,6 +110,9 @@ const usable = (t: ExType, s: Settings, now: Date) => {
 const typeable = (c: Course, id: string) => !NON_LATIN.includes(c.target) || isWord(id)
 const tileCount = (c: Course, id: string) => (c.t.items[id].t ?? c.t.items[id].v[0].split(' ')).length
 
+/** How to prove you know something without help: type it, or build it when it's a full sentence whose words you typed already. */
+export const testType = (c: Course, id: string): ExType => (isWord(id) || (typeable(c, id) && tileCount(c, id) < 4) ? 'type' : 'build')
+
 /** Picks how to practise an item: easier recognition while it's fresh, harder recall as it settles, leaning towards weak skills. */
 export function pickType(c: Course, p: Progress, s: Settings, id: string, rnd: Rng, now = new Date(), only?: Skill): ExType {
   const card = p.mem[id], stab = card?.stability ?? 0, reps = card?.reps ?? 0
@@ -251,6 +254,9 @@ export function buildSession(c: Course, p: Progress, s: Settings, rnd: Rng = Mat
     const old = Object.keys(p.mem).filter(i => !out.some(e => e.id === i)).sort((a, b) => shine(p.mem[a], now) - shine(p.mem[b], now)).slice(0, full - out.length)
     out.push(...old.map(i => make(c, p, s, i, 'review', rnd, now)))
   }
+  // Always make at least one sentence yourself, so you leave with something you can say.
+  const only = out.filter(e => e.type === 'hearBuild').pop()
+  if (only && !out.some(e => ['build', 'type', 'speak'].includes(e.type))) only.type = 'build'
   // End on something quick and winnable.
   const words = [...new Set([...fresh, ...d, ...Object.keys(p.mem)])].filter(isWord)
   const picked: string[] = []

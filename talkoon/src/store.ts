@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
+import { startCheck } from './engine/placement'
 import { emptyProgress } from './engine/profile'
 import { LANGS } from './langs'
 import type { Lang, Progress, Settings, State } from './types'
@@ -11,6 +12,11 @@ function guessBase(): Lang {
 const freshSettings = (): Settings => ({ base: guessBase(), active: null, minutes: 10, daysPerWeek: 4, interests: [], theme: 'auto', sounds: true, roman: true, slow: false, noSpeakUntil: 0, noListenUntil: 0 })
 const fresh = (): State => ({ v: 1, settings: freshSettings(), courses: {} })
 
+/** Version 1.0.0 marked whole topics as known after a few lucky guesses. Those marks are the only ones with exactly this shape, so take them back and offer the new check. */
+function dropGuesses(p: Progress): Progress {
+  const mem = Object.fromEntries(Object.entries(p.mem).filter(([, m]) => !(m.reps === 1 && m.stability === 14)))
+  return Object.keys(mem).length === Object.keys(p.mem).length ? p : { ...p, mem, check: p.check ?? startCheck() }
+}
 /** Accepts only something shaped like our own save file, and fills in anything missing. */
 export function parseState(text: string): State | null {
   try {
@@ -22,7 +28,7 @@ export function parseState(text: string): State | null {
       if (!c) continue
       if (typeof c.mem !== 'object' || typeof c.skills !== 'object' || typeof c.days !== 'object') return null
       const e = emptyProgress()
-      courses[l] = { ...e, ...c, skills: { ...e.skills, ...c.skills }, saved: Array.isArray(c.saved) ? c.saved : [] }
+      courses[l] = dropGuesses({ ...e, ...c, skills: { ...e.skills, ...c.skills }, saved: Array.isArray(c.saved) ? c.saved : [] })
     }
     const s: Settings = { ...freshSettings(), ...x.settings }
     if (!LANGS.includes(s.base)) s.base = 'en'

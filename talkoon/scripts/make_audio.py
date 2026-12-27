@@ -63,7 +63,7 @@ def gen(models, cache, langs):
                     from kokoro_onnx import Kokoro
                     from misaki import zh as mzh
                     zh = Kokoro(f"{models}/models/kokoro.onnx", f"{models}/models/voices.bin"); g2p = mzh.ZHG2P()
-                names = {"F1": "zf_xiaoxiao", "F2": "zf_xiaobei", "F3": "zf_xiaoni", "F4": "zf_xiaoyi", "F5": "zf_xiaoxiao", "M1": "zm_yunjian", "M2": "zm_yunxi", "M3": "zm_yunxia", "M4": "zm_yunyang", "M5": "zm_yunjian"}
+                names = {"F1": "zf_xiaoxiao", "F2": "zf_xiaobei", "F3": "zf_xiaobei", "F4": "zf_xiaoyi", "F5": "zf_xiaoxiao", "M1": "zm_yunjian", "M2": "zm_yunxi", "M3": "zm_yunxia", "M4": "zm_yunyang", "M5": "zm_yunjian"}
                 ph = g2p(text); ph = ph[0] if isinstance(ph, tuple) else ph
                 wav, sr = zh.create(ph, voice=names[voice], speed=speed - 0.05, is_phonemes=True)
             else:

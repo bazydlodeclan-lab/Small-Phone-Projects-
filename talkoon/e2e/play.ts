@@ -24,7 +24,7 @@ export const fakeSpeech = (p: Page, mode: 'right' | 'wrong' | 'denied') => p.add
       this.onresult({ results: [[{ transcript: mode === 'right' ? said : 'blah blah blah' }]] }) }, 60) } stop() {} abort() {} }
 }, mode)
 /** Answers whatever exercise is on screen, the way a person would. `right` false gives a wrong answer. Returns the exercise's kind. */
-export async function answer(p: Page, target: string, right = true): Promise<string> {
+export async function answer(p: Page, target: string, right = true, test = false): Promise<string> {
   await p.waitForSelector('.stage .ex')
   const next = async () => { const v = p.locator('.verdict .btn.main'); await v.waitFor(); await v.click() }
   const has = (s: string) => p.locator(`.stage ${s}`).count()
@@ -42,7 +42,7 @@ export async function answer(p: Page, target: string, right = true): Promise<str
   }
   if (await has('input.field')) {
     // Not knowing is always possible: two taps show the answer.
-    if (!right) { await p.locator('.foot .text').click(); await p.locator('.foot .text').click() }
+    if (!right) { await p.locator('.foot .text').click(); if (!test) await p.locator('.foot .text').click() }
     else {
       const d = lang(target), base = lang(await p.evaluate(() => document.documentElement.lang)), shown = await p.locator('.stage .ask .target').textContent().catch(() => null)
       const ids = Object.keys(d.items).filter(i => base.items[i].v[0] === shown)

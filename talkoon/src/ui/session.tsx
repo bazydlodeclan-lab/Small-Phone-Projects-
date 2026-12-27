@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { chime, warm } from '../audio'
-import { coach, wordCount } from '../engine/coach'
+import { coach, testType, wordCount } from '../engine/coach'
 import { assumeKnown } from '../engine/memory'
 import { dayKey, record, rhythm } from '../engine/profile'
 import { num, t } from '../i18n'
@@ -31,7 +31,10 @@ export function SessionView({ c, list, onExit, onTip }: { c: Course; list: Exerc
     s.secs += Math.min(90, seconds)
     if (d.skip) { setI(i + 1); return }
     let rest = queue
-    if (d.known) {
+    // Saying you know it isn't enough: the next question asks you to prove it.
+    if (d.known) rest = [...queue.slice(0, i + 1), { type: testType(c, ex.id), id: ex.id, why: 'test' as const }, ...queue.slice(i + 1)]
+    else if (ex.why === 'test' && !d.ok) { s.fresh++; setProgress(p => record(p, c, { ex: { ...ex, type: 'intro' }, ok: true, seconds })) }
+    else if (ex.why === 'test') {
       setProgress(p => ({ ...p, mem: { ...p.mem, [ex.id]: assumeKnown(new Date(), Math.random()) } }))
       rest = queue.filter((e, k) => k <= i || e.id !== ex.id)
     } else {

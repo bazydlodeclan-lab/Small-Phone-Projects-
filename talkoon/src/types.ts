@@ -50,6 +50,19 @@ export interface Progress {
   likes: Record<string, number>
   /** Phrases the learner starred, taught before anything else. */
   saved: string[]
+  /** The skill check, saved after every answer. */
+  check?: Check
+}
+export interface Check {
+  /** Topic being checked. Past the last one means finished. */
+  unit: number
+  /** Asked and answered right in this topic. */
+  asked: string[]
+  ok: string[]
+  /** Weak topics in a row before this one. */
+  weak: number
+  /** Right answers in the whole check. */
+  total: number
 }
 export interface Settings {
   base: Lang
@@ -75,5 +88,5 @@ export interface Exercise {
   opts?: string[]
   ids?: string[]
   /** Which block of the session this belongs to. */
-  why?: 'review' | 'new' | 'grammar' | 'skill' | 'again' | 'script' | 'fluency'
+  why?: 'review' | 'new' | 'grammar' | 'skill' | 'again' | 'script' | 'fluency' | 'test'
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { errText, tutor } from '../api'
 import { chime, playBlob, say, stop } from '../audio'
 import { shuffle } from '../engine/coach'
+import { fair } from '../engine/placement'
 import { NON_LATIN, grade, gradeSpeech, joinTiles, tiles, type Grade } from '../engine/text'
 import { t } from '../i18n'
 import { isRtl } from '../langs'
@@ -106,7 +107,7 @@ function Choose({ c, ex, onDone }: P) {
 function Type({ c, ex, onDone }: P) {
   const [text, setText] = useState(''), [g, setG] = useState<Grade | null>(null), [hint, setHint] = useState(false)
   const box = useRef<HTMLInputElement>(null)
-  const hear = ex.type === 'hearType', item = c.t.items[ex.id]
+  const hear = ex.type === 'hearType', test = ex.why === 'test', item = useMemo(() => (test ? fair(c, ex.id) : c.t.items[ex.id]), [])
   const clip = useMemo(() => voice(ex.id), [])
   useEffect(() => { box.current?.focus(); if (hear) say(c.target, clip, get().settings.slow) }, [])
   const check = (v = text) => { if (!g) { setG(grade(v, item, c.target)); if (!hear) say(c.target, ex.id) } }
@@ -120,8 +121,8 @@ function Type({ c, ex, onDone }: P) {
       {!g && keys.length > 0 && <div class="keys">{keys.map(k => <button key={k} type="button" onClick={() => add(k)} lang={c.target}>{k}</button>)}</div>}
       {!g && NON_LATIN.includes(c.target) && <p class="muted small">{t('roman_ok')}</p>}
     </form></div>
-    {g ? <Verdict c={c} ok={g.ok} mistake={g.ok || text.trim() ? g.mistake : undefined} answer={g.best} right={c.b.items[ex.id].v[0]} clip={ex.id} canOverride={!!text.trim()} given={text.trim()} onNext={o => onDone({ ok: g.ok || o, mistake: o ? undefined : g.mistake, hinted: hint })} />
-      : <div class="foot"><Btn kind="text" onClick={() => (hint ? check('') : setHint(true))}>{t(hint ? 'show_answer' : 'hint')}</Btn><Btn disabled={!text.trim()} onClick={() => check()}>{t('check')}</Btn></div>}</>
+    {g ? <Verdict c={c} ok={g.ok} mistake={g.ok || text.trim() ? g.mistake : undefined} answer={g.best} right={c.b.items[ex.id].v[0]} clip={ex.id} canOverride={!test && !!text.trim()} given={text.trim()} onNext={o => onDone({ ok: g.ok || o, mistake: o ? undefined : g.mistake, hinted: hint })} />
+      : <div class="foot"><Btn kind="text" onClick={() => (test || hint ? check('') : setHint(true))}>{t(test ? 'dont_know' : hint ? 'show_answer' : 'hint')}</Btn><Btn disabled={!text.trim()} onClick={() => check()}>{t('check')}</Btn></div>}</>
 }
 
 function Build({ c, ex, onDone }: P) {
@@ -145,7 +146,7 @@ function Build({ c, ex, onDone }: P) {
     <div class="ask">{hear ? <Say c={c} clip={clip} big /> : <span class="target mid"><Base c={c} id={ex.id} /></span>}</div>
     <div class="line" lang={c.target} dir={isRtl(c.target) ? 'rtl' : 'ltr'} aria-label={t('your_answer')} role="group">{picked.map(i => tile(i, true))}</div>
     <div class="pool" lang={c.target} dir={isRtl(c.target) ? 'rtl' : 'ltr'} role="group" aria-label={t('word_tiles')}>{pool.map(p => (picked.includes(p.i) ? <span key={p.i} class="tile gone" aria-hidden="true">{p.w}{roman && p.r && <span class="roman">{p.r}</span>}</span> : tile(p.i, false)))}</div></div>
-    {g ? <Verdict c={c} ok={g.ok} mistake={picked.length ? g.mistake : undefined} answer={g.best} right={c.b.items[ex.id].v[0]} clip={ex.id} canOverride={picked.length > 0} given={joinTiles(picked.map(i => pool.find(p => p.i === i)!.w), c.target)} onNext={o => onDone({ ok: g.ok || o, mistake: o ? undefined : g.mistake })} />
+    {g ? <Verdict c={c} ok={g.ok} mistake={picked.length ? g.mistake : undefined} answer={g.best} right={c.b.items[ex.id].v[0]} clip={ex.id} canOverride={ex.why !== 'test' && picked.length > 0} given={joinTiles(picked.map(i => pool.find(p => p.i === i)!.w), c.target)} onNext={o => onDone({ ok: g.ok || o, mistake: o ? undefined : g.mistake })} />
       : <div class="foot"><Btn kind="text" onClick={() => { setPicked([]); check([]) }}>{t('dont_know')}</Btn><Btn disabled={!picked.length} onClick={() => check()}>{t('check')}</Btn></div>}</>
 }
 

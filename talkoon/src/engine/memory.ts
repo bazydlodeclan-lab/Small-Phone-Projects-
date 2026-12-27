@@ -21,9 +21,9 @@ export function shine(card: Card | undefined, now = new Date()): number {
 }
 export function isDue(card: Card, now = new Date()): boolean { return +new Date(card.due) <= +now }
 
-/** A card for something the placement check says you already know. It comes back within two weeks so we can confirm it. */
+/** A card for something you proved you already know. It comes back once, 10 to 45 days later, spread out so reviews never pile up. */
 export function assumeKnown(now: Date, spread: number): Card {
   const c = review(undefined, 'easy', now)
-  const days = 2 + Math.floor(spread * 12)
-  return { ...c, stability: Math.max(c.stability, 14), scheduled_days: days, due: new Date(+now + days * DAY) }
+  const days = 10 + Math.floor(spread * 35)
+  return { ...c, stability: 30, scheduled_days: days, due: new Date(+now + days * DAY) }
 }

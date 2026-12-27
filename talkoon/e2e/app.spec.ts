@@ -34,17 +34,33 @@ test('a newcomer goes from the welcome screen to a finished first session @wide'
   const s = await saved(page)
   expect(Object.keys(s.courses.es.mem).length).toBeGreaterThanOrEqual(3); expect(s.courses.es.likes.pace).toBe(1)
 })
-test('the level check places an experienced learner higher', async ({ page }) => {
+test('the skill check needs real answers, saves your place, and counts only what you got right', async ({ page }) => {
+  await noSpeech(page)
   await page.goto('./')
   await page.getByRole('button', { name: "Let's go" }).click(); await page.getByRole('button', { name: 'French' }).click()
   await page.getByRole('button', { name: 'Skip' }).click(); await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByRole('button', { name: /I know some/ }).click()
-  await page.waitForSelector('.stage')
-  for (let i = 0; i < 16 && (await page.locator('.stage').count()); i++) { await answer(page, 'fr'); await page.waitForTimeout(80) }
-  await expect(page.getByText('Found your spot')).toBeVisible()
-  await page.getByRole('button', { name: "Let's go" }).click()
-  await expect(page.locator('.page.today')).toBeVisible()
-  expect(Object.keys((await saved(page)).courses.fr.mem).length).toBeGreaterThan(150)
+  await axe(page, 'check intro'); await page.getByRole('button', { name: 'Start', exact: true }).click()
+  const known = async () => Object.keys((await saved(page)).courses.fr.mem).length
+  for (let i = 0; i < 4; i++) { await expect(page.locator('.opts')).toHaveCount(0); await answer(page, 'fr', i !== 1, true) }
+  expect(await known()).toBe(3)
+  await axe(page, 'check question'); await page.getByRole('button', { name: 'Save and exit' }).click()
+  await page.reload(); await page.getByRole('button', { name: /Skill check/ }).click(); await page.getByRole('button', { name: 'Continue' }).click()
+  for (let i = 0; i < 5; i++) await answer(page, 'fr', false, true)
+  await expect(page.getByText(/You know 3 of \d+ here/)).toBeVisible(); await axe(page, 'check topic'); expect(await known()).toBe(3)
+  await page.getByRole('button', { name: 'Next topic' }).click()
+  for (let i = 0; i < 5; i++) await answer(page, 'fr', false, true)
+  await page.getByRole('button', { name: 'Start learning' }).click()
+  await page.locator('.start').click(); await expect(page.locator('.stage')).toBeVisible()
+})
+test('saying "I know this" asks you to prove it', async ({ page }) => {
+  await begin(page); await page.locator('.start').click()
+  const word = async () => { while (!(await page.locator('.intro').count())) await answer(page, 'es'); await page.getByRole('button', { name: 'I know this' }).click(); await expect(page.locator('.field, .pool')).toBeVisible() }
+  await word(); await answer(page, 'es', true, true)
+  const mem = Object.values((await saved(page)).courses.es.mem) as any[]
+  expect(mem.filter(m => m.stability === 30).length).toBe(1)
+  await word(); await answer(page, 'es', false, true)
+  expect((Object.values((await saved(page)).courses.es.mem) as any[]).filter(m => m.stability === 30).length).toBe(1)
 })
 for (const [base, target] of [['en', 'ja'], ['es', 'en'], ['en', 'ar'], ['ar', 'fr'], ['hi', 'ko'], ['zh', 'de'], ['de', 'zh'], ['pt', 'hi'], ['ja', 'it'], ['ko', 'pt'], ['fr', 'es']]) {
   test(`two full sessions work, ${base} to ${target}`, async ({ page }) => {

@@ -1,39 +1,44 @@
-import type { Course, Exercise, Progress } from '../types'
-import { choices, shuffle, unitItems, type Rng } from './coach'
+import type { Check, Course, Exercise, Item, Progress, Unit } from '../types'
+import { testType } from './coach'
 import { assumeKnown } from './memory'
+import { record, type Outcome } from './profile'
+import { clean } from './text'
 
 /**
- * A short check that finds roughly where you are. It searches the units like a guessing game:
- * right answers jump forward, wrong ones jump back. Several questions per stop, so one lucky guess doesn't fool it.
+ * The skill check. It goes through every topic, and you type or build each answer yourself.
+ * Only what you got right counts as known. Nothing is assumed from a neighbouring answer.
  */
-export interface Placement { lo: number; hi: number; at: number; asked: number; ok: number[]; done: boolean }
+export const startCheck = (): Check => ({ unit: 0, asked: [], ok: [], weak: 0, total: 0 })
+export const checkItems = (u: Unit): string[] => [...u.words.map(w => w[0]), ...u.extra.map(w => w[0]), ...u.sents]
+export const checkSize = (c: Course): number => c.units.reduce((n, u) => n + checkItems(u).length, 0)
+/** How far through the whole check you are, 0 to 1. */
+export const checkDone = (c: Course, k: Check): number => (c.units.slice(0, k.unit).reduce((n, u) => n + checkItems(u).length, 0) + k.asked.length) / checkSize(c)
 
-export function startPlacement(c: Course): Placement {
-  return { lo: 0, hi: c.units.length, at: Math.floor(c.units.length / 4), asked: 0, ok: [], done: false }
+/** The next question, or nothing when this topic is finished. */
+export function checkQuestion(c: Course, k: Check): Exercise | null {
+  const u = c.units[k.unit]
+  // Five misses in a row: the rest of this topic is new to you, so stop asking.
+  if (!u || (k.asked.length >= 5 && !k.asked.slice(-5).some(i => k.ok.includes(i)))) return null
+  const missed = (i: string) => k.asked.includes(i) && !k.ok.includes(i)
+  // A sentence built on a word you just missed can't be one you know yet.
+  const id = checkItems(u).find(i => !k.asked.includes(i) && !c.t.items[i].k?.some(x => missed(x[1])))
+  return id ? { type: testType(c, id), id, why: 'test' } : null
 }
-export function placementQuestion(c: Course, s: Placement, rnd: Rng): Exercise {
-  const u = c.units[s.at]
-  // First a word, then a sentence.
-  const pool = s.ok.length % 2 === 0 ? u.words.map(w => w[0]) : u.sents
-  const id = shuffle(pool, rnd)[0]
-  const type = s.ok.length % 2 === 0 ? 'word' : 'meaning'
-  return { type, id, opts: shuffle([id, ...choices(c, id, rnd)], rnd) }
+/** Saves one answer. Right: known, and it comes back in a few weeks to be sure. Wrong: it will be taught. */
+export function answerCheck(p: Progress, c: Course, o: Outcome, now = new Date(), rnd = Math.random): Progress {
+  const { id } = o.ex, k = p.check ?? startCheck(), had = p.mem[id], practised = (had?.reps ?? 0) > 1
+  // A run of misses here is normal, so it must not slow down your lessons.
+  const next = { ...record(p, c, o, now), recent: p.recent }
+  if (!practised) { next.mem = { ...p.mem }; if (o.ok) next.mem[id] = assumeKnown(now, rnd()); else delete next.mem[id] }
+  return { ...next, check: { ...k, asked: [...k.asked, id], ok: o.ok ? [...k.ok, id] : k.ok, total: k.total + (o.ok ? 1 : 0) } }
 }
-export function answerPlacement(s: Placement, right: boolean): Placement {
-  const ok = [...s.ok, right ? 1 : 0], asked = s.asked + 1
-  // Two right passes, two wrong fails, a split needs two more right answers.
-  const split = ok.length >= 2 && ok[0] !== ok[1]
-  if (ok.length === 1 || (split && ok.length === 2) || (split && ok.length === 3 && right)) return { ...s, ok, asked }
-  const passed = split ? ok.length === 4 && right : ok[0] === 1
-  const lo = passed ? s.at + 1 : s.lo, hi = passed ? s.hi : s.at
-  const done = lo >= hi || asked >= 14
-  return { lo, hi, at: Math.min(Math.floor((lo + hi) / 2), hi - 1 < 0 ? 0 : hi - 1), asked, ok: [], done }
+/** Moves on to the next topic, counting how many weak ones came in a row. */
+export function nextTopic(c: Course, k: Check): Check {
+  return { unit: k.unit + 1, asked: [], ok: [], total: k.total, weak: isWeak(c, k) ? k.weak + 1 : 0 }
 }
-/** Marks everything below the found level as probably known. Those items come back within two weeks to be confirmed. */
-export function applyPlacement(c: Course, p: Progress, s: Placement, now = new Date(), rnd: Rng = Math.random): Progress {
-  const mem = { ...p.mem }
-  for (const u of c.units.slice(0, s.lo)) for (const i of unitItems(u)) if (!mem[i]) mem[i] = assumeKnown(now, rnd())
-  const lift = Math.min(1.2, s.lo / 12)
-  const skills = Object.fromEntries(Object.entries(p.skills).map(([k, v]) => [k, { ...v, r: v.r + lift }])) as Progress['skills']
-  return { ...p, mem, skills, seenNotes: [...p.seenNotes] }
+export const isWeak = (c: Course, k: Check): boolean => k.ok.length < checkItems(c.units[k.unit]).length * 0.4
+/** Accepts every word with the same meaning in your language, because the question can't tell them apart. */
+export function fair(c: Course, id: string): Item {
+  const same = c.units.flatMap(checkItems).filter(i => i !== id && clean(c.b.items[i].v[0]) === clean(c.b.items[id].v[0]))
+  return { ...c.t.items[id], v: [...c.t.items[id].v, ...same.flatMap(i => c.t.items[i].v)] }
 }

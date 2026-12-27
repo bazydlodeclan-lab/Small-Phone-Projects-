@@ -10,6 +10,7 @@ import { API } from '../plans'
 import { get, setProgress, useStore } from '../store'
 import type { Course, Exercise } from '../types'
 import { Btn, Icon, Rac } from './bits'
+import { Check } from './check'
 import { Explore, Story, UnitView } from './explore'
 import { Listen } from './listen'
 import { Onboard } from './onboard'
@@ -54,6 +55,7 @@ export function App() {
   const tip = (x: Tip) => { if (x.kind === 'story' || x.kind === 'talk') go(`${x.kind}/${x.unit}`); else start(buildFocus(c, get().courses[c.target]!, get().settings, x)) }
   const u = c.units.find(x => x.id === arg)
   if (page === 'session' && list) return <SessionView key={list.length + list[0].id + c.target} c={c} list={list} onExit={() => { setList(null); go('today') }} onTip={x => { setList(null); setTimeout(() => tip(x)) }} />
+  if (page === 'check') return <Check key={c.target} c={c} onExit={() => go('today')} />
   if (page === 'learn' && u) { const l = buildSession(c, get().courses[c.target]!, get().settings, Math.random, new Date(), u.id).list; return <Launch run={() => start(l)} /> }
   if (page === 'script' && c.t.script?.[+arg]) return <Launch run={() => start(scriptExercises(c, +arg, Math.random))} />
   const practised = (n: number, secs: number) => setProgress(p => { const k = dayKey(), d = p.days[k] ?? [0, 0, 0]; return { ...p, days: { ...p.days, [k]: [d[0] + secs, d[1] + n, d[2] + n] } } })
@@ -62,7 +64,7 @@ export function App() {
     : page === 'talk' && u ? <Talk key={u.id} c={c} u={u} onDone={n => { setProgress(p => ({ ...p, talks: { ...p.talks, [u.id]: 1 + n } })); practised(5, 90) }} onExit={() => go('today')} />
     : page === 'listen' ? <Listen key={c.target} c={c} onPhrase={s => practised(1, s)} onExit={() => go('today')} />
     : page === 'explore' ? <Explore c={c} go={go} /> : page === 'progress' ? <ProgressView c={c} go={go} /> : page === 'you' ? <You c={c} go={go} /> : page === 'tutor' && API ? <Tutor c={c} go={go} />
-    : <><Today c={c} onStart={p => start(p.list)} onTip={tip} onListen={() => go('listen')} />{API && <div class="page"><button type="button" class="tip" onClick={() => go('tutor')}><span class="temo" aria-hidden="true">🦝</span><span><strong>{t('tutor')}</strong><span class="muted">{t('tutor_text')}</span></span></button></div>}</>
+    : <><Today c={c} onCheck={() => go('check')} onStart={p => start(p.list)} onTip={tip} onListen={() => go('listen')} />{API && <div class="page"><button type="button" class="tip" onClick={() => go('tutor')}><span class="temo" aria-hidden="true">🦝</span><span><strong>{t('tutor')}</strong><span class="muted">{t('tutor_text')}</span></span></button></div>}</>
   const tab = ['unit', 'story', 'talk'].includes(page) ? 'explore' : TABS.some(x => x[0] === page) ? page : 'today'
   return <div class="shell"><a class="skiplink" href="#main" onClick={e => { e.preventDefault(); view.current?.focus() }}>{t('skip_nav')}</a>
     <nav aria-label={t('main_nav')}><span class="brand"><Rac size={36} />Talkoon</span>{TABS.map(([k, i]) => <a key={k} href={`#/${k}`} aria-current={tab === k ? 'page' : undefined}><Icon n={i} /><span>{t(k)}</span></a>)}</nav>
