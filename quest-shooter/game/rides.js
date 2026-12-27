@@ -12,17 +12,18 @@ export const KINDS = {
   jeep: WILLYS,
   gunjeep: { ...WILLYS, name: 'Gun jeep', gun: [0, 1.46, 0.62], post: true },
   bike: { file: 'bike', name: 'Motorcycle', box: [[-0.16, 0.3, -0.95], [0.16, 0.95, 0.95]], wheels: [[-0.12, -0.69], [0.12, -0.69], [-0.12, 0.69], [0.12, 0.69]], round: 0.317, body: [0.4, [-0.5, 0.5]], top: 39, back: 1.5, pull: 5.2, brake: 8.5, wind: 0.62, lean: 0.62, seat: [0, 1.5, 0.2], out: [-0.85, 0.2], thick: 8, health: 160, tone: 1.7 },
-  tank: { file: 'abrams', name: 'M1 Abrams', box: [[-1.8, 0.45, -3.9], [1.8, 1.55, 3.9]], top3: [[-1.6, 0, -2.6], [1.6, 0.85, 2.6]], wheels: [[-1.4, -2.7], [1.4, -2.7], [-1.4, 2.7], [1.4, 2.7]], body: [1.72, [-2.2, 0, 2.2]], top: 18.6, back: 8, pull: 2.4, brake: 6.5, tracks: 0.7, seat: [0.53, 1.36, 0.34], out: [-2.6, 1], thick: 1e5, health: 100, cannon: '120mm', load: 5.5, slew: 0.75, tone: 0.55 },
+  tank: { file: 'abrams', name: 'M1 Abrams', box: [[-1.8, 0.45, -3.9], [1.8, 1.55, 3.9]], top3: [[-1.6, 0, -2.6], [1.6, 0.85, 2.6]], wheels: [[-1.4, -2.7], [1.4, -2.7], [-1.4, 2.7], [1.4, 2.7]], body: [1.72, [-2.2, 0, 2.2]], top: 18.6, back: 8, pull: 2.4, brake: 6.5, tracks: 0.7, seat: [0.53, 1.36, 0.34], out: [-2.6, 1], thick: 1e5, health: 100, shut: true, cannon: '120mm', load: 5.5, slew: 0.75, tone: 0.55 },
   t90: { file: 't90', name: 'T-90', box: [[-1.8, 0.4, -3.2], [1.8, 1.45, 3.3]], top3: [[-1.35, 0, -1.4], [1.35, 0.8, 1.6]], wheels: [[-1.4, -2.1], [1.4, -2.1], [-1.4, 2.1], [1.4, 2.1]], body: [1.72, [-1.7, 0, 1.7]], top: 16.5, back: 1.4, pull: 1.9, brake: 6, tracks: 0.55, seat: [0.5, 1.3, 0.3], out: [-2.6, 1], thick: 1e5, health: 100, cannon: '125mm', load: 7.5, slew: 0.6, tone: 0.5 },
   post: { name: '.50 cal machine gun', gun: [0, 1.12, 0], post: true, wheels: [], thick: 40, health: 1e9 },
 };
+export const MAKE = {}; // helicopters and planes are made in fly.js
 // How much one hit takes off a tank's 100, from the front, the side and the back
 const PIERCE = { pg7: [7, 38, 70], t120: [62, 100, 100], t125: [18, 42, 65], c4: [10, 34, 55], he40: [0, 3, 8] };
 const shade = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.filter = 'blur(6px)'; g.fillStyle = '#000'; g.fillRect(14, 14, 36, 36); return new THREE.CanvasTexture(c); })();
 const under = new THREE.MeshBasicMaterial({ map: shade, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), iron = new THREE.MeshStandardMaterial({ color: 0x2b2d28, roughness: 0.6, metalness: 0.5 });
 
 export async function park(game, kind, x, z, turn = 0, o = {}) { // puts one on the map
-  const r = new Ride(game, kind, x, z, turn, o); await r.build(); game.rides.push(r); return r;
+  const r = new (MAKE[KINDS[kind].air] ?? Ride)(game, kind, x, z, turn, o); await r.build(); game.rides.push(r); return r;
 }
 
 export class Ride {
@@ -54,7 +55,7 @@ export class Ride {
     const p = this.game.player, phone = this.game.phone; if (this.wreck || p.dead) return; if (p.ride && p.ride !== this) p.ride.leave(true); p.ride = this; this.seat = seat; this.game.ui.say(this.K.name, this.hint(seat), 7);
     for (const h of Object.values(p.hands)) if (h.item && h.item.type !== 'grip') p.letGo(h);
     if (phone) { phone.yaw = 0; phone.pitch = 0; phone.low = 0; this.off = 0; } else { this.home.copy(p.eyes.position); this.off = -e.setFromQuaternion(p.eyes.quaternion, 'YXZ').y; }
-    this.orbit = 0; if (seat === 'gun') this.look = 0; this.engine ??= this.K.file && seat === 'drive' ? hum('engine') : null; if (this.engine) play('latch', { volume: 0.8 }); this.carry(p); p.bodyYaw = this.yaw;
+    this.orbit = 0; if (seat === 'gun') this.look = 0; this.engine ??= this.K.file && seat === 'drive' && !this.K.air ? hum('engine') : null; if (this.engine) play('latch', { volume: 0.8 }); this.carry(p); p.bodyYaw = this.yaw;
   }
   hint(seat) {
     const ph = this.game.phone; if (seat === 'gun') return ph ? 'Look to aim, hold Fire. The button in the middle gets you off' : 'Grab both handles and pull a trigger. Left stick in: get off';
@@ -227,17 +228,17 @@ const P2 = r => r.group.getWorldQuaternion(new THREE.Quaternion());
 
 // ---------- Wiring for the game: one list, a few questions ----------
 export const Rides = {
-  clear(g) { for (const r of g.rides ?? []) { r.ring?.removeFromParent(); r.remove(); if (r.toss) r.part.turret.removeFromParent(); } g.rides = []; g.player.ride = null; },
-  update(g, dt) { for (const r of g.rides) { r.update(dt); r.group.visible = r.mine || r.pos.distanceTo(g.player.head) < (r.K.cannon ? 900 : 380); } },
+  clear(g) { g.unsilk?.(); g.player.chute = false; g.touched = g.downed = null; for (const r of g.rides ?? []) { r.ring?.removeFromParent(); r.remove(); if (r.toss) r.part.turret.removeFromParent(); } g.rides = []; g.player.ride = null; },
+  update(g, dt) { for (const r of [...g.rides]) { r.update(dt); r.group.visible = r.mine || r.pos.distanceTo(g.player.head) < (r.K.air ? 2600 : r.K.cannon ? 900 : 380); } g.silk?.(dt); },
   async near(g, at, kinds, close = 7, wide = 16) { // finds level, open ground close by
     const w = g.world, H = w.map.height; for (const kind of kinds) for (let i = 0; i < 40; i++) {
       const t = rand(6.283), d = rand(close, wide + i * 0.4), x = at.x + Math.sin(t) * d, z = at.z + Math.cos(t) * d, y = H(x, z); if (w.map.wide || w.map.nav > Math.max(Math.abs(at.x), Math.abs(at.z))) { const k = w.cell(a.set(x, y, z)); if (k < 0 || w.tall[k]) continue; }
-      if (w.map.pool && y < w.map.pool[4] + 0.3 || Math.abs(H(x + 1.5, z) - H(x - 1.5, z)) + Math.abs(H(x, z + 1.5) - H(x, z - 1.5)) > 1.3 || w.push(a.set(x, y, z), 2, kind === 'bike' ? 1.1 : 2.2) || g.rides.some(r => r.pos.distanceTo(a.set(x, y, z)) < 5) || close > 5 && !w.clear(b.set(x, y + 1.5, z), c.set(at.x, H(at.x, at.z) + 1.6, at.z))) continue; await park(g, kind, x, z, rand(360)); break;
+      if (w.map.pool && y < w.map.pool[4] + 0.3 || Math.abs(H(x + 1.5, z) - H(x - 1.5, z)) + Math.abs(H(x, z + 1.5) - H(x, z - 1.5)) > 1.3 || w.push(a.set(x, y, z), 2, kind === 'bike' ? 1.1 : kind === 'huey' ? 6.5 : 2.2) || g.rides.some(r => r.pos.distanceTo(a.set(x, y, z)) < 5) || close > 5 && !w.clear(b.set(x, y + 1.5, z), c.set(at.x, H(at.x, at.z) + 1.6, at.z))) continue; await park(g, kind, x, z, rand(360)); break;
     }
   },
   async place(g, id) { // what stands around on each map
-    const w = g.world, p = g.player.feet, spots = w.map.places; if (id === 'woods' || id === 'ghost') { await this.near(g, p, ['jeep', 'bike']); for (const s of spots.filter(s => Math.hypot(s[1] - p.x, s[2] - p.z) > 120).sort(() => Math.random() - 0.5).slice(0, 6)) await this.near(g, a.set(s[1], 0, s[2]).clone(), [['jeep', 'bike', 'gunjeep'][Math.floor(rand(3))]], 5, 30); }
-    if (id === 'royale') for (const s of g.match.places) await this.near(g, a.set(s.x, 0, s.z).clone(), [['jeep', 'bike', 'gunjeep'][Math.floor(rand(3))]], 5, 24);
+    const w = g.world, p = g.player.feet, spots = w.map.places; if (id === 'woods' || id === 'ghost') { await this.near(g, p, ['jeep', 'bike']); for (const s of spots.filter(s => Math.hypot(s[1] - p.x, s[2] - p.z) > 120).sort(() => Math.random() - 0.5).slice(0, 6).map((s, i) => [s, i])) await this.near(g, a.set(s[0][1], 0, s[0][2]).clone(), [s[1] ? ['jeep', 'bike', 'gunjeep'][Math.floor(rand(3))] : 'huey'], 5, s[1] ? 30 : 60); }
+    if (id === 'royale') { const s = g.match.places[Math.floor(rand(g.match.places.length))]; await this.near(g, a.set(s.x, 0, s.z).clone(), ['huey'], 5, 50); } if (id === 'royale') for (const s of g.match.places) await this.near(g, a.set(s.x, 0, s.z).clone(), [['jeep', 'bike', 'gunjeep'][Math.floor(rand(3))]], 5, 24);
     if (id === 'compound' || id === 'valley' || id === 'beach') await this.near(g, p, ['jeep', 'bike'], 6, 14);
     if (id === 'hold') { await park(g, 'post', -3.6, 38.5, 180); await park(g, 'post', 3.6, 38.5, 180); }
   },

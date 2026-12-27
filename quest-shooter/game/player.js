@@ -479,7 +479,7 @@ export class Player {
     this.beat = (this.beat ?? 0) - dt; if ((L.weak > 0.05 || L.pulse > 150 || L.pain > 0.5) && this.beat < 0) { this.beat = 60 / L.pulse; play('heart', { volume: 0.35 + L.weak * 0.65 }); }
     if (L.flow > 2 && (this.dripAt = (this.dripAt ?? 0) - dt * Math.min(4, L.flow / 6)) < 0) { this.dripAt = 0.6; g.fx.drip(a.copy(this.feet).add(b.set(rand(-0.15, 0.15), 0.01, rand(-0.15, 0.15)))); }
   }
-  showGear() { const on = !this.game.ui.flat && !this.dead, G = this.gear, w = this.wear; if (G) { G.torso.visible = on; G.vest.visible = on && w.vest === 'soft'; G.plates.visible = on && !/none|soft/.test(w.vest); G.pouch.visible = on && w.med !== 'none'; } }
+  showGear() { const on = !this.game.ui.flat && !this.dead && !this.ride?.K.air, G = this.gear, w = this.wear; if (G) { G.torso.visible = on; G.vest.visible = on && w.vest === 'soft'; G.plates.visible = on && !/none|soft/.test(w.vest); G.pouch.visible = on && w.med !== 'none'; } }
   points() { // where your body parts are, worked out from the headset, your hands and how you stand
     const M = this.body.matrixWorld, at = (x, y, z) => V().set(x, y, z).applyMatrix4(M), H = this.head.y - this.feet.y, flat = clamp((0.95 - H) / 0.35, 0, 1), F = this.feet.y;
     const look = V().set(0, 0, -1).applyQuaternion(this.eyes.getWorldQuaternion(q)), up = V().set(0, 1, 0).applyQuaternion(this.eyes.getWorldQuaternion(q)), head = V().copy(this.head).addScaledVector(look, -0.075).addScaledVector(up, -0.02), fwd = V().set(-Math.sin(this.bodyYaw), 0, -Math.cos(this.bodyYaw)), right = V().set(-fwd.z, 0, fwd.x);

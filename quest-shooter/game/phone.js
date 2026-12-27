@@ -89,7 +89,7 @@ export class Phone {
   }
   do_menu() { this.game.ui.show('missions'); }
   do_aim() { if (this.game.player.ride) return; this.aim = !this.aim; this.b.aim.classList.toggle('on', this.aim); }
-  do_low() { if (this.game.player.ride) { this.near = !this.near; return; } this.low = (this.low + 1) % 3; }
+  do_low() { const r = this.game.player.ride; if (r) { if (!r.K.air) this.near = !this.near; return; } this.low = (this.low + 1) % 3; }
   do_load() { if (this.gun?.needsMag() || this.gun && this.gun.mag < this.gun.cap) this.start(this.reload()); }
   do_mode() { if (this.gun) this.tapButton('right', 5); }
   do_light() { if (this.game.player.hands.left.item?.type === 'support') this.tapButton('left', 0); }
@@ -172,7 +172,7 @@ export class Phone {
     this.press(side, 1, true); do yield () => h.item?.type === 'grip'; while (h.item?.loot && !this.game.player.dead); const g = this.gun; if (!g) { yield* this.drop(side); return; } yield* this.stow(); this.want = g.slot; // slung on your chest, then up again
   }
   nearby() { // what your hands could reach from here
-    if (this.game.player.ride) return { text: 'Get out', now: true, act: () => this.game.player.ride?.leave() };
+    if (this.game.player.ride) return { text: this.game.player.ride.above > 5 ? 'Bail out' : 'Get out', now: true, act: () => this.game.player.ride?.leave() };
     const g = this.game, p = g.player, look = V(0, 0, -1).applyQuaternion(p.eyes.getWorldQuaternion(new THREE.Quaternion())).setY(0).normalize(), found = [], at = V();
     const add = (text, spot, reach, act, more) => { const d = V().subVectors(spot, p.head), up = Math.abs(d.y); d.y = 0; const l = d.length(); if (l < reach && up < 2 && (l < 0.5 || d.normalize().dot(look) > 0.35)) found.push({ text, at: spot.clone(), l, act, ...more }); };
     for (const r of g.rides) r.close(add);
@@ -255,7 +255,7 @@ export class Phone {
     B.fire.hidden = B.aim.hidden = B.load.hidden = dead; say(B.mode, cap(gun?.modeName)); B.mode.hidden = !gun; B.light.hidden = !gun?.canLaser; B.goggles.hidden = !g.goggles.kind; B.goggles.classList.toggle('on', g.goggles.want); B.near.hidden = B.far.hidden = !this.scoped; B.aim.classList.toggle('on', !!this.aim);
     say(B.low, ['Crouch', 'Lie down', 'Stand up'][this.low]); const s = ['primary', 'side', 'back'].filter(x => p.guns[x]), nextGun = s[(s.indexOf(this.want) + 1) % s.length]; B.swap.hidden = s.length < 2; if (nextGun) say(B.swap, nextGun === 'side' ? 'Pistol' : cap(p.guns[nextGun].cat));
     for (const x of ['bomb1', 'bomb2']) { const kind = p.wear?.bombs?.[x + 'Kind'], n = p.wear?.bombs?.[x], out = kind === 'c4' && p.charges > 0; B[x].hidden = !kind || kind === 'none' || !(p.endless || n > 0 || out); if (BOMBS[kind]) say(B[x], out ? 'Set it off' : `${kind === 'c4' ? 'Charge' : BOMBS[kind].name.split(' ')[0].replace('bang', '')}${p.endless ? '' : ` ${n}`}`); }
-    B.use.style.bottom = ride ? '8px' : ''; if (ride) { const big = !!ride.K.cannon; B.load.hidden = B.mode.hidden = B.light.hidden = B.bomb1.hidden = B.bomb2.hidden = B.knife.hidden = true; B.fire.hidden = dead || !big && ride.seat !== 'gun'; B.aim.hidden = dead || !big; say(B.aim, 'MG'); say(B.low, this.near ? 'Zoom out' : 'Zoom in'); B.low.hidden = !big && ride.seat !== 'gun'; B.swap.hidden = !(ride.K.file && ride.K.gun); say(B.swap, ride.seat === 'gun' ? 'Drive' : 'Gunner'); } else { B.knife.hidden = B.low.hidden = false; say(B.aim, 'Aim'); }
+    B.use.style.bottom = ride ? '8px' : ''; if (ride) { const big = !!ride.K.cannon; B.load.hidden = B.mode.hidden = B.light.hidden = B.bomb1.hidden = B.bomb2.hidden = B.knife.hidden = true; B.fire.hidden = dead || !big && ride.seat !== 'gun'; B.aim.hidden = dead || !big; say(B.aim, 'MG'); say(B.low, this.near ? 'Zoom out' : 'Zoom in'); B.low.hidden = !big && ride.seat !== 'gun'; B.swap.hidden = !(ride.K.file && ride.K.gun); say(B.swap, ride.seat === 'gun' ? 'Drive' : 'Gunner'); if (ride.K.air) { const heli = ride.K.air === 'heli'; B.fire.hidden = dead; B.aim.hidden = B.low.hidden = B.swap.hidden = dead || !heli; say(B.aim, 'Rockets'); say(B.low, 'Down'); say(B.swap, 'Up'); } } else { B.knife.hidden = B.low.hidden = false; say(B.aim, 'Aim'); }
     B.team.hidden = !g.team.all.length; const who = g.team.men.length || !g.vip ? 'Team' : 'Witness'; say(B.team, g.team.order === 'follow' ? `${who}: wait` : `${who}: come`);
     B.heal.hidden = !p.life.jobs().length; this.dot.hidden = this.aiming > 0.5 || !gun || p.sprint; this.dot.style.display = this.dot.hidden ? 'none' : '';
     this.stick.classList.toggle('run', !!p.sprint);

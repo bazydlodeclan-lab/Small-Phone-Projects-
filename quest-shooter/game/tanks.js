@@ -25,9 +25,9 @@ export class Crew {
     if ((this.check -= dt) < 0) { this.check = 0.3; const was = this.open; this.open = this.look(r); if (this.open && !was) this.aim(true); this.steer(r); }
     const T = this.target(), from = r.part.gun.getWorldPosition(b), far = from.distanceTo(T);
     if (this.knows > 0) { // the gun stays on where you are, or where you were
-      if (!this.open) r.aimAt(a.copy(this.last).setY(this.last.y + 1.3)); else { a.copy(T); if (p.ride) a.addScaledVector(p.ride.forward, p.ride.v * far / CAL[r.K.cannon].v * (RULES.level > 1 ? 1 : 0.6)); r.aimAt(a.addScaledVector(this.off, far)); }
-      if (this.open && this.turn && this.seen > 2.4 * slow && r.onTarget && r.loaded <= 0) { this.wait = (this.wait ?? rand(0.4, 1.3) * slow) - dt; if (this.wait < 0) { this.wait = null; if (p.ride?.K.cannon || p.ride || far < 260 || rand() < 0.5) { r.cannon(this); this.shots++; } else r.loaded = 2; this.aim(); } }
-      if (this.open && r.onTarget && far < 280 && !p.ride?.K.cannon) { this.burst = (this.burst ?? 0) - dt; if (this.burst > 0) r.rake(this); else if (this.burst < -rand(0.8, 2) * slow) this.burst = rand(0.4, 1.1); }
+      if (!this.open) r.aimAt(a.copy(this.last).setY(this.last.y + 1.3)); else { a.copy(T); if (p.ride) a.addScaledVector(p.ride.vel ?? p.ride.forward, (p.ride.vel ? 1 : p.ride.v) * far / CAL[r.K.cannon].v * (RULES.level > 1 ? 1 : 0.6)); r.aimAt(a.addScaledVector(this.off, far)); }
+      if (this.open && this.turn && !(p.ride?.K.air && p.ride.v > 8) && this.seen > 2.4 * slow && r.onTarget && r.loaded <= 0) { this.wait = (this.wait ?? rand(0.4, 1.3) * slow) - dt; if (this.wait < 0) { this.wait = null; if (p.ride?.K.cannon || p.ride || far < 260 || rand() < 0.5) { r.cannon(this); this.shots++; } else r.loaded = 2; this.aim(); } }
+      if (this.open && r.onTarget && far < (p.ride?.K.air ? 420 : 280) && !p.ride?.K.cannon) { this.burst = (this.burst ?? 0) - dt; if (this.burst > 0) r.rake(this); else if (this.burst < -rand(0.8, 2) * slow) this.burst = rand(0.4, 1.1); }
     } else r.aimAt(a.copy(r.pos).addScaledVector(r.forward, 200).setY(r.pos.y + 3));
     const hold = this.open && this.turn && r.loaded < 2.6 && this.knows > 0; r.drive = hold ? [0, 0] : this.back > 0 ? [-0.9, this.side * 0.8] : this.way ?? [0, 0]; this.back -= dt; // stops to shoot, moves while loading
     this.stuck = !hold && this.back <= 0 && Math.abs(r.v) < 0.5 ? this.stuck + dt : 0; if (this.stuck > 2.5) { this.stuck = 0; this.back = 2; this.side = pick([-1, 1]); this.goal = null; }

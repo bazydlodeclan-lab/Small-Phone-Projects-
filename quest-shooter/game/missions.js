@@ -12,6 +12,7 @@ import { Match } from './versus.js';
 import { Duel } from './friend.js';
 import { Royale } from './royale.js';
 import { tanks, drive } from './tanks.js';
+import { dogfight, gunship, flight } from './fly.js';
 
 export const MISSIONS = {
   // ---------- Breach: clear the building and bring the hostages out ----------

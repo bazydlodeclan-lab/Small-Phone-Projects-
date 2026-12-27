@@ -125,6 +125,7 @@ export function startAudio() {
   sounds.whine = make(0.9, t => sin(t * (9000 + 34000 * (1 - e(-t * 3.5)))) * 0.06 * Math.min(1, t * 9) * e(-t * 2.4));
   sounds.boom = make(2, (t, w, l, l2) => w * e(-t * 26) * 1.6 + l * 5 * e(-t * 8) + l2 * 9 * e(-t * 2.6));
   sounds.engine = make(2, (t, w, l, l2) => { let s = 0; for (let i = 0; i < 4; i++) { const p = (t * 24 + i * 0.25 + 0.03 * sin(6.2832 * t * (i + 1))) % 1; s += e(-p * 9) * sin(p * 21 + i) * [1, 0.8, 0.95, 0.75][i]; } return s * 0.45 + l * 0.35 + l2 * 1.2; }); // four cylinders going round
+  sounds.blades = make(2, (t, w, l, l2) => { const p = (t * 11) % 1, k = (t * 11 + 0.5) % 1; return l2 * 11 * e(-p * 6) + sin(p * 9) * e(-p * 7) * 0.5 + l * 0.5 * e(-k * 5) + sin(6.2832 * 640 * t) * 0.018 + sin(6.2832 * 1290 * t) * 0.012 + w * 0.015; }); // two big blades slapping the air, and the turbine
   // outdoor echo
   echo = ctx.createConvolver();
   echo.buffer = make(1.8, (t, w, l) => (l * 1.4 + w * 0.15) * e(-t * 3.4) * (t < 0.03 ? 0 : 0.5) + (Math.abs(t - 0.31) < 0.02 ? l * 0.7 : 0));

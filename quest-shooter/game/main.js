@@ -21,6 +21,7 @@ import { Tutorial } from './tutorial.js';
 import { skyAt, lampAt, fade, flare } from './light.js';
 import { Phone } from './phone.js';
 import { Rides } from './rides.js';
+import './fly.js';
 import { Friends } from './net.js';
 import { setup, play, startAudio, hush, setEars, rand, shuffle, pick, clamp } from './core.js';
 
@@ -67,7 +68,7 @@ const game = {
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' || id === 'tanks' || id === 'drive' ? 0 : this.mates); await Rides.place(this, id); }
+    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' || MAPS[id].alone ? 0 : this.mates); await Rides.place(this, id); }
     if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     if (this.team.men.length && !localStorage.getItem('shooter-team')) setTimeout(() => { if (this.mission === id && !this.over) { localStorage.setItem('shooter-team', 1); this.ui.say(this.phone ? 'Team button, on the left' : 'Press the right stick in', 'Your team waits or follows. Hold it and point: they go there', 7); } }, night ? 14000 : 7500);
     this.ui.hide(); this.loading = false;
@@ -138,7 +139,7 @@ const game = {
       const gap = b.copy(from).addScaledVector(dir, clamp(t, 0, max)).distanceTo(a);
       if (bullet.from.friend) { if (!bullet.passed && gap < 2.5 && t >= 0 && t <= max) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); } return false; } // their device decides what it hits
       if (bullet.cal.boom && gap < 0.4) { this.blast(bullet.cal.boom, b.clone()); return true; }
-      if (gap < 1.3 && !p.ride?.K.cannon) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { h.shell = bullet.shell; const r = p.shot(h, bullet.cal, bullet.v.length(), dir, f); if (r) this.behindArm(h, r, bullet, dir, p.capsules(f), (n, v) => p.shot(n, bullet.cal, v, dir, f)); if (r?.graze) { bullet.skip = p; return false; } return true; } } // a bullet that only skims you keeps flying
+      if (gap < 1.3 && !p.ride?.K.shut) { const f = p.points(), h = strike(from, dir, max, p.capsules(f)); if (h) { h.shell = bullet.shell; const r = p.shot(h, bullet.cal, bullet.v.length(), dir, f); if (r) this.behindArm(h, r, bullet, dir, p.capsules(f), (n, v) => p.shot(n, bullet.cal, v, dir, f)); if (r?.graze) { bullet.skip = p; return false; } return true; } } // a bullet that only skims you keeps flying
       if (!bullet.passed && gap < 2.5 && t >= 0 && t <= max) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); }
       return false;
     }
@@ -221,7 +222,7 @@ const game = {
       hurt(x.caps(), P.hips.clone().lerp(P.neck, 0.5), (kPa, d) => { last = x.react(x.body.blast(kPa), d); x.slide.addScaledVector(d.clone().setY(0), Math.min(5, kPa / 110)); }, (h, d, v, bit) => { if (!x.dead) { last = x.hit(h, bit, v, d); this.fx.bleed(h.point, d.clone()); } });
       if (!was && x.dead) this.killed(x, 'blast');
     }
-    const me = this.player; if (!me.dead && !this.over && !me.ride?.K.cannon) { // inside a tank the armor takes it
+    const me = this.player; if (!me.dead && !this.over && !me.ride?.K.shut) { // inside a tank the armor takes it
       const f = me.points(); hurt(me.capsules(f), f.hips.clone().lerp(f.neck, 0.5), (kPa, d) => me.blown(kPa, d), (h, d, v, bit) => me.shot(h, bit, v, d, f)); }
     for (const d of this.doors) d.blast(from, tnt); for (const r of this.rides) r.blast(from, tnt); this.range?.blast(from, tnt, bits); if (this.lights.lit) this.lights.blast(from, tnt); this.world.glass?.blast(this, from, tnt); this.boomed?.(from, tnt);
     for (let i = 0; i < 9; i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }

@@ -109,10 +109,10 @@ export function lawn(inst, map, count, kind) {
 export class Along {
   constructor(world, trees, lawns) { this.world = world; this.land = world.land; this.trees = trees; this.lawns = lawns; this.at = new THREE.Vector3(1e9, 0, 0); this.sun = new THREE.Vector3(1e9, 0, 0); this.way = world.sun.position.clone().normalize(); const s = world.sun.shadow.camera; s.left = s.bottom = -SHADE; s.right = s.top = SHADE; s.near = 1; s.far = 520; s.updateProjectionMatrix(); }
   update(p) {
-    if (Math.hypot(p.x - this.at.x, p.z - this.at.z) > 5) { this.at.copy(p); this.land(p); this.trees?.walk(p); for (const l of this.lawns) l(p); }
-    if (Math.hypot(p.x - this.sun.x, p.z - this.sun.z) < 34) return; // the shadows are drawn again after a stretch of walking
-    const w = this.world, S = w.sun, texel = SHADE * 2 / S.shadow.mapSize.x; this.sun.copy(p); const right = v.crossVectors(UP, this.way).normalize().clone(), up = V().crossVectors(this.way, right), c = p.clone();
-    for (const a of [right, up]) { const d = c.dot(a); c.addScaledVector(a, Math.round(d / texel) * texel - d); } // whole dots only, or the edges would crawl
+    const up = Math.max(0, p.y - this.world.map.height(p.x, p.z) - 12); if (Math.hypot(p.x - this.at.x, p.z - this.at.z) > 5 + up * 0.4) /* flying: less often */ { this.at.copy(p); this.land(p); this.trees?.walk(p); for (const l of this.lawns) l(p); }
+    if (Math.hypot(p.x - this.sun.x, p.z - this.sun.z) < 34 + up * 0.5) return; // the shadows are drawn again after a stretch of walking
+    const w = this.world, S = w.sun, texel = SHADE * 2 / S.shadow.mapSize.x; this.sun.copy(p); const right = v.crossVectors(UP, this.way).normalize().clone(), top = V().crossVectors(this.way, right), c = p.clone();
+    for (const a of [right, top]) { const d = c.dot(a); c.addScaledVector(a, Math.round(d / texel) * texel - d); } // whole dots only, or the edges would crawl
     S.target.position.copy(c); S.position.copy(c).addScaledVector(this.way, 260); S.target.updateMatrixWorld(); S.updateMatrixWorld(); this.trees?.shade(p); w.renderer.shadowMap.needsUpdate = true;
   }
 }
