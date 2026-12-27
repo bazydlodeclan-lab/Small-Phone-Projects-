@@ -39,6 +39,6 @@ export function nextTopic(c: Course, k: Check): Check {
 export const isWeak = (c: Course, k: Check): boolean => k.ok.length < checkItems(c.units[k.unit]).length * 0.4
 /** Accepts every word with the same meaning in your language, because the question can't tell them apart. */
 export function fair(c: Course, id: string): Item {
-  const same = c.units.flatMap(checkItems).filter(i => i !== id && clean(c.b.items[i].v[0]) === clean(c.b.items[id].v[0]))
+  const mine = clean(c.b.items[id].v[0]), same = c.units.flatMap(checkItems).filter(i => i !== id && clean(c.b.items[i].v[0]) === mine)
   return { ...c.t.items[id], v: [...c.t.items[id].v, ...same.flatMap(i => c.t.items[i].v)] }
 }

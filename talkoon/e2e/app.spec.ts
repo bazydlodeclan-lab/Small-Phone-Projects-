@@ -114,7 +114,11 @@ test('switching language keeps both, backup and restore round-trips, erase clear
 test('a damaged save never crashes the app', async ({ page }) => { await page.addInitScript(() => localStorage.setItem('talkoon', '{"v":1,"settings":')); await page.goto('./'); await expect(page.locator('.welcome')).toBeVisible(); expect(await page.evaluate(() => localStorage.getItem('talkoon-unreadable'))).toContain('settings') })
 test('works with the keyboard alone @wide', async ({ page }) => {
   await begin(page); await page.locator('.start').focus(); await page.keyboard.press('Enter')
-  await page.waitForSelector('.intro'); await page.keyboard.press('Enter'); await page.waitForTimeout(150); await page.keyboard.press('Enter')
+  // Two new words in a row: each screen must put the focus on its own button.
+  for (let i = 0; i < 2; i++) {
+    await page.waitForSelector('.stage:not(#pressed) .intro'); await expect(page.locator('.foot .btn.main')).toBeFocused()
+    await page.locator('.stage').evaluate(e => { e.id = 'pressed' }); await page.keyboard.press('Enter')
+  }
   await page.waitForSelector('.stage .opts'); await page.waitForTimeout(150); await page.keyboard.press('1'); await expect(page.locator('.verdict .btn.main')).toBeFocused()
 })
 test('works with no internet after the first visit', async ({ page, context }) => {

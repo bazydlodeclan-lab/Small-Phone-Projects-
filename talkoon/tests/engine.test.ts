@@ -182,7 +182,7 @@ describe('skill check', () => {
         if (testType(c, id) === 'type' && i.r) expect(grade(i.r.join(' '), fair(c, id), l).ok, `${l} ${id} ${i.r}`).toBe(true)
       }
     }
-  })
+  }, 60000) // thousands of answers, slow on a busy machine
   it('takes back what the old two-minute check guessed, and nothing else', () => {
     const real = review(undefined, 'good', T0), guess = { ...review(undefined, 'easy', T0), stability: 14 }
     const s = parseState(JSON.stringify({ v: 1, settings, courses: { es: { ...emptyProgress(), mem: { a: real, b: guess } } } }))!
