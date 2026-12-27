@@ -20,7 +20,8 @@ import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
 import { skyAt, lampAt, fade, flare } from './light.js';
 import { Phone } from './phone.js';
-import { Rides } from './rides.js';
+import { park, Rides } from './rides.js';
+import { dummies } from './tanks.js';
 import './fly.js';
 import { Friends } from './net.js';
 import { setup, play, startAudio, hush, setEars, rand, shuffle, pick, clamp } from './core.js';
@@ -68,7 +69,7 @@ const game = {
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(); else { await this[id](); this.team.bring(tutorial || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' || MAPS[id].alone ? 0 : this.mates); await Rides.place(this, id); }
+    if (id === 'range') await this.training(tutorial); else { await this[id](); this.team.bring(tutorial || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' || MAPS[id].alone ? 0 : this.mates); await Rides.place(this, id); }
     if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     if (this.team.men.length && !localStorage.getItem('shooter-team')) setTimeout(() => { if (this.mission === id && !this.over) { localStorage.setItem('shooter-team', 1); this.ui.say(this.phone ? 'Team button, on the left' : 'Press the right stick in', 'Your team waits or follows. Hold it and point: they go there', 7); } }, night ? 14000 : 7500);
     this.ui.hide(); this.loading = false;
@@ -96,7 +97,7 @@ const game = {
   },
   city() { this.crew(22, 26, ['thug']); this.guards('thug'); this.hunt(); },
   hunt() { this.objective = () => { const l = this.squad.alive; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(this.player.feet) < y.pos.distanceTo(this.player.feet) ? x : y); return `${l.length} left. ${Math.round(n.pos.distanceTo(this.player.feet))} m ${this.bearing(n.pos)}${n.pos.y > this.player.feet.y + 2 && n.pos.distanceTo(this.player.feet) < 25 ? ', upstairs' : ''}`; }; },
-  async training() {
+  async training(tutorial) {
     const steel = new THREE.MeshStandardMaterial({ color: 0xe8e4da, roughness: 0.55, metalness: 0.3 }), post = new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.8 });
     const man = mergeGeometries([new THREE.BoxGeometry(0.45, 0.72, 0.012), new THREE.CylinderGeometry(0.11, 0.11, 0.012, 20).rotateX(Math.PI / 2).translate(0, 0.47, 0)]), legs = [];
     const put = (x, z, r, name, shape) => {
@@ -110,6 +111,7 @@ const game = {
     [[33, -12], [36, -17], [43, -13], [44, -6], [37.5, -8], [30, -18]].forEach(([x, z]) => put(x, z, 0.2, 'Kill house', 'man'));
     const stand = new THREE.Mesh(mergeGeometries(legs), post); scene.add(stand); this.targets[0].group.addEventListener('removed', () => stand.removeFromParent());
     this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
+    if (!tutorial) { await park(this, 'quad', 8.8, -7.4); this.everyFrame = await dummies(this, [['jeep', -13, -95], ['jeep', 17, -150], ['jeep', -20, -240]]); } // the turret you sit in, and something to use it on
   },
   makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
   reach(h, near) { for (const r of this.rides) r.reach(h, near); if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.goggles.reach(h, near); this.steal?.(h, near); this.match?.reach?.(h, near); if (this.lights.lit) this.lights.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },

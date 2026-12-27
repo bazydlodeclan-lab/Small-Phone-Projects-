@@ -56,9 +56,14 @@ export async function tanks(g) { // the mission
   g.objective = () => { const l = left(); if (!p.ride && !g.over && !mine.wreck && p.feet.distanceTo(mine.pos) < 40) return `Get in a tank. ${l.length} enemy tanks`; if (!l.length) return 'Clear'; const n = l.reduce((x, y) => x.pos.distanceTo(p.feet) < y.pos.distanceTo(p.feet) ? x : y); return `${l.length} tank${l.length > 1 ? 's' : ''}. ${Math.round(n.pos.distanceTo(p.feet))} m ${g.bearing(n.pos)}${p.ride?.K.cannon ? `. Yours ${Math.max(0, Math.round(p.ride.hp))}%` : ''}`; };
 }
 
+export async function dummies(g, list) { // empty vehicles to shoot at, a new one comes a while after you wreck it. Returns what to do every frame
+  const back = [], put = async ([kind, x, z]) => { back.push({ r: await park(g, kind, x, z, rand(360)), at: [kind, x, z], t: 0 }); }; for (const h of list) await put(h);
+  return dt => { for (const h of [...back]) if (h.r.wreck && (h.t += dt) > 20 && g.player.feet.distanceTo(h.r.pos) > 30) { back.splice(back.indexOf(h), 1); h.r.part.turret?.removeFromParent(); h.r.remove(); g.rides = g.rides.filter(r => r !== h.r); put(h.at); } };
+}
+
 export async function drive(g) { // Test Drive: one of everything, empty tanks to shoot at, nobody shoots back
-  const s = g.player.feet, rows = [['jeep', -13], ['gunjeep', -8], ['bike', -4], ['tank', 6], ['post', 12]], hulks = [[70, 60], [-80, 90], [-120, -40], [130, -60], [20, -150]], back = [];
-  for (const [kind, x] of rows) await park(g, kind, s.x + x, s.z - 8, 0); const put = async ([x, z]) => { back.push({ r: await park(g, 't90', x, z, rand(360)), at: [x, z], t: 0 }); }; for (const h of hulks) await put(h);
-  g.everyFrame = dt => { for (const h of [...back]) if (h.r.wreck && (h.t += dt) > 20 && g.player.feet.distanceTo(h.r.pos) > 30) { back.splice(back.indexOf(h), 1); h.r.part.turret.removeFromParent(); h.r.remove(); g.rides = g.rides.filter(r => r !== h.r); put(h.at); } };
+  const s = g.player.feet, rows = [['jeep', -13], ['gunjeep', -8], ['bike', -4], ['tank', 6], ['post', 12]], hulks = [[70, 60], [-80, 90], [-120, -40], [130, -60], [20, -150]];
+  for (const [kind, x] of rows) await park(g, kind, s.x + x, s.z - 8, 0);
+  g.everyFrame = await dummies(g, hulks.map(h => ['t90', ...h]));
   g.objective = () => g.player.ride ? g.player.ride.K.cannon ? 'Empty tanks to shoot at, all around' : `${Math.round(Math.abs(g.player.ride.v) * 2.237)} mph` : 'Pick something to drive';
 }

@@ -23,7 +23,7 @@ const shade = (() => { const c = document.createElement('canvas'); c.width = c.h
 const under = new THREE.MeshBasicMaterial({ map: shade, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), iron = new THREE.MeshStandardMaterial({ color: 0x2b2d28, roughness: 0.6, metalness: 0.5 });
 
 export async function park(game, kind, x, z, turn = 0, o = {}) { // puts one on the map
-  const r = new (MAKE[KINDS[kind].air] ?? Ride)(game, kind, x, z, turn, o); await r.build(); game.rides.push(r); return r;
+  const r = new (MAKE[KINDS[kind].air ?? kind] ?? Ride)(game, kind, x, z, turn, o); await r.build(); game.rides.push(r); return r;
 }
 
 export class Ride {
@@ -63,7 +63,7 @@ export class Ride {
     return ph ? 'Left thumb: gas, brake and steering. The button in the middle gets you off' : 'Hold the handlebar or wheel: right trigger is gas, left trigger brakes. Or use the left stick. Left stick in: get off';
   }
   leave(quiet) {
-    const p = this.game.player, K = this.K, turn = (e.setFromQuaternion(p.eyes.getWorldQuaternion(q), 'YXZ').y) * 180 / Math.PI, W = this.game.world; p.ride = null; for (const h of Object.values(p.hands)) if (h.item?.ride) h.item = null;
+    const p = this.game.player, K = this.K, turn = (e.setFromQuaternion(p.eyes.getWorldQuaternion(q), 'YXZ').y) * 180 / Math.PI, W = this.game.world; p.ride = null; if (this.ring) this.ring.visible = false; for (const h of Object.values(p.hands)) if (h.item?.ride) h.item = null;
     this.drive = [0, 0]; this.hand = undefined; this.was = null; if (this.engine) { this.engine.stop(); this.engine = null; play('winddown', { at: this.pos, volume: 0.4, rate: K.tone }); }
     if (!K.out) { if (this.game.phone) { p.drop = p.dropTo = p.boost ?? 0; this.at(...a.set(0, 0, 1.05).applyAxisAngle(UP, this.look), b); p.stand({ x: b.x, y: W.floor(b.x, this.pos.y + 1, b.z, 5) ?? this.pos.y, z: b.z, turn }); } return; }
     p.drop = p.dropTo = p.boost ?? 0; const [x, z] = K.out; let best = null; for (const [u, w] of [[x, z], [-x, z], [x * 0.7, -(K.box?.[0][2] ?? 0) + 0.7], [0, (K.box?.[0][2] ?? 0) - 0.8]]) { this.at(u, 0.2, w, a); const y = W.floor(a.x, this.pos.y + 1.2, a.z, 5); if (y === null) continue; a.y = y; b.copy(a); W.push(b, 1.7, 0.25); if (b.distanceTo(a) < 0.35) { best = b.clone(); break; } best ??= b.clone(); }
