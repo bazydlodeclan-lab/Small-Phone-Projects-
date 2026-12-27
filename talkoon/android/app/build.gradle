@@ -39,8 +39,6 @@ android {
     buildTypes {
         release {
             if (System.getenv('TALKOON_KEYSTORE')) signingConfig = signingConfigs.release
-            minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
