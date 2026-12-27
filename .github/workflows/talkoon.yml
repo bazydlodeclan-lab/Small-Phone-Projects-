@@ -44,7 +44,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm, cache-dependency-path: talkoon/package-lock.json }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle, cache-dependency-path: 'talkoon/android/**/*.gradle*' }
       - run: npm ci
       - run: npm run android
       - run: ./gradlew assembleDebug
