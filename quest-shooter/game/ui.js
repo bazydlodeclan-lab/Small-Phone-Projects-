@@ -28,7 +28,7 @@ export class UI {
   constructor(game) {
     this.game = game; this.flat = true; this.open = false; this.page = 'missions'; this.slot = 'primary'; this.cat = 'rifle'; this.buttons = [];
     this.main = board(W, H, 1.35); this.wrist = board(256, 200, 0.085); this.note = board(1024, 200, 0.95);
-    this.wrist.mesh.material.depthTest = true; this.med = board(640, 420, 0.3); this.body = new BodyView(game);
+    this.wrist.mesh.material.depthTest = true; this.wrist.mesh.renderOrder = 13; this.med = board(640, 420, 0.3); this.body = new BodyView(game);
     game.scene.add(this.med.mesh, this.main.mesh, this.wrist.mesh, this.note.mesh);
     this.pointer = new THREE.Mesh(new THREE.SphereGeometry(0.007, 10, 8), new THREE.MeshBasicMaterial({ color: 0xf0a23a, depthTest: false, transparent: true, toneMapped: false })); this.pointer.renderOrder = 22;
     this.rays = {}; for (const s of ['left', 'right']) { const l = this.rays[s] = new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.0015, 1, 6).rotateX(Math.PI / 2).translate(0, 0, -0.5), new THREE.MeshBasicMaterial({ color: 0xf0a23a, transparent: true, opacity: 0.6, toneMapped: false })); l.visible = false; game.scene.add(l); }

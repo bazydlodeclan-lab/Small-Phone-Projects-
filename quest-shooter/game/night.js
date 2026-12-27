@@ -147,7 +147,7 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
 vec3 ACESFilmicToneMapping( vec3 color ) { if ( toneMappingExposure < 0.0 ) return nightTube( color );`);
 
 // where each tube looks, in degrees to the side. Every tube shows a circle 40 degrees wide
-const TUBES = { duo: [0, 0, 0, 0], thermal: [0, 0, 0, 0], quad: [-28.5, -11, 11, 28.5] };
+const TUBES = { duo: [0, 0, 0, 0], thermal: [-28.5, -11, 11, 28.5], quad: [-28.5, -11, 11, 28.5] };
 export class Goggles {
   constructor(game) {
     this.game = game; this.want = false; this.k = 0; this.on = false;
