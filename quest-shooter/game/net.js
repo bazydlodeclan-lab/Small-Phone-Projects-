@@ -1,6 +1,6 @@
 // Friends: who they are, whether they are online, and the direct line to each of them.
 // No accounts and no list of players anywhere: your friends are saved on this device only. A free meeting service (PeerJS) only helps two devices find each other, the rest goes straight between them
-import { MAPS, ARENAS, VERSUS, myRules } from './data.js';
+import { MAPS, ARENAS, FIELDS, VERSUS, myRules } from './data.js';
 import { pick, play } from './core.js';
 
 export const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', LONG = 8, MOST = 12; // no 0, O, 1 or I: they look the same
@@ -72,7 +72,7 @@ export class Friends {
     } else if (what === 'yes') { if (f?.asked) this.agreed(l, f, clean(m[0]) || 'Friend'); }
     if (!l.ok) return;
     if (what === 'st') { l.doing = String(m[0]).slice(0, 40); this.redraw(); }
-    else if (what === 'dare') { const o = m[0] ?? {}; if (!ARENAS.includes(o.map) || ![3, 5, 7].includes(o.rounds)) return; if (this.game.match?.live) return this.send(l.id, 'no'); this.dare = { from: l.id, map: o.map, rounds: o.rounds, night: !!o.night, rules: { ...(typeof o.rules === 'object' && o.rules) }, till: this.now + 45 }; this.tell(`${f.name} challenges you`, 'Open the menu to answer'); this.redraw(); }
+    else if (what === 'dare') { const o = m[0] ?? {}; if (![...ARENAS, ...FIELDS].includes(o.map) || ![3, 5, 7].includes(o.rounds)) return; if (this.game.match?.live) return this.send(l.id, 'no'); this.dare = { from: l.id, map: o.map, rounds: o.rounds, night: !!o.night, rules: { ...(typeof o.rules === 'object' && o.rules) }, till: this.now + 45 }; this.tell(`${f.name} challenges you`, 'Open the menu to answer'); this.redraw(); }
     else if (what === 'no') { if (this.sent?.to === l.id) { this.sent = null; this.tell(`${f.name} can't play now`, ''); this.redraw(); } }
     else if (what === 'go') { if (this.sent?.to === l.id) { const s = this.sent; this.sent = null; this.begin(l.id, s, true); } }
     else if (what === 'off') { if (this.dare?.from === l.id) { this.dare = null; this.redraw(); } }

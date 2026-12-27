@@ -9,8 +9,8 @@ const time = t => `${Math.floor(Math.max(0, t) / 60)}:${String(Math.floor(Math.m
 
 export class Match {
   constructor(game, { mode, kills, rounds } = VERSUS) {
-    this.game = game; this.tdm = mode === 'tdm'; this.size = MODES[mode][1]; this.goal = this.tdm ? kills : rounds; this.us = this.them = this.round = 0; this.wait = 0; this.late = [];
-    const w = game.world, [hx, hz] = w.map.heart ?? [0, 0]; this.cells = shuffle([...w.free]).filter(k => { const p = w.spot(k, a); return Math.hypot(p.x - hx, p.z - hz) < 48; });
+    this.game = game; this.tdm = mode === 'tdm'; this.size = MODES[mode][1]; this.goal = this.tdm ? kills : rounds; this.us = this.them = this.round = 0; this.wait = 0; this.late = []; this.huge = !!game.world.map.wide;
+    const w = game.world, [hx, hz] = w.map.heart ?? [0, 0]; this.cells = shuffle([...w.free]).filter(k => { const p = w.spot(k, a); return Math.hypot(p.x - hx, p.z - hz) < (this.huge ? 420 : 48); });
     this.next();
   }
   get blue() { const p = this.game.player; return [...p.dead ? [] : [p], ...this.game.squad.mates]; }
@@ -18,7 +18,7 @@ export class Match {
   // ---------- Where everyone starts ----------
   ends() { // two places far apart that can't see each other
     const w = this.game.world; if (w.map.ends) { const e = w.map.ends.map(([x, z]) => w.spot(w.cell(a.set(x, w.map.height(x, z), z)), V())); return this.round % 2 ? e : e.reverse(); }
-    let best = null, top = -1; for (let i = 0; i < 160; i++) { const x = w.spot(pick(this.cells), V()), y = w.spot(pick(this.cells), V()), d = x.distanceTo(y), s = (d > 60 ? 60 : d) + (w.clear(a.copy(x).setY(x.y + 1.6), b.copy(y).setY(y.y + 1.6)) ? 0 : 40); if (s > top && w.path(x, y).length) { top = s; best = [x, y]; if (s >= 95) break; } } return best;
+    let best = null, top = -1; for (let i = 0; i < 160; i++) { const x = w.spot(pick(this.cells), V()), y = w.spot(pick(this.cells), V()), d = x.distanceTo(y), s = (this.huge ? 60 - Math.abs(d - 320) / 4 : d > 60 ? 60 : d) + (w.clear(a.copy(x).setY(x.y + 1.6), b.copy(y).setY(y.y + 1.6)) ? 0 : 40); if (s > top && w.path(x, y).length) { top = s; best = [x, y]; if (s >= 95) break; } } return best;
   }
   around(at, n) { // n free places close together
     const w = this.game.world, out = []; for (const [x, z] of [[0, 0], [0, 2], [0, -2], [2, 1], [-2, -1], [2, -2], [-2, 2], [0, 4], [0, -4], [3, 4], [-3, -4], [4, 0], [-4, 0]]) { if (out.length >= n) break; const k = w.cell(a.set(at.x + x, at.y, at.z + z)); if (k < 0) continue; const p = w.spot(k, V()); if (Math.abs(p.y - at.y) < 1.5 && !out.some(q => q.distanceTo(p) < 1.2)) out.push(p); } while (out.length < n) out.push(at.clone()); return out;
