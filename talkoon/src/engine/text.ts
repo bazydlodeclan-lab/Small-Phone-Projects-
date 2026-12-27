@@ -44,7 +44,7 @@ export function distance(a: string, b: string): number {
 export interface Grade { ok: boolean; mistake?: Mistake; best: string }
 
 /** Every spelling that counts as fully right, including pronunciation-guide spelling for other scripts. */
-function targets(item: Item, lang: Lang): string[] {
+function targets(item: Item): string[] {
   const out = [...item.v]
   if (item.r) out.push(item.r.join(' '))
   return out
@@ -62,7 +62,7 @@ export function grade(answer: string, item: Item, lang: Lang): Grade {
   const a = canon(answer, lang)
   const best = [...item.v].sort((x, y) => distance(a, canon(x, lang)) - distance(a, canon(y, lang)))[0]
   if (!a) return { ok: false, mistake: 'word', best }
-  const cands = targets(item, lang)
+  const cands = targets(item)
   if (cands.some(v => canon(v, lang) === a || dropPronoun(canon(v, lang), lang) === dropPronoun(a, lang))) return { ok: true, best }
   if (NON_LATIN.includes(lang)) {
     const squash = (s: string) => plain(s).replace(/ /g, '')
@@ -115,7 +115,8 @@ export function gradeSpeech(heardOptions: string[], item: Item, lang: Lang): { s
       const all = words.reduce((s, [w]) => s + len(w), 0)
       const perWord = words.reduce((s, [w, ok]) => s + (ok ? len(w) : 0), 0) / Math.max(1, all)
       const x = heard.join(''), y = plain(canon(v, lang)).replace(/ /g, '')
-      const score = Math.max(perWord, 1 - distance(x, y) / Math.max(1, y.length))
+      const chars = Math.max(0, 1 - distance(x, y) / Math.max(1, y.length))
+      const score = chars > 0.96 ? 1 : (perWord + chars) / 2
       if (score > best.score || !best.words.length) best = { score, words }
     }
   }
@@ -126,7 +127,7 @@ export function gradeSpeech(heardOptions: string[], item: Item, lang: Lang): { s
 export function tokens(item: Item, _lang: Lang): string[] {
   return item.t ?? item.v[0].split(' ')
 }
-/** Word tiles: no punctuation, and only names and German nouns keep their capital. */
+/** Word tiles: the pieces without punctuation. */
 export function tiles(item: Item, lang: Lang): string[] {
   return tokens(item, lang).map(w => w.replace(/^[¿¡"“«(]+|[?!.,;:。、，？！；：…"”»)।؟،؛]+$/g, '')).filter(Boolean)
 }

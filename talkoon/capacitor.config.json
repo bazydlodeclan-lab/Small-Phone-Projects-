@@ -1,0 +1,1 @@
+{ "appId": "app.talkoon", "appName": "Talkoon", "webDir": "dist", "backgroundColor": "#F4F6FB", "android": { "allowMixedContent": false } }

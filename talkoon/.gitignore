@@ -3,3 +3,9 @@ dist
 release
 .megapowers
 test-results
+playwright-report
+*.keystore
+*.jks
+.env
+.env.*
+!.env.example

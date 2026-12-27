@@ -1,0 +1,22 @@
+name = "talkoon"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "talkoon"
+database_id = "PASTE_THE_ID_WRANGLER_GIVES_YOU"
+
+[vars]
+# Where the web app lives. Buyers are sent back here after paying.
+WEB_URL = "https://PASTE_YOUR_WEB_ADDRESS/"
+# claude-opus-5-6 gives the best tutoring. claude-sonnet-5-6 costs half as much, claude-haiku-5-5 about 40 times less.
+MODEL = "claude-opus-5-6"
+# The tutor stops for everyone once the month's AI bill reaches this many dollars.
+MONTHLY_LIMIT_USD = "50"
+PRICE_PLUS = "price_PASTE"
+PRICE_PRO = "price_PASTE"
+PRICE_MAX = "price_PASTE"
+# Secrets are set with "npx wrangler secret put NAME", never written here:
+# ANTHROPIC_API_KEY, STRIPE_KEY, STRIPE_WEBHOOK_SECRET, PASS_SECRET

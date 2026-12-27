@@ -11,19 +11,66 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4173",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "check": "npm test && npm run build && npm run e2e",
+    "android": "npm run build && cap sync android",
+    "desktop": "npm run build && electron .",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:linux": "npm run build && electron-builder --linux"
   },
   "dependencies": {
+    "@capacitor-community/speech-recognition": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
     "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource/gabarito": "^6.0.0",
     "preact": "^11.3.0",
     "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@capacitor/cli": "^8.7.2",
+    "@playwright/test": "^1.66.1",
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^26.6.12",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "app.talkoon",
+    "productName": "Talkoon",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/**",
+      "!node_modules"
+    ],
+    "npmRebuild": false,
+    "publish": null,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "electron/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Talkoon-Setup-${version}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "icon": "electron/icon.png",
+      "artifactName": "Talkoon-${version}.${ext}"
+    }
   }
 }
