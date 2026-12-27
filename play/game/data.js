@@ -190,6 +190,7 @@ export const SKILL = { Easy: ['militia', 1.5], Normal: ['fsb', 1], Hard: ['swat'
 export const VERSUS = { mode: '2v2', map: 'bowl', skill: 'Normal', rounds: 5, kills: 25, ...JSON.parse(globalThis.localStorage?.getItem('shooter-versus') ?? '{}') };
 MAPS.versus.map = VERSUS.map;
 export const ARENAS = ['bowl', 'city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate']; // where friends can fight each other
+export const FIELDS = ['valley', 'woods', 'ghost']; // the huge maps, where two friends hunt each other with sniper rifles
 MAPS.friends = { name: 'Friend match', text: 'You against a friend', map: 'bowl', hidden: true };
 
 // ---------- How the game plays: everyone can set it up the way they like ----------

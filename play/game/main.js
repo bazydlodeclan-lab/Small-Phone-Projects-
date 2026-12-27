@@ -19,7 +19,7 @@ import { Ground } from './ground.js';
 import { MISSIONS } from './missions.js';
 import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
-import { skyAt, lampAt, fade, flare } from './light.js';
+import { skyAt, lampAt, lightNear, fade, flare } from './light.js';
 import { Phone } from './phone.js';
 import { park, Rides } from './rides.js';
 import { dummies } from './tanks.js';
@@ -287,6 +287,7 @@ game.tick = (dt, frame) => {
   const p = game.player, live = game.mission && !game.loading && game.match?.live, playing = game.mission && !game.loading && (live || !game.ui.open);
   if (!game.world.bvh || game.loading) return;
   game.phone?.update(dt); if (playing) Rides.update(game, dt); if (!game.ui.flat) p.update(dt, frame);
+  if (!(game.frame & 31)) lightNear(p.head, p.scoping && game.camera.getWorldDirection(a));
   game.glare = (game.glare ?? 1) + (game.glow(p.head) - (game.glare ?? 1)) * Math.min(1, dt * 1.6); renderer.toneMappingExposure = game.goggles.update(dt, 0.62 * game.glare); game.fx.smoke.mesh.visible = game.fx.fog.mesh.visible = !game.goggles.heat; fade(dt); if (game.lights.lit) game.lights.update(dt);
   const white = !game.goggles.on && Object.values(p.guns).some(g => g?.held && g.lamp > 1); game.seen = game.world.night ? white ? 1 : clamp((skyAt(p.head) > 0.5 ? 0.22 : 0.12) + lampAt(p.head) * 2.5, 0, 1) : 1; // how much light falls on you
   if (live) game.match.update(dt);

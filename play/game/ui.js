@@ -1,6 +1,6 @@
 // The menu board, your wrist display and messages
 import * as THREE from 'three';
-import { GUNS, OPTICS, CATS, MAPS, ARENAS, FOES, BATTLE, VERSUS, MODES, SKILL, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace, CHOICES, STYLES, myRules, setRules, styleNow } from './data.js';
+import { GUNS, OPTICS, CATS, MAPS, ARENAS, FIELDS, FOES, BATTLE, VERSUS, MODES, SKILL, AMMO, GEAR, LIGHT, BOMBS, ammoFor, gunKg, magKg, wearKg, pace, CHOICES, STYLES, myRules, setRules, styleNow } from './data.js';
 import { FIT } from './body.js';
 import { BodyView } from './bodyview.js';
 import { play } from './core.js';
@@ -86,21 +86,22 @@ export class UI {
     this.label(note.state && note.state !== 'Sending...' ? note.state : "Sent without your name. Please don't write names or anything personal", 40, 842, 26, note.state ? AMBER : DIM);
   }
   friends() { // who is online, and challenge them
-    const game = this.game, n = game.net, V = VERSUS, name = id => id === 'bowl' ? 'Sand Bowl' : MAPS[id].name, busy = game.match?.live, keep = (k, v) => () => { V[k] = v; localStorage.setItem('shooter-versus', JSON.stringify(V)); };
+    const game = this.game, n = game.net, V = VERSUS, name = id => ({ bowl: 'Sand Bowl', valley: 'Mountain Valley', woods: 'Big Woods' })[id] ?? MAPS[id].name, busy = game.match?.live, keep = (k, v) => () => { V[k] = v; localStorage.setItem('shooter-versus', JSON.stringify(V)); };
     this.label('Your code', 40, 152, 26); this.label(nice(n.id), 40, 200, 46, AMBER, 700); this.label('Your name', 400, 152, 26); this.label(n.name, 400, 198, 38, INK, 600);
     this.button(680, 132, 190, 72, 'Change name', () => this.typing('name'), { small: true }); this.button(890, 132, 170, 72, 'Add friend', () => this.typing('code'), { on: !n.list.length, small: true }); this.button(1080, 132, 160, 72, 'Back', () => { this.page = 'missions'; }, { small: true });
     let y = 226; const bar = (text, yes, no, on, off) => { const g = this.main.g; g.fillStyle = '#4a3a1c'; g.beginPath(); g.roundRect(30, y, W - 60, 68, 10); g.fill(); this.label(text, 50, y + 44, 28, INK, 600); this.button(850, y + 6, 190, 56, yes, on, { on: true, small: true }); this.button(1050, y + 6, 180, 56, no, off, { small: true }); y += 76; };
     if (n.dare) bar(`${n.friend(n.dare.from)?.name} challenges you: ${name(n.dare.map)}, first to ${n.dare.rounds}${n.dare.night ? ', night' : ''}`, 'Play', 'Not now', () => n.answer(true), () => n.answer(false));
     for (const [id, a] of [...n.asks].slice(0, 2)) bar(`${a.name} (${nice(id)}) wants to be friends`, 'Accept', 'No', () => n.accept(id), () => n.refuse(id));
     if (!n.list.length) { ['Give your code to a friend, or press Add friend and type theirs.', 'You only do this once. After that you see here when they are online', 'and can challenge them to a fight.'].forEach((t, i) => this.label(t, 40, y + 60 + i * 44, 30, INK)); }
-    const tall = Math.min(66, (672 - y) / Math.max(1, Math.ceil(n.list.length / 2))), two = n.list.length > 6, wide = two ? 600 : 1200;
+    const tall = Math.min(66, (610 - y) / Math.max(1, Math.ceil(n.list.length / 2))), two = n.list.length > 6, wide = two ? 600 : 1200;
     n.list.forEach((f, i) => {
       const x = 40 + (two ? (i % 2) * 610 : 0), t = y + 4 + (two ? i >> 1 : i) * tall, l = n.link(f.id), g = this.main.g, sent = n.sent?.to === f.id, right = x + wide; g.fillStyle = l ? '#5fd35f' : '#59625a'; g.beginPath(); g.arc(x + 14, t + tall / 2 - 4, 10, 0, 7); g.fill();
       this.label(f.name, x + 40, t + tall / 2 + 5, 28, INK, 600); this.label(f.asked ? 'Waiting for their yes' : l ? l.doing || 'Online' : 'Offline', x + (two ? 200 : 330), t + tall / 2 + 5, two ? 20 : 26, l ? '#8fe08f' : DIM);
       if (!f.asked) this.button(right - (two ? 225 : 370), t, two ? 135 : 220, tall - 8, sent ? 'Cancel' : 'Challenge', () => sent ? n.cancel() : n.challenge(f.id), { on: sent, off: !l || busy || l.doing === 'On the start page', small: true });
       this.button(right - (two ? 82 : 140), t, two ? 82 : 140, tall - 8, this.sure === f.id ? 'Sure?' : two ? 'X' : 'Remove', () => { if (this.sure === f.id) { n.remove(f.id); this.sure = null; } else this.sure = f.id; }, { small: true });
     });
-    this.label('Where', 40, 722, 26, INK, 600); ARENAS.forEach((id, i) => this.button(130 + i * 140, 690, 132, 52, name(id).replace('Industrial District', 'City').replace(/^(Desert|Subway|Hijacked|The|Beach) ?(Compound|Escort|Ship|Estate|Landing)$/, (m, p, q) => ({ Escort: 'Subway', Landing: 'Beach' })[q] ?? q), keep('with', id), { on: (V.with ?? 'bowl') === id, small: true }));
+    this.label('Where', 40, 660, 26, INK, 600); ARENAS.forEach((id, i) => this.button(130 + i * 140, 628, 132, 52, name(id).replace('Industrial District', 'City').replace(/^(Desert|Subway|Hijacked|The|Beach) ?(Compound|Escort|Ship|Estate|Landing)$/, (m, p, q) => ({ Escort: 'Subway', Landing: 'Beach' })[q] ?? q), keep('with', id), { on: (V.with ?? 'bowl') === id, small: true }));
+    this.label('Sniper hunt, 2 square miles', 40, 722, 26, INK, 600); FIELDS.forEach((id, i) => this.button(410 + i * 230, 690, 220, 52, name(id), keep('with', id), { on: V.with === id, small: true }));
     this.label('Rounds to win', 40, 788, 26, INK, 600); [3, 5, 7].forEach((r, i) => this.button(230 + i * 110, 756, 100, 52, `${r}`, keep('first', r), { on: (V.first ?? 3) === r, small: true })); [['Day', false], ['Night', true]].forEach(([t, on], i) => this.button(600 + i * 120, 756, 110, 52, t, () => { game.late = on; localStorage.setItem('shooter-late', on ? '1' : '0'); }, { on: game.late === on, small: true }));
     this.label(n.sent ? `Waiting for ${n.friend(n.sent.to)?.name} to answer` : n.state || 'Only add people you know. Friends can see your internet address', 40, 842, 24, n.sent || n.state ? AMBER : DIM);
   }

@@ -616,7 +616,7 @@ export class Mover {
 
 // lets the headset draw a picture in the middle of long work
 const chan = new MessageChannel(); let lung = 0, slice = 10; // where drawing is slow, loading gets just as much time as the pictures
-const breathe = async () => { const t = performance.now(); if (t - lung < slice) return; await new Promise(go => { chan.port1.onmessage = go; chan.port2.postMessage(0); }); lung = performance.now(); slice = Math.min(2000, Math.max(10, lung - t)); };
+export const breathe = async () => { const t = performance.now(); if (t - lung < slice) return; await new Promise(go => { chan.port1.onmessage = go; chan.port2.postMessage(0); }); lung = performance.now(); slice = Math.min(2000, Math.max(10, lung - t)); };
 // everything you can bump into or shoot, sorted so it can be searched fast. The big maps do that beside the game, so the picture keeps moving
 async function sorted(g) {
   if (g.attributes.position.count > 400000) try {

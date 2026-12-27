@@ -62,7 +62,7 @@ export class Duel extends Match {
   get red() { return this.rival && !this.rival.dead ? [this.rival] : []; }
 
   begin(n, at, to) { // both sides, every round
-    const g = this.game; g.squad.clear(); g.ground.clear(); g.fx.clear(); this.round = n; this.you(at, to); this.rival = new Rival(g.squad, this, to, at); g.squad.list.push(this.rival); this.wait = 3.5; this.clock = 180; this.ended = this.knocked = 0; this.fallen = this.judged = null; this.ghosts = [];
+    const g = this.game; g.squad.clear(); g.ground.clear(); g.fx.clear(); this.round = n; this.you(at, to); this.rival = new Rival(g.squad, this, to, at); g.squad.list.push(this.rival); this.wait = 3.5; this.clock = this.huge ? 900 : 180; this.trace = null; this.tell = 60; this.ended = this.knocked = 0; this.fallen = this.judged = null; this.ghosts = [];
   }
   start() { const g = this.game, [x, y] = this.ends(), n = this.round + 1; if (n % 2) this.say('round', n, flat(y), flat(x)); else this.say('round', n, flat(x), flat(y)); n % 2 ? this.begin(n, x, y) : this.begin(n, y, x); }
 
@@ -113,7 +113,7 @@ export class Duel extends Match {
     if (this.wait > 0) { const was = Math.ceil(this.wait); this.wait -= dt; const now = Math.ceil(this.wait); if (now !== was && now <= 3) { g.ui.say(now > 0 ? `${now}` : 'Fight', now > 0 ? `Round ${this.round}. ${this.us} : ${this.them}` : '', 1); play('beep', { volume: 0.6, rate: now > 0 ? 1 : 1.6 }); } return; }
     this.knocked = !p.dead && p.life.sleep > 0 ? this.knocked + dt : 0; if (this.knocked > 3) { p.dead = true; p.cause = 'Knocked out'; this.fell(); }
     if (this.ended) { if ((this.ended -= dt) <= 0) { if (this.us >= this.goal || this.them >= this.goal) this.end(); else { this.ended = 1e9; if (this.host) this.start(); } } return; }
-    this.clock -= dt; if (!this.host) return;
+    this.clock -= dt; if (this.huge && (this.tell -= dt) <= 0) { this.tell = 45; this.trace = this.rival.feet.clone(); g.ui.say(this.name, `${this.near()}. That was just now`, 3); play('beep', { volume: 0.4 }); } if (!this.host) return;
     if (this.fallen !== null) { if ((this.fallen -= dt) > 0) return; } else if (this.clock > 0) return; // a moment, in case you got each other
     const won = Math.sign((p.dead ? 0 : 1) - (this.rival.dead ? 0 : 1)); if (won > 0) this.us++; else if (won < 0) this.them++; this.say('end', -won, this.them, this.us); this.result(won);
   }
@@ -122,5 +122,6 @@ export class Duel extends Match {
   gone(id) { if (id !== this.id || !this.live) return; this.live = false; const g = this.game; if (g.over) return; g.over = 'won'; g.stats.versus = `${this.name} left. ${this.us} : ${this.them}`; g.ui.say(`${this.name} left`, '', 3); setTimeout(() => g.match === this && !g.ui.flat && g.ui.show('missions'), 2600); }
   leave() { if (!this.live) return; this.live = false; this.say('bye'); this.game.over = 'lost'; this.game.stats.versus = `You left. ${this.us} : ${this.them}`; }
   stop() { if (this.live) { this.live = false; this.say('bye'); } }
-  text() { return this.round ? `Round ${this.round}. ${this.us} : ${this.them}, first to ${this.goal}. ${this.name}` : `Waiting for ${this.name}`; }
+  near() { const g = this.game; return `About ${Math.max(50, Math.round(this.trace.distanceTo(g.player.feet) / 50) * 50)} m ${g.bearing(this.trace)}`; } // on the huge maps you hear now and then roughly where they are
+  text() { return this.round ? `Round ${this.round}. ${this.us} : ${this.them}, first to ${this.goal}. ${this.name}${this.trace ? `: ${this.near().toLowerCase()}` : ''}` : `Waiting for ${this.name}`; }
 }
