@@ -441,7 +441,7 @@ export class Player {
     if (r) this.game.ui.say(r, '', 2.5); if (this.life.gone) { this.dead = true; this.cause = this.life.cause || 'Passed out'; this.game.lost(); }
   }
   spawnAt({ x, y, z, turn }) { // stand on the start point facing the right way
-    this.dead = false; this.ride?.leave(true); this.renew(); this.stance = 0; this.fell = false; this.go = V(); this.fallSpeed = 0; this.fallen = false;
+    this.began = { x, y, z, turn }; this.dead = false; this.ride?.leave(true); this.renew(); this.stance = 0; this.fell = false; this.go = V(); this.fallSpeed = 0; this.fallen = false;
     this.boost = this.eyes.position.y > 0.6 && this.eyes.position.y < 1.4 ? 1.68 - this.eyes.position.y : 0; // sitting down? stand up in the game
     this.drop = this.dropTo = this.boost; this.stand({ x, y, z, turn });
     for (const h of Object.values(this.hands)) { this.letGo(h); h.smooth = null; }

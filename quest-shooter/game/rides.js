@@ -6,7 +6,7 @@ import { Mover } from './world.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), d = V(), e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), UP = V(0, 1, 0), DOWN = V(0, -1, 0);
 const m4 = new THREE.Matrix4(), spin = x => Math.atan2(Math.sin(x), Math.cos(x)), dead = (x, z = 0.15) => Math.abs(x) < z ? 0 : (x - Math.sign(x) * z) / (1 - z);
-const WILLYS = { file: 'jeep', name: 'Jeep', box: [[-0.76, 0.3, -1.6], [0.76, 1.0, 1.62]], wheels: [[-0.7, -1.16], [0.7, -1.16], [-0.78, 0.93], [0.78, 0.93]], round: 0.358, body: [0.74, [-0.95, 0, 0.95]], top: 28, back: 6, pull: 3.3, brake: 8, wind: 3.2, seat: [-0.34, 1.52, 0.38], out: [-1.35, 0.3], thick: 5, health: 260, hold: [[-0.165, 0.04], [0.165, 0.04]], tone: 1 };
+const WILLYS = { file: 'jeep', name: 'Jeep', box: [[-0.76, 0.3, -1.6], [0.76, 1.0, 1.62]], wheels: [[-0.7, -1.16], [0.7, -1.16], [-0.78, 0.93], [0.78, 0.93]], round: 0.358, body: [0.74, [-0.95, 0, 0.95]], top: 28, back: 6, pull: 3.3, brake: 8, wind: 3.2, seat: [-0.34, 1.47, 0.38], out: [-1.35, 0.3], thick: 5, health: 260, hold: [[-0.165, 0.04], [0.165, 0.04]], tone: 1 };
 // Metres, kilograms and metres a second. seat = your eyes, out = where you step off, pull = how fast it picks up speed
 export const KINDS = {
   jeep: WILLYS,
@@ -63,7 +63,7 @@ export class Ride {
   }
   leave(quiet) {
     const p = this.game.player, K = this.K, turn = (e.setFromQuaternion(p.eyes.getWorldQuaternion(q), 'YXZ').y) * 180 / Math.PI, W = this.game.world; p.ride = null; for (const h of Object.values(p.hands)) if (h.item?.ride) h.item = null;
-    this.drive = [0, 0]; if (this.engine) { this.engine.stop(); this.engine = null; play('winddown', { at: this.pos, volume: 0.4, rate: K.tone }); }
+    this.drive = [0, 0]; this.hand = undefined; this.was = null; if (this.engine) { this.engine.stop(); this.engine = null; play('winddown', { at: this.pos, volume: 0.4, rate: K.tone }); }
     if (!K.out) { if (this.game.phone) { p.drop = p.dropTo = p.boost ?? 0; this.at(...a.set(0, 0, 1.05).applyAxisAngle(UP, this.look), b); p.stand({ x: b.x, y: W.floor(b.x, this.pos.y + 1, b.z, 5) ?? this.pos.y, z: b.z, turn }); } return; }
     p.drop = p.dropTo = p.boost ?? 0; const [x, z] = K.out; let best = null; for (const [u, w] of [[x, z], [-x, z], [x * 0.7, -(K.box?.[0][2] ?? 0) + 0.7], [0, (K.box?.[0][2] ?? 0) - 0.8]]) { this.at(u, 0.2, w, a); const y = W.floor(a.x, this.pos.y + 1.2, a.z, 5); if (y === null) continue; a.y = y; b.copy(a); W.push(b, 1.7, 0.25); if (b.distanceTo(a) < 0.35) { best = b.clone(); break; } best ??= b.clone(); }
     p.stand({ x: best?.x ?? this.pos.x, y: best?.y ?? this.pos.y + 1, z: best?.z ?? this.pos.z, turn }); if (!quiet && Math.abs(this.v) > 6) p.landed(Math.min(11, Math.abs(this.v) * 0.7)); // jumping off at speed hurts
@@ -80,7 +80,7 @@ export class Ride {
   // ---------- Your hands on it ----------
   handle(i, out) { // where the left (0) and right (1) hand hold on
     const P = this.part; if (P.mg && (this.seat === 'gun' || !this.K.file)) return out.set(i ? 0.09 : -0.09, 0.03, 0.78).applyMatrix4(P.mg.matrixWorld);
-    if (P.steer) { out.set(i ? 0.185 : -0.185, 0.02, 0); return out.applyMatrix4(P.steer.matrixWorld); } if (P.fork) return out.set(i ? 0.36 : -0.36, 0.33, 0.32).applyMatrix4(P.fork.matrixWorld); return out.copy(this.pos);
+    if (P.steer) { out.set(i ? 0.222 : -0.222, 0.112, 0.215); return out.applyMatrix4(P.steer.matrixWorld); } if (P.fork) return out.set(i ? 0.295 : -0.295, 0.313, 0.27).applyMatrix4(P.fork.matrixWorld); return out.copy(this.pos);
   }
   palm(side, M) { // how a fist sits on the handle. x = right, y = back along the forearm, z = down through the fist
     const P = this.part, i = side === 'left' ? 0 : 1, spade = P.mg && (this.seat === 'gun' || !this.K.file), o = spade ? P.mg : P.steer ?? P.fork; if (spade) M.makeBasis(a.set(1, 0, 0), b.set(0, 0, 1), c.set(0, -1, 0)); else if (P.steer) M.makeBasis(a.set(1, 0, 0), b.copy(this.axis), c.set(0, -this.axis.z, this.axis.y)); else M.makeBasis(a.set(0, i ? 0.87 : -0.87, i ? -0.5 : 0.5), b.set(0, 0.5, 0.87), c.set(i ? 1 : -1, 0, 0));
@@ -209,7 +209,7 @@ export class Ride {
     if (this.mine) { this.game.player.jolt = 0.8; play('ring', { volume: 0.7 }); this.game.ui.say(['Hit in the front', 'Hit in the side', 'Hit in the back'][side], `${Math.max(0, Math.round(this.hp))}% left`, 3); } else if (was > 0 && this.hp > 0) this.game.ui.say('Hit', 'It is still fighting. Aim at its side or back', 2.5);
     this.pilot?.struck?.(this);
   }
-  blast(from, tnt) { if (this.wreck || !this.K.file) return; let l = 99; for (const s of this.solids) { a.copy(from).applyMatrix4(s.inv); l = Math.min(l, s.box.distanceToPoint(a)); } const z = Math.max(l, 0.3) / Math.cbrt(tnt); if (this.K.cannon) { if (z < 0.6) this.hurt(tnt * 6); } else if (z < 4) this.hurt(520 / z ** 1.8); }
+  blast(from, tnt) { if (this.wreck || !this.K.file) return; let l = 99; for (const s of this.solids) { a.copy(from).applyMatrix4(s.inv); l = Math.min(l, s.box.distanceToPoint(a)); } const z = Math.max(l, 0.3) / Math.cbrt(tnt); if (this.K.cannon) { if (z < 0.6) this.hurt(tnt * 6); } else if (z < 4) this.hurt(Math.min(520 / z ** 1.8, tnt * 450)); }
   hurt(n) { if (this.wreck || !this.K.file || !(n > 0)) return; this.hp -= n; if (this.hp <= 0) this.blow(); }
   blow() { // it burns out
     const g = this.game, mine = this.mine, at = this.at(0, 1.1, this.K.cannon ? 0.6 : -0.8); this.wreck = 0.01; if (this.ring) { this.ring.removeFromParent(); this.ring = null; } if (mine) { const p = g.player; this.leave(true); if (this.K.cannon) p.blown(95, this.forward); } this.engine?.stop(); this.engine = null; this.pilot?.dead?.(this); this.v = 0;
@@ -232,13 +232,13 @@ export const Rides = {
   async near(g, at, kinds, close = 7, wide = 16) { // finds level, open ground close by
     const w = g.world, H = w.map.height; for (const kind of kinds) for (let i = 0; i < 40; i++) {
       const t = rand(6.283), d = rand(close, wide + i * 0.4), x = at.x + Math.sin(t) * d, z = at.z + Math.cos(t) * d, y = H(x, z); if (w.map.wide || w.map.nav > Math.max(Math.abs(at.x), Math.abs(at.z))) { const k = w.cell(a.set(x, y, z)); if (k < 0 || w.tall[k]) continue; }
-      if (w.map.pool && y < w.map.pool[4] + 0.3 || Math.abs(H(x + 1.5, z) - H(x - 1.5, z)) + Math.abs(H(x, z + 1.5) - H(x, z - 1.5)) > 1.3 || w.push(a.set(x, y, z), 2, kind === 'bike' ? 1.1 : 2.2) || g.rides.some(r => r.pos.distanceTo(a.set(x, y, z)) < 5) || !w.clear(b.set(x, y + 1.5, z), c.set(at.x, H(at.x, at.z) + 1.6, at.z)) && close < 20) continue; await park(g, kind, x, z, rand(360)); break;
+      if (w.map.pool && y < w.map.pool[4] + 0.3 || Math.abs(H(x + 1.5, z) - H(x - 1.5, z)) + Math.abs(H(x, z + 1.5) - H(x, z - 1.5)) > 1.3 || w.push(a.set(x, y, z), 2, kind === 'bike' ? 1.1 : 2.2) || g.rides.some(r => r.pos.distanceTo(a.set(x, y, z)) < 5) || close > 5 && !w.clear(b.set(x, y + 1.5, z), c.set(at.x, H(at.x, at.z) + 1.6, at.z))) continue; await park(g, kind, x, z, rand(360)); break;
     }
   },
   async place(g, id) { // what stands around on each map
     const w = g.world, p = g.player.feet, spots = w.map.places; if (id === 'woods' || id === 'ghost') { await this.near(g, p, ['jeep', 'bike']); for (const s of spots.filter(s => Math.hypot(s[1] - p.x, s[2] - p.z) > 120).sort(() => Math.random() - 0.5).slice(0, 6)) await this.near(g, a.set(s[1], 0, s[2]).clone(), [['jeep', 'bike', 'gunjeep'][Math.floor(rand(3))]], 5, 30); }
     if (id === 'royale') for (const s of g.match.places) await this.near(g, a.set(s.x, 0, s.z).clone(), [['jeep', 'bike', 'gunjeep'][Math.floor(rand(3))]], 5, 24);
-    if (id === 'compound' || id === 'valley' || id === 'beach') await this.near(g, p, ['jeep', 'bike'], 5, 12);
+    if (id === 'compound' || id === 'valley' || id === 'beach') await this.near(g, p, ['jeep', 'bike'], 6, 14);
     if (id === 'hold') { await park(g, 'post', -3.6, 38.5, 180); await park(g, 'post', 3.6, 38.5, 180); }
   },
 };

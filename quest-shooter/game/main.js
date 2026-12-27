@@ -338,7 +338,7 @@ function touch() { // no headset: play with your thumbs
   game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
   game.phone = new Phone(game); 
   navigator.serviceWorker?.register('../sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage([location.href, ...performance.getEntriesByType('resource').map(e => e.name)])).catch(() => {}); // keeps the files on the phone, also those that came in before the keeper was awake
-  game.phone.update(0.01); game.player.update(0.01); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.world.spawn); game.phone.stats = null; document.body.classList.add('playing');
+  game.phone.update(0.01); game.player.update(0.01); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.player.began); game.phone.stats = null; document.body.classList.add('playing');
   if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions');
 }
 backup.onclick = () => { if (window.XRWebGLBinding) delete XRWebGLBinding.prototype.createProjectionLayer; enter(); }; // the older way of sending pictures to a headset
@@ -358,7 +358,7 @@ async function enter() {
     if (session.supportedFrameRates?.includes(72)) session.updateTargetFrameRate(72).catch(() => {}); // never wait for this: some headsets don't answer
     game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
     let waiting = 8; // give the headset a few frames to find you, then stand you on the start point
-    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.world.spawn); if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions'); }; // everything else is chosen in the menu inside VR
+    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.player.began); if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions'); }; // everything else is chosen in the menu inside VR
     session.requestAnimationFrame(settle);
     document.body.classList.add('playing');
   } catch (e) { status.textContent = `Could not start VR: ${e.message}`; backup.hidden = false; }
