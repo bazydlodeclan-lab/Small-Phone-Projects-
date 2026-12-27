@@ -42,7 +42,7 @@ const { NodeIO } = need('@gltf-transform/core'), { ALL_EXTENSIONS } = need('@glt
 for (const f of ['game', 'vendor', 'index.html', 'manifest.webmanifest', 'sw.js', 'icon-180.png', 'icon-192.png', 'icon-512.png']) fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
 for (const [f, words] of Object.entries(WORDS)) { const at = path.join(out, f); let s = fs.readFileSync(at, 'utf8'); for (const [a, b] of Object.entries(words)) { if (!s.includes(a)) throw Error(`${f}: ${a} is not there any more`); s = s.replaceAll(a, b); } fs.writeFileSync(at, s); }
 for (const f of ['index.html', 'game/index.html']) { const at = path.join(out, f); fs.writeFileSync(at, fs.readFileSync(at, 'utf8').replaceAll('VR Shooter', NAME)); }
-const man = path.join(out, 'manifest.webmanifest'); fs.writeFileSync(man, JSON.stringify({ ...JSON.parse(fs.readFileSync(man)), name: NAME, short_name: SHORT, ovr_package_name: undefined, horizonOSAppMode: 'immersive' }, null, 2));
+const man = path.join(out, 'manifest.webmanifest'); fs.writeFileSync(man, JSON.stringify({ ...JSON.parse(fs.readFileSync(man)), name: NAME, short_name: SHORT, ovr_package_name: undefined, start_url: './game/index.html?app', horizonOSAppMode: 'immersive' }, null, 2));
 
 // the compressed pictures headsets read directly, to a normal picture and back
 const tool = (args, name, data) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'k')); fs.writeFileSync(path.join(d, name), data); execFileSync(process.env.BASISU, args, { cwd: d, stdio: 'ignore' }); return d; };

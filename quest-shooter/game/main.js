@@ -334,8 +334,9 @@ game.pageCam = pageCam; game.drawScope = drawScope; game.loop = loop;
 const button = document.getElementById('enter'), status = document.getElementById('status'), backup = document.getElementById('backup');
 status.textContent = 'Loading...';
 const vr = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false);
+const asked = new URLSearchParams(location.search), app = vr && asked.has('app'); if (app) await lobby().catch(() => {}); // the app from the store opens straight in VR
 await game.player.ready(); await game.ui.ready();
-const first = new URLSearchParams(location.search).get('map'); await game.start(MAPS[first] ? first : 'range'); await renderer.compileAsync(scene, pageCam); // get everything ready now so VR doesn't start black
+const first = asked.get('map'); await game.start(MAPS[first] ? first : 'range'); await renderer.compileAsync(scene, pageCam); // get everything ready now so VR doesn't start black
 renderer.setAnimationLoop(loop);
 status.textContent = '';
 const thumbs = !vr && matchMedia('(pointer: coarse)').matches; // a phone or tablet
@@ -346,21 +347,28 @@ function touch() { // no headset: play with your thumbs
   startAudio(); document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => {}); navigator.wakeLock?.request('screen').catch(() => {});
   game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
   game.phone = new Phone(game); 
-  navigator.serviceWorker?.register('../sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage([location.href, ...performance.getEntriesByType('resource').map(e => e.name)])).catch(() => {}); // keeps the files on the phone, also those that came in before the keeper was awake
+  keep();
   game.phone.update(0.01); game.player.update(0.01); if (game.match?.free) game.match.drop(); else if (game.player.ride) game.player.ride.mount(game.player.ride.seat); else game.player.spawnAt(game.player.began); game.phone.stats = null; document.body.classList.add('playing');
   if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions');
+}
+function keep() { navigator.serviceWorker?.register('../sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage([location.href, ...performance.getEntriesByType('resource').map(e => e.name)])).catch(() => {}); } // keeps the files here, also those that came in before the keeper was awake
+function open() { return navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] }); }
+async function lobby() { // something to look at while the game loads
+  const session = await open(), t = document.createElement('canvas'), g = t.getContext('2d'), hall = new THREE.Scene(); t.width = 512; t.height = 128; g.fillStyle = '#f0a63a'; g.font = '600 64px sans-serif'; g.textAlign = 'center'; g.fillText('Loading...', 256, 84);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(t), transparent: true, toneMapped: false })), floor = new THREE.GridHelper(20, 20, 0x39443c, 0x232b26); sign.position.set(0, 1.5, -2.2); hall.add(sign, floor);
+  session.addEventListener('selectstart', startAudio, { once: true }); await renderer.xr.setSession(session); renderer.setAnimationLoop(() => renderer.render(hall, camera));
 }
 backup.onclick = () => { if (window.XRWebGLBinding) delete XRWebGLBinding.prototype.createProjectionLayer; enter(); }; // the older way of sending pictures to a headset
 async function enter() {
   startAudio(); Object.assign(report, { frames: 0, error: '', step: 'opening VR' }); status.textContent = '';
   try {
-    const session = await navigator.xr.requestSession('immersive-vr', { requiredFeatures: ['local-floor'] });
+    const early = renderer.xr.getSession(), session = early ?? await open();
     session.addEventListener('end', () => { game.away = false; hush(false); game.ui.flat = true; game.ui.hide(); for (const s in game.player.guns) game.player.guns[s].group.visible = false; for (const h of Object.values(game.player.hands)) h.model.visible = false; document.body.classList.remove('playing'); tell(); });
     session.addEventListener('visibilitychange', () => { game.away = session.visibilityState !== 'visible'; hush(session.visibilityState === 'hidden'); if (game.away && game.mission && !game.loading && !game.match?.live && !game.ui.open && !game.ui.flat) game.ui.show('missions'); }); // the headset's own menu is open or the headset is off: pause. A match against a friend goes on
     setTimeout(() => { if (!report.frames) session.end().catch(() => {}); }, 15000); // nothing drawn after 15 seconds: go back to the page and say where it stuck
     report.step = 'connecting the picture';
     camera.position.set(0, 0, 0); camera.quaternion.identity();
-    await renderer.xr.setSession(session); report.step = 'waiting for the first picture';
+    if (!early) await renderer.xr.setSession(session); report.step = 'waiting for the first picture';
     renderer.xr.getReferenceSpace().addEventListener('reset', () => { // you held the Meta button to recentre: stay on the same spot of the map, looking the same way
       const p = game.player, f = p.feet, at = { x: f.x, y: f.y, z: f.z, turn: new THREE.Euler().setFromQuaternion(p.eyes.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y * 180 / Math.PI }; let n = 2; const go = () => --n ? session.requestAnimationFrame(go) : p.ride ? p.ride.mount(p.ride.seat) : p.stand(at); session.requestAnimationFrame(go);
     });
@@ -372,4 +380,5 @@ async function enter() {
     document.body.classList.add('playing');
   } catch (e) { status.textContent = `Could not start VR: ${e.message}`; backup.hidden = false; }
 }
+if (app) { keep(); enter(); }
 document.body.dataset.ready = '1';
