@@ -4,7 +4,7 @@
  */
 export const API = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 export const FEEDBACK = import.meta.env.VITE_FEEDBACK_URL ?? ''
-export const PRIVACY = import.meta.env.VITE_PRIVACY_URL ?? './privacy.html'
+export const PRIVACY = import.meta.env.VITE_PRIVACY_URL || './privacy.html'
 export type PlanId = 'free' | 'plus' | 'pro' | 'max'
 export const PLANS: { id: PlanId; price: number; perks: string[] }[] = [
   { id: 'free', price: 0, perks: ['perk_all', 'perk_coach', 'perk_noads'] },

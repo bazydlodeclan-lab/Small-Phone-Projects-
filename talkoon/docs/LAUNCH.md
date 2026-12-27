@@ -18,20 +18,20 @@ You should see the raccoon, be able to finish a session, and still be able to op
 
 1. Make a Google Form with three questions: what do you like, what is confusing, did anything look wrong in your language.
 2. In the `talkoon` folder, copy `.env.example` to `.env` and paste the form's link after `VITE_FEEDBACK_URL=`.
-3. Put a contact email in `public/privacy.html` where it says `CONTACT_EMAIL`. Make a new address for this. Don't use your personal one, because it will be public.
+3. In the same file, put a contact email after `VITE_CONTACT_EMAIL=`. It appears on the privacy page, which hides that part until you do. Make a new address for this. Don't use your personal one, because it will be public.
 4. Run `npm run build` and upload the `dist` folder as in Phase 1.
 5. **Before advertising a language, ask a native or fluent speaker to look through it.** The course was written with AI help and nobody has reviewed it yet.
 
 ## Phase 3: Windows and Linux
 
-- Share `Talkoon-Setup-1.0.0.exe`. Windows shows a blue "protected your PC" box because the file isn't signed. People choose **More info**, then **Run anyway**.
+- Share `Talkoon-Setup-1.0.1.exe`. Windows shows a blue "protected your PC" box because the file isn't signed. People choose **More info**, then **Run anyway**.
 - To remove that box, publish through the Microsoft Store, which is free for individuals and signs the app for you.
 - Linux users run the `.AppImage` file.
 
 ## Phase 4: Google Play ($25 once)
 
 1. The adult signs up at [Play Console](https://play.google.com/console/signup) and pays $25 once.
-2. Make your signing key. **Back it up in two places and never upload it to GitHub.**
+2. Find your signing key. If you already have `Talkoon-signing-key-PRIVATE.zip`, unzip it and use that. If not, make one. **Back it up in two places and never upload it to GitHub.**
    ```
    keytool -genkeypair -v -keystore talkoon.keystore -alias talkoon -keyalg RSA -keysize 4096 -validity 10000
    ```
