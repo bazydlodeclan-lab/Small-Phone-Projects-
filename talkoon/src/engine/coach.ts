@@ -1,4 +1,4 @@
-import type { Course, Exercise, ExType, Lang, Progress, Settings, Skill, Unit } from '../types'
+import type { Course, Exercise, ExType, Progress, Settings, Skill, Unit } from '../types'
 import { isDue, shine } from './memory'
 import { KIND, SKILLS, skillPercent } from './profile'
 import { NON_LATIN, clean } from './text'
@@ -281,4 +281,3 @@ export function buildFocus(c: Course, p: Progress, s: Settings, tip: Tip, rnd: R
     default: return []
   }
 }
-export const TYPING: Lang[] = ['en', 'es', 'fr', 'de', 'it', 'pt']

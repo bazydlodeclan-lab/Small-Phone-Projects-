@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { Capacitor } from '@capacitor/core'
 import { downloadAll } from '../audio'
+import { dayKey } from '../engine/profile'
 import { num, t } from '../i18n'
 import { INFO, LANGS, langName } from '../langs'
 import { API, FEEDBACK, PLANS, PRIVACY } from '../plans'
@@ -18,8 +19,16 @@ export function You({ c, go }: { c: Course; go: (h: string) => void }) {
   const st = useStore(), s = st.settings
   const [dl, setDl] = useState<number | null>(null), [msg, setMsg] = useState(''), [ask, setAsk] = useState<'reset' | { state: NonNullable<ReturnType<typeof parseState>> } | null>(null)
   const save = async () => {
-    const name = `talkoon-${new Date().toISOString().slice(0, 10)}.json`, f = new File([JSON.stringify(get())], name, { type: 'application/json' })
-    if (Capacitor.isNativePlatform() && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }).catch(() => {}); return }
+    const name = `talkoon-${dayKey()}.json`, f = new Blob([JSON.stringify(get())], { type: 'application/json' })
+    // Android can't download from inside an app, so offer the share menu (Drive, Files, email and so on).
+    if (Capacitor.isNativePlatform()) {
+      const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')])
+      try {
+        const { uri } = await Filesystem.writeFile({ path: name, data: JSON.stringify(get()), directory: Directory.Cache, encoding: Encoding.UTF8 })
+        await Share.share({ files: [uri] })
+      } catch { /* the learner closed the share menu */ }
+      return
+    }
     const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000)
   }
   const restore = async (f?: File) => { if (!f) return; const x = parseState(await f.text()); if (x) setAsk({ state: x }); else setMsg(t('restore_bad')) }

@@ -16,8 +16,8 @@ async function call<T>(path: string, body: unknown): Promise<T> {
   return j
 }
 export const status = () => call<Status>('/status', {})
-export const checkout = (plan: PlanId) => call<{ url: string }>('/checkout', { plan, back: location.href.split('#')[0].split('?')[0] })
+export const checkout = (plan: PlanId) => call<{ url: string }>('/checkout', { plan })
 export const claim = (session: string) => call<{ pass: string }>('/claim', { session })
-export const portal = () => call<{ url: string }>('/portal', { back: location.href.split('#')[0].split('?')[0] })
+export const portal = () => call<{ url: string }>('/portal', {})
 export interface Msg { role: 'user' | 'assistant'; content: string }
 export const tutor = (b: { mode: 'chat' | 'explain' | 'story'; base: string; target: string; words: string[]; messages: Msg[] }) => call<{ text: string; used: number }>('/tutor', b)

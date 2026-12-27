@@ -63,6 +63,7 @@ const settle = (env: Env, who: string, diff: number, msgs: number) => env.DB.pre
 async function pace(env: Env, who: string, max: number) {
   const now = Math.floor(Date.now() / 60000)
   const r = await env.DB.prepare('INSERT INTO pace (who, minute, n) VALUES (?1, ?2, 1) ON CONFLICT (who) DO UPDATE SET n = CASE WHEN minute = ?2 THEN n + 1 ELSE 1 END, minute = ?2 RETURNING n').bind(who, now).first<{ n: number }>()
+  if (Math.random() < 0.01) await env.DB.prepare('DELETE FROM pace WHERE minute < ?').bind(now - 60).run()
   if ((r?.n ?? 0) > max) throw new Fail('busy', 429)
 }
 
@@ -104,7 +105,7 @@ async function tutor(req: Request, env: Env, f: typeof fetch) {
     const r = await ai.beta.messages.create({ model, max_tokens: MAX_OUT, output_config: { effort: 'low' }, system, messages: a.messages, ...second })
     real = Math.ceil((r.usage.input_tokens + (r.usage.cache_creation_input_tokens ?? 0) * 1.25 + (r.usage.cache_read_input_tokens ?? 0) * 0.1) * cin + r.usage.output_tokens * cout)
     if (r.stop_reason === 'refusal') throw new Fail('refused', 422)
-    const text = r.content.flatMap(b => (b.type === 'text' ? [b.text] : [])).join('').trim()
+    const text = r.content.flatMap(b => (b.type === 'text' ? [b.text] : [])).join('').trim().slice(0, 4000)
     if (!text) throw new Fail('server', 502)
     counted = 1
     return { text }

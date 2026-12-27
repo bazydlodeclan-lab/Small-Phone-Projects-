@@ -1,6 +1,6 @@
 {
   "name": "talkoon",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Learn a language with a coach that notices what you need next.",
   "author": "Talkoon",
   "private": true,
@@ -21,7 +21,10 @@
   "dependencies": {
     "@capacitor-community/speech-recognition": "^9.0.0",
     "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
     "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource/gabarito": "^6.0.0",
     "preact": "^11.3.0",

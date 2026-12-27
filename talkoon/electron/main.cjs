@@ -9,7 +9,7 @@ if (!app.requestSingleInstanceLock()) app.quit()
 
 let win
 function open() {
-  win = new BrowserWindow({ width: 1180, height: 820, minWidth: 380, minHeight: 560, backgroundColor: '#F4F6FB', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'), webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } })
+  win = new BrowserWindow({ width: 1180, height: 820, minWidth: 380, minHeight: 560, backgroundColor: '#F4F6FB', autoHideMenuBar: true, icon: path.join(__dirname, 'icon.png'), webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false } })
   // Links leave the app and open in your normal browser. Our own pages stay inside.
   const out = url => { if (/^https:\/\//.test(url)) shell.openExternal(url) }
   win.webContents.setWindowOpenHandler(({ url }) => {
