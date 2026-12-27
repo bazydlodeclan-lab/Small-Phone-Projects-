@@ -1,7 +1,7 @@
 import type { Course, Exercise, ExType, Progress, Settings, Skill, Unit } from '../types'
 import { isDue, shine } from './memory'
 import { KIND, SKILLS, skillPercent } from './profile'
-import { NON_LATIN, clean } from './text'
+import { NON_LATIN, clean, plain } from './text'
 
 export type Tip =
   | { kind: 'review'; n: number }
@@ -207,10 +207,12 @@ export function buildSession(c: Course, p: Progress, s: Settings, rnd: Rng = Mat
   const quota = unitId ? Math.max(5, newQuota(p, s.minutes, d.length)) : newQuota(p, s.minutes, d.length)
 
   // New things: from the current unit, then the next one if there is room, then bonus words.
-  const fresh: string[] = []
+  // Starred phrases come first, and at least two get in even when new material is on hold.
+  const wanted = unitId ? [] : p.saved.filter(i => c.unitOf[i] && !p.mem[i])
+  const fresh: string[] = wanted.slice(0, Math.max(2, quota))
   const pool = unitId && unit ? [unit] : [...(unit ? [unit] : []), ...c.units.filter(u => u !== unit).sort((a, b) => a.level - b.level)]
-  for (const u of pool) for (const i of unitItems(u)) if (!p.mem[i] && fresh.length < quota) fresh.push(i)
-  for (const u of pool) if (unitProgress(p, u) > 0.5) for (const [i] of u.extra) if (!p.mem[i] && fresh.length < quota) fresh.push(i)
+  for (const u of pool) for (const i of unitItems(u)) if (!p.mem[i] && !fresh.includes(i) && fresh.length < quota) fresh.push(i)
+  for (const u of pool) if (unitProgress(p, u) > 0.5) for (const [i] of u.extra) if (!p.mem[i] && !fresh.includes(i) && fresh.length < quota) fresh.push(i)
 
   // Grammar: a shaky note first, otherwise the note that belongs to the unit being learned.
   let grammar: Exercise[] = []
@@ -261,6 +263,24 @@ function dedupe(l: Exercise[]): Exercise[] {
   const x = [...l]
   for (let i = 1; i < x.length - 2; i++) if (x[i].id === x[i - 1].id && x[i].type !== 'intro' && x[i + 1].id !== x[i - 1].id && x[i + 1].type !== 'intro') [x[i], x[i + 1]] = [x[i + 1], x[i]]
   return x
+}
+
+/** Phrases for hands-free practice: fading ones, starred ones, the rest you know, then what comes next. */
+export function handsFree(c: Course, p: Progress, s: Settings, now = new Date()): string[] {
+  const known = Object.keys(p.mem).filter(i => c.unitOf[i]).sort((a, b) => shine(p.mem[a], now) - shine(p.mem[b], now)), u = nextUnit(c, p, s.interests)
+  const all = [...new Set([...due(p, now).filter(i => c.unitOf[i]), ...p.saved.filter(i => c.unitOf[i]), ...known, ...(u ? unitItems(u) : [])])]
+  return all.slice(0, Math.max(6, s.minutes * 5))
+}
+/** Finds words and sentences by either language or by pronunciation. */
+export function find(c: Course, text: string): string[] {
+  const q = plain(text), seen = new Set<string>()
+  if (!q) return []
+  const rank = (id: string) => {
+    const it = c.t.items[id], all = [...c.b.items[id].v, ...it.v, it.r?.join(' ') ?? ''].map(plain)
+    return all.includes(q) ? 0 : all.some(v => v.startsWith(q)) ? 1 : all.some(v => v.includes(' ' + q)) ? 2 : all.some(v => v.includes(q)) ? 3 : 9
+  }
+  return Object.keys(c.unitOf).map(id => [rank(id), id] as const).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || c.b.items[a[1]].v[0].length - c.b.items[b[1]].v[0].length).map(x => x[1])
+    .filter(id => { const k = c.b.items[id].v[0] + '|' + c.t.items[id].v[0]; return !seen.has(k) && !!seen.add(k) }).slice(0, 30)
 }
 
 /** A focused set for one coach tip. */

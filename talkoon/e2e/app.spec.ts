@@ -145,3 +145,19 @@ test('voices play, at both speeds, in every language', async ({ page }) => {
     await page.waitForFunction(() => (window as any).heard.some((h: number[]) => h[1] === 0.7), null, { timeout: 8000 })
   }
 })
+test('you can search for a phrase, star it, and your next session teaches it', async ({ page }) => {
+  await noSpeech(page); await begin(page); await page.goto('./#/explore'); await page.getByRole('searchbox').fill('water')
+  const star = page.locator('.star').first(); await star.click(); await expect(star).toHaveAttribute('aria-pressed', 'true')
+  await axe(page, 'search'); const id = (await saved(page)).courses.es.saved[0]; expect(id).toBeTruthy()
+  await page.getByRole('searchbox').fill('zzqx'); await expect(page.getByText('Nothing found')).toBeVisible()
+  await page.getByRole('searchbox').fill(''); await expect(page.locator('details summary')).toContainText('1')
+  await page.goto('./#/today'); await page.locator('.start').click(); await expect(page.locator('.intro .target.big')).toContainText(/agua/i)
+})
+test('hands-free practice asks, waits, answers and moves on by itself', async ({ page }) => {
+  await begin(page); await page.goto('./#/today'); await page.getByRole('button', { name: /Hands-free/ }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click(); await expect(page.getByText('Your turn')).toBeVisible()
+  await expect(page.locator('.listen .answer .target')).toBeVisible({ timeout: 9000 }); await axe(page, 'hands-free')
+  await expect(page.locator('.listen .bar')).not.toHaveAttribute('aria-valuenow', '0', { timeout: 12000 })
+  await page.getByRole('button', { name: 'Pause' }).click(); await page.goto('./#/today'); await expect(page.locator('.start')).toBeVisible()
+  expect(Object.values((await saved(page)).courses.es.days as Record<string, number[]>)[0][1]).toBeGreaterThan(0)
+})

@@ -48,6 +48,8 @@ export interface Progress {
   /** Recent first-try results, newest last. */
   recent: number[]
   likes: Record<string, number>
+  /** Phrases the learner starred, taught before anything else. */
+  saved: string[]
 }
 export interface Settings {
   base: Lang

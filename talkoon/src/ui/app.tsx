@@ -10,6 +10,7 @@ import { get, setProgress, useStore } from '../store'
 import type { Course, Exercise } from '../types'
 import { Btn, Icon, Rac } from './bits'
 import { Explore, Story, UnitView } from './explore'
+import { Listen } from './listen'
 import { Onboard } from './onboard'
 import { ProgressView } from './progress'
 import { SessionView } from './session'
@@ -56,8 +57,9 @@ export function App() {
   const body = page === 'unit' && u ? <UnitView c={c} u={u} go={go} />
     : page === 'story' && u ? <Story key={u.id} c={c} u={u} onDone={n => { setProgress(p => ({ ...p, stories: { ...p.stories, [u.id]: 1 + n } })); practised(5, 90) }} onTalk={() => go(`talk/${u.id}`)} />
     : page === 'talk' && u ? <Talk key={u.id} c={c} u={u} onDone={n => { setProgress(p => ({ ...p, talks: { ...p.talks, [u.id]: 1 + n } })); practised(5, 90) }} onExit={() => go('today')} />
+    : page === 'listen' ? <Listen key={c.target} c={c} onDone={practised} onExit={() => go('today')} />
     : page === 'explore' ? <Explore c={c} go={go} /> : page === 'progress' ? <ProgressView c={c} go={go} /> : page === 'you' ? <You c={c} go={go} /> : page === 'tutor' && API ? <Tutor c={c} go={go} />
-    : <><Today c={c} onStart={p => start(p.list)} onTip={tip} />{API && <div class="page"><button type="button" class="tip" onClick={() => go('tutor')}><span class="temo" aria-hidden="true">🦝</span><span><strong>{t('tutor')}</strong><span class="muted">{t('tutor_text')}</span></span></button></div>}</>
+    : <><Today c={c} onStart={p => start(p.list)} onTip={tip} onListen={() => go('listen')} />{API && <div class="page"><button type="button" class="tip" onClick={() => go('tutor')}><span class="temo" aria-hidden="true">🦝</span><span><strong>{t('tutor')}</strong><span class="muted">{t('tutor_text')}</span></span></button></div>}</>
   const tab = ['unit', 'story', 'talk'].includes(page) ? 'explore' : TABS.some(x => x[0] === page) ? page : 'today'
   return <div class="shell"><a class="skiplink" href="#main" onClick={e => { e.preventDefault(); view.current?.focus() }}>{t('skip_nav')}</a>
     <nav aria-label={t('main_nav')}><span class="brand"><Rac size={36} />Talkoon</span>{TABS.map(([k, i]) => <a key={k} href={`#/${k}`} aria-current={tab === k ? 'page' : undefined}><Icon n={i} /><span>{t(k)}</span></a>)}</nav>

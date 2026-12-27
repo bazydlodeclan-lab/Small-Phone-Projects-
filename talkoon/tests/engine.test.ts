@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildFocus, buildSession, choices, coach, due, newQuota, nextUnit, pickType, unitItems, unitProgress, wordCount } from '../src/engine/coach'
+import { buildFocus, buildSession, choices, coach, due, find, handsFree, newQuota, nextUnit, pickType, unitItems, unitProgress, wordCount } from '../src/engine/coach'
 import { review, shine } from '../src/engine/memory'
 import { answerPlacement, applyPlacement, placementQuestion, startPlacement } from '../src/engine/placement'
 import { dayKey, emptyProgress, record, rhythm, skillPercent, KIND } from '../src/engine/profile'
@@ -156,4 +156,27 @@ describe('rhythm', () => {
   it('counts weeks that met the goal', () => expect(rhythm(on(0, 1, 2, 7, 8, 9), 3, at(10))).toMatchObject({ thisWeek: 3, weeks: 2 }))
   it('forgives one missed week', () => expect(rhythm(on(0, 1, 2, 14, 15, 16), 3, at(17)).weeks).toBe(2))
   it('two missed weeks start a new run', () => expect(rhythm(on(0, 1, 2, 21, 22, 23), 3, at(24)).weeks).toBe(1))
+})
+
+describe('phrases you choose', () => {
+  const words = es.units[8].words.map(w => w[0])
+  it('starred phrases are taught first, even while struggling', () => {
+    const p = { ...emptyProgress(), saved: [words[0], es.units[9].sents[0]] }
+    const intro = (q: Progress) => buildSession(es, q, settings, rng(1), T0).list.filter(e => e.type === 'intro').map(e => e.id)
+    expect(intro(p).slice(0, 2)).toEqual(p.saved); expect(new Set(intro(p)).size).toBe(intro(p).length)
+    expect(intro({ ...p, saved: words.slice(0, 5), recent: Array(20).fill(0) }).length).toBeGreaterThanOrEqual(2)
+    const done = record(p, es, { ex: { type: 'intro', id: words[0], why: 'new' }, ok: true, seconds: 5 }, T0)
+    expect(intro(done)).not.toContain(words[0])
+  })
+  it('finds a phrase from either side, accents or not, in every language', () => {
+    for (const l of LANGS) { const c = l === 'en' ? course('es', 'en') : course('en', l); for (const id of Object.keys(c.unitOf).slice(0, 60)) for (const side of [c.b, c.t]) { const v = side.items[id].v[0], hits = find(c, v).map(h => side.items[h].v[0]); expect(hits, `${l} ${id}`).toContain(v) } }
+    expect(find(es, 'adios').map(i => es.t.items[i].v[0]).join()).toMatch(/adiós/i)
+    expect(es.t.items[find(es, 'water')[0]].v[0]).toBe('el agua')
+    expect(find(es, '   ')).toEqual([]); expect(find(es, 'zzqx')).toEqual([])
+  })
+  it('hands-free practice has something for a beginner and starts with fading words for others', () => {
+    expect(handsFree(es, emptyProgress(), settings, T0).length).toBeGreaterThan(5)
+    const { p } = live(6, () => 0.9); const now = at(20)
+    expect(handsFree(es, p, settings, now)[0]).toBe(due(p, now)[0])
+  })
 })

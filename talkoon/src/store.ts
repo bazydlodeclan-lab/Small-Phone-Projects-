@@ -22,7 +22,7 @@ export function parseState(text: string): State | null {
       if (!c) continue
       if (typeof c.mem !== 'object' || typeof c.skills !== 'object' || typeof c.days !== 'object') return null
       const e = emptyProgress()
-      courses[l] = { ...e, ...c, skills: { ...e.skills, ...c.skills } }
+      courses[l] = { ...e, ...c, skills: { ...e.skills, ...c.skills }, saved: Array.isArray(c.saved) ? c.saved : [] }
     }
     const s: Settings = { ...freshSettings(), ...x.settings }
     if (!LANGS.includes(s.base)) s.base = 'en'
