@@ -15,12 +15,14 @@ export const CAL = {
   '.50':    { v: 860, k: .0004, dmg: 220, pen: 1,  noise: 260, quiet: 95, kick: 3.2, pitch: .55 },
   '12ga':   { v: 400, k: .004,  dmg: 24, pen: .2,  noise: 150, quiet: 60, kick: 2.4, pitch: .7, pellets: 9 },
   '40mm':   { v: 76, k: .0003, dmg: 300, pen: 1, noise: 120, quiet: 60, kick: 1.6, pitch: .6, boom: 'he40' },
+  '120mm':  { v: 1410, k: .00006, dmg: 3000, pen: 1, noise: 500, quiet: 500, kick: 9, pitch: .4, boom: 't120' },
+  '125mm':  { v: 905, k: .00006, dmg: 3000, pen: 1, noise: 500, quiet: 500, kick: 9, pitch: .4, boom: 't125' },
   'PG-7':   { v: 180, k: .0002, dmg: 900, pen: 1, noise: 260, quiet: 260, kick: 4, pitch: .5, boom: 'pg7' },
 };
 // Real cartridge facts: g bullet grams, pw powder grams, rd whole cartridge grams, th how much armor it takes to stop it
 const FACTS = {
   '.22': [2.6, .1, 3.4, 1], '9mm': [8, .4, 12, 2], '.45': [14.9, .4, 21, 1.8], '.44': [15.6, 1.5, 24, 3], '4.6': [2.6, .45, 6.5, 3.6], '5.7': [2, .4, 6, 3.6],
-  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6], '40mm': [230, 1, 230, 1], 'PG-7': [2200, 5, 2200, 1],
+  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6], '40mm': [230, 1, 230, 1], 'PG-7': [2200, 5, 2200, 1], '120mm': [11400, 8000, 24000, 1], '125mm': [19000, 6000, 33000, 1],
 };
 const WIDE = { '.22': .56, '9mm': .9, '.45': 1.14, '.44': 1.09, '4.6': .46, '5.7': .57, '5.56': .557, '5.45': .545, '7.62x39': .79, '7.62': .78, '.338': .86, '.50': 1.29, '12ga': .84 }; // bullet width in centimetres
 for (const k in FACTS) { CAL[k].cm = WIDE[k] ?? 4; const [g, pw, rd, th] = FACTS[k]; Object.assign(CAL[k], { g, pw, rd, th, exp: 1, hole: 1, crack: CAL[k].v > 343, small: k === '.22' }); }
@@ -162,6 +164,8 @@ export const MAPS = {
   woods:    { name: 'The Big Woods', text: '12 hunters in 2 square miles of forest. Half are snipers' },
   night:    { name: 'Night Raid', text: 'Trained soldiers in full armor. Steal the laptop upstairs, get out', map: 'compound', spawn: [100, 18, 90], night: true },
   hold:     { name: 'Hold Out', text: 'Defend the gate. Every wave is bigger than the last', map: 'compound', spawn: [0, 35.4, 180] },
+  tanks:    { name: 'Tank Battle', text: 'Your Abrams against enemy tanks hunting you in the desert', map: 'compound', spawn: [2, 128, 0] },
+  drive:    { name: 'Test Drive', text: 'Jeeps, a motorcycle, a tank and a .50 cal. Nobody shoots back', map: 'compound', spawn: [2, 128, 0] },
   metro:    { name: 'Subway Escort', text: 'Find the witness on the train and walk them out alive' },
   airport:  { name: 'Hijacked Airliner', text: 'Storm the plane. The passengers are still in their seats' },
   bomb:     { name: 'Bomb Threat', text: 'Follow the beeping and pull 3 detonators in time', map: 'city' },

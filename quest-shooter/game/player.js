@@ -351,6 +351,7 @@ export class Player {
       const it = h.item, gun = it?.gun, W = new THREE.Matrix4(), side = h.side; let pose, key = it?.type ?? 'none';
       if (it?.type === 'grip') { const H = hold(`${gun.id}.grip`, side); W.multiplyMatrices(gun.group.matrixWorld, H.M); const f = h.touch ? H.h.slice(3, 6).map((x, i) => Q().slerpQuaternions(x, H.i[i], h.squeeze)) : H.o; pose = [...H.h.slice(0, 3), ...f, ...H.h.slice(6)]; key += gun.id; }
       else if (it?.type === 'support' && gun.held) { const S = this.supportAt(gun, side, it.slide); W.multiplyMatrices(gun.group.matrixWorld, S.M); pose = S.h; key += gun.id; }
+      else if (it?.ride) { it.ride.palm(side, W).multiply(FIST[side]); pose = hold('knife', side).h; }
       else if (it?.type === 'bolt' && gun.held) { const B = this.boltAt(gun, side); W.multiplyMatrices(gun.group.matrixWorld, B); pose = B.pose; }
       else {
         const F = it?.type === 'knife' ? this.knifeFrame(h) : null; if (F) W.compose(F.p, F.q, ONE); else W.copy(h.base); W.multiply(FIST[side]);
@@ -385,7 +386,7 @@ export class Player {
   move(dt) {
     const L = this.hands.left, R = this.hands.right, w = this.game.world, rig = this.rig;
     const headNow = () => this.eyes.getWorldPosition(V());
-    const dead = (x, z = 0.15) => Math.abs(x) < z ? 0 : (x - Math.sign(x) * z) / (1 - z);
+    const dead = (x, z = 0.15) => Math.abs(x) < z ? 0 : (x - Math.sign(x) * z) / (1 - z); if (this.ride && !this.dead) return; // it carries you
     if (!this.dead) {
       const turn = dead(R.stick[0]) * (this.scoping ? 0.25 : 1);
       if (turn) { const p = headNow(), an = -turn * this.settings.turn * Math.PI / 180 * dt; rig.position.sub(p).applyAxisAngle(UP, an).add(p); rig.rotation.y += an; rig.updateMatrixWorld(true); }
@@ -440,7 +441,7 @@ export class Player {
     if (r) this.game.ui.say(r, '', 2.5); if (this.life.gone) { this.dead = true; this.cause = this.life.cause || 'Passed out'; this.game.lost(); }
   }
   spawnAt({ x, y, z, turn }) { // stand on the start point facing the right way
-    this.dead = false; this.renew(); this.stance = 0; this.fell = false; this.go = V(); this.fallSpeed = 0; this.fallen = false;
+    this.dead = false; this.ride?.leave(true); this.renew(); this.stance = 0; this.fell = false; this.go = V(); this.fallSpeed = 0; this.fallen = false;
     this.boost = this.eyes.position.y > 0.6 && this.eyes.position.y < 1.4 ? 1.68 - this.eyes.position.y : 0; // sitting down? stand up in the game
     this.drop = this.dropTo = this.boost; this.stand({ x, y, z, turn });
     for (const h of Object.values(this.hands)) { this.letGo(h); h.smooth = null; }
@@ -510,8 +511,8 @@ export class Player {
     return r;
   }
 
-  blown(kPa, dir) { // caught in an explosion
-    const r = this.game.tutorial ? { push: Math.min(0.3, kPa / 260) } : this.life.blast(kPa); if (!r.push) return; this.jolt = Math.min(1, this.jolt + r.push); this.go?.addScaledVector(a.copy(dir).setY(0), Math.min(5, kPa / 100)); for (const k of Object.values(this.hands)) k.buzz(1, 250);
+  blown(kPa, dir, why) { // caught in an explosion or a crash
+    const r = this.game.tutorial ? { push: Math.min(0.3, kPa / 260) } : this.life.blast(kPa); if (!r.push) return; if (why && this.life.cause === 'Killed by the blast') this.life.cause = why; this.jolt = Math.min(1, this.jolt + r.push); this.go?.addScaledVector(a.copy(dir).setY(0), Math.min(5, kPa / 100)); for (const k of Object.values(this.hands)) k.buzz(1, 250);
     if (r.ring) play('ring', { volume: 1 }); if (this.life.gone && !this.dead) { this.dead = true; this.cause = this.life.cause || 'Passed out'; this.game.lost(); }
   }
 

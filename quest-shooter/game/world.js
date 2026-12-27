@@ -65,7 +65,7 @@ const MAPS = {
       const ridge = 30 * Math.exp(-(((z - 195) / 45) ** 2)) * (0.75 + 0.35 * hills(x * 0.02, z * 0.02));
       return smooth(r, 66, 170) * (hills(x * 0.012, z * 0.012) * 26 - 4) + ridge * smooth(r, 80, 170) + smooth(r, 300, 760) * hills(x * 0.004, z * 0.004) * 190 + (r < 66 ? 0 : (noise(x * 0.2, z * 0.2) - 0.5) * 0.5 * smooth(r, 66, 90));
     },
-    inner: 130, reach: [-950, 950, -950, 950], nav: 88, gravel: [0, 0, 50, 44], spawn: [6, 178, 0],
+    inner: 130, reach: [-950, 950, -950, 950], nav: 88, track: 420, gravel: [0, 0, 50, 44], spawn: [6, 178, 0],
     sun: [26, 238], light: 8.5, env: 0.3, back: 0.6, plants: 650, warm: 1, sky: { cover: 0.3, density: 0.3 }, fog: [0xb9a88c, 0.0009],
     roads: [[0, 72, 7, 90, 0]],
     props: [
@@ -456,7 +456,7 @@ export class World {
     return best;
   }
   thick(hit) { // how much the surface a bullet just met takes out of it
-    if (hit.face?.a === undefined || hit.mover) return 40; let lo = 0, hi = this.stuff.length - 1; while (lo < hi) { const m = lo + hi >> 1; if (hit.face.a < this.stuff[m][0]) hi = m; else lo = m + 1; } return this.stuff[lo][1];
+    if (hit.face?.a === undefined || hit.mover) return hit.mover?.thick ?? 40; let lo = 0, hi = this.stuff.length - 1; while (lo < hi) { const m = lo + hi >> 1; if (hit.face.a < this.stuff[m][0]) hi = m; else lo = m + 1; } return this.stuff[lo][1];
   }
   clear(a, b) { const d = v3.subVectors(b, a), len = d.length(); return !this.hit(a, d.divideScalar(len), len - 0.05); }
   floor(x, y, z, max = 400) { const h = this.hit(new THREE.Vector3(x, y, z), dn, max); return h ? h.point.y : null; }
@@ -588,7 +588,7 @@ export class Mover {
   constructor(box, matrix, o = {}) { this.box = box.clone(); this.m = new THREE.Matrix4(); this.inv = new THREE.Matrix4(); this.mid = new THREE.Vector3(); this.r = box.getSize(ld).length() / 2; Object.assign(this, o); this.set(matrix); }
   set(matrix) { this.m.copy(matrix); this.inv.copy(matrix).invert(); this.box.getCenter(this.mid).applyMatrix4(matrix); }
   ray(from, dir, max) {
-    lo.subVectors(this.mid, from); const t = lo.dot(dir); if (t < -this.r || t > max + this.r || lo.lengthSq() - t * t > this.r * this.r) return null;
+    if (this.off) return null; lo.subVectors(this.mid, from); const t = lo.dot(dir); if (t < -this.r || t > max + this.r || lo.lengthSq() - t * t > this.r * this.r) return null;
     lo.copy(from).applyMatrix4(this.inv); ld.copy(dir).transformDirection(this.inv); let near = 0, far = max, face = -1, sign = 1;
     for (let i = 0; i < 3; i++) {
       const o = lo.getComponent(i), v = ld.getComponent(i), a = this.box.min.getComponent(i), b = this.box.max.getComponent(i);
@@ -604,7 +604,7 @@ export class Mover {
   }
   near(x, y, z, r) { return this.gap(x, y, z, 1.7) < r; }
   push(p, height, radius) {
-    if (Math.abs(p.x - this.mid.x) > this.r + 1 || Math.abs(p.z - this.mid.z) > this.r + 1) return false;
+    if (this.off || Math.abs(p.x - this.mid.x) > this.r + 1 || Math.abs(p.z - this.mid.z) > this.r + 1) return false;
     const d = this.gap(p.x, p.y + 0.3, p.z, height - 0.3); if (d >= radius) return false;
     if (d < 1e-4) { const x = lo.x - (this.box.min.x + this.box.max.x) / 2, z = lo.z - (this.box.min.z + this.box.max.z) / 2, sx = (this.box.max.x - this.box.min.x) / 2 - Math.abs(x), sz = (this.box.max.z - this.box.min.z) / 2 - Math.abs(z); if (sx < sz) ld.set(Math.sign(x) || 1, 0, 0).multiplyScalar(sx + radius); else ld.set(0, 0, Math.sign(z) || 1).multiplyScalar(sz + radius); } else ld.multiplyScalar((radius - d) / d);
     const len = ld.length(); if (this.yield?.(p, ld, len)) return false; ld.transformDirection(this.m); p.addScaledVector(ld, len + 1e-4); return true;

@@ -124,6 +124,7 @@ export function startAudio() {
   sounds.winddown = make(2.2, (t, w, l, l2) => { const f = 1 - t / 2.4; return (sin(330 * (t - t * t / 4.8)) * 0.4 + l * 0.8) * (0.5 + 0.5 * Math.abs(sin(82 * (t - t * t / 4.6)))) * f * 0.6; });
   sounds.whine = make(0.9, t => sin(t * (9000 + 34000 * (1 - e(-t * 3.5)))) * 0.06 * Math.min(1, t * 9) * e(-t * 2.4));
   sounds.boom = make(2, (t, w, l, l2) => w * e(-t * 26) * 1.6 + l * 5 * e(-t * 8) + l2 * 9 * e(-t * 2.6));
+  sounds.engine = make(2, (t, w, l, l2) => { let s = 0; for (let i = 0; i < 4; i++) { const p = (t * 24 + i * 0.25 + 0.03 * sin(6.2832 * t * (i + 1))) % 1; s += e(-p * 9) * sin(p * 21 + i) * [1, 0.8, 0.95, 0.75][i]; } return s * 0.45 + l * 0.35 + l2 * 1.2; }); // four cylinders going round
   // outdoor echo
   echo = ctx.createConvolver();
   echo.buffer = make(1.8, (t, w, l) => (l * 1.4 + w * 0.15) * e(-t * 3.4) * (t < 0.03 ? 0 : 0.5) + (Math.abs(t - 0.31) < 0.02 ? l * 0.7 : 0));
@@ -146,6 +147,11 @@ export function play(name, { at, volume = 1, rate = 1, far = 4, reverb = 0, dela
   end.connect(out);
   if (reverb) { const r = ctx.createGain(); r.gain.value = reverb; end.connect(r).connect(echo); }
   s.start(ctx.currentTime + delay);
+}
+export function hum(name) { // a sound that keeps going, such as an engine. set(where, volume, speed)
+  if (!ctx) return { set() {}, stop() {} }; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = sounds[name]; s.loop = true; g.gain.value = 0; const pan = new PannerNode(ctx, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 10, maxDistance: 2000 }); s.connect(g).connect(pan).connect(out); s.start();
+  const to = (p, v) => p.setTargetAtTime(v, ctx.currentTime, 0.08);
+  return { set(at, volume, rate, far = 10) { const L = ctx.listener; to(g.gain, volume); to(s.playbackRate, rate); pan.refDistance = at ? far : 1e4; pan.positionX.value = at ? at.x : L.positionX.value; pan.positionY.value = at ? at.y : L.positionY.value - 1; pan.positionZ.value = at ? at.z : L.positionZ.value; }, stop() { to(g.gain, 0); s.stop(ctx.currentTime + 0.5); } };
 }
 const f = new THREE.Vector3(), u = new THREE.Vector3();
 export function setEars(object) {
