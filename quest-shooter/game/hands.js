@@ -14,12 +14,13 @@ export async function ready() {
   const all = await (await fetch('./assets/holds.json')).json();
   const read = x => ({ M: x.p && M4().compose(V().fromArray(x.p), Q().fromArray(x.q), ONE), h: joints(x.h), i: x.i && joints(x.i), o: x.o && joints(x.o) });
   const keep = (name, x, right) => { const k = read(x); holds[name] = right ? { right: k, left: mirror(k) } : { left: k, right: mirror(k) }; };
-  for (const k in all) if (all[k].g) { keep(`${k}.grip`, all[k].g, true); keep(`${k}.support`, all[k].s, false); holds[`${k}.grip`].rake = all[k].k; } else keep(k, all[k], RIGHT.test(k));
+  for (const k in all) if (all[k].g) { keep(`${k}.grip`, all[k].g, true); keep(`${k}.support`, all[k].s, false); holds[`${k}.grip`].rake = all[k].k; holds[`${k}.support`].reach = all[k].s.r; } else keep(k, all[k], RIGHT.test(k));
   // the controller handle runs through the fist the way a knife handle does: up is the thumb side
   for (const s of ['left', 'right']) FIST[s] = M4().compose(V(s === 'left' ? -0.002 : 0.002, 0.005, -0.016), Q().setFromRotationMatrix(M4().makeBasis(V(1, 0, 0), V(0, 0, 1), V(0, -1, 0))), ONE).invert().multiply(holds.knife[s].M);
 }
 export const hold = (name, side) => holds[name]?.[side];
 export const rake = id => holds[`${id}.grip`]?.rake ?? 18;
+export const reach = id => holds[`${id}.support`]?.reach ?? [0, 0]; // how far back and forward (cm) the front hand can slide and still be on the gun, not in it
 export const rod = (h, side, out = V()) => out.set(0, 0, 0).applyMatrix4(m.copy(FIST[side]).invert()).applyMatrix4(h.M); // the point of the thing held that sits in the middle of your fist
 
 export class Arm {

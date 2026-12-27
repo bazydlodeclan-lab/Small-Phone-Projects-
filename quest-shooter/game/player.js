@@ -4,7 +4,7 @@ import { Viewer, warmAll } from './thermal.js';
 import { load, play, clamp, lerp, rand } from './core.js';
 import { BOMBS, GEAR, WEAR, RULES, wearKg, magKg } from './data.js';
 import { Body, FIT, ITEMS, NAMES, headCaps } from './body.js';
-import { Arm, FIST, hold, rake, rod, ready as readyHands } from './hands.js';
+import { Arm, FIST, hold, rake, reach, rod, ready as readyHands } from './hands.js';
 import { Ghillie } from './ghillie.js';
 
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
@@ -134,7 +134,7 @@ export class Player {
       gun.group.updateMatrixWorld();
       const at = M => rod({ M }, h.side, b).applyMatrix4(gun.group.matrixWorld);
       if (!gun.pump && !gun.still) near(Math.min(palm.distanceTo(gun.point('c')), palm.distanceTo(at(this.boltAt(gun, h.side)))) * (gun.locked || !gun.chamber && gun.mag ? 0.5 : 1), gun.cat === 'pistol' ? 0.12 : 0.13, () => { h.item = { type: 'bolt', gun, from: this.along(gun, palm) }; gun.grabBolt(); h.item.base = gun.travel; });
-      const s = this.supportAt(gun, h.side, gun.cat === 'pistol' || gun.upright ? 0 : clamp((-this.along(gun, palm) + rod(hold(`${gun.id}.support`, h.side), h.side, c).z) * 100, -13, 13));
+      const s = this.supportAt(gun, h.side, gun.cat === 'pistol' || gun.upright ? 0 : clamp((-this.along(gun, palm) + rod(hold(`${gun.id}.support`, h.side), h.side, c).z) * 100, ...reach(gun.id)));
       near(palm.distanceTo(at(s.M)), gun.cat === 'pistol' ? 0.13 : 0.16, () => { h.item = { type: 'support', gun, slide: s.slide, from: this.along(gun, palm), base: gun.travel }; });
     }
     const weakArm = this.life.arm(h.side) > 1; // a broken arm can only hold small things
