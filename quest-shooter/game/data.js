@@ -170,7 +170,7 @@ export const MAPS = {
   drive:    { name: 'Test Drive', text: 'Jeeps, a motorcycle, a tank and a .50 cal. Nobody shoots back', map: 'compound', spawn: [2, 128, 0], alone: true },
   dogfight: { name: 'Dogfight', text: 'You in a P-40 fighter against enemy fighters over the forest', map: 'woods', alone: true },
   gunship:  { name: 'Gunship', text: 'An Apache: its huge gun shoots where you look. Against the tanks holding Ghost Town', map: 'ghost', alone: true },
-  flight:   { name: 'Flight School', text: 'Two helicopters, a fighter plane and empty tanks. Nobody shoots back', map: 'woods', alone: true },
+  field:    { name: 'Airfield', text: 'Every vehicle: jeeps, bikes, tank, turrets, helicopters, planes. Nobody shoots back', alone: true },
   metro:    { name: 'Subway Escort', text: 'Find the witness on the train and walk them out alive' },
   airport:  { name: 'Hijacked Airliner', text: 'Storm the plane. The passengers are still in their seats' },
   bomb:     { name: 'Bomb Threat', text: 'Follow the beeping and pull 3 detonators in time', map: 'city' },

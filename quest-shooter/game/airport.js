@@ -33,13 +33,17 @@ export const AIRPORT = hills => {
 };
 
 // ---------- What is painted on the ground ----------
-async function paint(group, night) {
-  if (night) for (const [color, spots] of [[0x3a6bff, Array.from({ length: 80 }, (_, i) => [-780 + (i >> 1) * 40, i % 2 ? 82 : 102])], [0xfff0c8, Array.from({ length: 58 }, (_, i) => [-840 + (i >> 1) * 60, i % 2 ? 116 : 164])]]) group.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(spots.flatMap(([x, z]) => [x, 0.4, z]), 3)), new THREE.PointsMaterial({ color, size: 3.5, sizeAttenuation: false, fog: false }))); // blue lamps along the taxiway, white ones along the runway
-  const stone = (await tex('concrete', 1)).clone(); stone.wrapS = stone.wrapT = THREE.RepeatWrapping; stone.repeat.set(70, 37); stone.needsUpdate = true;
-  const flat = (w, d, x, z, y, turn = 0) => new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).rotateY(turn * Math.PI / 180).translate(x, y, z), add = (g, o) => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, ...o })); m.receiveShadow = true; group.add(m); };
-  add(flat(280, 148, -10, -18, 0.012), { map: stone, color: 0xa9aaa5, onBeforeCompile: s => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `
+export const flat = (w, d, x, z, y, turn = 0) => new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).rotateY(turn * Math.PI / 180).translate(x, y, z);
+export const painted = (group, g, o) => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, ...o })); m.receiveShadow = true; group.add(m); return m; };
+export async function slabs(group, w, d, x, z, y) { // a field of concrete
+  const stone = (await tex('concrete', 1)).clone(); stone.wrapS = stone.wrapT = THREE.RepeatWrapping; stone.repeat.set(w / 4, d / 4); stone.needsUpdate = true;
+  painted(group, flat(w, d, x, z, y), { map: stone, color: 0xa9aaa5, onBeforeCompile: s => { lit(s); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `
     vec2 turned = mat2(0.82, 0.57, -0.57, 0.82) * vMapUv; vec3 far = texture2D(map, turned * 0.137 + 0.4).rgb, near = mix(texture2D(map, vMapUv * 1.3).rgb, texture2D(map, turned * 0.71 + 0.2).rgb, 0.5); vec2 slab = floor(vMapUv * vec2(0.5333, 0.5333)); // two copies turned against each other, so no pattern shows
     diffuseColor.rgb *= mix(vec3(dot(near, vec3(0.333))), near, 0.6) * (0.62 + dot(far, vec3(0.5))) * (0.93 + 0.14 * fract(sin(dot(slab, vec2(12.9, 78.2))) * 43758.5));`); }, customProgramCacheKey: () => 'apron' });
+}
+async function paint(group, night) {
+  if (night) for (const [color, spots] of [[0x3a6bff, Array.from({ length: 80 }, (_, i) => [-780 + (i >> 1) * 40, i % 2 ? 82 : 102])], [0xfff0c8, Array.from({ length: 58 }, (_, i) => [-840 + (i >> 1) * 60, i % 2 ? 116 : 164])]]) group.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(spots.flatMap(([x, z]) => [x, 0.4, z]), 3)), new THREE.PointsMaterial({ color, size: 3.5, sizeAttenuation: false, fog: false }))); // blue lamps along the taxiway, white ones along the runway
+  await slabs(group, 280, 148, -10, -18, 0.012); const add = (g, o) => painted(group, g, o);
   const X = Array.from({ length: 37 }, (_, i) => -145 + i * 7.5), Z = Array.from({ length: 20 }, (_, i) => -90 + i * 7.5);
   add(mergeGeometries([...X.map(x => flat(0.05, 148, x, -18, 0.016)), ...Z.map(z => flat(280, 0.05, -10, z, 0.016))]), { color: 0x3d3f3d }); // joints between the slabs
   const arc = (x, z, r, a, b, w, y) => new THREE.RingGeometry(r - w / 2, r + w / 2, 40, 1, a, b - a).rotateX(-Math.PI / 2).translate(x, y, z);

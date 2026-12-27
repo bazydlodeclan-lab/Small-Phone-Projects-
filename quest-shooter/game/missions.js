@@ -12,7 +12,8 @@ import { Match } from './versus.js';
 import { Duel } from './friend.js';
 import { Royale } from './royale.js';
 import { tanks, drive } from './tanks.js';
-import { dogfight, gunship, flight } from './fly.js';
+import { dogfight, gunship } from './fly.js';
+import { field } from './field.js';
 import './quad.js';
 
 export const MISSIONS = {
@@ -38,7 +39,7 @@ export const MISSIONS = {
   drive() { return drive(this); },
   dogfight() { return dogfight(this); },
   gunship() { return gunship(this); },
-  flight() { return flight(this); },
+  field() { return field(this); },
   fast() { this.versus({ mode: pick(['1v1', '2v2', '3v3', 'tdm']), kills: 10, rounds: 2 }); },
   aim() { this.trainer = new Aim(this); }, // drills are picked in the menu
 

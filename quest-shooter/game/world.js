@@ -14,6 +14,7 @@ import { VALLEY } from './valley.js';
 import { METRO, makeMetro } from './metro.js';
 import { SHIP, makeShip, shutbox } from './ship.js';
 import { AIRPORT, makeAirport } from './airport.js';
+import { FIELD, pave } from './field.js';
 import { BOWL } from './bowl.js';
 import { ISLAND, SITES } from './island.js';
 import { MeshoptSimplifier } from '../vendor/addons/libs/meshopt_simplifier.module.js';
@@ -173,6 +174,7 @@ const MAPS = {
   airport: AIRPORT(hills),
   bowl: BOWL(hills, noise),
   get ghost() { return big.ghost ??= TOWN({ hills, noise, smooth, lerp, stack }); },
+  get field() { return big.field ??= FIELD({ hills, noise, smooth, lerp, row, stack }); },
   get woods() { return big.woods ??= WOODS({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE }); }, // worked out only when you go there
   island: ISLAND({ hills, noise, smooth, lerp, row, stack, inside, NEST, HOUSE, FLATS }),
   estate: ESTATE(hills),
@@ -255,7 +257,7 @@ export class World {
     for (const [w, h, d, x, y, z] of map.walls ?? []) { const g = new THREE.BoxGeometry(w, h, d).translate(x, map.height(x, z) + y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); solid.push(g); }
     this.sea = map.sea || map.isle ? await makeSea(map, group) : null; if (map.pool) await this.makePool(map, group);
     if (map.building) { const { nets, glass } = await makeBuilding(map.building, group, solid); this.glass = glass; if (map.ship) nets.push(...await makeShip(map, group, solid)); if (map.metro) await makeMetro(map, group, solid); for (const [w, h, d, x, y, z, turn] of nets) this.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-w / 2, -h / 2, -d / 2), new THREE.Vector3(w / 2, h / 2, d / 2)), new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z), { net: true })); }
-    if (map.airport) await makeAirport(this, group, solid);
+    if (map.airport) await makeAirport(this, group, solid); if (map.paving) await pave(group, this.night);
     const st = map.step ?? 1; this.busy = new Uint8Array((map.nav * 2 / st + 1) ** 2); for (let i = 1; i < solid.length; i++) { solid[i].computeBoundingBox(); const b = solid[i].boundingBox, h = map.nav, n = h * 2 / st + 1; if (map.wide && b.max.x - b.min.x > h) continue; for (let z = Math.max(0, Math.floor((b.min.z - 1 + h) / st)); z <= Math.min(n - 1, Math.ceil((b.max.z + 1 + h) / st)); z++) for (let x = Math.max(0, Math.floor((b.min.x - 1 + h) / st)); x <= Math.min(n - 1, Math.ceil((b.max.x + 1 + h) / st)); x++) this.busy[z * n + x] = 1; } // squares with something on them
     await breathe(); this.bvh = await sorted(mergeGeometries(solid)); let corner = 0; solid[0].stuff = 1000; this.stuff = solid.map(g => [corner += g.attributes.position.count, g.stuff ?? 40]);
     await this.makeNav(map);
