@@ -85,7 +85,7 @@ export class Team {
   }
   // the person you are walking out: stays right behind you, ducks when it gets loud, and uses your dressings when hurt
   escort(dt) {
-    const x = this.game.vip, g = this.game, p = g.player; if (!x || x.dead) return; const follow = this.order === 'follow' || !x.stay, to = follow ? p.feet : x.stay, gap = Math.hypot(to.x - x.pos.x, to.z - x.pos.z), level = Math.abs(to.y - x.pos.y) < 1.2;
+    const x = this.game.vip, g = this.game, p = g.player; if (!x || x.dead) return; const follow = this.order === 'follow' || !x.stay, R = g.match?.rival, one = R && !R.dead && (p.dead || R.pos.distanceTo(x.pos) < p.feet.distanceTo(x.pos) - 2) ? R.pos : p.feet, to = follow ? one : x.stay, gap = Math.hypot(to.x - x.pos.x, to.z - x.pos.z), level = Math.abs(to.y - x.pos.y) < 1.2;
     if (x.body.down) x.path = []; else if (follow ? level && gap < 1.8 : gap < 0.6) { x.path = []; x.goal = null; }
     else if ((x.regroup = (x.regroup ?? 0) - dt) < 0 && (gap > (follow ? 2.6 : 0.6) || !level) && !(x.path?.length && x.goal?.distanceTo(to) < 1.2) && x.go(to)) { x.regroup = 0.35; x.goal = to.clone(); }
     x.hurry = gap > 7 ? 5.2 : gap > 4 || p.speed > 2.4 ? 3.6 : clamp(p.speed * 1.1, 1.5, 2.6); x.crouchTo = p.head.y - p.feet.y < 1.25 || this.hot > 9 && !x.path?.length ? 1 : 0;
