@@ -36,29 +36,42 @@ const MARKS = {
   m1911: { 0: [[310, 404, 62, 30], [450, 44, 62, 20]] }, m82: { 0: [[94, 200, 50, 18]] }, m9: { 0: [[560, 644, 136, 32], [326, 692, 220, 34], [372, 128, 62, 62]] },
   mk23: { 0: [[24, 40, 24, 138, 41], [92, 22, 26, 152, 41], [18, 260, 18, 44], [108, 254, 18, 44], [168, 598, 24, 16], [164, 670, 24, 16]] }, mp5: { 0: [[168, 116, 18, 40]] }, p90: { 6: [[522, 354, 32, 34, 61], [636, 768, 112, 18]] },
   scarh: { 0: [[86, 94, 104, 18], [20, 372, 20, 86, 91], [36, 396, 24, 34, 41], [764, 494, 24, 26], [36, 254, 20, 30]] }, scarl: { 0: [[292, 46, 26, 26], [292, 144, 26, 46], [252, 334, 22, 20]] },
+  vector: { 0: [[358, 334, 36, 96, 91]], 4: [[536, 472, 32, 70, 121]] }, uzi: { 1: [[36, 0, 25, 54, 91]] }, m4a1: { 1: [[290, 333, 25, 42, 151]] },
+  usp: { 0: [[36, 382, 20, 74, 61]], 2: [[53, 182, 20, 58, 31], [448, 182, 20, 58, 31]] },
 };
 
 const { NodeIO } = need('@gltf-transform/core'), { ALL_EXTENSIONS } = need('@gltf-transform/extensions'), { MeshoptDecoder, MeshoptEncoder } = need('meshoptimizer'), sharp = need('sharp');
 for (const f of ['game', 'vendor', 'index.html', 'manifest.webmanifest', 'sw.js', 'icon-180.png', 'icon-192.png', 'icon-512.png']) fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
 for (const [f, words] of Object.entries(WORDS)) { const at = path.join(out, f); let s = fs.readFileSync(at, 'utf8'); for (const [a, b] of Object.entries(words)) { if (!s.includes(a)) throw Error(`${f}: ${a} is not there any more`); s = s.replaceAll(a, b); } fs.writeFileSync(at, s); }
 for (const f of ['index.html', 'game/index.html']) { const at = path.join(out, f); fs.writeFileSync(at, fs.readFileSync(at, 'utf8').replaceAll('VR Shooter', NAME)); }
-const man = path.join(out, 'manifest.webmanifest'); fs.writeFileSync(man, JSON.stringify({ ...JSON.parse(fs.readFileSync(man)), name: NAME, short_name: SHORT, ovr_package_name: undefined, start_url: './game/index.html?app', horizonOSAppMode: 'immersive' }, null, 2));
+const man = path.join(out, 'manifest.webmanifest'); fs.writeFileSync(man, JSON.stringify({ ...JSON.parse(fs.readFileSync(man)), name: NAME, short_name: SHORT, ovr_package_name: undefined, description: 'A realistic VR shooter', start_url: './game/index.html?app', horizonOSAppMode: 'immersive' }, null, 2));
 
 // the compressed pictures headsets read directly, to a normal picture and back
 const tool = (args, name, data) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'k')); fs.writeFileSync(path.join(d, name), data); execFileSync(process.env.BASISU, args, { cwd: d, stdio: 'ignore' }); return d; };
 const unpack = async b => { const d = tool(['-unpack', '-no_ktx', 'a.ktx2'], 'a.ktx2', b), f = k => path.join(d, `a_unpacked_${k}_BC7_RGBA_0_0_0000.png`), rgb = sharp(f('rgb')).removeAlpha(); if (!fs.existsSync(f('a'))) return rgb.png().toBuffer();
   const see = await sharp(f('a')).extractChannel(0).toBuffer({ resolveWithObject: true }); return (await sharp(see.data).stats()).channels[0].min > 250 ? rgb.png().toBuffer() : rgb.joinChannel(see.data).png().toBuffer(); };
-const pack = (b, color) => fs.readFileSync(path.join(tool(['-ktx2', '-q', color ? '170' : '150', ...(color ? [] : ['-linear', '-normal_map']), '-mipmap', 'a.png', '-output_file', 'a.ktx2'], 'a.png', b), 'a.ktx2'));
+const pack = (b, color) => fs.readFileSync(path.join(tool(['-ktx2', '-q', color ? '170' : '150', ...(color ? [] : color === null ? ['-linear'] : ['-linear', '-normal_map']), '-mipmap', 'a.png', '-output_file', 'a.ktx2'], 'a.png', b), 'a.ktx2'));
 for (const [to, from] of Object.entries(SWAP)) fs.copyFileSync(path.join(out, `game/assets/${from}.glb`), path.join(out, `game/assets/${to}.glb`));
 await MeshoptDecoder.ready; await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 for (const [gun, sheets] of Object.entries(MARKS)) { // paint the marks over with what is around them
-  const at = path.join(out, `game/assets/${gun.includes('/') ? gun : 'guns/' + gun}.glb`), doc = await io.read(at), all = []; for (const m of doc.getRoot().listMaterials()) if (m.getBaseColorTexture() && !all.some(a => a[0] === m.getBaseColorTexture())) all.push([m.getBaseColorTexture(), m.getNormalTexture()]);
+  const at = path.join(out, `game/assets/${gun.includes('/') ? gun : 'guns/' + gun}.glb`), doc = await io.read(at), all = []; for (const m of doc.getRoot().listMaterials()) if (m.getBaseColorTexture() && !all.some(a => a[0] === m.getBaseColorTexture())) all.push([...new Set([m.getBaseColorTexture(), m.getNormalTexture(), m.getMetallicRoughnessTexture(), m.getOcclusionTexture()])]); // colour, relief, shine, shade
   for (const [n, spots] of Object.entries(sheets)) for (const t of all[n].filter(Boolean)) {
+    const plain = t === all[n][0] || t === all[n][1]; if (!plain && spots.every(s => s[4]?.[0])) continue;
     const ktx = t.getMimeType() === 'image/ktx2', pic = sharp(ktx ? await unpack(t.getImage()) : t.getImage()), { width: W, height: H } = await pic.metadata(), png = await pic.png().toBuffer(), tops = [];
-    for (const [x, y, w, h, brush = 21] of spots) { const X = Math.round(x * W / 800), Y = Math.round(y * H / 800), w1 = Math.round(w * W / 800), h1 = Math.round(h * H / 800), m = brush >> 1, L = Math.max(0, X - m), T = Math.max(0, Y - m), full = { left: L, top: T, width: Math.min(W, X + w1 + m) - L, height: Math.min(H, Y + h1 + m) - T };
+    for (const [x, y, w, h, brush = 21] of plain ? spots : spots.filter(s => !s[4]?.[0])) { const X = Math.round(x * W / 800), Y = Math.round(y * H / 800), w1 = Math.round(w * W / 800), h1 = Math.round(h * H / 800), m = brush >> 1, L = Math.max(0, X - m), T = Math.max(0, Y - m), full = { left: L, top: T, width: Math.min(W, X + w1 + m) - L, height: Math.min(H, Y + h1 + m) - T };
       const soft = brush[0] ? await sharp({ create: { width: w1, height: h1, channels: 3, background: brush === 'clear' ? '#000' : brush } }).png().toBuffer() : await sharp(await sharp(png).extract(full).median(brush).png().toBuffer()).extract({ left: X - L, top: Y - T, width: w1, height: h1 }).png().toBuffer(); tops.push({ input: soft, left: X, top: Y, blend: brush === 'clear' ? 'dest-out' : 'over' }); }
     const done = sharp(png).composite(tops), color = t === all[n][0];
-    if (ktx) t.setImage(pack(await done.png().toBuffer(), color)); else t.setImage(await done.webp({ quality: color ? 86 : 90 }).toBuffer()).setMimeType('image/webp');
+    if (ktx) t.setImage(pack(await done.png().toBuffer(), plain ? color : null)); else t.setImage(await done.webp({ quality: color ? 86 : 90 }).toBuffer()).setMimeType('image/webp');
+  }
+  if (gun === 'vector') { // the maker's mark on both sides is part of the shape: close the hole in it, so a plain badge is left
+    const node = doc.getRoot().listNodes().find(n => n.getName() === 'body'), p = node.getMesh().listPrimitives().find(p => p.getMaterial().getName() === 'body'), M = node.getWorldMatrix(), P = p.getAttribute('POSITION'), U = p.getAttribute('TEXCOORD_0'), I = [...p.getIndices().getArray()], had = P.getCount(), W = [], uv = [];
+    const world = i => { const e = P.getElement(i, []); return [0, 1, 2].map(k => M[k] * e[0] + M[4 + k] * e[1] + M[8 + k] * e[2] + M[12 + k]); }, all = Array.from({ length: had }, (_, i) => world(i)), size = Math.hypot(M[0], M[1], M[2]); if (M[1] || M[2] || M[4] || M[6]) throw Error('vector: the body is turned');
+    for (const [s, x] of [[1, 0.01496], [-1, -0.01466]]) for (const [y, z] of [[0.2, -0.3525], [0.2, -0.3793], [0.17875, -0.3631]]) { // three corners on the raised part, with the colour that is already there
+      let best = null; for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [all[I[i]], all[I[i + 1]], all[I[i + 2]]], d = (b[1] - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (b[2] - a[2]); if (Math.abs(d) < 1e-12 || [a, b, c].some(q => s * q[0] < 0.0144)) continue; const u = ((y - a[1]) * (c[2] - a[2]) - (c[1] - a[1]) * (z - a[2])) / d, v = ((b[1] - a[1]) * (z - a[2]) - (y - a[1]) * (b[2] - a[2])) / d; if (u < -1e-6 || v < -1e-6 || u + v > 1.000001) continue; const [A, B, C] = [0, 1, 2].map(k => U.getElement(I[i + k], [])); best = [0, 1].map(k => A[k] * (1 - u - v) + B[k] * u + C[k] * v); break; }
+      if (!best) throw Error('vector: the badge moved'); W.push([x, y, z, s]); const first = uv[s > 0 ? 0 : 3] ?? best; uv.push(best.map((v, k) => first[k] + (v - first[k]) * 0.08));
+    }
+    for (const name of p.listSemantics()) { const a = p.getAttribute(name).clone(), n = a.getElementSize(), old = a.getArray(), arr = new old.constructor(old.length + 6 * n); arr.set(old); a.setArray(arr); W.forEach(([x, y, z, s], i) => a.setElement(had + i, name === 'POSITION' ? [x, y, z].map((v, k) => (v - M[12 + k]) / size) : name === 'NORMAL' ? [s, 0, 0] : name === 'TEXCOORD_0' ? uv[i] : a.getElement(0, []))); p.setAttribute(name, a); }
+    const turn = (a, b, c) => { const [p1, p2, p3] = [W[a], W[b], W[c]]; return ((p2[1] - p1[1]) * (p3[2] - p1[2]) - (p2[2] - p1[2]) * (p3[1] - p1[1])) * W[a][3] > 0 ? [a, b, c] : [a, c, b]; }; I.push(...[...turn(0, 1, 2), ...turn(3, 4, 5)].map(i => i + had)); p.setIndices(p.getIndices().clone().setArray(had + 6 > 65535 ? new Uint32Array(I) : new Uint16Array(I)));
   }
   await io.write(at, doc);
 }

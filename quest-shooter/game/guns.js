@@ -26,7 +26,7 @@ const dotMaterial = ring => new THREE.ShaderMaterial({
     #include <colorspace_fragment>
   }` });
 export const lensMaterial = ({ acog, heat, bare }) => new THREE.ShaderMaterial({ // heat: a small screen that shines by itself. bare: no marks
-  uniforms: { map: { value: scopePicture.texture }, zoom: { value: 4 }, live: { value: 0 }, dim: { value: 1 } }, vertexShader: VERTEX, defines: { VIEW: SCOPE_VIEW, ACOG: acog ? 1 : 0, HEAT: heat ? 1 : 0, BARE: bare ? 1 : 0, ...heat && { HOT: 'min( l, 1.0 )' } },
+  uniforms: { map: { value: scopePicture.texture }, zoom: { value: 4 }, live: { value: 0 }, dim: { value: 1 } }, vertexShader: VERTEX, defines: { VIEW: SCOPE_VIEW, PRISM: acog ? 1 : 0, HEAT: heat ? 1 : 0, BARE: bare ? 1 : 0, ...heat && { HOT: 'min( l, 1.0 )' } },
   fragmentShader: `uniform sampler2D map; uniform float zoom, live, dim; varying vec3 vP; varying vec3 vC; varying vec2 vUv;
   float bar(float x,float h){ float w=fwidth(x); return 1.-smoothstep(h,h+w*1.4,abs(x)); }
   void main(){ vec3 d=vP-vC; vec2 t=d.xy/-d.z; float r=length(t)/VIEW;
@@ -35,7 +35,7 @@ export const lensMaterial = ({ acog, heat, bare }) => new THREE.ShaderMaterial({
       c=texture2D(map,.5+.5*t/VIEW).rgb;
       float mil=.001*zoom, ink=0.;
       #if BARE
-      #elif ACOG
+      #elif PRISM
         vec2 k=t/mil; float ch=bar(k.y+abs(k.x)*1.5+.3,.35)*step(abs(k.x),1.4)*step(k.y,.35);
         ink=bar(t.x,.0005)*step(k.y,-2.); for(float i=2.;i<8.;i+=1.5) ink=max(ink,bar(k.y+i*1.2,.09)*step(abs(k.x),2.2-i*.18));
         c=mix(c,vec3(0.),ink); c=mix(c,vec3(3.,.1,.05),ch);
