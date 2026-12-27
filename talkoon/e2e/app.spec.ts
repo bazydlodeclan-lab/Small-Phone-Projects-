@@ -123,3 +123,14 @@ test('sentences keep the spaces between their words', async ({ page }) => {
   const gaps = await page.locator('.list .target').evaluateAll(els => els.flatMap(e => { const t = [...e.querySelectorAll('.tok')]; return t.slice(1).map((x, i) => { const a = t[i].getBoundingClientRect(), b = x.getBoundingClientRect(); return Math.abs(a.top - b.top) < 2 ? b.left - a.right : 9 }) }))
   expect(gaps.length).toBeGreaterThan(5); expect(Math.min(...gaps)).toBeGreaterThan(2)
 })
+test('voices play, at both speeds, in every language', async ({ page }) => {
+  await page.addInitScript(() => { const w = window as any, play = HTMLMediaElement.prototype.play; w.heard = []; HTMLMediaElement.prototype.play = function () { this.addEventListener('ended', () => w.heard.push([this.duration, this.playbackRate])); return play.call(this) } })
+  for (const l of ['en', 'es', 'fr', 'de', 'it', 'pt', 'ja', 'ko', 'zh', 'ar', 'hi']) {
+    await begin(page, l === 'en' ? 'es' : 'en', l); await page.evaluate(([b, l]) => { const s = JSON.parse(localStorage.getItem('talkoon')!); s.settings.base = b; s.settings.active = l; s.courses[l] = Object.values(s.courses)[0]; localStorage.setItem('talkoon', JSON.stringify(s)) }, [l === 'en' ? 'es' : 'en', l])
+    await page.reload(); await page.evaluate(() => { location.hash = '/unit/greet' }); await page.waitForSelector('.list .target')
+    await page.evaluate(() => { (window as any).heard = [] })
+    await page.locator('.list .say .round').first().click()
+    await page.waitForFunction(() => (window as any).heard.some((h: number[]) => h[0] > 0.2 && h[1] === 1), null, { timeout: 8000 })
+    if (await page.locator('.list .say .round.small').count()) { await page.locator('.list .say .round.small').first().click(); await page.waitForFunction(() => (window as any).heard.some((h: number[]) => h[1] === 0.7), null, { timeout: 8000 }) }
+  }
+})
