@@ -207,11 +207,11 @@ const game = {
     if (kind === 'flash') return this.flashbang(p);
     if (kind === 'smoke') { this.fx.cloud(p, [0.62, 0.16, 0.13]); play('hiss', { at: p, volume: 1, far: 5 }); return; }
     // tnt = the same punch in kilograms of TNT, bits = how many dangerous fragments fly out
-    const [tnt, bits, size, fire] = { frag: [0.245, 3400, 1], he40: [0.06, 900, 0.7], pg7: [0.75, 1300, 1.5, 1], pod: [1.4, 2200, 1.7, 1], c4: [0.76, 160, 1.5, 1], gas: [0.5, 260, 1.7, 1], barrel: [1.1, 420, 2.3, 1], t120: [3.6, 5200, 2.2, 1], t125: [3.2, 4800, 2.2, 1] }[kind];
+    const small = kind === 'he30', often = !small || (this.pops = (this.pops ?? 0) + 1) % 4 === 0; const [tnt, bits, size, fire] = { he30: [0.035, 500, 0.4], frag: [0.245, 3400, 1], he40: [0.06, 900, 0.7], pg7: [0.75, 1300, 1.5, 1], pod: [1.4, 2200, 1.7, 1], c4: [0.76, 160, 1.5, 1], gas: [0.5, 260, 1.7, 1], barrel: [1.1, 420, 2.3, 1], t120: [3.6, 5200, 2.2, 1], t125: [3.2, 4800, 2.2, 1] }[kind];
     const pressure = r => { const z = Math.max(r, 0.2) / Math.cbrt(tnt), f = x => Math.sqrt(1 + (z / x) ** 2); return 101 * 808 * (1 + (z / 4.5) ** 2) / f(0.048) / f(0.32) / f(1.35); }; // Kinney and Graham's measured blast curve
-    this.team.hot = 10; const from = p.clone(); from.y += 0.12; const far = this.player.head.distanceTo(p); this.fx.explode(from, size, fire); play('blast', { at: p, volume: 1.4, far: 22 * size, reverb: 1, delay: far / 343 }); this.noise(p, 260);
+    this.team.hot = 10; const from = p.clone(); from.y += 0.12; const far = this.player.head.distanceTo(p); if (small) this.fx.pop(from); else this.fx.explode(from, size, fire); if (often) { play('blast', { at: p, volume: small ? 1 : 1.4, rate: small ? 1.5 : 1, far: 22 * size, reverb: 1, delay: far / 343 }); this.noise(p, 260); }
     const metal = { g: 0.2, v: 1300, th: 1.7, exp: 0.8, hole: 0.8, dmg: 12 }; const hurt = (caps, middle, wave, chip) => {
-      let r = Math.max(from.distanceTo(middle), 0.3); if (r > 60) return; if (r < 6) for (const c of caps) r = Math.max(0.3, Math.min(r, c[2].distanceTo(from), c[3]?.distanceTo(from) ?? 99)); // the closest part of you takes the worst of it
+      let r = Math.max(from.distanceTo(middle), 0.3); if (r > (small ? 18 : 60)) return; if (r < 6) for (const c of caps) r = Math.max(0.3, Math.min(r, c[2].distanceTo(from), c[3]?.distanceTo(from) ?? 99)); // the closest part of you takes the worst of it
       const open = this.world.clear(from, middle), dir = middle.clone().sub(from).normalize();
       const kPa = pressure(r) * (open ? 1 : 0.3); if (kPa > 14) wave(kPa, dir);
       let n = bits * 0.5 / (4 * Math.PI * r * r); const heap = Math.max(1, Math.min(6, n / 12)); n = Math.min(12, Math.floor(n) + (rand() < n % 1 ? 1 : 0));
@@ -225,7 +225,7 @@ const game = {
     const me = this.player; if (!me.dead && !this.over && !me.ride?.K.shut) { // inside a tank the armor takes it
       const f = me.points(); hurt(me.capsules(f), f.hips.clone().lerp(f.neck, 0.5), (kPa, d) => me.blown(kPa, d), (h, d, v, bit) => me.shot(h, bit, v, d, f)); }
     for (const d of this.doors) d.blast(from, tnt); for (const r of this.rides) r.blast(from, tnt); this.range?.blast(from, tnt, bits); if (this.lights.lit) this.lights.blast(from, tnt); this.world.glass?.blast(this, from, tnt); this.boomed?.(from, tnt);
-    for (let i = 0; i < 9; i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }
+    for (let i = 0; i < (small ? 1 : 9); i++) { const d = new THREE.Vector3(rand(-1, 1), rand(-0.3, 0.8), rand(-1, 1)).normalize(), w = this.world.hit(from, d, 14); if (w) { const n = w.face.normal.clone(); if (n.dot(d) > 0) n.negate(); this.fx.holes.add(w.point, n, rand(0.04, 0.08)); } }
     for (const e of me.loose) if (e.bomb === 'c4' && e.o.position.distanceTo(p) < 1.5) e.boom = true; // one charge sets off the next
   },
   flashbang(p) {

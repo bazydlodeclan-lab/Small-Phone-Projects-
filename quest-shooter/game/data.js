@@ -15,6 +15,7 @@ export const CAL = {
   '.50':    { v: 860, k: .0004, dmg: 220, pen: 1,  noise: 260, quiet: 95, kick: 3.2, pitch: .55 },
   '12ga':   { v: 400, k: .004,  dmg: 24, pen: .2,  noise: 150, quiet: 60, kick: 2.4, pitch: .7, pellets: 9 },
   '40mm':   { v: 76, k: .0003, dmg: 300, pen: 1, noise: 120, quiet: 60, kick: 1.6, pitch: .6, boom: 'he40' },
+  '30mm': { v: 805, k: .0007, dmg: 500, pen: 1, noise: 300, quiet: 300, kick: 5, pitch: .45, boom: 'he30' }, // attack helicopter shells
   '2.75in': { v: 380, k: .0001, dmg: 1200, pen: 1, noise: 260, quiet: 260, kick: 4, pitch: .5, boom: 'pod' }, // helicopter rockets
   '120mm':  { v: 1410, k: .00006, dmg: 3000, pen: 1, noise: 500, quiet: 500, kick: 9, pitch: .4, boom: 't120' },
   '125mm':  { v: 905, k: .00006, dmg: 3000, pen: 1, noise: 500, quiet: 500, kick: 9, pitch: .4, boom: 't125' },
@@ -23,7 +24,7 @@ export const CAL = {
 // Real cartridge facts: g bullet grams, pw powder grams, rd whole cartridge grams, th how much armor it takes to stop it
 const FACTS = {
   '.22': [2.6, .1, 3.4, 1], '9mm': [8, .4, 12, 2], '.45': [14.9, .4, 21, 1.8], '.44': [15.6, 1.5, 24, 3], '4.6': [2.6, .45, 6.5, 3.6], '5.7': [2, .4, 6, 3.6],
-  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6], '40mm': [230, 1, 230, 1], 'PG-7': [2200, 5, 2200, 1], '2.75in': [6200, 5, 6200, 1], '120mm': [11400, 8000, 24000, 1], '125mm': [19000, 6000, 33000, 1],
+  '5.56': [4, 1.7, 12.3, 4.8], '5.45': [3.4, 1.45, 10.8, 4.7], '7.62x39': [7.9, 1.6, 16.5, 4.6], '7.62': [9.5, 3, 25, 5.2], '.338': [16.2, 6.2, 43, 7.2], '.50': [42, 15, 117, 9.5], '12ga': [3.5, 2, 48, 1.6], '40mm': [230, 1, 230, 1], 'PG-7': [2200, 5, 2200, 1], '2.75in': [6200, 5, 6200, 1], '30mm': [237, 40, 350, 1], '120mm': [11400, 8000, 24000, 1], '125mm': [19000, 6000, 33000, 1],
 };
 const WIDE = { '.22': .56, '9mm': .9, '.45': 1.14, '.44': 1.09, '4.6': .46, '5.7': .57, '5.56': .557, '5.45': .545, '7.62x39': .79, '7.62': .78, '.338': .86, '.50': 1.29, '12ga': .84 }; // bullet width in centimetres
 for (const k in FACTS) { CAL[k].cm = WIDE[k] ?? 4; const [g, pw, rd, th] = FACTS[k]; Object.assign(CAL[k], { g, pw, rd, th, exp: 1, hole: 1, crack: CAL[k].v > 343, small: k === '.22' }); }
@@ -168,8 +169,8 @@ export const MAPS = {
   tanks:    { name: 'Tank Battle', text: 'Your Abrams against enemy tanks hunting you in the desert', map: 'compound', spawn: [2, 128, 0], alone: true },
   drive:    { name: 'Test Drive', text: 'Jeeps, a motorcycle, a tank and a .50 cal. Nobody shoots back', map: 'compound', spawn: [2, 128, 0], alone: true },
   dogfight: { name: 'Dogfight', text: 'You in a P-40 fighter against enemy fighters over the forest', map: 'woods', alone: true },
-  gunship:  { name: 'Gunship', text: 'A Huey with guns and rockets against the tanks holding Ghost Town', map: 'ghost', alone: true },
-  flight:   { name: 'Flight School', text: 'A helicopter, a fighter plane and empty tanks. Nobody shoots back', map: 'woods', alone: true },
+  gunship:  { name: 'Gunship', text: 'An Apache: its huge gun shoots where you look. Against the tanks holding Ghost Town', map: 'ghost', alone: true },
+  flight:   { name: 'Flight School', text: 'Two helicopters, a fighter plane and empty tanks. Nobody shoots back', map: 'woods', alone: true },
   metro:    { name: 'Subway Escort', text: 'Find the witness on the train and walk them out alive' },
   airport:  { name: 'Hijacked Airliner', text: 'Storm the plane. The passengers are still in their seats' },
   bomb:     { name: 'Bomb Threat', text: 'Follow the beeping and pull 3 detonators in time', map: 'city' },

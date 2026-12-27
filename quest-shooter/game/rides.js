@@ -18,7 +18,7 @@ export const KINDS = {
 };
 export const MAKE = {}; // helicopters and planes are made in fly.js
 // How much one hit takes off a tank's 100, from the front, the side and the back
-const PIERCE = { pg7: [7, 38, 70], pod: [27, 62, 100], t120: [62, 100, 100], t125: [18, 42, 65], c4: [10, 34, 55], he40: [0, 3, 8] };
+const PIERCE = { pg7: [7, 38, 70], pod: [27, 62, 100], t120: [62, 100, 100], t125: [18, 42, 65], c4: [10, 34, 55], he40: [0, 3, 8], he30: [0.2, 1.2, 2.5] };
 const shade = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.filter = 'blur(6px)'; g.fillStyle = '#000'; g.fillRect(14, 14, 36, 36); return new THREE.CanvasTexture(c); })();
 const under = new THREE.MeshBasicMaterial({ map: shade, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), iron = new THREE.MeshStandardMaterial({ color: 0x2b2d28, roughness: 0.6, metalness: 0.5 });
 
@@ -206,8 +206,8 @@ export class Ride {
     const front = a.copy(point).applyMatrix4(this.solids[0]?.inv ?? this.group.matrixWorld).z < -0.5; this.hurt(Math.min(90, bullet.cal.dmg * (front ? 0.55 : 0.2) * (bullet.cal.g > 30 ? 2 : 1)));
   }
   shell(kind, point, dir) { // a rocket or a tank round went off against it
-    if (this.wreck) return; const P = PIERCE[kind]; if (!P) return; if (!this.K.cannon) return this.hurt(1e3); const f = this.group.worldToLocal(a.copy(point).addScaledVector(dir, -1)).sub(this.group.worldToLocal(b.copy(point))), on = Math.atan2(Math.abs(f.x), -f.z), side = on < 0.95 ? 0 : on < 2.3 ? 1 : 2, was = this.hp; this.hurt(P[side] * rand(0.75, 1.2));
-    if (this.mine) { this.game.player.jolt = 0.8; play('ring', { volume: 0.7 }); this.game.ui.say(['Hit in the front', 'Hit in the side', 'Hit in the back'][side], `${Math.max(0, Math.round(this.hp))}% left`, 3); } else if (was > 0 && this.hp > 0) this.game.ui.say('Hit', 'It is still fighting. Aim at its side or back', 2.5);
+    if (this.wreck) return; const P = PIERCE[kind]; if (!P) return; if (!this.K.cannon) return this.hurt(kind === 'he30' ? 130 : 1e3); const f = this.group.worldToLocal(a.copy(point).addScaledVector(dir, -1)).sub(this.group.worldToLocal(b.copy(point))), on = Math.atan2(Math.abs(f.x), -f.z), side = on < 0.95 ? 0 : on < 2.3 ? 1 : 2, was = this.hp; this.hurt(P[side] * rand(0.75, 1.2));
+    if (this.mine) { this.game.player.jolt = 0.8; play('ring', { volume: 0.7 }); this.game.ui.say(['Hit in the front', 'Hit in the side', 'Hit in the back'][side], `${Math.max(0, Math.round(this.hp))}% left`, 3); } else if (was > 0 && this.hp > 0 && kind !== 'he30') this.game.ui.say('Hit', 'It is still fighting. Aim at its side or back', 2.5);
     this.pilot?.struck?.(this);
   }
   blast(from, tnt) { if (this.wreck || !this.K.file) return; let l = 99; for (const s of this.solids) { a.copy(from).applyMatrix4(s.inv); l = Math.min(l, s.box.distanceToPoint(a)); } const z = Math.max(l, 0.3) / Math.cbrt(tnt); if (this.K.cannon) { if (z < 0.6) this.hurt(tnt * 6); } else if (z < 4) this.hurt(Math.min(520 / z ** 1.8, tnt * 450)); }
@@ -233,7 +233,7 @@ export const Rides = {
   async near(g, at, kinds, close = 7, wide = 16) { // finds level, open ground close by
     const w = g.world, H = w.map.height; for (const kind of kinds) for (let i = 0; i < 40; i++) {
       const t = rand(6.283), d = rand(close, wide + i * 0.4), x = at.x + Math.sin(t) * d, z = at.z + Math.cos(t) * d, y = H(x, z); if (w.map.wide || w.map.nav > Math.max(Math.abs(at.x), Math.abs(at.z))) { const k = w.cell(a.set(x, y, z)); if (k < 0 || w.tall[k]) continue; }
-      if (w.map.pool && y < w.map.pool[4] + 0.3 || Math.abs(H(x + 1.5, z) - H(x - 1.5, z)) + Math.abs(H(x, z + 1.5) - H(x, z - 1.5)) > 1.3 || w.push(a.set(x, y, z), 2, kind === 'bike' ? 1.1 : kind === 'huey' ? 6.5 : 2.2) || g.rides.some(r => r.pos.distanceTo(a.set(x, y, z)) < 5) || close > 5 && !w.clear(b.set(x, y + 1.5, z), c.set(at.x, H(at.x, at.z) + 1.6, at.z))) continue; await park(g, kind, x, z, rand(360)); break;
+      if (w.map.pool && y < w.map.pool[4] + 0.3 || Math.abs(H(x + 1.5, z) - H(x - 1.5, z)) + Math.abs(H(x, z + 1.5) - H(x, z - 1.5)) > 1.3 || w.push(a.set(x, y, z), 2, kind === 'bike' ? 1.1 : KINDS[kind].air ? 6.5 : 2.2) || g.rides.some(r => r.pos.distanceTo(a.set(x, y, z)) < 5) || close > 5 && !w.clear(b.set(x, y + 1.5, z), c.set(at.x, H(at.x, at.z) + 1.6, at.z))) continue; await park(g, kind, x, z, rand(360)); break;
     }
   },
   async place(g, id) { // what stands around on each map

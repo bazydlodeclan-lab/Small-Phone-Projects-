@@ -196,6 +196,10 @@ export class Effects {
     flare(p, 260); this.glow.add(p, { life: 0.12, size: 5, color: [5, 5, 5] });
     for (let i = 0; i < 14; i++) this.smoke.add(p, { life: rand(1.5, 3), size: 0.4, grow: rand(1.5, 3), color: [0.75, 0.75, 0.75], alpha: 0.5, v: new THREE.Vector3(rand(-3, 3), rand(3), rand(-3, 3)) });
   }
+  pop(p) { // a 30 mm shell: small and quick, so thirty a second stay smooth
+    const y = this.game.world.floor(p.x, p.y + 0.3, p.z, 3) ?? p.y - 1; flare(p, 40); this.glow.add(p, { life: 0.07, size: 1.5, color: [7, 5, 3] });
+    for (let i = 0; i < 4; i++) this.smoke.add(p, { life: rand(0.7, 1.8), size: 0.3, grow: rand(1.2, 2.2), color: i % 2 ? [0.42, 0.37, 0.3] : [0.2, 0.18, 0.16], alpha: 0.5, v: new THREE.Vector3(rand(-2.5, 2.5), rand(1, 6), rand(-2.5, 2.5)) }); if (p.y - y < 1) this.holes.add(a.copy(p).setY(y), new THREE.Vector3(0, 1, 0), 0.7);
+  }
   explode(p, size, fire) { // flash, dirt thrown up, dark smoke and pieces. size 1 = hand grenade
     const y = this.game.world.floor(p.x, p.y + 0.3, p.z, 3) ?? p.y - 1;
     flare(p, 160 * size); this.glow.add(p, { life: 0.09, size: 4.5 * size, color: [7, 5.5, 3.5] }); this.glow.add(p, { life: 0.22, size: 2.6 * size, color: [4, 1.9, 0.6] });
