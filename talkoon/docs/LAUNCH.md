@@ -24,7 +24,7 @@ You should see the raccoon, be able to finish a session, and still be able to op
 
 ## Phase 3: Windows and Linux
 
-- Share `Talkoon-Setup-1.0.1.exe`. Windows shows a blue "protected your PC" box because the file isn't signed. People choose **More info**, then **Run anyway**.
+- Share `Talkoon-Setup-1.0.2.exe`. Windows shows a blue "protected your PC" box because the file isn't signed. People choose **More info**, then **Run anyway**.
 - To remove that box, publish through the Microsoft Store, which is free for individuals and signs the app for you.
 - Linux users run the `.AppImage` file.
 
