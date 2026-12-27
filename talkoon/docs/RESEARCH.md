@@ -33,4 +33,5 @@
 
 - Nobody has tested Talkoon with real learners yet. The research supports the methods, not this app.
 - The skill score is an estimate for choosing exercises. It is not an exam level.
+- The skill check asks for every word and sentence in the course, up to five misses in a row per topic. It counts only what you type or build correctly.
 - The course is beginner level, roughly A1 to early A2.
