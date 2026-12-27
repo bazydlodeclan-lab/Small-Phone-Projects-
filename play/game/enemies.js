@@ -433,7 +433,7 @@ export class Enemy {
     return r;
   }
   die(dir, part, r = {}, h) { // the body goes limp. A hit to the brain or spine drops them at once, otherwise the legs give way over a moment
-    this.dead = true; this.state = 'dead'; this.throwing = 0; this.held2?.removeFromParent(); this.fallen = 0; this.path = []; dir ??= V().set(rand(-1, 1), 0, rand(-1, 1)).normalize();
+    this.dead = true; this.state = 'dead'; this.throwing = 0; this.held2?.removeFromParent(); this.fallen = 0; this.path = []; dir ??= V().set(rand(-1, 1), 0, rand(-1, 1)).normalize(); this.end = { dir, part };
     this.root.updateMatrixWorld(true); const go = V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw)).multiplyScalar(this.speed).add(this.slide), cut = r.huge || part === 'head' || part === 'neck' || part === 'spine' || part === 'blast' || r.blast;
     this.doll = new Ragdoll(this.bones, this.game.world, go, cut ? 0 : rand(0.5, 1.1)); const push = clamp(r.push ?? 0.15, 0.1, 0.8); if (h) this.doll.push(h.point, dir, 0.7 + push * 3.2); else if (r.blast) this.doll.blast(V().copy(this.pos).addScaledVector(dir, -2), push * 7); else this.doll.push(posOf(this.bones.Neck, a).clone(), dir, 0.5 + push);
     if (!cut) { const s = rand() < 0.5 ? 'Left' : 'Right'; this.doll.push(posOf(this.bones[s + 'Leg'], a).clone(), V().set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), 1.2); } // one knee goes first

@@ -186,7 +186,7 @@ export class Phone {
     for (const x of g.squad.list) if (x.tied && !x.dead) add('Free hostage', x.wrists, 1.5, h => x.free(h));
     if (g.loot?.visible) add('Take laptop', g.loot.position, 1.6, h => { g.steal({ side: 'left', pos: g.loot.position, buzz: h.buzz }, (d, r, f) => f()); });
     for (const w of g.wires ?? []) if (!w.out) add('Pull detonator', w.at, 1.5, h => w.pull(h));
-    g.match?.close?.(add);
+    g.match?.close?.(add); g.yard?.close(add);
     if (g.crate) add('Restock', g.crate, 1.8, h => g.restock(h));
     if (g.lights.lit) for (const e of g.lights.power) if (!e.broken) add(e.on ? 'Switch off' : 'Switch on', e.at, 2, () => g.lights.flip(e));
     const probe = { side: 'right', pos: V(p.feet.x + look.x * 0.7, p.feet.y + 0.1, p.feet.z + look.z * 0.7) }; let best = null, k = 1.2; g.ground.reach(probe, (d, r, f) => { if (d < k) { k = d; best = f; } });

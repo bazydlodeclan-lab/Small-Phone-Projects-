@@ -153,7 +153,7 @@ export const BOMBS = {
 };
 export const MAPS = {
   fast:     { name: 'Fast Match', text: 'One press: a random map, a few minutes, bots on both sides', map: 'bowl' },
-  range:    { name: 'Training Range', text: 'Steel targets from 10 m to one mile' },
+  range:    { name: 'Training Range', text: 'Targets out to one mile, turrets, cars, tanks, helicopters, planes' },
   aim:      { name: 'Aim Trainer', text: 'Seven drills and a coach who tells you what to fix', map: 'range' },
   compound: { name: 'Desert Compound', text: 'Take out the warlord, then reach the truck' },
   city:     { name: 'Industrial District', text: 'A gang with pistols and shotguns. Clear them all' },
@@ -190,6 +190,8 @@ export const SKILL = { Easy: ['militia', 1.5], Normal: ['fsb', 1], Hard: ['swat'
 export const VERSUS = { mode: '2v2', map: 'bowl', skill: 'Normal', rounds: 5, kills: 25, ...JSON.parse(globalThis.localStorage?.getItem('shooter-versus') ?? '{}') };
 MAPS.versus.map = VERSUS.map;
 export const ARENAS = ['bowl', 'city', 'metro', 'compound', 'breach', 'ship', 'beach', 'estate']; // where friends can fight each other
+export const TOGETHER = ['city', 'compound', 'battle', 'estate', 'breach', 'ship', 'airport', 'hold', 'valley']; // missions you can play together with a friend
+export const BATTLES = ['city', 'metro', 'compound', 'breach', 'ship', 'airport', 'beach', 'estate', 'valley', 'island'];
 export const FIELDS = ['valley', 'woods', 'ghost']; // the huge maps, where two friends hunt each other with sniper rifles
 MAPS.friends = { name: 'Friend match', text: 'You against a friend', map: 'bowl', hidden: true };
 

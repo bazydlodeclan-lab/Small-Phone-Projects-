@@ -203,20 +203,20 @@ export const MISSIONS = {
       p.eyes.getWorldDirection(look);
       for (let i = 0; i < 40; i++) {
         const k = w.cell(to.set(rand(x0, x1), 0, rand(z0, z1))); if (k < 0) continue; const v = w.spot(k); eye.copy(v).y += 1.6;
-        if (!w.clear(p.head, eye)) return v; if (to.subVectors(v, p.head).normalize().dot(look) < 0.35) best ??= v;
+        if (this.match?.rival && w.clear(this.match.rival.head, eye)) continue; if (!w.clear(p.head, eye)) return v; if (to.subVectors(v, p.head).normalize().dot(look) < 0.35) best ??= v;
       }
       return best;
     };
     const next = () => { S.wave++; left = Math.min(3 + 2 * S.wave, 24); wait = 0; const dead = this.squad.list.filter(x => x.dead); for (const x of dead.slice(0, Math.max(0, dead.length - 10))) this.squad.drop(x); if (S.wave > +(localStorage.getItem('shooter-best') ?? 0)) localStorage.setItem('shooter-best', S.wave); this.ui.say(`Wave ${S.wave}`, S.wave === 3 ? 'They are coming from behind you too' : '', 3); };
     this.everyFrame = dt => {
-      if (this.over) return; const alive = this.squad.alive.length;
+      if (this.over) return; const alive = this.squad.alive.length; S.rest = Math.max(0, Math.ceil(rest));
       if (rest > 0) { rest -= dt; if (rest <= 0) next(); return; }
       if (left && (wait -= dt) <= 0 && alive < 12) {
         const v = from(S.wave > 2 && rand() < 0.35); wait = v ? rand(0.4, 2.2) : 0.3;
         if (v) { const r = rand(), x = this.squad.add(S.wave > 4 && r < 0.12 * (S.wave - 4) ? 'swat' : S.wave > 2 && r < 0.12 * S.wave ? 'fsb' : S.wave > 1 && r < 0.75 ? 'militia' : 'thug', v); x.alert(to.copy(p.feet), true); left--; }
       }
       if ((nudge -= dt) <= 0) { nudge = 9; for (const x of this.squad.alive) if (x.state === 'guard' || x.state === 'search' && !x.path?.length) x.alert(to.copy(p.feet).add(eye.set(rand(-7, 7), 0, rand(-7, 7))), true); } // they know where you are and keep coming
-      if (!left && !alive) { rest = 25; this.restocked = false; this.ui.say(`Wave ${S.wave} beaten`, 'Grab the ammo box behind you to restock. 25 seconds', 5); }
+      if (!left && !alive) { rest = 25; this.restocked = false; this.match?.beat?.(); this.ui.say(`Wave ${S.wave} beaten`, 'Grab the ammo box behind you to restock. 25 seconds', 5); }
     };
     this.objective = () => rest > 0 ? `Wave ${S.wave + 1} in ${Math.ceil(rest)} s${this.restocked ? '' : '. Restock: ammo box ' + this.bearing(this.crate)}` : `Wave ${S.wave}: ${left + this.squad.alive.length} left`;
   },

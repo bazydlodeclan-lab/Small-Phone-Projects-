@@ -17,12 +17,13 @@ import { UI } from './ui.js';
 import { Range } from './range.js';
 import { Ground } from './ground.js';
 import { MISSIONS } from './missions.js';
+import { Coop } from './coop.js';
 import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
 import { skyAt, lampAt, lightNear, fade, flare } from './light.js';
 import { Phone } from './phone.js';
-import { park, Rides } from './rides.js';
-import { dummies } from './tanks.js';
+import { Rides } from './rides.js';
+import { Yard } from './yard.js';
 import './fly.js';
 import { Friends } from './net.js';
 import { setup, play, startAudio, hush, setEars, rand, shuffle, pick, clamp } from './core.js';
@@ -62,15 +63,16 @@ const game = {
   },
   async load(id, tutorial) {
     Rides.clear(this); this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
-    this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.trainer?.clear(); this.trainer = null; this.tutorial?.stop(); this.tutorial = null;
-    useRules(tutorial ? { ...myRules(), health: 'body', heal: false } : id === 'friends' ? this.net.duel.rules : null);
+    this.range?.clear(); this.range = null; this.yard?.clear(); this.yard = null; this.course?.clear(); this.course = null; this.trainer?.clear(); this.trainer = null; this.tutorial?.stop(); this.tutorial = null;
+    const pair = this.pair; this.pair = null; // a mission together with a friend
+    useRules(tutorial ? { ...myRules(), health: 'body', heal: false } : id === 'friends' || pair ? this.net.duel.rules : null);
     if (id === 'fast') MAPS.fast.map = pick(ARENAS.filter(m => m !== MAPS.fast.map)); const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial && id !== 'aim'); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
     this.wind.start(on); this.mapId = on; this.mission = id; if (this.sharp) Object.assign(this.sharp, { now: Math.min(1, this.sharp.now + 0.1), slow: 0, wait: 0, stuck: false }); // every mission may try a sharper picture again
     this.over = null; this.stats = { shots: 0, hits: 0, kills: 0, heads: 0, time: 0 }; this.leaving = false; this.boss = null; this.match?.stop?.(); this.vip = this.match = null; this.boomed = null; this.caches?.forEach(c => c.group.removeFromParent()); this.caches = null; this.doors.forEach(d => d.remove()); this.doors = []; this.everyFrame = null; this.issued = null; this.crate = null; this.fps.low = 0; this.warm = 3;
     if (tutorial) this.tutorial = new Tutorial(this);
     this.player.spawnAt(this.world.spawn); this.goggles.reset(); this.ground.clear(); this.objective = null; this.loot?.removeFromParent(); this.loot = this.steal = this.wires = null;
     for (const s in this.kit) await this.equip(s); this.player.renew();
-    if (id === 'range') await this.training(tutorial); else { await this[id](); this.team.bring(tutorial || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' || MAPS[id].alone ? 0 : this.mates); await Rides.place(this, id); }
+    if (id === 'range') await this.training(tutorial); else { if (pair) this.match = new Coop(this); if (!pair || pair.host) await this[id](); this.team.bring(tutorial || pair && !pair.host || this.course || this.trainer || id === 'duel' || id === 'versus' || id === 'fast' || id === 'friends' || id === 'royale' || MAPS[id].alone ? 0 : this.mates); if (!pair) await Rides.place(this, id); }
     if (night) setTimeout(() => { const w = this.player.wear; if (this.mission === id && !this.over) this.ui.say(this.phone ? 'Night vision button, top right' : 'Grip at your forehead', w.helmet === 'none' || w.nvg === 'none' ? 'You left your night vision goggles at home' : 'Flips your night vision goggles down', 6); }, 7000);
     if (this.team.men.length && !localStorage.getItem('shooter-team')) setTimeout(() => { if (this.mission === id && !this.over) { localStorage.setItem('shooter-team', 1); this.ui.say(this.phone ? 'Team button, on the left' : 'Press the right stick in', 'Your team waits or follows. Hold it and point: they go there', 7); } }, night ? 14000 : 7500);
     this.ui.hide(); this.loading = false;
@@ -111,15 +113,15 @@ const game = {
     for (const [i, d] of [100, 150, 200, 300, 400, 600, 800, 1000, 1300, 1609].entries()) { const x = (i % 2 ? 1 : -1) * (4 + d * 0.012); put(x, 4 - Math.sqrt(d * d - x * x), 0.28 + d * 0.00045, d === 1609 ? '1 mile' : `${d} m`); }
     [[33, -12], [36, -17], [43, -13], [44, -6], [37.5, -8], [30, -18]].forEach(([x, z]) => put(x, z, 0.2, 'Kill house', 'man'));
     const stand = new THREE.Mesh(mergeGeometries(legs), post); scene.add(stand); this.targets[0].group.addEventListener('removed', () => stand.removeFromParent());
-    this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
-    if (!tutorial) { await park(this, 'quad', 8.8, -7.4); this.everyFrame = await dummies(this, [['jeep', -13, -95], ['jeep', 17, -150], ['jeep', -20, -240]]); } // the turret you sit in, and something to use it on
+    this.objective = () => this.yard?.objective() ?? this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
+    if (!tutorial) { const Y = this.yard = new Yard(this); await Y.build(); this.everyFrame = dt => Y.update(dt); } // turrets, cars, a tank, helicopters and a plane
   },
   makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
   reach(h, near) { for (const r of this.rides) r.reach(h, near); if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.goggles.reach(h, near); this.steal?.(h, near); this.match?.reach?.(h, near); if (this.lights.lit) this.lights.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
   letGoGun(gun, h) { if (!this.range?.letGoGun(gun, h)) this.ground.letGo(gun, h); },
   bearing(p) { b.subVectors(p, this.player.head); const e = new THREE.Euler().setFromQuaternion(this.player.eyes.getWorldQuaternion(q), 'YXZ').y; let t = Math.atan2(-b.x, -b.z) - e; t = Math.atan2(Math.sin(t), Math.cos(t)); return Math.abs(t) < 0.35 ? 'ahead' : Math.abs(t) > 2.6 ? 'behind' : t > 0 ? 'left' : 'right'; },
-  won() { if (this.over) return; this.over = 'won'; const c = this.stats.course; this.ui.say(c ? `${c.total.toFixed(1)} seconds` : 'Mission complete', c?.record ? 'Your best so far' : '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
-  lost(why) { if (this.over) return; if (this.match) return this.match.fell(); this.over = 'lost'; this.ui.say(why ?? this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
+  won() { if (this.over) return; this.match?.finish?.('won'); this.over = 'won'; const c = this.stats.course; this.ui.say(c ? `${c.total.toFixed(1)} seconds` : 'Mission complete', c?.record ? 'Your best so far' : '', 3); setTimeout(() => this.ui.show('missions'), 2500); },
+  lost(why) { if (this.over) return; if (this.match && !this.match.done) return this.match.fell(why); this.over = 'lost'; this.ui.say(why ?? this.player.cause ?? '', '', 2.4); setTimeout(() => this.ui.show('missions'), 2600); },
 
   // ---------- Hits and noise ----------
   glow(p) { return this.world.night ? 1.9 - 0.95 * clamp(lampAt(p) * 3, 0, 1) : 1 + 1.5 * (1 - clamp(skyAt(p) * 1.15, 0, 1)) ** 1.5; }, // your eyes get used to a dark room
@@ -134,6 +136,7 @@ const game = {
   struck(bullet, from, dir, max) { // did this bullet hit a person or a target on this step?
     if (this.match?.wait > 0) return false;
     const p = this.player;
+    if (bullet.from?.friend && this.match?.coop) { if (bullet.near !== this.frame) { bullet.near = this.frame; this.squad.near(bullet, from, dir, max); } a.copy(p.head); const t = clamp(b.subVectors(a, from).dot(dir), 0, max), gap = b.copy(from).addScaledVector(dir, t).distanceTo(a); if (!bullet.passed && gap < 2.5 && t > 0) { bullet.passed = true; play(gap < 1 ? 'crack' : 'whiz', { at: b, volume: 0.8, far: 1.5 }); } return false; } // their device decides what it hits
     if (bullet.from && !bullet.from.mate) {
       if (this.squad.us?.length || this.match?.free) { if (bullet.near !== this.frame) { bullet.near = this.frame; this.squad.near(bullet, from, dir, max); } if (this.person(bullet, from, dir, max)) return true; }
       if (p.dead || this.over || bullet.skip === p) return false;
@@ -189,10 +192,10 @@ const game = {
     }
     return false;
   },
-  takedown(x, dir) { x.held = 0; x.body.dead = true; x.body.cause = 'Knife'; this.fx.bleed(x.frame().neck, dir.clone()); play('flesh', { at: x.pos, volume: 0.8 }); x.die(dir, 'knife'); x.body.wounds.push({ part: 'neck', side: '', bleed: 60, start: 60 }); this.killed(x, 'knife'); },
+  takedown(x, dir) { x.held = 0; if (x.slain) return x.slain(dir); x.body.dead = true; x.body.cause = 'Knife'; this.fx.bleed(x.frame().neck, dir.clone()); play('flesh', { at: x.pos, volume: 0.8 }); x.die(dir, 'knife'); x.body.wounds.push({ part: 'neck', side: '', bleed: 60, start: 60 }); this.killed(x, 'knife'); },
   jammed(what, gun) { this.ui.say(what, this.phone ? 'Your hands are clearing it' : gun.bolt || gun.pump ? 'Work the action again' : `Pull the ${gun.cat === 'pistol' ? 'slide' : 'bolt'} all the way back and let go`, 2.6); },
   killed(who, part) {
-    if (this.match) return this.match.killed(who, part);
+    if (this.match && !this.match.coop) return this.match.killed(who, part);
     if (who.kind === 'hostage') return this.lost(who.vip ? 'The witness died' : 'A hostage died');
     if (who.mate) { this.ui.say('Teammate down', who.body.cause ?? '', 3); return; }
     if (!who.by?.mate) { this.stats.kills++; if (part === 'head') this.stats.heads++; }
@@ -221,7 +224,7 @@ const game = {
       for (let i = 0; i < n; i++) { const c = pick(caps), to = c[2].clone(); if (c[3]) to.lerp(c[3], rand()); to.add(b.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar((c[4] ?? 0.09) * 0.8)); if (!this.world.clear(from, to)) continue; const d = to.sub(from).normalize(), h = strike(from, d, r + 2, caps); if (h) chip(h, d, 1300 * Math.exp(-r / 32), { ...metal, g: metal.g * heap }); }
     };
     for (const x of [...this.squad.list]) {
-      const was = x.dead, P = x.frame(); if (x.friend && !was) continue; if (was) { const d = P.hips.distanceTo(from); if (d < 9 * size) x.doll?.blast(from, Math.min(7, 9 * size / d)); continue; } let last;
+      const was = x.dead, P = x.frame(); if (x.friend && !was) continue; if (was) { const d = P.hips.distanceTo(from); if (d < 9 * size) x.doll?.blast(from, Math.min(7, 9 * size / d)); continue; } if (this.match?.coop) x.by = heard ? this.match.rival : null; let last;
       hurt(x.caps(), P.hips.clone().lerp(P.neck, 0.5), (kPa, d) => { last = x.react(x.body.blast(kPa), d); x.slide.addScaledVector(d.clone().setY(0), Math.min(5, kPa / 110)); }, (h, d, v, bit) => { if (!x.dead) { last = x.hit(h, bit, v, d); this.fx.bleed(h.point, d.clone()); } });
       if (!was && x.dead) this.killed(x, 'blast');
     }

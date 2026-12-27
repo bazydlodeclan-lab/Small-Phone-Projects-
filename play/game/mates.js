@@ -5,7 +5,7 @@ import { flight } from './fx.js';
 
 const V = () => new THREE.Vector3(), a = V(), b = V();
 const SPOTS = [[-1.7, 2], [1.8, 2.4], [0.2, 4.2]]; // where each one walks: left, right, and behind you
-const BAND = new THREE.CylinderGeometry(0.088, 0.08, 0.1, 16, 1, true), BLUE = new THREE.MeshStandardMaterial({ color: 0x1668d8, roughness: 0.7, side: THREE.DoubleSide, emissive: 0x0a3a80, emissiveIntensity: 0.6 });
+export const BAND = new THREE.CylinderGeometry(0.088, 0.08, 0.1, 16, 1, true), BLUE = new THREE.MeshStandardMaterial({ color: 0x1668d8, roughness: 0.7, side: THREE.DoubleSide, emissive: 0x0a3a80, emissiveIntensity: 0.6 });
 const CAN = new THREE.CylinderGeometry(0.019, 0.019, 0.17, 12).rotateX(Math.PI / 2), BLACK = new THREE.MeshStandardMaterial({ color: 0x1b1b1c, roughness: 0.55, metalness: 0.4 });
 
 export function bands(x, look = BLUE) { // coloured bands on both arms, so you never mix them up
@@ -13,7 +13,7 @@ export function bands(x, look = BLUE) { // coloured bands on both arms, so you n
 }
 export class Team {
   constructor(game) { this.game = game; this.way = 0; this.was = V(); this.ring = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.4, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4aa3ff, transparent: true, opacity: 0.85, depthWrite: false })); this.ring.visible = false; game.scene.add(this.ring); this.aim = V(); this.steady = this.called = this.last = 0; }
-  get men() { return this.game.squad.mates; }
+  get men() { return this.game.squad.mates.filter(x => !x.friend); } // a real friend is nobody's to command
   bring(count) { // they arrive with you
     const g = this.game, p = g.player; this.order = 'follow'; this.medic = this.patient = null; this.hot = 0; this.held = 0; this.told = 0; this.way = g.world.spawn.turn * Math.PI / 180; this.was.copy(p.feet); this.ring.visible = false; 
     for (let i = 0; i < count; i++) {

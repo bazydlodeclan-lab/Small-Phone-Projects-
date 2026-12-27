@@ -9,10 +9,10 @@ import { Match, RED } from './versus.js';
 import { bands } from './mates.js';
 
 const V = () => new THREE.Vector3(), a = V(), b = V(), q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), KEY = new Map(Object.entries(CAL).map(([k, c]) => [c, k]));
-const round = x => Math.round(x * 1000) / 1000, flat = (...v) => v.flatMap(p => [p.x, p.y, p.z]).map(round), good = m => m.every(x => typeof x === 'number' && Math.abs(x) < 5000);
-const PARTS = ['head', 'ear', 'neck', 'torso', 'thigh', 'shin', 'upperArm', 'foreArm'];
+export const round = x => Math.round(x * 1000) / 1000, flat = (...v) => v.flatMap(p => [p.x, p.y, p.z]).map(round), good = m => m.every(x => typeof x === 'number' && Math.abs(x) < 5000);
+export const PARTS = ['head', 'ear', 'neck', 'torso', 'thigh', 'shin', 'upperArm', 'foreArm'];
 const SHOWN = g => LIGHTGUNS.includes(g.id) ? g.id : { smg: 'mp5', shotgun: 'r870', sniper: 'svd', pistol: 'm9' }[g.cat] ?? 'scarh'; // the nearest gun that soldiers can carry
-const dress = w => { const o = JSON.parse(JSON.stringify(WEAR)); for (const k in GEAR) if (typeof w?.[k] === 'string' && Object.hasOwn(GEAR[k], w[k])) o[k] = w[k]; return o; };
+export const dress = w => { const o = JSON.parse(JSON.stringify(WEAR)); for (const k in GEAR) if (typeof w?.[k] === 'string' && Object.hasOwn(GEAR[k], w[k])) o[k] = w[k]; return o; };
 
 // A spot on one body, told so that the other device finds the same spot on its own copy, however tall or bent that one is
 function axes(f, part) {
@@ -22,10 +22,10 @@ function axes(f, part) {
 }
 const inside = (A, v, k = 1) => [v.dot(A.x), v.dot(A.y) / k, v.dot(A.z)].map(round), outside = (A, [x, y, z], k = 1) => V().addScaledVector(A.x, x).addScaledVector(A.y, y * k).addScaledVector(A.z, z);
 
-class Rival extends Enemy { // your friend's body in your game
-  constructor(squad, match, at, to) {
-    const wear = match.gear, plain = wear.vest === 'none' && wear.helmet === 'none'; super(squad, 'swat', at, { arms: 'scarh', look: plain ? 'gunman1' : 'fsb', watch: Math.atan2(to.x - at.x, to.z - at.z) });
-    Object.assign(this, { friend: true, match, state: 'combat', body: new Body(wear, 1), foe: { head: V(), feet: V() }, frags: 0, want: null, sees: true }); this.target.copy(to).y += 1.5; this.foe.head.copy(this.target); bands(this, RED);
+export class Rival extends Enemy { // your friend's body in your game
+  constructor(squad, match, at, to, { kind = 'swat', wear = match.gear, look = wear.vest === 'none' && wear.helmet === 'none' ? 'gunman1' : 'fsb', arms = 'scarh', mate = false, band = RED } = {}) {
+    super(squad, kind, at, { arms, look, mate, watch: Math.atan2(to.x - at.x, to.z - at.z) });
+    Object.assign(this, { friend: true, match, state: 'combat', body: new Body(wear, 1), foe: { head: V(), feet: V() }, frags: 0, want: null, sees: true }); this.target.copy(to).y += 1.5; this.foe.head.copy(this.target); if (band) bands(this, band);
   }
   get unaware() { return false; }
   sense() { } snap() { } alert() { } flashed() { } fight() { }
@@ -44,9 +44,9 @@ class Rival extends Enemy { // your friend's body in your game
   bleeding(dt) { const w = this.body.wounds; this.body.wounds = this.dead ? [{ bleed: 5 }] : w; const up = this.body.update; this.body.update = () => { }; super.bleeding(dt); this.body.update = up; } // how they feel is worked out on their side
   hit(h, cal, speed, dir) {
     if (this.dead) return super.hit(h, cal, speed, dir); const f = this.frame(), wall = cal.g > 30 ? null : this.body.cover(h, dir, f), held = wall && cal.th * clamp(speed / cal.v, 0, 1) ** 0.7 <= wall[1];
-    const r = held ? { stopped: wall[0], push: 0.15 } : { push: 0.2, wound: { part: h.part, bleed: 6 } }; if (this.match.on) this.match.touched(h, f, dir, KEY.get(cal), speed); this.mark(h, dir, cal, r.wound, r, speed); return this.shake(r, dir, h);
+    const r = held ? { stopped: wall[0], push: 0.15 } : { push: 0.2, wound: { part: h.part, bleed: 6 } }; if (this.match.on) this.match.touched(h, f, dir, KEY.get(cal), speed, this); this.mark(h, dir, cal, r.wound, r, speed); return this.shake(r, dir, h);
   }
-  cut(h, dir, kind) { const f = this.frame(), wall = this.body.cover(h, dir, f), r = wall && (wall[0] !== 'vest' || kind !== 'stab') ? { stopped: wall[0], push: 0.08 } : { push: 0.2, wound: { part: h.part, bleed: 8, cut: true } }; if (this.match.on) this.match.touched(h, f, dir, kind, 0); if (!r.stopped) this.mark(h, dir, null, r.wound, r); return this.shake(r, dir, h); }
+  cut(h, dir, kind) { const f = this.frame(), wall = this.body.cover(h, dir, f), r = wall && (wall[0] !== 'vest' || kind !== 'stab') ? { stopped: wall[0], push: 0.08 } : { push: 0.2, wound: { part: h.part, bleed: 8, cut: true } }; if (this.match.on) this.match.touched(h, f, dir, kind, 0, this); if (!r.stopped) this.mark(h, dir, null, r.wound, r); return this.shake(r, dir, h); }
   shake(r, dir, h) { b.subVectors(h.point, this.pos).setY(0); this.vTwist += (b.z * dir.x - b.x * dir.z) * r.push * 60; this.tiltAxis.crossVectors(UP, dir).normalize(); this.vTilt += r.push * 5; this.lastHit = h; return r; } // the flinch you see
 }
 
@@ -81,17 +81,20 @@ export class Duel extends Match {
     else if (what === 'boom' && ['frag', 'he40', 'pg7', 'c4', 'smoke', 'flash'].includes(m[0]) && good(m[1]) && m[1].length === 3) { const at = V().fromArray(m[1]), i = this.ghosts.findIndex(e => e.bomb === m[0]); if (i >= 0) { const [e] = this.ghosts.splice(i, 1); e.o.removeFromParent(); p.loose = p.loose.filter(x => x !== e); } g.blast(m[0], at, true); }
     else if (what === 'dead' && !R.dead) { const dir = good(m[1] ?? []) && m[1]?.length === 3 ? V().fromArray(m[1]).normalize() : null; R.body.dead = true; R.die(dir, PARTS.includes(m[0]) ? m[0] : 'blood', {}, R.lastHit); g.stats.kills++; if (m[0] === 'head') g.stats.heads++; g.ui.say(`You got ${this.name}`, '', 1.6); this.fallen ??= 0.7; }
   }
-  bang(load, hush, tracer, m) { // they fired
-    const g = this.game, R = this.rival, pos = V().fromArray(m), dirs = []; for (let i = 3; i + 2 < m.length; i += 3) dirs.push(V().fromArray(m, i).normalize()); if (!dirs.length) return;
+  bang(load, hush, tracer, m, R = this.rival) { // they fired
+    const g = this.game, pos = V().fromArray(m), dirs = []; for (let i = 3; i + 2 < m.length; i += 3) dirs.push(V().fromArray(m, i).normalize()); if (!dirs.length) return;
     for (const d of dirs) g.fx.shoot(pos, d, load, R, tracer, undefined, hush); const c = CAL[load], far = pos.distanceTo(g.player.head); g.fx.flash(pos, dirs[0], 0.7 + (c.kick ?? 1) * 0.35, hush); R.vUp += 1.2; R.vBack += 0.8;
     play(hush ? 'quiet' : 'shot', { at: pos, volume: hush ? 0.8 : 1, far: hush ? 5 : 16, rate: c.pitch, reverb: hush ? 0.15 : 0.5, delay: Math.max(0, far / 343 - 0.02) });
   }
-  touched(h, f, dir, key, speed) { if (!key) return; const A = axes(f, h.part); if (h.shell) h.shell.n ??= ++this.count || (this.count = 1); this.say('hit', key, Math.round(speed), h.part, h.side, round(h.gap ?? 0), round(h.edge ?? 0), inside(A, a.subVectors(h.point, A.o), A.long), inside(A, dir), h.shell?.n ?? 0); }
-  hurt(key, speed, part, side, gap, edge, at, way, shell) { // their bullet or blade touched you: your body works out what it does
-    const p = this.game.player, blade = key === 'stab' || key === 'slash', cal = Object.hasOwn(CAL, key) ? CAL[key] : null; if (!blade && !cal || !PARTS.includes(part) || !['', 'left', 'right'].includes(side) || !Array.isArray(at) || !Array.isArray(way) || at.length !== 3 || way.length !== 3 || !good([speed, gap, edge, shell, ...at, ...way])) return;
-    const f = p.points(), A = axes(f, part), dir = outside(A, way).normalize(), point = outside(A, at, A.long).add(A.o); if (part === 'thigh' || part === 'shin' || /Arm/.test(part)) point.copy(p.woundPoint({ part, side }, f));
-    if (shell && this.shell?.n !== shell) this.shell = { n: shell, now: 0, from: null, p: point.clone() }; this.cause = [part, flat(dir)];
-    p.shot({ part, side, gap, edge, point, from: V().copy(point).addScaledVector(dir, -1), shell: shell ? this.shell : null }, cal, Math.min(speed, (cal?.v ?? 0) * 1.1), dir, f, blade ? key : undefined);
+  who() { return ['hit']; }
+  touched(h, f, dir, key, speed, x) { if (!key) return; const A = axes(f, h.part); if (h.shell) h.shell.n ??= ++this.count || (this.count = 1); this.say(...this.who(x), key, Math.round(speed), h.part, h.side, round(h.gap ?? 0), round(h.edge ?? 0), inside(A, a.subVectors(h.point, A.o), A.long), inside(A, dir), h.shell?.n ?? 0); }
+  read(f, [key, speed, part, side, gap, edge, at, way, shell]) { // the same spot on this copy of the body
+    const blade = key === 'stab' || key === 'slash', cal = Object.hasOwn(CAL, key) ? CAL[key] : null; if (!blade && !cal || !PARTS.includes(part) || !['', 'left', 'right'].includes(side) || !Array.isArray(at) || !Array.isArray(way) || at.length !== 3 || way.length !== 3 || !good([speed, gap, edge, shell, ...at, ...way])) return null;
+    const A = axes(f, part), dir = outside(A, way).normalize(), point = outside(A, at, A.long).add(A.o); if (shell && this.shell?.n !== shell) this.shell = { n: shell, now: 0, from: null, p: point.clone() };
+    return { h: { part, side, gap, edge, point, from: V().copy(point).addScaledVector(dir, -1), shell: shell ? this.shell : null }, cal, speed: Math.min(speed, (cal?.v ?? 0) * 1.1), dir, blade: blade ? key : undefined };
+  }
+  hurt(...m) { // their bullet or blade touched you: your body works out what it does
+    const p = this.game.player, f = p.points(), H = this.read(f, m); if (!H) return; const { h, cal, speed, dir, blade } = H; if (/thigh|shin|Arm/.test(h.part)) h.point.copy(p.woundPoint(h, f)); this.cause = [h.part, flat(dir)]; p.shot(h, cal, speed, dir, f, blade);
   }
 
   // ---------- What you do ----------

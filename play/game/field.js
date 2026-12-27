@@ -62,9 +62,10 @@ export async function pave(group, night) {
 export async function field(g) { // the mission: get in anything, shoot at anything
   const Z = 402; for (const [kind, x, z = Z] of [['jeep', 98], ['gunjeep', 105], ['bike', 110.5], ['bike', 113], ['post', 122], ['quad', 126.5], ['tank', 133], ['huey', 150, 384], ['apache', 174, 380], ['p40', 74, 380], ['p40', 0, 440]]) await park(g, kind, x, z, 0);
   g.everyFrame = await dummies(g, [['jeep', 112, 208], ['t90', 150, 196], ['jeep', 196, 176], ['t90', 210, 96], ['jeep', 128, 60], ['t90', 250, 10], ['t90', 150, -40], ['jeep', 210, -100], ['t90', 290, -130], ['t90', 140, -200]]);
-  g.touched = () => {}; g.objective = () => {
+  g.touched = () => {}; g.objective = () => dash(g);
+}
+export const dash = g => { // what the line of text says while you drive or fly
     const r = g.player.ride, K = r?.K; if (!r) return g.player.chute ? '' : 'Get in anything';
     if (K.air === 'plane') return r.landed ? r.power < 0.9 ? 'Runway, then full power' : r.v < 40 ? `${Math.round(r.v * 2.237)} mph. Pull up at 90` : 'Pull up' : `${Math.round(r.v * 2.237)} mph`;
     return K.air ? `${g.rides.filter(t => t.kind === 't90' && !t.wreck).length} empty tanks` : K.cannon || K.fixed ? 'Targets straight ahead' : `${Math.round(Math.abs(r.v) * 2.237)} mph`;
-  };
-}
+};
