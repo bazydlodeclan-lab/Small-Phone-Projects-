@@ -120,6 +120,7 @@ export class Player {
   }
   slot(name) { return (this.prone ? LYING : SLOTS)[name]; }
   slotPoint(name, out) {
+    if (this.ride?.K.air) return out.copy(this.body.position).setY(-900); // your guns are stowed away while you fly
     if (this.prone) { const p = LYING[name].p; return out.set(p[0], 0, -p[2]).applyQuaternion(this.facing).add(this.body.position).setY(this.feet.y + (name === 'back' ? Math.max(p[1], this.head.y - this.feet.y - 0.06) : p[1])); }
     return out.fromArray(SLOTS[name].p).setZ(-SLOTS[name].p[2]).applyMatrix4(this.body.matrixWorld);
   }
@@ -384,11 +385,11 @@ export class Player {
 
   // ---------- Walking ----------
   move(dt) {
-    const L = this.hands.left, R = this.hands.right, w = this.game.world, rig = this.rig;
+    const L = this.hands.left, R = this.hands.right, w = this.game.world, rig = this.rig, still = this.game.ui.open; // with the menu open you stay where you are
     const headNow = () => this.eyes.getWorldPosition(V());
     const dead = (x, z = 0.15) => Math.abs(x) < z ? 0 : (x - Math.sign(x) * z) / (1 - z); if (this.ride && !this.dead) return; // it carries you
     if (!this.dead) {
-      const turn = dead(R.stick[0]) * (this.scoping ? 0.25 : 1);
+      const turn = still ? 0 : dead(R.stick[0]) * (this.scoping ? 0.25 : 1);
       if (turn) { const p = headNow(), an = -turn * this.settings.turn * Math.PI / 180 * dt; rig.position.sub(p).applyAxisAngle(UP, an).add(p); rig.rotation.y += an; rig.updateMatrixWorld(true); }
       if (this.scoping) { const g = this.scoping; g.zoom = clamp(g.zoom * Math.exp(-dead(R.stick[1], 0.4) * dt * 1.6), g.zooms[0], g.zooms[1]); }
       
@@ -403,7 +404,7 @@ export class Player {
     const limp = fell || this.dead ? 0 : life.limp, short = limp && (limp < 0) === !!this.foot ? Math.abs(limp) : 0, sag = short * Math.sin(Math.PI * clamp(this.stride / 0.6, 0, 1)) * Math.min(1, this.go?.length() ?? 0); // a limp: the step on the bad leg is short, slow and low. The dip stays small in the headset, or you get motion sick
     this.dropTo = this.boost + (fell ? Math.min(0, 0.42 - real) : 0) - sag * (this.game.phone ? 0.05 : 0.015); this.drop += clamp(this.dropTo - this.drop, -dt * 2.6, dt * 2.6);
     const tall = this.eyes.position.y + this.drop; this.stance = tall < 0.72 ? 2 : tall < 1.22 ? 1 : 0; // you crouch and lie down for real
-    let x = dead(L.stick[0]), z = dead(L.stick[1]); const size = Math.min(1, Math.hypot(x, z));
+    let x = still ? 0 : dead(L.stick[0]), z = still ? 0 : dead(L.stick[1]); if (still) this.go?.set(0, 0, 0); const size = Math.min(1, Math.hypot(x, z));
     if (L.pressed(3) && !this.dead && this.bootDoor()) this.booted = this.game.time; else if (L.pressed(3) && size > 0.2 && life.canSprint) this.sprint = true; if (size < 0.2 || !life.canSprint || busy) this.sprint = false;
     const fast = this.sprint && z < 0.3, top = fast ? life.top * GEAR.shoes[this.wear.shoes].quick : Math.min([3.4, 1.9, 0.9][this.stance] * life.speed ** (this.stance === 2 ? 0.5 : 0.8), life.top) * (busy ? 0.45 : 1);
     const wade = w.map.sea || w.map.isle ? clamp(-(this.feet.y + 0.05) / 0.9, 0, 1) : 0;
@@ -415,7 +416,7 @@ export class Player {
     for (let i = 0; i < steps; i++) { f.addScaledVector(this.go, dt / steps); w.push(f, Math.max(p.y - floorY, 0.45), 0.23); if (w.map.sea && f.z > this.feet.z && w.map.height(f.x, f.z) < -1 && (w.floor(f.x, f.y + 0.62, f.z, 60) ?? 0) < -0.95) f.z = Math.min(f.z, this.feet.z); } // chest deep: no further out
     if (w.map.isle && w.map.height(f.x, f.z) < -1 && f.y < 0.2) { const k = Math.hypot(this.feet.x, this.feet.z) / Math.hypot(f.x, f.z); if (k < 1) { f.x *= k; f.z *= k; } }
     if (w.map.wide) { const m = w.map.nav - 6; if (Math.abs(f.x) > m || Math.abs(f.z) > m) { f.x = clamp(f.x, -m, m); f.z = clamp(f.z, -m, m); if (!(this.edge > this.game.time)) { this.edge = this.game.time + 12; this.game.ui.say('Edge of the map', 'Turn around', 3); } } }
-    if (this.chute) { this.glide(f, x, z, yaw, dt); rig.position.x += f.x - p.x; rig.position.z += f.z - p.z; rig.position.y = f.y + this.drop; return; }
+    if (still && !this.game.match?.live && (this.chute || this.fallSpeed > 0)) return; if (this.chute) { this.glide(f, x, z, yaw, dt); rig.position.x += f.x - p.x; rig.position.z += f.z - p.z; rig.position.y = f.y + this.drop; return; }
     this.speed = Math.hypot(f.x - this.lastHead.x, f.z - this.lastHead.z) / Math.max(dt, 0.004); this.lastHead.copy(f);
     const ground = w.floor(f.x, f.y + 0.62, f.z, 60);
     if (ground === null || f.y - ground > 0.35) { this.fallSpeed += 9.8 * dt; f.y = Math.max(f.y - this.fallSpeed * dt, ground ?? this.game.world.spawn.y); }

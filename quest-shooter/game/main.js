@@ -199,7 +199,7 @@ const game = {
   // ---------- Explosions ----------
   arrived(bullet, p) { // a grenade or rocket hit something
     if (bullet.from?.friend) return;
-    const far = p.distanceTo(bullet.start), arms = /pg7|^t1/.test(bullet.cal.boom) ? 5 : 14; // real ones only arm after flying a while, so they can't kill the shooter
+    const far = p.distanceTo(bullet.start), arms = /pg7|pod|^t1/.test(bullet.cal.boom) ? 5 : 14; // real ones only arm after flying a while, so they can't kill the shooter
     if (far < arms) { play('dirt', { at: p, volume: 1, far: 5 }); this.ui.say('Too close to go off', `It arms itself after ${arms} m`, 2.5); } else this.blast(bullet.cal.boom, p);
   },
   blast(kind, p, heard) {
@@ -207,7 +207,7 @@ const game = {
     if (kind === 'flash') return this.flashbang(p);
     if (kind === 'smoke') { this.fx.cloud(p, [0.62, 0.16, 0.13]); play('hiss', { at: p, volume: 1, far: 5 }); return; }
     // tnt = the same punch in kilograms of TNT, bits = how many dangerous fragments fly out
-    const [tnt, bits, size, fire] = { frag: [0.245, 3400, 1], he40: [0.06, 900, 0.7], pg7: [0.75, 1300, 1.5, 1], c4: [0.76, 160, 1.5, 1], gas: [0.5, 260, 1.7, 1], barrel: [1.1, 420, 2.3, 1], t120: [3.6, 5200, 2.2, 1], t125: [3.2, 4800, 2.2, 1] }[kind];
+    const [tnt, bits, size, fire] = { frag: [0.245, 3400, 1], he40: [0.06, 900, 0.7], pg7: [0.75, 1300, 1.5, 1], pod: [1.4, 2200, 1.7, 1], c4: [0.76, 160, 1.5, 1], gas: [0.5, 260, 1.7, 1], barrel: [1.1, 420, 2.3, 1], t120: [3.6, 5200, 2.2, 1], t125: [3.2, 4800, 2.2, 1] }[kind];
     const pressure = r => { const z = Math.max(r, 0.2) / Math.cbrt(tnt), f = x => Math.sqrt(1 + (z / x) ** 2); return 101 * 808 * (1 + (z / 4.5) ** 2) / f(0.048) / f(0.32) / f(1.35); }; // Kinney and Graham's measured blast curve
     this.team.hot = 10; const from = p.clone(); from.y += 0.12; const far = this.player.head.distanceTo(p); this.fx.explode(from, size, fire); play('blast', { at: p, volume: 1.4, far: 22 * size, reverb: 1, delay: far / 343 }); this.noise(p, 260);
     const metal = { g: 0.2, v: 1300, th: 1.7, exp: 0.8, hole: 0.8, dmg: 12 }; const hurt = (caps, middle, wave, chip) => {
@@ -339,7 +339,7 @@ function touch() { // no headset: play with your thumbs
   game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
   game.phone = new Phone(game); 
   navigator.serviceWorker?.register('../sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage([location.href, ...performance.getEntriesByType('resource').map(e => e.name)])).catch(() => {}); // keeps the files on the phone, also those that came in before the keeper was awake
-  game.phone.update(0.01); game.player.update(0.01); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.player.began); game.phone.stats = null; document.body.classList.add('playing');
+  game.phone.update(0.01); game.player.update(0.01); if (game.match?.free) game.match.drop(); else if (game.player.ride) game.player.ride.mount(game.player.ride.seat); else game.player.spawnAt(game.player.began); game.phone.stats = null; document.body.classList.add('playing');
   if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions');
 }
 backup.onclick = () => { if (window.XRWebGLBinding) delete XRWebGLBinding.prototype.createProjectionLayer; enter(); }; // the older way of sending pictures to a headset
@@ -359,7 +359,7 @@ async function enter() {
     if (session.supportedFrameRates?.includes(72)) session.updateTargetFrameRate(72).catch(() => {}); // never wait for this: some headsets don't answer
     game.ui.flat = false; for (const s in game.player.guns) game.player.guns[s].group.visible = true;
     let waiting = 8; // give the headset a few frames to find you, then stand you on the start point
-    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); if (game.match?.free) game.match.drop(); else game.player.spawnAt(game.player.began); if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions'); }; // everything else is chosen in the menu inside VR
+    const settle = () => { if (--waiting) return session.requestAnimationFrame(settle); if (game.match?.free) game.match.drop(); else if (game.player.ride) game.player.ride.mount(game.player.ride.seat); else game.player.spawnAt(game.player.began); if (MAPS[first]) game.ui.say(MAPS[first].name, MAPS[first].text, 6); else game.ui.show('missions'); }; // everything else is chosen in the menu inside VR
     session.requestAnimationFrame(settle);
     document.body.classList.add('playing');
   } catch (e) { status.textContent = `Could not start VR: ${e.message}`; backup.hidden = false; }

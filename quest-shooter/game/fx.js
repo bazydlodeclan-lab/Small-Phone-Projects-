@@ -107,7 +107,7 @@ export class Effects {
       if (wall && !e.cal.boom && this.game.world.soft?.(wall.point)) { this.impact(wall, d, e); e.v.multiplyScalar(0.9); e.p.copy(wall.point).addScaledVector(d, 0.03); return e.v.length() > 60; }
       if (wall && !e.cal.boom && this.pierce(wall, d, e)) return true;
       if (wall) { e.mesh?.removeFromParent(); if (e.cal.boom) { const way = d.clone(); this.game.arrived(e, wall.point.clone().addScaledVector(d, -0.05)); if (ride && on.distanceTo(e.start) > 5) ride.shell(e.cal.boom, on, way); d.copy(way); } this.impact(wall, d, e); return false; }
-      if (e.mesh) { e.mesh.position.copy(e.p); e.mesh.quaternion.setFromUnitVectors(FRONT, d); if (e.cal.boom === 'pg7') { this.smoke.add(e.p, { life: rand(1, 2), size: 0.15, grow: 0.9, color: [0.72, 0.72, 0.72], alpha: 0.35 }); this.glow.add(b.copy(e.p).addScaledVector(d, -0.3), { life: 0.05, size: 0.5, color: [4, 2.4, 1] }); } if (e.age > 4.5) { e.mesh.removeFromParent(); return false; } }
+      if (e.mesh) { e.mesh.position.copy(e.p); e.mesh.quaternion.setFromUnitVectors(FRONT, d); if (/pg7|pod/.test(e.cal.boom)) { this.smoke.add(e.p, { life: rand(1, 2), size: 0.15, grow: 0.9, color: [0.72, 0.72, 0.72], alpha: 0.35 }); this.glow.add(b.copy(e.p).addScaledVector(d, -0.3), { life: 0.05, size: 0.5, color: [4, 2.4, 1] }); } if (e.age > 4.5) { e.mesh.removeFromParent(); return false; } }
       if (n < 80 && e.tracer && e.age > 0.012) {
         const l = Math.min(len * 0.8, 9);
         q.setFromUnitVectors(Z, d);

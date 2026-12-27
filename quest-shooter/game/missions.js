@@ -35,6 +35,9 @@ export const MISSIONS = {
 
   tanks() { return tanks(this); },
   drive() { return drive(this); },
+  dogfight() { return dogfight(this); },
+  gunship() { return gunship(this); },
+  flight() { return flight(this); },
   fast() { this.versus({ mode: pick(['1v1', '2v2', '3v3', 'tdm']), kills: 10, rounds: 2 }); },
   aim() { this.trainer = new Aim(this); }, // drills are picked in the menu
 

@@ -18,7 +18,7 @@ export const KINDS = {
 };
 export const MAKE = {}; // helicopters and planes are made in fly.js
 // How much one hit takes off a tank's 100, from the front, the side and the back
-const PIERCE = { pg7: [7, 38, 70], t120: [62, 100, 100], t125: [18, 42, 65], c4: [10, 34, 55], he40: [0, 3, 8] };
+const PIERCE = { pg7: [7, 38, 70], pod: [27, 62, 100], t120: [62, 100, 100], t125: [18, 42, 65], c4: [10, 34, 55], he40: [0, 3, 8] };
 const shade = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.filter = 'blur(6px)'; g.fillStyle = '#000'; g.fillRect(14, 14, 36, 36); return new THREE.CanvasTexture(c); })();
 const under = new THREE.MeshBasicMaterial({ map: shade, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), iron = new THREE.MeshStandardMaterial({ color: 0x2b2d28, roughness: 0.6, metalness: 0.5 });
 
@@ -67,7 +67,7 @@ export class Ride {
     this.drive = [0, 0]; this.hand = undefined; this.was = null; if (this.engine) { this.engine.stop(); this.engine = null; play('winddown', { at: this.pos, volume: 0.4, rate: K.tone }); }
     if (!K.out) { if (this.game.phone) { p.drop = p.dropTo = p.boost ?? 0; this.at(...a.set(0, 0, 1.05).applyAxisAngle(UP, this.look), b); p.stand({ x: b.x, y: W.floor(b.x, this.pos.y + 1, b.z, 5) ?? this.pos.y, z: b.z, turn }); } return; }
     p.drop = p.dropTo = p.boost ?? 0; const [x, z] = K.out; let best = null; for (const [u, w] of [[x, z], [-x, z], [x * 0.7, -(K.box?.[0][2] ?? 0) + 0.7], [0, (K.box?.[0][2] ?? 0) - 0.8]]) { this.at(u, 0.2, w, a); const y = W.floor(a.x, this.pos.y + 1.2, a.z, 5); if (y === null) continue; a.y = y; b.copy(a); W.push(b, 1.7, 0.25); if (b.distanceTo(a) < 0.35) { best = b.clone(); break; } best ??= b.clone(); }
-    p.stand({ x: best?.x ?? this.pos.x, y: best?.y ?? this.pos.y + 1, z: best?.z ?? this.pos.z, turn }); if (!quiet && Math.abs(this.v) > 6) p.landed(Math.min(11, Math.abs(this.v) * 0.7)); // jumping off at speed hurts
+    p.stand({ x: best?.x ?? this.pos.x, y: best?.y ?? this.pos.y + 1, z: best?.z ?? this.pos.z, turn }); if (!quiet) this.game.team.catchUp(); if (!quiet && Math.abs(this.v) > 6) p.landed(Math.min(11, Math.abs(this.v) * 0.7)); // jumping off at speed hurts
   }
   spot(out) { // your eyes, in the world
     const K = this.K, P = this.part; if (this.seat === 'gun') { const [x, y, z] = K.gun; a.set(0, 0.44, 1.02).applyAxisAngle(UP, this.game.phone ? this.look : this.orbit); return out.set(x + a.x, y + a.y, z + a.z).applyMatrix4(this.group.matrixWorld); }
