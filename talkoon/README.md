@@ -18,7 +18,7 @@ It runs on the web (and offline once opened), Android, Windows and Linux from on
 
 | Command | Does |
 |---|---|
-| `npm install` | Gets everything ready (once) |
+| `npm install` | Gets everything ready (once). Needs [Node 24](https://nodejs.org) |
 | `npm run dev` | Opens the app for editing at the address it prints |
 | `npm test` | Checks the engine, including pretend learners practising for five months |
 | `npm run build` then `npm run e2e` | Builds the app and tests it in a real browser |

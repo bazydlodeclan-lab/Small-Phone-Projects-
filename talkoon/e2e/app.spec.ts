@@ -96,7 +96,7 @@ test('a damaged save never crashes the app', async ({ page }) => { await page.ad
 test('works with the keyboard alone @wide', async ({ page }) => {
   await begin(page); await page.locator('.start').focus(); await page.keyboard.press('Enter')
   await page.waitForSelector('.intro'); await page.keyboard.press('Enter'); await page.waitForTimeout(150); await page.keyboard.press('Enter')
-  await page.waitForSelector('.stage .opts'); await page.keyboard.press('1'); await expect(page.locator('.verdict .btn.main')).toBeFocused()
+  await page.waitForSelector('.stage .opts'); await page.waitForTimeout(150); await page.keyboard.press('1'); await expect(page.locator('.verdict .btn.main')).toBeFocused()
 })
 test('works with no internet after the first visit', async ({ page, context }) => {
   await begin(page); await page.evaluate(async () => { await navigator.serviceWorker.ready }); await page.waitForTimeout(1500); await page.reload(); await page.waitForSelector('.page.today')

@@ -70,9 +70,10 @@ export async function playSession(p: Page, target: string, wrong: (i: number) =>
   const kinds: string[] = []
   for (let i = 0; i < 150; i++) {
     if (await p.locator('.summary').count()) return kinds
-    const before = await p.locator('.stage').innerHTML()
+    // A missed question can come straight back looking identical, so mark this one rather than compare its text.
+    await p.locator('.stage').evaluate(e => { e.id = 'answered' })
     kinds.push(await answer(p, target, !wrong(i)))
-    await p.waitForFunction(b => document.querySelector('.summary') || document.querySelector('.stage')?.innerHTML !== b, before, { timeout: 5000 })
+    await p.waitForFunction(() => !document.getElementById('answered') && document.querySelector('.summary, .stage'), null, { timeout: 5000 })
   }
   throw new Error('session never ended')
 }

@@ -12,12 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: talkoon/**/package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: talkoon/**/package-lock.json }
       - run: npm ci
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: failed-tests, path: talkoon/test-results }
       - run: npm ci && npm run check && npm test
         working-directory: talkoon/server
       - uses: actions/upload-artifact@v4
@@ -28,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: talkoon/package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: talkoon/package-lock.json }
       - run: npm ci
       - run: npm run dist:win
       - uses: actions/upload-artifact@v4
@@ -39,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: talkoon/package-lock.json }
+        with: { node-version: 24, cache: npm, cache-dependency-path: talkoon/package-lock.json }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - run: npm ci

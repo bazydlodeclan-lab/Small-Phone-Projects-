@@ -3,6 +3,12 @@ apply plugin: 'com.android.application'
 // The version comes from package.json, so there is one place to change it: 1.2.3 becomes build number 10203.
 def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
 def nums = appVersion.tokenize('.').collect { it.toInteger() }
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
     namespace = "app.talkoon"
@@ -10,7 +16,6 @@ android {
     defaultConfig {
         applicationId "app.talkoon"
         minSdkVersion rootProject.ext.minSdkVersion
-        targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode nums[0] * 10000 + nums[1] * 100 + nums[2]
         versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -24,25 +29,19 @@ android {
     signingConfigs {
         release {
             if (System.getenv('TALKOON_KEYSTORE')) {
-                storeFile file(System.getenv('TALKOON_KEYSTORE'))
-                storePassword System.getenv('TALKOON_KEYSTORE_PASSWORD')
-                keyAlias 'talkoon'
-                keyPassword System.getenv('TALKOON_KEYSTORE_PASSWORD')
+                storeFile = file(System.getenv('TALKOON_KEYSTORE'))
+                storePassword = System.getenv('TALKOON_KEYSTORE_PASSWORD')
+                keyAlias = 'talkoon'
+                keyPassword = System.getenv('TALKOON_KEYSTORE_PASSWORD')
             }
         }
     }
     buildTypes {
         release {
-            if (System.getenv('TALKOON_KEYSTORE')) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (System.getenv('TALKOON_KEYSTORE')) signingConfig = signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
-    }
-}
-
-repositories {
-    flatDir{
-        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
     }
 }
 
@@ -55,7 +54,6 @@ dependencies {
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-    implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'
