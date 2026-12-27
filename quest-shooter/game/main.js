@@ -22,8 +22,8 @@ import { makeDoors } from './doors.js';
 import { Tutorial } from './tutorial.js';
 import { skyAt, lampAt, lightNear, fade, flare } from './light.js';
 import { Phone } from './phone.js';
-import { park, Rides } from './rides.js';
-import { dummies } from './tanks.js';
+import { Rides } from './rides.js';
+import { Yard } from './yard.js';
 import './fly.js';
 import { Friends } from './net.js';
 import { setup, play, startAudio, hush, setEars, rand, shuffle, pick, clamp } from './core.js';
@@ -63,7 +63,7 @@ const game = {
   },
   async load(id, tutorial) {
     Rides.clear(this); this.squad.clear(); this.fx.clear(); for (const t of this.targets) t.group.removeFromParent(); this.targets = [];
-    this.range?.clear(); this.range = null; this.course?.clear(); this.course = null; this.trainer?.clear(); this.trainer = null; this.tutorial?.stop(); this.tutorial = null;
+    this.range?.clear(); this.range = null; this.yard?.clear(); this.yard = null; this.course?.clear(); this.course = null; this.trainer?.clear(); this.trainer = null; this.tutorial?.stop(); this.tutorial = null;
     const pair = this.pair; this.pair = null; // a mission together with a friend
     useRules(tutorial ? { ...myRules(), health: 'body', heal: false } : id === 'friends' || pair ? this.net.duel.rules : null);
     if (id === 'fast') MAPS.fast.map = pick(ARENAS.filter(m => m !== MAPS.fast.map)); const on = MAPS[id].map ?? id; const night = !!(MAPS[id].night || this.late && !tutorial && id !== 'aim'); await this.world.build(on, MAPS[id].spawn, night); await this.lights.build(this.world.group); DIM.value = night ? 0.07 : 1; await this.squad.ready();
@@ -114,8 +114,8 @@ const game = {
     for (const [i, d] of [100, 150, 200, 300, 400, 600, 800, 1000, 1300, 1609].entries()) { const x = (i % 2 ? 1 : -1) * (4 + d * 0.012); put(x, 4 - Math.sqrt(d * d - x * x), 0.28 + d * 0.00045, d === 1609 ? '1 mile' : `${d} m`); }
     [[33, -12], [36, -17], [43, -13], [44, -6], [37.5, -8], [30, -18]].forEach(([x, z]) => put(x, z, 0.2, 'Kill house', 'man'));
     const stand = new THREE.Mesh(mergeGeometries(legs), post); scene.add(stand); this.targets[0].group.addEventListener('removed', () => stand.removeFromParent());
-    this.objective = () => this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
-    if (!tutorial) { await park(this, 'quad', 8.8, -7.4); this.everyFrame = await dummies(this, [['jeep', -13, -95], ['jeep', 17, -150], ['jeep', -20, -240]]); } // the turret you sit in, and something to use it on
+    this.objective = () => this.yard?.objective() ?? this.lastRing ?? 'Shoot anything'; this.lastRing = null; this.range = new Range(this); await this.range.build();
+    if (!tutorial) { const Y = this.yard = new Yard(this); await Y.build(); this.everyFrame = dt => Y.update(dt); } // turrets, cars, a tank, helicopters and a plane
   },
   makeDoors(list) { return makeDoors(this, list, this.world.map.building.floor); },
   reach(h, near) { for (const r of this.rides) r.reach(h, near); if (this.crate) near(h.pos.distanceTo(this.crate), 0.45, () => this.restock(h)); for (const d of this.doors) if (!d.gone) near(h.pos.distanceTo(d.handle(a)), 0.17, () => d.grab(h)); for (const x of this.squad.list) if (x.tied && !x.dead) near(h.pos.distanceTo(x.wrists), 0.3, () => x.free(h)); this.ground.reach(h, near); this.goggles.reach(h, near); this.steal?.(h, near); this.match?.reach?.(h, near); if (this.lights.lit) this.lights.reach(h, near); this.range?.reach(h, near); this.tutorial?.reach?.(h, near); },
