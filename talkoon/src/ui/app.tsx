@@ -57,7 +57,7 @@ export function App() {
   const body = page === 'unit' && u ? <UnitView c={c} u={u} go={go} />
     : page === 'story' && u ? <Story key={u.id} c={c} u={u} onDone={n => { setProgress(p => ({ ...p, stories: { ...p.stories, [u.id]: 1 + n } })); practised(5, 90) }} onTalk={() => go(`talk/${u.id}`)} />
     : page === 'talk' && u ? <Talk key={u.id} c={c} u={u} onDone={n => { setProgress(p => ({ ...p, talks: { ...p.talks, [u.id]: 1 + n } })); practised(5, 90) }} onExit={() => go('today')} />
-    : page === 'listen' ? <Listen key={c.target} c={c} onDone={practised} onExit={() => go('today')} />
+    : page === 'listen' ? <Listen key={c.target} c={c} onPhrase={s => practised(1, s)} onExit={() => go('today')} />
     : page === 'explore' ? <Explore c={c} go={go} /> : page === 'progress' ? <ProgressView c={c} go={go} /> : page === 'you' ? <You c={c} go={go} /> : page === 'tutor' && API ? <Tutor c={c} go={go} />
     : <><Today c={c} onStart={p => start(p.list)} onTip={tip} onListen={() => go('listen')} />{API && <div class="page"><button type="button" class="tip" onClick={() => go('tutor')}><span class="temo" aria-hidden="true">🦝</span><span><strong>{t('tutor')}</strong><span class="muted">{t('tutor_text')}</span></span></button></div>}</>
   const tab = ['unit', 'story', 'talk'].includes(page) ? 'explore' : TABS.some(x => x[0] === page) ? page : 'today'

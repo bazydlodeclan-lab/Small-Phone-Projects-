@@ -9,11 +9,11 @@ import { Bar, Base, Btn, Rac, Target } from './bits'
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms))
 
 /** Hands-free practice: hear it in your language, say it in the new one, hear the answer twice. */
-export function Listen({ c, onDone, onExit }: { c: Course; onDone: (n: number, secs: number) => void; onExit: () => void }) {
+export function Listen({ c, onPhrase, onExit }: { c: Course; onPhrase: (secs: number) => void; onExit: () => void }) {
   const [list] = useState(() => handsFree(c, get().courses[c.target]!, get().settings))
   const [n, setN] = useState(0), [on, setOn] = useState(false), [shown, setShown] = useState(false), [bad, setBad] = useState(false)
-  const heard = useRef(0), secs = useRef(0), id = list[n]
-  useEffect(() => { warm(c.base, list); warm(c.target, list); return () => { if (heard.current) onDone(heard.current, secs.current) } }, [])
+  const heard = useRef(0), id = list[n]
+  useEffect(() => { warm(c.base, list); warm(c.target, list) }, [])
   useEffect(() => {
     if (!on || !id) return
     let live = true
@@ -24,10 +24,10 @@ export function Listen({ c, onDone, onExit }: { c: Course; onDone: (n: number, s
       // Longer phrases get a longer pause to say them in.
       const words = (c.t.items[id].t ?? c.t.items[id].v[0].split(' ')).length, steps = [() => say(c.base, id), () => wait(1800 + words * 500), () => { setShown(true); return say(c.target, id, slow) }, () => wait(1200 + words * 300), () => say(c.target, id, slow), () => wait(1200)]
       for (const s of steps) { const ok = await s(); if (!live) return; if (ok === false) { setBad(true); setOn(false); return } }
-      heard.current++; setShown(false); setN(n + 1)
+      heard.current++; onPhrase(Math.round((Date.now() - began) / 1000)); setShown(false); setN(n + 1)
     }
     run()
-    return () => { live = false; stop(); screen?.release(); secs.current += Math.round((Date.now() - began) / 1000) }
+    return () => { live = false; stop(); screen?.release() }
   }, [on, n])
   if (!id) return <div class="page center"><Rac mood="yay" size={120} /><h1>{t('hf_done', { n: num(heard.current) })}</h1><Btn onClick={onExit}>{t('done')}</Btn></div>
   return <div class="page listen center"><h1>{t('hf')}</h1><p class="muted">{t('hf_text')}</p><Bar value={n / list.length} label={t('session_progress')} />
