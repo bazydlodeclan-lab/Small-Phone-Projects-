@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { tex, play, rand } from './core.js';
 import { lit } from './light.js';
+import { cut } from './lod.js';
 
-export async function makeSea(map, group) {
+export async function makeSea(map, group, herds) {
   const axis = (a, b, step, near) => { const c = [a]; for (let x = a, s = step; x < b;) { x += s; if (Math.abs(x) > near) s *= 1.22; c.push(Math.min(x, b)); } return c; };
   const { level = 0, open = false } = map.sea ?? {}, right = axis(0, map.isle ? 20000 : open ? 2000 : 1400, map.isle ? 8 : open ? 2.5 : 5, map.isle ? 984 : 90), X = [...right.slice(1).reverse().map(x => -x), ...right], Z = open || map.isle ? X : axis(38, 2200, 0.8, 84), P = [], D = [], K = 6, tiles = Array.from({ length: K * K }, () => []); // open: water on every side, with a long slow swell
   for (const z of Z) for (const x of X) { P.push(x, level, z); D.push(open ? 9 : Math.min(9, -map.height(x, z))); }
@@ -52,11 +53,7 @@ export async function makeSea(map, group) {
         vec2 w = (texture2D(uWaves, at * 0.19 + vec2(uTime * 0.018, -uTime * 0.05)).xy + texture2D(uWaves, at.yx * 0.043 + vec2(-uTime * 0.011, uTime * 0.009)).xy - 1.0) * vec2(1.0, 1.0) * calm * near;
         normal = normalize(normal + (viewMatrix * vec4(w.x, 0.0, -w.y, 0.0)).xyz * 0.55);`);
   };
-  for (const index of tiles) { // in pieces, so the water behind you is not drawn
-    if (!index.length) continue; const part = new THREE.BufferGeometry(), box = new THREE.Box3(), v = new THREE.Vector3(); for (const k in g.attributes) part.setAttribute(k, g.attributes[k]); part.setIndex(index);
-    for (const i of index) box.expandByPoint(v.fromArray(P, i * 3)); part.boundingSphere = box.expandByScalar(2).getBoundingSphere(new THREE.Sphere());
-    const mesh = new THREE.Mesh(part, mat); mesh.receiveShadow = true; mesh.renderOrder = 2; group.add(mesh);
-  }
+  const mesh = herds.land(tiles.filter(index => index.length).map(index => { const part = cut(g, index); part.computeBoundingSphere(); part.boundingSphere.radius += 2; return { shapes: [part], ball: part.boundingSphere }; }), mat); mesh.renderOrder = 2; group.add(mesh); // in pieces, so the water behind you is not drawn
   let next = 0;
   return { update(dt, ear) { // one breaker after another, louder the closer you stand
     clock.value += dt; next -= dt; if (next > 0) return; next = rand(2.2, 4.2); if (open) { play('surf', { at: new THREE.Vector3(Math.sign(ear.x || 1) * 11, level, ear.z + rand(-16, 16)), volume: rand(0.3, 0.6), rate: rand(0.7, 0.95), far: 9 }); return; }

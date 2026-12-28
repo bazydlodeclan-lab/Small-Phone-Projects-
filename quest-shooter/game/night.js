@@ -1,5 +1,6 @@
 // Night: moon, stars and the Milky Way
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { load, play } from './core.js';
 import { cells, lampLevels, lampAt, burning, flare, openSky } from './light.js';
 import { Mover, breathe } from './world.js';
@@ -74,7 +75,8 @@ const EMPTY = /Crash|Ruins|Scrapyard|Bunker|Campsite/, FRONT = { house: 9, barn:
 const yards = (map, id) => map.places.flatMap(([name, x, z, r], i) => EMPTY.test(name) || !i && id !== 'island' ? [] : map.props.filter(p => FRONT[p[0]] && Math.hypot(p[1] - x, p[2] - z) < r + 6).slice(0, 7).map(([kind, X, Z]) => { const wide = Math.abs(x - X) > Math.abs(z - Z), dx = wide ? Math.sign(x - X) : 0, dz = wide ? 0 : Math.sign(z - Z) || 1, d = FRONT[kind]; return [X + dx * d, kind === 'shack' ? 2.1 : 2.7, Z + dz * d, -dx, -dz, undefined, kind === 'house' && id !== 'island' ? [X, 1, Z] : null]; }));
 const rooms = (map, S) => S.towers.flatMap(([x, z]) => { const b = map.props.filter(p => /town_(five|fivb|nine)/.test(p[0])).map(p => [Math.hypot(p[1] - x, p[2] - z), p]).sort((a, c) => a[0] - c[0])[0]; if (b[0] > 75) return []; const [, X, Z, turn] = b[1], t = turn * Math.PI / 180; return [[5, 1], [-5, 3]].map(([u, floor]) => [X + u * Math.cos(t) + 3.5 * Math.sin(t), 1.2 + floor * 3, Z - u * Math.sin(t) + 3.5 * Math.cos(t)]); });
 const HEAD = [0.3, 5.9]; // where the lamp of a street light sits
-const v = new THREE.Vector3(), w = new THREE.Vector3(), warm = new THREE.Color(1, 0.86, 0.62);
+const LIT = new THREE.Color(0xffd9a0).multiplyScalar(9), DARK = new THREE.Color(0x3a3630); // a bulb that is on, and one that is off
+const m = new THREE.Matrix4(), v = new THREE.Vector3(), w = new THREE.Vector3(), warm = new THREE.Color(1, 0.86, 0.62);
 let halo;
 const glare = () => halo ??= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(0.12, 'rgba(255,255,255,.55)'); q.addColorStop(0.4, 'rgba(255,255,255,.1)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 
@@ -83,26 +85,31 @@ export class Lights {
   async build(group) {
     const S = this.game.world.night && SPOTS[this.game.world.id], W = this.game.world; this.lamps = []; this.power = []; if (!S) { if (this.lit) lampLevels(); this.lit = false; return; } this.lit = true; const more = S.yards ? yards(W.map, W.id) : [], inside = S.rooms ? rooms(W.map, S) : []; if (S.rooms) for (const [x, z] of S.towers) openSky(x, W.map.height(x, z) - 0.5, z, 150, 21, 1.5);
     const [flood, tower] = await Promise.all([load('props/floodlight'), load('props/lighttower')]), mains = -1;
-    const add = (o, at, dir, power, size, reach, strength) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare(), color: warm.clone().multiplyScalar(2.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); s.position.copy(at); if (dir.y > -0.99) s.position.addScaledVector(dir, 0.12); s.scale.setScalar(size); s.renderOrder = 4; if (size > 0.1) s.onBeforeRender = (r, sc, cam) => { const k = Math.max(size, cam.position.distanceTo(s.position) * 0.011); if (s.scale.x !== k) { s.scale.setScalar(k); } }; // a lamp far away is still a bright point
-      group.add(s); if (o) group.add(o); this.lamps.push({ o, s, at: at.clone(), dir: dir.clone(), power, reach, strength, alive: true, cells: null }); };
+    const add = (at, dir, power, size, reach, strength) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glare(), color: warm.clone().multiplyScalar(2.4), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false })); s.position.copy(at); if (dir.y > -0.99) s.position.addScaledVector(dir, 0.12); s.scale.setScalar(size); s.renderOrder = 4; if (size > 0.1) s.onBeforeRender = (r, sc, cam) => { const k = Math.max(size, cam.position.distanceTo(s.position) * 0.011); if (s.scale.x !== k) { s.scale.setScalar(k); } }; // a lamp far away is still a bright point
+      group.add(s); this.lamps.push({ s, at: at.clone(), dir: dir.clone(), power, reach, strength, alive: true, cells: null }); };
+    const shine = new THREE.MeshBasicMaterial(), many = async (list, spots, most) => { // every copy of the same lamp goes out in one go
+      if (!spots.length) return; for (const { geometry, material, matrix } of list) { const n = new THREE.InstancedMesh(geometry, material, spots.length); spots.forEach((o, i) => n.setMatrixAt(i, m.multiplyMatrices(o, matrix))); n.most = most; if (material === shine) n.setColorAt(0, warm); group.add(n); await W.herds.add(n); if (material === shine) this.bulbs = W.herds.list.find(h => h.inst === n); }
+    };
+    const o = new THREE.Object3D(), floods = [], bulbs = [], parts = []; flood.scene.updateMatrixWorld(true); flood.scene.traverse(o => { if (o.isMesh) parts.push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); });
     for (const [x, y, z, dx, dz, p] of [...S.wall ?? [], ...more]) {
-      const h = W.hit(v.set(x, y + W.map.height(x, z), z), w.set(dx, 0, dz), 16); if (!h) continue; const o = flood.scene.clone(true), out = new THREE.Vector3(-dx, 0, -dz); o.position.copy(h.point).addScaledVector(out, 0.15); o.lookAt(v.copy(o.position).add(out)); o.scale.setScalar(1.25);
-      add(o, o.position.clone().addScaledVector(out, 0.1).add(w.set(0, -0.04, 0)), out.setY(-0.75).normalize(), p ?? mains, 1.7, 17, 5.2); await W.herds.addOne(o);
+      const h = W.hit(v.set(x, y + W.map.height(x, z), z), w.set(dx, 0, dz), 16); if (!h) continue; const out = new THREE.Vector3(-dx, 0, -dz); o.position.copy(h.point).addScaledVector(out, 0.15); o.lookAt(v.copy(o.position).add(out)); o.scale.setScalar(1.25); o.updateMatrix(); floods.push(o.matrix.clone());
+      add(o.position.clone().addScaledVector(out, 0.1).add(w.set(0, -0.04, 0)), out.setY(-0.75).normalize(), p ?? mains, 1.7, 17, 5.2);
     }
-    const wire = new THREE.MeshStandardMaterial({ color: 0x15130f, roughness: 0.8 });
+    await many(parts, floods, 260); // too far to see the lamp itself, only its light
+    const wire = new THREE.MeshStandardMaterial({ color: 0x15130f, roughness: 0.8 }), cord = mergeGeometries([new THREE.CylinderGeometry(0.004, 0.004, 0.32, 5).translate(0, 0.21, 0), new THREE.CylinderGeometry(0.016, 0.018, 0.05, 10).translate(0, 0.045, 0)]);
     for (const [x, y, z, p] of [...S.bulb ?? [], ...inside, ...more.flatMap(l => l[6] ? [l[6]] : [])]) {
-      const h = W.hit(v.set(x, y + W.map.height(x, z), z), w.set(0, 1, 0), 4); if (!h) continue; const o = new THREE.Group(), glass = new THREE.Mesh(new THREE.SphereGeometry(0.032, 14, 10), new THREE.MeshStandardMaterial({ color: 0xfff2d8, roughness: 0.3, emissive: 0xffd9a0, emissiveIntensity: 9 })); glass.name = 'glass';
-      o.add(new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.32, 5).translate(0, 0.21, 0), wire), new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.05, 10).translate(0, 0.045, 0), wire), glass); o.position.copy(h.point).y -= 0.37;
-      add(o, o.position, new THREE.Vector3(0, -1, 0), p ?? mains, 0.6, 12, 4.5); this.lamps[this.lamps.length - 1].round = true;
+      const h = W.hit(v.set(x, y + W.map.height(x, z), z), w.set(0, 1, 0), 4); if (!h) continue; h.point.y -= 0.37; bulbs.push(new THREE.Matrix4().setPosition(h.point));
+      add(h.point, new THREE.Vector3(0, -1, 0), p ?? mains, 0.6, 12, 4.5); Object.assign(this.lamps[this.lamps.length - 1], { round: true, bulb: bulbs.length - 1 });
     }
+    const here = new THREE.Matrix4(); this.bulbs = null; await many([{ geometry: cord, material: wire, matrix: here }, { geometry: new THREE.SphereGeometry(0.032, 14, 10), material: shine, matrix: here }], bulbs, 70);
     for (const [x, z] of S.power ?? []) this.power.push({ at: new THREE.Vector3(x, W.map.height(x, z) + 0.6, z), on: true, hurt: 0 });
     for (const [x, z, turn] of [...S.tower ? [S.tower] : [], ...S.towers ?? []]) { // four big lamps on a mast with its own engine
       const o = tower.scene.clone(true), y = W.floor(x, 20, z) ?? 0, t = turn * Math.PI / 180; o.position.set(x, y, z); o.rotation.y = t; group.add(o); o.updateMatrixWorld(true); await W.herds.addOne(o); const out = new THREE.Vector3(0, 0, -1).applyQuaternion(o.quaternion);
       this.power.push({ at: new THREE.Vector3(x, y + 0.7, z), on: true, hurt: 0, tower: true }); W.movers.push(new Mover(new THREE.Box3(new THREE.Vector3(-0.7, 0, -1.1), new THREE.Vector3(0.7, 1.5, 1.1)), o.matrixWorld));
-      for (const s of [-0.45, 0.45]) add(null, new THREE.Vector3(s, 4.95, -0.35).applyMatrix4(o.matrixWorld), out.clone().setY(-0.45).normalize(), this.power.length - 1, 2.4, 30, 15);
+      for (const s of [-0.45, 0.45]) add(new THREE.Vector3(s, 4.95, -0.35).applyMatrix4(o.matrixWorld), out.clone().setY(-0.45).normalize(), this.power.length - 1, 2.4, 30, 15);
     }
-    if (S.street) for (const [name, x, z, turn] of W.map.props) if (name === 'streetlight') { const t = turn * Math.PI / 180; add(null, new THREE.Vector3(x + HEAD[0] * Math.cos(t), (W.map.bed ?? W.map.height)(x, z) + HEAD[1], z - HEAD[0] * Math.sin(t)), new THREE.Vector3(0, -1, 0), mains, 1.5, 15, 9); }
-    for (const [x, y, z, reach, strength] of S.glow ?? []) { add(null, new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0), mains, 0.001, reach, strength); Object.assign(this.lamps[this.lamps.length - 1], { round: true, deep: true }); } // lamps under the water
+    if (S.street) for (const [name, x, z, turn] of W.map.props) if (name === 'streetlight') { const t = turn * Math.PI / 180; add(new THREE.Vector3(x + HEAD[0] * Math.cos(t), (W.map.bed ?? W.map.height)(x, z) + HEAD[1], z - HEAD[0] * Math.sin(t)), new THREE.Vector3(0, -1, 0), mains, 1.5, 15, 9); }
+    for (const [x, y, z, reach, strength] of S.glow ?? []) { add(new THREE.Vector3(x, y, z), new THREE.Vector3(0, 1, 0), mains, 0.001, reach, strength); Object.assign(this.lamps[this.lamps.length - 1], { round: true, deep: true }); } // lamps under the water
     await this.measure(); this.refresh();
   }
   on(l) { return l.alive && (l.power < 0 || this.power[l.power].on); }
@@ -121,7 +128,7 @@ export class Lights {
   }
   refresh(only) { // only: the one place where something changed
     const sums = new Map();
-    for (const l of this.lamps) { const on = this.on(l), f = l.field; l.s.visible = on; if (f && (only === undefined || only === f) && !sums.has(f)) sums.set(f, new Float32Array(f.nx * f.ny * f.nz)); const sum = sums.get(f); l.o?.traverse(o => { if (o.name === 'glass') o.material.emissiveIntensity = on ? 9 : 0; }); if (on && sum) for (let i = 0; i < l.cells.length; i += 2) sum[l.cells[i]] += l.cells[i + 1]; }
+    for (const l of this.lamps) { const on = this.on(l), f = l.field; l.s.visible = on; if (f && (only === undefined || only === f) && !sums.has(f)) sums.set(f, new Float32Array(f.nx * f.ny * f.nz)); const sum = sums.get(f); if (l.bulb >= 0) (on ? LIT : DARK).toArray(this.bulbs.color, l.bulb * 3), this.bulbs.now[l.bulb] = 9; if (on && sum) for (let i = 0; i < l.cells.length; i += 2) sum[l.cells[i]] += l.cells[i + 1]; }
     for (const [f, sum] of sums) lampLevels(f, sum);
   }
   // your bullet passed here: did it break a lamp?
@@ -134,8 +141,7 @@ export class Lights {
   flip(e) { if (e.broken) { this.game.ui.say('Broken', '', 1.4); return; } play('latch', { at: e.at, volume: 0.8 }); if (e.on) this.cut(e); else { e.on = true; this.refresh(); play('motor', { at: e.at, volume: 1, far: 6 }); } }
   blast(p, tnt) { for (const l of this.lamps) if (l.alive && !l.deep && l.at.distanceTo(p) < 7 * Math.cbrt(tnt)) this.smash(l); this.hitPower(p, 3); }
   reach(h, near) { for (const e of this.power) near(h.pos.distanceTo(e.at), 0.9, () => { this.flip(e); h.buzz?.(0.6, 60); }); }
-  update(dt) { if (!(this.game.frame & 63)) for (const l of this.lamps) if (l.o) l.o.visible = l.at.distanceTo(this.game.player.head) < 260 || !!this.game.player.scoping; // too far to see the lamp itself, only its light
-    for (const e of this.power) if (e.wait > 0 && (e.wait -= dt) <= 0 && !e.on) this.game.dark(e); if ((this.next = (this.next ?? 0) - dt) > 0) return; this.next = 0.9; for (const e of this.power) if (!e.on && !e.broken && !e.tower && this.game.squad.list.some(x => !x.dead && !x.mate && !x.body.down && x.pos.distanceTo(e.at) < 3.4)) this.flip(e); // a guard got there and started it again
+  update(dt) { for (const e of this.power) if (e.wait > 0 && (e.wait -= dt) <= 0 && !e.on) this.game.dark(e); if ((this.next = (this.next ?? 0) - dt) > 0) return; this.next = 0.9; for (const e of this.power) if (!e.on && !e.broken && !e.tower && this.game.squad.list.some(x => !x.dead && !x.mate && !x.body.down && x.pos.distanceTo(e.at) < 3.4)) this.flip(e); // a guard got there and started it again
     for (const e of this.power) if (e.on && e.at.distanceTo(this.game.player.head) < 45) play('motor', { at: e.at, volume: e.tower ? 0.5 : 0.4, far: 5 }); }
 }
 

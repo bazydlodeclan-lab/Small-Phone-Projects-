@@ -69,6 +69,7 @@ export class Squad {
     if (this.kinds) return;
     this.kinds = {};
     for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'suit', 'boss', 'fsb', 'swat']) (this.kinds[k] = await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) Object.assign(o.material, { roughnessMap: null, metalnessMap: null, metalness: 0, roughness: 0.82 }); }), warmAll(this.kinds[k].scene, 'body'); // cloth, not plastic
+    for (const k in this.kinds) { const s = this.kinds[k].scene, [near, ...far] = ['lod1', 'lod2', 'lod3'].map(n => s.getObjectByName(n)); if (far[0]) { near.geometry.userData.looks = far.map(o => o.geometry); for (const o of far) o.removeFromParent(); } } // two even simpler bodies, for guards far away
     for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'suit', 'boss']) { // their hands come open flat: close the fingers
       const M = this.kinds[k], F = {}, curl = V(); if (M.gripped) continue; M.gripped = true; M.scene.traverse(o => { if (o.isBone) F[o.name] = o; }); M.ankle = posOf(F.LeftFoot, a).y;
       for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const o = F[`${s}Hand${f}${i}`], n = F[`${s}Hand${f}${i + 1}`]; if (!n) continue; posOf(n, a).sub(posOf(o, b)).normalize(); if (i === 1) curl.crossVectors(a, d.set(0, -1, 0)).normalize(); setTurn(o, q.setFromAxisAngle(curl, i === 1 ? 0.75 : 0.95).multiply(turnOf(o, q2))); }
@@ -159,7 +160,7 @@ export class Enemy {
       up.addScaledVector(fw, -up.dot(fw)).normalize();
       return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(fw, up), up, fw.clone().negate())).invert();
     };
-    this.handFix = { Right: h('Right'), Left: h('Left') }; this.root.position.copy(this.pos); this.root.updateMatrixWorld(true); this.marks = new Wounds([this.lod0, this.lod1], this.bones); this.twist = this.vTwist = this.buckle = 0; this.hang = { Left: V(), Right: V() }; if (cloak) this.cloak = new Dressed(this);
+    this.handFix = { Right: h('Right'), Left: h('Left') }; this.root.position.copy(this.pos); this.root.updateMatrixWorld(true); this.marks = new Wounds([this.lod0, this.lod1], this.bones); this.game.world.herds.addOne(this.root, [[45], [110]], 'lod1'); this.twist = this.vTwist = this.buckle = 0; this.hang = { Left: V(), Right: V() }; if (cloak) this.cloak = new Dressed(this);
   }
   free(h) { // you cut the ties
     this.tied = false; this.tie.removeFromParent(); play('velcro', { at: this.pos, volume: 0.8 }); h.buzz?.(0.5, 60); this.drill = 'freed'; this.game.freed?.(this);
