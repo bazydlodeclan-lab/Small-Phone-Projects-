@@ -6,6 +6,15 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { lit } from './light.js';
 
 const textures = new KTX2Loader().setTranscoderPath('../vendor/addons/libs/basis/');
+// the website now and then fails to hand over a file: ask again, up to three more times
+const ask = globalThis.fetch.bind(globalThis);
+globalThis.fetch = async (what, how) => {
+  const own = (how?.method ?? what.method ?? 'GET') === 'GET' && new URL(what.url ?? what, location).origin === location.origin;
+  for (let n = 1; ; n++) {
+    try { const r = await ask(what, how); if (r.status < 500 || !own || n > 3) return r; } catch (e) { if (!own || n > 3) throw e; }
+    await new Promise(go => setTimeout(go, 400 * n));
+  }
+};
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(textures);
 export const setup = renderer => textures.detectSupport(renderer);
 const cache = new Map();
