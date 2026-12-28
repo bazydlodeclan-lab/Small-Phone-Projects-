@@ -190,7 +190,10 @@ const BOXES = new Set(['container', 'shutbox', 'hesco', 'jersey', 'generator', '
 const STUFF = [
   [1000, /^(hesco|jersey|sandbag|crag|pillbox|hedgehog|lion|fountain|safe|pier)/], [40, /^(generator|town_(five|fivb|nine|hall|shop|shob|stack))/], [9, /^town_hom/], [20, /^plaster/], [10, /^(container|shutbox|dumpster)/], [7, /^barrel/], [4, /^(toilet|sink|bathtub|tower|guardtower|watchtower|piano)/], [3.5, /^(truck|pickup|sedan|coupe|sports|taxi|police|ambulance|catering|wreck|huey|forklift|fridge|soda|ticketer|bagcart|desk|billiard)/],
   [2.5, /^(woodbox|pallet|cabinet|dtable|bookcase|milcrate|rifleboxes|ammobox|milbox|workbench|fence|house|barn|mattress|couch|sofa|trash|paperbox|rowboat|fishboat|bigbed|dineset|chair|stool|poker)/], [1.8, /^(jet|airstairs|terminal|hangar)/], [1.5, /^(shack|gate)/], [0.3, /^(tent|sunbed|lounge|zodiac)/],
-], stuffOf = name => STUFF.find(s => s[1].test(name))?.[0] ?? 6, made = (g, stuff) => Object.assign(g, { stuff });
+], ENGINE = { // the engine block: solid iron that stops every bullet. Middle x, y, z, then width, height, length
+  truck: [0, 1.2, 2, 0.75, 0.7, 1.1], pickup: [-1.4, 0.75, 0, 0.75, 0.6, 0.65], sedan: [1.45, 0.62, 0, 0.75, 0.5, 0.65], coupe: [-1.5, 0.62, 0, 0.75, 0.5, 0.65], sports: [-1.5, 0.5, 0, 0.6, 0.4, 0.7], taxi: [0, 0.65, 1.55, 0.65, 0.5, 0.75], police: [0, 0.65, 1.5, 0.65, 0.5, 0.75],
+  ambulance: [0, 0.8, 1.75, 0.65, 0.6, 0.75], catering: [0, 0.95, -3.2, 0.8, 0.7, 1.1], wreck1: [0, 0.6, -1.6, 0.7, 0.45, 0.6], wreck2: [0, 0.6, 1.5, 0.7, 0.45, 0.6], forklift: [0, 0.7, 1.35, 1.1, 0.8, 0.6],
+}, stuffOf = name => STUFF.find(s => s[1].test(name))?.[0] ?? 6, made = (g, stuff) => Object.assign(g, { stuff });
 
 // tints so copies of the same building or container do not look identical
 const COLORS = {
@@ -246,6 +249,7 @@ export class World {
       if (/^(chair|stool|poker|billiard|sofa|dineset|sunbed|lounge|bigbed|bathtub|bchair|sedan|coupe|sports|piano|lion|taxi|police|platbench|ambulance|catering|forklift|bagcart)$/.test(name)) for (const s of spots) this.seats.push(box.clone().applyMatrix4(s)); // nobody walks over the furniture
       if (name === 'wirefence') for (const s of spots) this.movers.push(new Mover(box, s, { net: true })); // stops people, not bullets
       if (!/^town_|fence|plaster|house|shack|tower|streetlight|pier|zodiac|bchair|pillbox|hedgehog|boat|huey|barn|tent|crag|fountain|chandelier|gate|lamp|subcar|subdoor|cctv|phone|jet|airstairs|terminal|hangar|atc/.test(name)) for (const s of spots) prints.push([/^palm|^pine/.test(name) || name === 'pole' ? { min: { x: -0.25, z: -0.25 }, max: { x: 0.25, z: 0.25 } } : box, s]);
+      if (ENGINE[name]) { const [x, y, z, w, h, d] = ENGINE[name], g = new THREE.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed(); g.deleteAttribute('uv'); g.deleteAttribute('normal'); for (const s of spots) solid.push(made(g.clone().applyMatrix4(s), 1000)); }
       if (BOXES.has(name) || /^palm|^pine/.test(name)) {
         const size = box.getSize(v3.clone()), c = box.getCenter(new THREE.Vector3());
         if (/^palm|^pine/.test(name)) { size.x = size.z = 0.4; c.x = c.z = 0; }
