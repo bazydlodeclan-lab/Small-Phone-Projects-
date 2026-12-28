@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { load, play, rand, clamp, pick } from './core.js';
 import { GUNS, BOMBS } from './data.js';
 import { hold, rod } from './hands.js';
-import { fewer } from './lod.js';
+import { fewer, HARD } from './lod.js';
 import { breathe } from './world.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), m = new THREE.Matrix4(), m2 = new THREE.Matrix4(), q = new THREE.Quaternion(), ONE = V(1, 1, 1), glow = new THREE.Color(), HID = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -67,7 +67,7 @@ export class Range {
     const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024; const g = cv.getContext('2d'), quads = []; g.textAlign = 'center'; g.textBaseline = 'middle'; let n = 0; // every label shares one picture
     const label = (text, z, y, big, wide = big ? 1.15 : 0.46) => { const k = n++, u = (k % 4) * 512, v = Math.floor(k / 4) * 85, w = wide, h = w * 85 / 512; g.fillStyle = big ? '#f0a23a' : '#15181a'; g.fillRect(u, v, 512, 85); g.fillStyle = big ? '#14170f' : '#f1efe6'; g.font = `${big ? 800 : 600} ${big ? 46 : 52}px ${FONT}`; g.fillText(text, u + 256, v + 45, 490); const geo = new THREE.PlaneGeometry(w, h).rotateY(Math.PI / 2).translate(WALL.x + (big ? 0.036 : 0.116), y, z), t = geo.attributes.uv; for (let i = 0; i < 4; i++) t.setXY(i, (u + 2 + t.getX(i) * 508) / 2048, 1 - (v + 2 + (1 - t.getY(i)) * 81) / 1024); quads.push(geo); };
     let verts = 0, index = 0, count = 0; for (const o of all.children) { verts += o.geometry.attributes.position.count; index += o.geometry.index.count; count++; }
-    const lite = {}; for (const o of all.children) { const s = o.getWorldScale(a).x; lite[o.name] = [await fewer(o.geometry, s, 0.0015, true), await fewer(o.geometry, s, 0.004, true)]; await breathe(); for (const g of lite[o.name]) if (g) { verts += g.attributes.position.count; index += g.index.count; } }
+    const lite = {}; for (const o of all.children) { const s = o.getWorldScale(a).x; lite[o.name] = [await fewer(o.geometry, s, 0.0015, HARD), await fewer(o.geometry, s, 0.004, HARD)]; await breathe(); for (const g of lite[o.name]) if (g) { verts += g.attributes.position.count; index += g.index.count; } }
     let mesh = null, z = WALL.z1 - 0.15; const pegs = [];
     for (const [title, wide, cols, extra] of SECTIONS) {
       label(title, z - wide / 2, y0 + 2.34, true, Math.min(wide - 0.05, 1.15));

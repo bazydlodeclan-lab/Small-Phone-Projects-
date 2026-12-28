@@ -1,5 +1,6 @@
 // Everything a map of about 2 square miles needs: ground in tiles, tens of thousands of trees, and grass and shadows that move along with you
 import * as THREE from 'three';
+import { cut } from './lod.js';
 
 export const HALF = 1280, NAV = 1150; // the ground reaches this far from the middle, and you can walk this far
 const STEP = 8, N = HALF * 2 / STEP, TILE = 32, SHADE = 120; // metres per ground square, squares along one side, squares per tile, how far around you things have a shadow
@@ -40,12 +41,11 @@ export function tiles(mesh, map, group, herds) { // the same ground in pieces, s
       side(i, j, 0, 1, i === 0); side(i, j + S, 1, 0, j + S === TILE); side(i + S, j + S, 0, -1, i + S === TILE); side(i + S, j, -1, 0, j === 0); const mid = id(i + S / 2, j + S / 2);
       if (ring.length === 4) J.push(ring[0], ring[1], ring[3], ring[1], ring[2], ring[3]); else ring.forEach((k, n) => J.push(mid, k, ring[(n + 1) % ring.length]));
     }
-    const [t, rough] = [I, J].map(I => { const t = new THREE.BufferGeometry(), own = [...new Set(I)], at = new Map(own.map((k, i) => [k, i])); for (const n in g.attributes) { const { array, itemSize: s } = g.attributes[n], to = new Float32Array(own.length * s); own.forEach((k, i) => { for (let c = 0; c < s; c++) to[i * s + c] = array[k * s + c]; }); t.setAttribute(n, new THREE.BufferAttribute(to, s)); } t.setIndex(I.map(k => at.get(k))); return t; });
+    const shapes = [J, I].map(index => cut(g, index)); // coarse, fine
     const half = TILE * STEP / 2, x = -HALF + half + a * half * 2, z = -HALF + half + b * half * 2; let lo = 1e9, hi = -1e9; for (const k of I) { const y = P.getY(k); lo = Math.min(lo, y); hi = Math.max(hi, y); }
-    list.push({ t, rough, x, z, ball: new THREE.Sphere(new THREE.Vector3(x, (lo + hi) / 2, z), Math.hypot(half, half, (hi - lo) / 2)) });
+    list.push({ shapes, x, z, ball: new THREE.Sphere(new THREE.Vector3(x, (lo + hi) / 2, z), Math.hypot(half, half, (hi - lo) / 2)) });
   }
-  const total = f => list.reduce((s, e) => s + f(e.t) + f(e.rough), 0), land = new THREE.BatchedMesh(list.length, total(g => g.attributes.position.count), total(g => g.index.count), mesh.material); // all pieces go out in one go
-  for (const e of list) { e.t = land.addGeometry(e.t); e.rough = land.addGeometry(e.rough); e.slot = land.addInstance(e.now = e.rough); } land.perObjectFrustumCulled = land.sortObjects = land.frustumCulled = false; land.receiveShadow = true; group.add(land); herds.lands.push({ land, list });
+  const land = herds.land(list, mesh.material); group.add(land);
   // the country beyond, only to look at
   const F = [], U = [], C = [], K = [], S = 160, n = 50, at = i => (i - n / 2) * S; for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = at(i), z = at(j), in_ = Math.max(Math.abs(x), Math.abs(z)) < HALF + 1; F.push(x, map.height(x, z) - (in_ ? 4 : 0), z); U.push(x / 3.2, z / 3.2); C.push(0.62, 0.62, 0.62); }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if ([at(i), at(i + 1)].every(x => Math.abs(x) <= HALF) && [at(j), at(j + 1)].every(z => Math.abs(z) <= HALF)) continue; const k = j * (n + 1) + i, l = k + n + 1; K.push(k, l, k + 1, l, l + 1, k + 1); }
@@ -56,7 +56,7 @@ export function tiles(mesh, map, group, herds) { // the same ground in pieces, s
     E.push(x, map.height(x, z), z, x, p + (q - p) * (u - k), z); EU.push(x / 3.2, z / 3.2, x / 3.2, z / 3.2); EC.push(0.62, 0.62, 0.62, 0.62, 0.62, 0.62); if (i) EI.push(e - 2, e - 1, e, e - 1, e + 1, e, e - 2, e, e - 1, e - 1, e, e + 1);
   }
   const s = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(E, 3)).setAttribute('uv', new THREE.Float32BufferAttribute(EU, 2)).setAttribute('color', new THREE.Float32BufferAttribute(EC, 3)).setAttribute('normal', new THREE.Float32BufferAttribute(E.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); s.setIndex(EI); group.add(new THREE.Mesh(s, mesh.material));
-  return p => { for (const e of list) { const g = Math.hypot(e.x - p.x, e.z - p.z) < 480 ? e.t : e.rough; if (g !== e.now) land.setGeometryIdAt(e.slot, e.now = g); } };
+  return p => { for (const e of list) { const g = Math.hypot(e.x - p.x, e.z - p.z) < 480 ? e.shapes[1] : e.shapes[0]; if (g !== e.now) land.setGeometryIdAt(e.slot, e.now = g); } };
 }
 export function paths(map, group, look) { // trodden dirt with soft edges
   const P = [], U = [], C = [], I = []; let far = 0;
