@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sniper Speed Test</title>
+<style>
+  body { margin: 0; background: #1b211c; color: #f1f0e8; font: 18px/1.5 system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; }
+  main { position: relative; max-width: 560px; margin: 24px; padding: 24px; background: #1b211ce8; border-radius: 12px; }
+  h1 { margin: 0 0 8px; font-size: 28px; }
+  ul { padding-left: 20px; }
+  button { font: 600 22px system-ui, sans-serif; padding: 16px 28px; border: 0; border-radius: 8px; background: #f0a23a; color: #1b211c; cursor: pointer; }
+  button:disabled { background: #777; cursor: default; }
+</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+</head>
+<body>
+<main>
+  <h1>Sniper Speed Test</h1>
+  <p>A rough test scene, not the game. It checks whether your headset can run a mile of terrain and a working scope smoothly.</p>
+  <button id="enter" disabled>Checking headset...</button>
+  <ul>
+    <li><b>Right trigger:</b> shoot</li>
+    <li><b>Hold left grip</b> with your left hand out front: steady the rifle</li>
+    <li><b>A / B:</b> zoom in / out</li>
+    <li><b>Right stick up / down:</b> set the target distance. <b>Left / right:</b> turn</li>
+    <li><b>Left stick:</b> walk</li>
+    <li><b>X:</b> restart the measurement</li>
+  </ul>
+  <p>Your result is on your left wrist.</p>
+</main>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
