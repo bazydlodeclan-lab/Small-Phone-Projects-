@@ -52,13 +52,13 @@ const HOLD = { akm: { grip: [0, 0.145, -0.28], front: [0, 0.2, -0.52], muzzle: [
   m9: { grip: [0, 0.05, -0.03], front: [0, 0.055, -0.03], muzzle: [0, 0.127, -0.218], y: 0.12, pistol: true } };
 
 // where the magazine is on each of these guns: every loose piece of the model inside this box (x, y, z from and to)
-const CLIP = { akm: [-0.03, 0.05, 0, 0.225, -0.57, -0.375], ak74m: [-0.03, 0.03, -0.01, 0.21, -0.52, -0.385], scarh: [-0.03, 0.03, 0, 0.14, -0.29, -0.2], mp5: [-0.03, 0.03, -0.01, 0.19, -0.57, -0.465], svd: [-0.02, 0.02, 0, 0.14, -0.52, -0.42], m9: [-0.0105, 0.0105, 0, 0.107, -0.067, -0.012] };
+const CLIP = { akm: [-0.03, 0.05, 0, 0.225, -0.57, -0.375], ak74m: [-0.03, 0.03, -0.01, 0.21, -0.52, -0.385], scarh: [-0.03, 0.03, 0, 0.139, -0.29, -0.2], mp5: [-0.03, 0.03, -0.01, 0.19, -0.57, -0.465], svd: [-0.02, 0.02, 0, 0.14, -0.52, -0.42], m9: [-0.0095, 0.0095, 0, 0.107, -0.067, -0.012] };
 function split(mesh, box) { // the gun without its magazine, the magazine alone, and the middle of the magazine
   const G = mesh.geometry, P = G.attributes.position, I = G.index.array, ids = new Map(), weld = [], up = [], find = x => { while (up[x] !== x) x = up[x]; return x; };
   const at = i => a.fromBufferAttribute(P, i).applyMatrix4(mesh.matrixWorld);
   for (let i = 0; i < P.count; i++) { const k = at(i).toArray().map(x => Math.round(x * 2000)).join(); if (!ids.has(k)) { ids.set(k, up.length); up.push(up.length); } weld.push(ids.get(k)); }
   for (let i = 0; i < I.length; i += 3) for (const j of [1, 2]) up[find(weld[I[i]])] = find(weld[I[i + j]]);
-  const out = new Set(), all = new THREE.Box3(), room = new THREE.Box3(new THREE.Vector3(box[0], box[2], box[4]), new THREE.Vector3(box[1], box[3], box[5])); for (let i = 0; i < P.count; i++) if (!room.containsPoint(at(i))) out.add(find(weld[i]));
+  const out = new Set(), all = new THREE.Box3(), room = new THREE.Box3(new THREE.Vector3(box[0], box[2], box[4]), new THREE.Vector3(box[1], box[3], box[5])).expandByScalar(0.001); for (let i = 0; i < P.count; i++) if (!room.containsPoint(at(i))) out.add(find(weld[i]));
   const parts = [[], []]; for (let i = 0; i < I.length; i += 3) { const mag = !out.has(find(weld[I[i]])); parts[mag ? 1 : 0].push(I[i], I[i + 1], I[i + 2]); if (mag) for (let j = 0; j < 3; j++) all.expandByPoint(at(I[i + j])); }
   return [...parts.map(index => { const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(index); return g; }), all.getCenter(new THREE.Vector3())];
 }
@@ -74,11 +74,13 @@ export class Squad {
       const M = this.kinds[k], F = {}, curl = V(); if (M.gripped) continue; M.gripped = true; M.scene.traverse(o => { if (o.isBone) F[o.name] = o; }); M.ankle = posOf(F.LeftFoot, a).y;
       for (const s of ['Left', 'Right']) for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) for (let i = 1; i < 4; i++) { const o = F[`${s}Hand${f}${i}`], n = F[`${s}Hand${f}${i + 1}`]; if (!n) continue; posOf(n, a).sub(posOf(o, b)).normalize(); if (i === 1) curl.crossVectors(a, d.set(0, -1, 0)).normalize(); setTurn(o, q.setFromAxisAngle(curl, i === 1 ? 0.75 : 0.95).multiply(turnOf(o, q2))); }
     }
-    this.guns = {}; this.bare = {}; this.clips = {}; this.fallen = [];
+    this.guns = {}; this.far = {}; this.bare = {}; this.clips = {}; this.fallen = [];
     for (const k of LIGHTGUNS) {
-      let mesh; (await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) mesh = o; });
-      const i = this.guns[k] = new THREE.InstancedMesh(mesh.geometry, mesh.material, 40);
-      i.userData.base = mesh.matrixWorld.clone(); i.frustumCulled = false; i.count = 0; i.receiveShadow = true; this.scene.add(i);
+      const model = (await load(`enemy/${k}`)).scene, mesh = model.getObjectByName('body'), small = model.getObjectByName('far');
+      for (const [set, o] of [[this.guns, mesh], [this.far, small]]) { // whole up close, simpler far away
+        const i = set[k] = new THREE.InstancedMesh(o.geometry, o.material, 40);
+        i.userData.base = o.matrixWorld.clone(); i.frustumCulled = false; i.count = 0; i.receiveShadow = true; this.scene.add(i);
+      }
       if (CLIP[k]) { const [gun, clip, mid] = split(mesh, CLIP[k]); for (const [set, geo] of [[this.bare, gun], [this.clips, clip]]) { const o = set[k] = new THREE.InstancedMesh(geo, mesh.material, 60); o.frustumCulled = false; o.count = 0; o.receiveShadow = true; this.scene.add(o); } this.clips[k].userData.mid = mid; }
     }
     const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), r = x.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(0,0,0,.75)'); r.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64);
@@ -87,20 +89,20 @@ export class Squad {
   }
   get mates() { return this.list.filter(x => x.mate && !x.dead); }
   threats() { return this.list.filter(x => !x.mate && !x.dead && !x.calm && !x.body.out && !(x.gunFall && x.body.down)); } // who your team shoots at
-  clear() { for (const x of this.list) this.drop(x); this.list = []; if (this.shade) { this.shade.count = 0; for (const set of [this.guns, this.bare, this.clips]) for (const k in set) set[k].count = 0; this.fallen = []; } }
+  clear() { for (const x of this.list) this.drop(x); this.list = []; if (this.shade) { this.shade.count = 0; for (const set of [this.guns, this.far, this.bare, this.clips]) for (const k in set) set[k].count = 0; this.fallen = []; } }
   add(kind, pos, o = {}) { const x = new Enemy(this, kind, pos, o); this.list.push(x); return x; }
   drop(x) { this.list = this.list.filter(y => y !== x); x.root.traverse(o => o.skeleton?.dispose()); x.root.removeFromParent(); x.held2?.removeFromParent(); x.tie?.removeFromParent(); x.can?.removeFromParent(); x.cloak?.remove(); }
   get alive() { return this.list.filter(x => !x.dead && !x.mate); }
 
   update(dt) {
-    const n = Object.fromEntries(LIGHTGUNS.map(k => [k, 0])), n2 = { ...n }, n3 = { ...n }; let s = 0;
+    const n = Object.fromEntries(LIGHTGUNS.map(k => [k, 0])), n2 = { ...n }, n3 = { ...n }, n4 = { ...n }, eye = this.game.player.head; let s = 0;
     const clip = (k, p, turn) => { const o = this.clips[k]; o.setMatrixAt(n3[k]++, m.compose(p, turn, g.set(1, 1, 1)).multiply(m2.makeTranslation(o.userData.mid.x, o.userData.mid.y, o.userData.mid.z).invert()).multiply(this.guns[k].userData.base)); };
     const hide = this.game.world.map.hide; if (hide) for (const x of this.list) x.root.visible = !hide(this.game.player.head, x.pos);
     this.pathsLeft = 1; this.team(dt); this.us = this.game.vip && !this.game.vip.dead ? [...this.mates, this.game.vip] : this.mates; this.them = this.us.length ? this.threats() : null; this.game.team.update(dt);
     this.list.forEach((x, i) => {
       x.update(dt, i);
-      if (!x.root.visible) return; const k = x.armsId, inst = this.guns[k];
-      if (x.kind !== 'hostage' && !x.gunTaken) (x.bare ? this.bare[k] : inst).setMatrixAt((x.bare ? n2 : n)[k]++, m.multiplyMatrices(x.gunMatrix, inst.userData.base));
+      if (!x.root.visible) return; const k = x.armsId, [inst, no] = x.bare ? [this.bare[k], n2] : x.pos.distanceTo(eye) > 25 ? [this.far[k], n4] : [this.guns[k], n];
+      if (x.kind !== 'hostage' && !x.gunTaken) inst.setMatrixAt(no[k]++, m.multiplyMatrices(x.gunMatrix, (x.bare ? this.guns[k] : inst).userData.base));
       if (x.clip) { if (x.dead || x.gunFall) { this.letGo(x); x.clip = null; } else clip(k, x.clip.p, x.clip.q); }
       const w = x.dead ? 1.7 : 0.95;
       posOf(x.bones.Hips, a);
@@ -108,7 +110,7 @@ export class Squad {
     });
     for (const l of this.loot ?? []) if (!l.gunTaken && l.gunFall.p.distanceTo(this.game.player.head) < 45 && n[l.armsId] < 40) this.guns[l.armsId].setMatrixAt(n[l.armsId]++, m.multiplyMatrices(l.matrix, this.guns[l.armsId].userData.base));
     for (const f of this.fallen) { fall(f, this.game.world, dt, f.low); clip(f.k, f.p, f.q); }
-    for (const [set, c] of [[this.guns, n], [this.bare, n2], [this.clips, n3]]) for (const k in set) { set[k].count = c[k]; if (c[k]) set[k].instanceMatrix.needsUpdate = true; }
+    for (const [set, c] of [[this.guns, n], [this.far, n4], [this.bare, n2], [this.clips, n3]]) for (const k in set) { set[k].count = c[k]; if (c[k]) set[k].instanceMatrix.needsUpdate = true; }
     this.shade.count = s; this.shade.instanceMatrix.needsUpdate = true;
   }
   letGo(x) { // a magazine falls out of a hand or a gun
