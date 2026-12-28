@@ -68,7 +68,7 @@ export class Squad {
   async ready() {
     if (this.kinds) return;
     this.kinds = {};
-    for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'suit', 'boss', 'fsb', 'swat']) (this.kinds[k] = await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) Object.assign(o.material, { roughnessMap: null, metalnessMap: null, metalness: 0, roughness: 0.82 }); }), warmAll(this.kinds[k].scene, 'body'); // cloth, not plastic
+    for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'suit', 'boss', 'fsb', 'swat']) (this.kinds[k] = await load(`enemy/${k}`)).scene.traverse(o => { if (o.isMesh) Object.assign(o.material, { roughnessMap: null, metalnessMap: null, metalness: 0, roughness: 0.82 }), /suit|boss/.test(k) && o.material.color.setHex(0xd8c4b6); }), warmAll(this.kinds[k].scene, 'body'); // cloth, not plastic
     for (const k in this.kinds) { const s = this.kinds[k].scene, [near, ...far] = ['lod1', 'lod2', 'lod3'].map(n => s.getObjectByName(n)); if (far[0]) { near.geometry.userData.looks = far.map(o => o.geometry); for (const o of far) o.removeFromParent(); } } // two even simpler bodies, for guards far away
     for (const k of ['gunman1', 'gunman2', 'gunman3', 'gunman4', 'suit', 'boss']) { // their hands come open flat: close the fingers
       const M = this.kinds[k], F = {}, curl = V(); if (M.gripped) continue; M.gripped = true; M.scene.traverse(o => { if (o.isBone) F[o.name] = o; }); M.ankle = posOf(F.LeftFoot, a).y;
@@ -511,9 +511,12 @@ export class Enemy {
       for (const [n, k] of [['Left', 1], ['Right', -1]]) { const F = B[n + 'Foot'], to = V().copy(this.pos).addScaledVector(side, 0.24 * k); to.x -= fx * 0.84 * Math.cos(up); to.z -= fz * 0.84 * Math.cos(up); to.y += 0.08 - 0.84 * Math.sin(up); reach(B[n + 'UpLeg'], B[n + 'Leg'], F, posOf(F, V()).lerp(to, lie), V().copy(side).multiplyScalar(k)); setTurn(B[n + 'Foot'], q.setFromAxisAngle(side, 0.8 * lie).multiply(turnOf(B[n + 'Foot'], q2))); }
       setTurn(B.Spine, q.setFromAxisAngle(side, -0.3 * lie).multiply(turnOf(B.Spine, q2))); setTurn(B.Neck, q.setFromAxisAngle(side, -0.7 * lie).multiply(turnOf(B.Neck, q2))); setTurn(B.Head, turnOf(B.Head, Q()).slerp(level, lie));
     }
+    const ease = this.aim * this.aim * (3 - 2 * this.aim), hold = HOLD[this.armsId];
+    if (!hold.pistol && ease > 0.02 && this.kind !== 'hostage') { // side on behind a long gun, so the front hand reaches the front of it. The head keeps facing ahead
+      const chest = B.Spine1 ?? B.Spine, neck = turnOf(B.Neck, Q()); setTurn(chest, q.setFromAxisAngle(UP, -0.55 * ease * (1 - lie)).multiply(turnOf(chest, q2))); setTurn(B.Neck, neck);
+    }
     // where the rifle sits: against the shoulder, pointed at you or lowered
     const shoulder = posOf(B.RightArm, V()), F = V().set(0, 0, 1).applyQuaternion(stand), S = V().set(-1, 0, 0).applyQuaternion(stand), U = V().set(0, 1, 0).applyQuaternion(stand);
-    const ease = this.aim * this.aim * (3 - 2 * this.aim), hold = HOLD[this.armsId];
     const lowDir = V().copy(F).multiplyScalar(0.62 - 0.2 * sit).addScaledVector(U, -0.55 + 0.6 * sit).addScaledVector(S, -0.42 - 0.5 * sit).normalize(), dir = V().subVectors(this.sees ? this.target : a.copy(this.lookAt && this.state === 'search' ? this.lookAt : this.lastSeen).setY((this.state === 'combat' || this.state === 'search' ? a.y : this.pos.y) + 1.2), shoulder).normalize();
     if (dir.dot(F) < 0.3) dir.copy(F);
     const part = 1 - this.load / this.loadAll, work = this.load > 0 && !this.gunFall ? smooth(part, 0, 0.1) * (1 - smooth(part, 0.9, 1)) : 0; // reloading: the gun comes up in front of the chest, muzzle high
@@ -521,12 +524,15 @@ export class Enemy {
     dir.addScaledVector(U, this.up * 1.6);
     m.lookAt(junk.set(0, 0, 0), dir, U); this.gunTurn.setFromRotationMatrix(m);
     this.gunPos.copy(shoulder).addScaledVector(S, -0.06).addScaledVector(F, 0.09 - Math.min(this.back, 0.07)).addScaledVector(U, 0.005 - (1 - Math.max(ease, work * 0.3)) * 0.155).sub(a.set(0, hold.y ?? 0.15, 0).applyQuaternion(this.gunTurn));
+    if (!hold.pistol && ease > 0.02 && lie < 0.5) this.gunPos.addScaledVector(F, 0.07 * ease).addScaledVector(S, Math.max(0, 0.1 - b.copy(this.gunPos).sub(posOf(B.Head, a)).dot(S)) * ease); // the stock beside the cheek, never inside the face
     if (hold.pistol) this.gunPos.addScaledVector(S, -0.11).addScaledVector(dir, 0.2 + 0.25 * ease - Math.min(this.back, 0.07)).addScaledVector(U, 0.13 * ease - 0.1 * (1 - ease) + 0.16 * work * (1 - ease)); // held out in front with both hands
     if (!this.gunFall) this.gunMatrix.compose(this.gunPos, this.gunTurn, g.set(1, 1, 1));
     // hands
     const grip = V().fromArray(hold.grip).applyMatrix4(this.gunMatrix), front = V().fromArray(hold.front).applyMatrix4(this.gunMatrix);
     const side = V().set(1, 0, 0).applyQuaternion(this.gunTurn), gu = V().set(0, 1, 0).applyQuaternion(this.gunTurn);
-    const wr = V().copy(grip).addScaledVector(dir, -0.085).addScaledVector(side, 0.025), wl = V().copy(front).addScaledVector(side, -0.055).addScaledVector(gu, -0.055);
+    const wr = V().copy(grip).addScaledVector(dir, -0.085).addScaledVector(side, 0.025), ahead = hold.pistol ? V().copy(dir).addScaledVector(side, 0.35).normalize() : V().copy(dir).add(side).normalize(), thumb = hold.pistol ? gu : V().copy(dir).sub(side).normalize(); // the front hand: fingers across under a long gun, or wrapped around the other hand on a pistol
+    const wl = hold.pistol ? V().copy(grip).addScaledVector(ahead, -0.07).addScaledVector(side, -0.04).addScaledVector(gu, -0.025) : V().copy(front).addScaledVector(ahead, -0.08).addScaledVector(gu, -0.045);
+    a.copy(wl).sub(posOf(B.LeftArm, b)); const along = a.dot(dir), most = (this.armLong ??= posOf(B.LeftArm, V()).distanceTo(posOf(B.LeftForeArm, c)) + posOf(B.LeftForeArm, V()).distanceTo(posOf(B.LeftHand, c))) * 0.985; wl.addScaledVector(dir, -clamp(along - Math.sqrt(Math.max(0, most * most - a.lengthSq() + along * along)), 0, 0.25)); // too short an arm holds the gun further back
     if (this.load > 0 && !this.gunFall) { // old magazine out, new one off the belt, rack it
       const k = part, mid = this.squad.clips[this.armsId]?.userData.mid, mag = (mid ? V().copy(mid).setY(mid.y - (hold.pistol ? 0.07 : 0.03)) : V().set(0, hold.front[1] - 0.17, (hold.grip[2] + hold.front[2]) / 2)).applyMatrix4(this.gunMatrix).addScaledVector(side, -0.045).addScaledVector(dir, -0.075), pouch = posOf(B.Hips, V()).addScaledVector(F, 0.17).addScaledVector(S, -0.12).addScaledVector(U, 0.1), bolt = V().set(0.02, hold.front[1] + 0.03, (hold.grip[2] + hold.front[2]) / 2 + 0.04).applyMatrix4(this.gunMatrix), way = [wl.clone(), mag, mag, pouch, pouch, mag, mag, bolt, bolt.clone().addScaledVector(dir, -0.07), wl.clone()], at = [0, 0.1, 0.17, 0.33, 0.42, 0.56, 0.68, 0.78, 0.86, 1]; let i = 1; while (i < 9 && at[i] < k) i++; wl.lerpVectors(way[i - 1], way[i], smooth(k, at[i - 1], at[i]));
     }
@@ -549,7 +555,7 @@ export class Enemy {
     reach(B.LeftArm, B.LeftForeArm, B.LeftHand, wl, V().copy(S).multiplyScalar(-0.5).addScaledVector(U, -1));
     if (this.held2) { if (this.throwing > 0) { this.held2.visible = this.throwing < 1.3; posOf(B.LeftHandMiddle1 ?? B.LeftHand, this.held2.position); } else { this.held2.removeFromParent(); this.held2 = null; } } // hit before letting go: it stays pinned
     if (!loose.Right) setTurn(B.RightHand, q.copy(this.gunTurn).multiply(this.handFix.Right));
-    if (!loose.Left && this.clutch < 0.4) { m.makeBasis(V().crossVectors(side, dir), dir, V().copy(side).negate()); setTurn(B.LeftHand, q.setFromRotationMatrix(m).multiply(this.handFix.Left)); }
+    if (!loose.Left && this.clutch < 0.4) { m.makeBasis(V().crossVectors(ahead, thumb).normalize(), thumb, V().copy(ahead).negate()); setTurn(B.LeftHand, q.setFromRotationMatrix(m).multiply(this.handFix.Left)); }
     if (this.clutch >= 0.4 && this.palm && !loose.Left) { m.makeBasis(V().crossVectors(this.fing, this.palm), this.palm, V().copy(this.fing).negate()); setTurn(B.LeftHand, q.setFromRotationMatrix(m).multiply(this.handFix.Left)); }
     if (ease > 0.02 && lie < 0.5) { // cheek down on the stock, eye behind the sights
       const level = turnOf(B.Head, Q()); setTurn(B.Neck, q.setFromAxisAngle(V().crossVectors(UP, F).normalize(), 0.42 * ease).premultiply(q2.setFromAxisAngle(F, 0.26 * ease)).multiply(turnOf(B.Neck, Q()))); setTurn(B.Head, q.setFromAxisAngle(F, 0.2 * ease).multiply(level));
