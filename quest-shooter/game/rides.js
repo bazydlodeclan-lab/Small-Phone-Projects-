@@ -7,7 +7,7 @@ import { Mover } from './world.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), a = V(), b = V(), c = V(), d = V(), e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), UP = V(0, 1, 0), DOWN = V(0, -1, 0);
 const m4 = new THREE.Matrix4(), spin = x => Math.atan2(Math.sin(x), Math.cos(x)), dead = (x, z = 0.15) => Math.abs(x) < z ? 0 : (x - Math.sign(x) * z) / (1 - z);
-const WILLYS = { file: 'jeep', name: 'Jeep', box: [[-0.76, 0.3, -1.6], [0.76, 1.0, 1.62]], wheels: [[-0.7, -1.16], [0.7, -1.16], [-0.78, 0.93], [0.78, 0.93]], round: 0.358, body: [0.74, [-0.95, 0, 0.95]], top: 28, back: 6, pull: 3.3, brake: 8, wind: 3.2, seat: [-0.34, 1.47, 0.38], out: [-1.35, 0.3], thick: 5, health: 260, hold: [[-0.165, 0.04], [0.165, 0.04]], tone: 1 };
+const WILLYS = { file: 'jeep', name: 'Jeep', box: [[-0.76, 0.3, -1.6], [0.76, 1.0, 1.62]], wheels: [[-0.7, -1.16], [0.7, -1.16], [-0.78, 0.93], [0.78, 0.93]], round: 0.358, engine: [[-0.3, 0.45, -1.35], [0.3, 0.95, -0.65]], body: [0.74, [-0.95, 0, 0.95]], top: 28, back: 6, pull: 3.3, brake: 8, wind: 3.2, seat: [-0.34, 1.47, 0.38], out: [-1.35, 0.3], thick: 5, health: 260, hold: [[-0.165, 0.04], [0.165, 0.04]], tone: 1 };
 // Metres, kilograms and metres a second. seat = your eyes, out = where you step off, pull = how fast it picks up speed
 export const KINDS = {
   jeep: WILLYS,
@@ -42,10 +42,10 @@ export class Ride {
     if (P.fork) { P.wf.position.sub(P.fork.position); P.fork.add(P.wf); }
     if (P.steer) { P.steer.rotation.set(0, 0, 0); this.axis = V(0, 0.42, 0.9).normalize(); } if (P.fork) this.axis = V(0, 0.9, 0.42).normalize();
     if (K.gun) { P.mg.position.fromArray(K.gun); const y = K.gun[1] - 0.09, low = K.file ? 0.55 : 0; const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, y - low, 12).translate(0, (y + low) / 2, 0), iron), foot = new THREE.Mesh(new THREE.CylinderGeometry(K.file ? 0.12 : 0.34, K.file ? 0.14 : 0.4, 0.05, 20).translate(0, low + 0.025, 0), iron); post.position.set(K.gun[0], 0, K.gun[2]); foot.position.copy(post.position); g.add(post, foot); this.belt = 100; this.heat = 0; }
-    if (K.box) { const s = new THREE.Vector3().subVectors(V(...K.box[1]), V(...K.box[0])); this.blob = new THREE.Mesh(new THREE.PlaneGeometry(s.x * 1.75, s.z * 1.55).rotateX(-Math.PI / 2), under); this.blob.position.y = 0.03; g.add(this.blob); this.solid(K.box, () => g.matrixWorld); if (K.top3) this.solid(K.top3, () => P.turret.matrixWorld); }
+    if (K.box) { const s = new THREE.Vector3().subVectors(V(...K.box[1]), V(...K.box[0])); this.blob = new THREE.Mesh(new THREE.PlaneGeometry(s.x * 1.75, s.z * 1.55).rotateX(-Math.PI / 2), under); this.blob.position.y = 0.03; g.add(this.blob); this.solid(K.box, () => g.matrixWorld); if (K.engine) this.solid(K.engine, () => g.matrixWorld, 1000); if (K.top3) this.solid(K.top3, () => P.turret.matrixWorld); }
     this.settle(1, true); this.game.scene.add(g); g.updateMatrixWorld(true); this.solids.forEach(s => s.set(s.of()));
   }
-  solid(box, of) { const s = new Mover(new THREE.Box3(V(...box[0]), V(...box[1])), new THREE.Matrix4(), { ride: this, thick: this.K.thick, of }); this.solids.push(s); this.game.world.movers.push(s); }
+  solid(box, of, thick = this.K.thick) { const s = new Mover(new THREE.Box3(V(...box[0]), V(...box[1])), new THREE.Matrix4(), { ride: this, thick, of }); this.solids.push(s); this.game.world.movers.push(s); }
   remove() { this.group.removeFromParent(); this.engine?.stop(); this.engine = null; const W = this.game.world; W.movers = W.movers?.filter(m => m.ride !== this) ?? []; if (this.game.player.ride === this) this.game.player.ride = null; }
   at(x, y, z, out = V()) { return out.set(x, y, z).applyMatrix4(this.group.matrixWorld); }
   get forward() { return V(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)); }

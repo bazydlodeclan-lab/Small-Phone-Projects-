@@ -160,6 +160,7 @@ export class Enemy {
       up.addScaledVector(fw, -up.dot(fw)).normalize();
       return Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V().crossVectors(fw, up), up, fw.clone().negate())).invert();
     };
+    this.ball = this.lod0.boundingSphere = this.lod1.boundingSphere = new THREE.Sphere(V().set(0, 0.9, 0), 1.2); // the space the body takes up. It is drawn when any of this is in view
     this.handFix = { Right: h('Right'), Left: h('Left') }; this.root.position.copy(this.pos); this.root.updateMatrixWorld(true); this.marks = new Wounds([this.lod0, this.lod1], this.bones); this.game.world.herds.addOne(this.root, [[45], [110]], 'lod1'); this.twist = this.vTwist = this.buckle = 0; this.hang = { Left: V(), Right: V() }; if (cloak) this.cloak = new Dressed(this);
   }
   free(h) { // you cut the ties
@@ -451,7 +452,7 @@ export class Enemy {
     this.age += dt;
     this.bleeding(dt);
     if (this.gunFall) this.gunDown(dt);
-    if (this.dead) { this.fallen += dt; if (this.doll && this.doll.update(dt)) { posOf(this.bones.Hips, a); this.pos.set(a.x, this.game.world.floor(a.x, a.y + 0.3, a.z, 40) ?? this.pos.y, a.z); this.cloak?.update(); if (this.doll.hit > 1.6 && !this.thud) { this.thud = true; play('body', { at: this.pos, volume: Math.min(1, this.doll.hit * 0.25), far: 3 }); } } return; }
+    if (this.dead) { this.fallen += dt; if (this.doll && this.doll.update(dt)) { posOf(this.bones.Hips, a); this.lod0.worldToLocal(this.ball.center.copy(a)); this.pos.set(a.x, this.game.world.floor(a.x, a.y + 0.3, a.z, 40) ?? this.pos.y, a.z); this.cloak?.update(); if (this.doll.hit > 1.6 && !this.thud) { this.thud = true; play('body', { at: this.pos, volume: Math.min(1, this.doll.hit * 0.25), far: 3 }); } } return; }
     else if (this.body.gone) { this.die(null, 'blood'); this.game.killed(this, 'blood'); return; }
     else if (this.held) { this.speed = 0; this.aim = 0; this.path = null; } // grabbed from behind
     else { this.look -= dt; if (this.look < 0) { this.sense(0.18); this.look = 0.18; } this.think(dt); }
@@ -491,7 +492,7 @@ export class Enemy {
       if (!this.dead) { reach(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, L, V().set(0, 1, 0).addScaledVector(side, 0.3)); reach(B.RightUpLeg, B.RightLeg, B.RightFoot, R, V().set(0, 1, 0).addScaledVector(side, -0.5)); }
     }
     const lean = (-0.28 * sit - Math.min(this.back * 3, 0.12) + (this.body.sleep > 0 ? 0.7 * sit : 0));
-    if (Math.abs(lean) > 0.003) { a.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); setTurn(B.Spine, q.setFromAxisAngle(a, lean).multiply(turnOf(B.Spine, q2))); }
+    if (Math.abs(lean) > 0.003) { r.updateMatrixWorld(true); a.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); setTurn(B.Spine, q.setFromAxisAngle(a, lean).multiply(turnOf(B.Spine, q2))); }
     r.updateMatrixWorld(true);
     if (Math.abs(this.twist) > 0.004) setTurn(B.Spine1 ?? B.Spine, q.setFromAxisAngle(UP, clamp(this.twist, -0.8, 0.8)).multiply(turnOf(B.Spine1 ?? B.Spine, q2)));
     const still = this.ankle ? clamp(1 - (walk + run) * 1.7, 0, 1) * (1 - sit) * (1 - this.lie) : 0; // standing: both soles flat on the ground, feet closer together until they shoulder the rifle
