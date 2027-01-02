@@ -18,6 +18,21 @@
 | Noticing your own progress and having a say in what you learn are common sources of enjoyment | [Studies of classroom learners](https://orbilu.uni.lu/bitstream/10993/64145/1/DewaeleBotesGreiff%20Preprint.pdf) | Sessions end with sentences you can now say. Star any phrase and it's taught next |
 | 41% of app learners in one survey don't speak with others because they lack confidence (a tutoring company's survey, so read it with care) | [Preply](https://preply.com/en/blog/self-learning-app-users-study) | Speaking alone first: say it aloud, hands-free practice, role play |
 
+## The Spanish road from zero to fluent
+
+Spanish for English speakers is the first course that goes past beginner level: 69 topics, about 2,450 taught words, 69 conversations with Rac, 69 stories and every main verb form.
+
+| Finding | Source | In the app |
+|---|---|---|
+| US diplomats get about 30 weeks, or 600 to 750 class hours, to reach working Spanish | [US State Department](https://webarchive.library.unt.edu/web/20210105072258/https://www.state.gov/foreign-language-training), [summary](https://www.lingobright.com/statistics/fsi-language-difficulty-rankings-and-hours-to-fluency/) | The road counts your hours towards 700 and shows an honest date |
+| Following everyday speech takes roughly 2,000 to 3,000 word families | [van Zeeland & Schmitt](https://eprints.nottingham.ac.uk/32292) | About 2,450 words, chosen by how common they are |
+| Practising with a dialogue system improves speaking (g = 0.61) | [Cambridge, meta-analysis](https://www.cambridge.org/core/product/31847710516602398819C5E594038E7B) | Chat with Rac: you answer in your own words and see your slips |
+| Telling the same thing three times with less time each round builds fluency that lasts | [de Jong & Perfetti 2011](https://www.lrdc.pitt.edu/perfettilab/pubpdfs/de%20Jong%20Language%20Learning.pdf) | Talk three times |
+| Time should be split evenly between input, output, study and fluency | [Nation, the four strands](https://core.ac.uk/download/357330216.pdf) | The daily plan mixes a lesson, a story, a chat, verbs and talking |
+| Comprehension of fast speech takes many hundreds of hours of listening | [Dreaming Spanish's own estimate](https://www.dreaming.com/faq) | From 45 minutes a day, the plan includes real Spanish outside the app |
+
+The words taught cover about 87% of running everyday Spanish text, measured against a [public word-frequency list](https://pypi.org/project/wordfreq/). The rest comes from stories, chats and real Spanish outside the app.
+
 ## What people like and dislike in popular apps
 
 | App | Liked | Disliked | What Talkoon took from it |
@@ -34,4 +49,8 @@
 - Nobody has tested Talkoon with real learners yet. The research supports the methods, not this app.
 - The skill score is an estimate for choosing exercises. It is not an exam level.
 - The skill check asks for every word and sentence in the course, up to five misses in a row per topic. It counts only what you type or build correctly.
-- The course is beginner level, roughly A1 to early A2.
+- Spanish from English aims at B2, conversational fluency. Nobody has yet used it from start to finish, so that is the design goal and not a result.
+- Simulated learners who follow the plan finish all 69 topics in about 175 to 210 hours. The other 500 or so hours to fluency are real listening and real conversation. The app counts and plans those hours but does not contain them.
+- Chat with Rac runs on rules, not AI. It reacts to key words and catches only the most common learner mistakes. Open-ended conversation needs a person or an AI partner.
+- All other courses are beginner level, roughly A1 to early A2.
+- The course was written with AI help and checked by software. No fluent speaker has reviewed it.

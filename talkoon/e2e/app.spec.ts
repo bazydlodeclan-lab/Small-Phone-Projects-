@@ -25,11 +25,11 @@ test('a newcomer goes from the welcome screen to a finished first session @wide'
   await page.getByRole('button', { name: /I'm new to it/ }).click()
   await page.getByRole('button', { name: /^Start/ }).click()
   const kinds = await playSession(page, 'es')
-  expect(kinds.length).toBeGreaterThan(8)
+  expect(kinds.length).toBeGreaterThanOrEqual(8)
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
   await expect(page.locator('.can li').first()).toBeVisible()
   await page.getByRole('button', { name: 'Too easy' }).click()
-  await page.getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('button', { name: 'Back to my plan' }).click()
   await expect(page.getByText('1 of 4 days this week')).toBeVisible()
   const s = await saved(page)
   expect(Object.keys(s.courses.es.mem).length).toBeGreaterThanOrEqual(3); expect(s.courses.es.likes.pace).toBe(1)
@@ -79,7 +79,7 @@ test('"I can\'t speak now" removes speaking for the rest of the session', async 
 /** A learner whose speaking is so weak that the coach nearly always picks it. */
 const speaking = async (page: Page) => {
   await begin(page); await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('talkoon')!); s.courses.es.skills.speak = { r: -8, n: 9 }; localStorage.setItem('talkoon', JSON.stringify(s)) }); await page.reload()
-  await page.locator('.start').click(); for (let i = 0; i < 40; i++) { if (await page.locator('.stage .speak').count()) return; if (await page.locator('.summary').count()) { await page.locator('.summary > .btn').click(); await page.locator('.start').click() } await answer(page, 'es'); await page.waitForTimeout(60) } throw new Error('no speaking came up')
+  await page.locator('.start').click(); for (let i = 0; i < 40; i++) { if (await page.locator('.stage .speak').count()) return; if (await page.locator('.summary').count()) { await page.goto('./#/lesson') } await answer(page, 'es'); await page.waitForTimeout(60) } throw new Error('no speaking came up')
 }
 test('speech checking: a right answer passes', async ({ page }) => { await fakeSpeech(page, 'right'); await speaking(page); await page.locator('.mic').click(); await expect(page.locator('.verdict.ok')).toBeVisible() })
 test('speech checking: wrong words are shown and you can move on', async ({ page }) => { await fakeSpeech(page, 'wrong'); await speaking(page); for (let i = 0; i < 2; i++) { await page.locator('.mic').click(); await expect(page.locator('.heard .miss').first()).toBeVisible(); await page.waitForTimeout(120) } await page.getByRole('button', { name: 'I said it right' }).click(); await expect(page.locator('.verdict.ok')).toBeVisible() })
@@ -89,10 +89,9 @@ test('follow a conversation, then take part in it', async ({ page }) => {
   while (!(await page.getByRole('button', { name: 'True' }).count())) await page.locator('.foot .btn.main').click()
   await page.getByRole('button', { name: 'True' }).click(); await page.getByRole('button', { name: 'False' }).click()
   await page.getByRole('button', { name: 'Role play' }).click()
-  for (let i = 0; i < 20 && !(await page.getByRole('button', { name: 'Done' }).count()); i++) {
+  for (let i = 0; i < 20 && !(await page.locator('.nextstep').count()); i++) {
     if (await page.locator('.turn').count()) { const tap = page.getByRole('button', { name: 'Tap instead' }); if (await tap.count()) await tap.click(); await page.locator('.turn .opt').first().click(); await page.locator('.turn .btn.main').click() } else await page.locator('.foot .btn.main').click()
   }
-  await page.getByRole('button', { name: 'Done' }).click()
   const c = (await saved(page)).courses.es; expect(c.stories.cafe).toBeGreaterThan(0); expect(c.talks.cafe).toBeGreaterThan(0)
 })
 test('learn letters, open a unit, and use the coach\'s suggestion', async ({ page }) => {

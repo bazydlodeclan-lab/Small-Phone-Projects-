@@ -1,6 +1,6 @@
 # Talkoon
 
-A language-learning app with a coach that notices what you need next. 11 languages, any of them taught from any other: English, Spanish, French, German, Italian, Portuguese, Japanese, Korean, Mandarin, Arabic, Hindi.
+A language-learning app with a coach that notices what you need next. 11 languages, any of them taught from any other: English, Spanish, French, German, Italian, Portuguese, Japanese, Korean, Mandarin, Arabic, Hindi. Spanish from English goes all the way from zero to conversational fluency, with a plan for every day.
 
 It runs on the web (and offline once opened), Android, Windows and Linux from one set of files.
 
@@ -25,4 +25,4 @@ It runs on the web (and offline once opened), Android, Windows and Linux from on
 | `npm run dist:win`, `npm run dist:linux` | Makes the installers in `release/` |
 | `npm run android` | Puts the latest build into the Android project |
 
-After changing `content/`, run `python scripts/build_content.py`, then remake the voices ([docs/VOICES.md](docs/VOICES.md)).
+After changing `content/`, run `python scripts/build_content.py` and `python scripts/build_road.py`, then remake the voices ([docs/VOICES.md](docs/VOICES.md)).

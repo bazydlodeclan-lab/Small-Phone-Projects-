@@ -9,9 +9,14 @@ function once<T>(key: string, f: () => Promise<T>): Promise<T> {
   return p
 }
 async function grab(p: string): Promise<Response> { const r = await fetch(url(p)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r }
-const index = (l: Lang) => once<Index>(`${l}/i`, async () => (await grab(`${l}/index.json`)).json())
-const pack = (l: Lang, n: string) => once<ArrayBuffer>(`${l}/${n}`, async () => (await grab(`${l}/${n}.bin`)).arrayBuffer())
+const index = (l: string) => once<Index>(`${l}/i`, async () => (await grab(`${l}/index.json`)).json())
+const pack = (l: string, n: string) => once<ArrayBuffer>(`${l}/${n}`, async () => (await grab(`${l}/${n}.bin`)).arrayBuffer())
 
+/** The full Spanish path keeps its recordings apart, so other courses never download them. */
+const shelves = (l: Lang): string[] => (l === 'es' || l === 'en' ? [l, `${l}-road`] : [l])
+async function where(l: Lang, clip: string) {
+  for (const from of shelves(l)) { const i = await index(from), hit = i[clip] ?? i[clip.replace('#2', '')]; if (hit) return { from, hit } }
+}
 let now: HTMLAudioElement | null = null
 let ticket = 0
 export function stop() { ticket++; if (now) { now.pause(); now.dispatchEvent(new Event('ended')); now = null } }
@@ -31,22 +36,22 @@ export async function say(l: Lang, clip: string, slow = false): Promise<boolean>
   stop()
   const mine = ticket
   try {
-    const i = await index(l), hit = i[clip] ?? i[clip.replace('#2', '')]
-    if (!hit) return false
-    const buf = await pack(l, hit[0])
+    const at = await where(l, clip)
+    if (!at) return false
+    const { from, hit } = at, buf = await pack(from, hit[0])
     if (mine !== ticket) return true // something newer started meanwhile
     return await playBlob(new Blob([buf.slice(hit[1], hit[1] + hit[2])], { type: 'audio/mpeg' }), slow ? 0.7 : 1)
   } catch { return false }
 }
 /** Fetches ahead of time so the first tap plays instantly. */
 export function warm(l: Lang, clips: string[]) {
-  index(l).then(i => { for (const p of new Set(clips.map(c => i[c]?.[0]).filter(Boolean))) pack(l, p).catch(() => {}) }).catch(() => {})
+  Promise.all(clips.map(c => where(l, c))).then(a => { for (const x of a) if (x) pack(x.from, x.hit[0]).catch(() => {}) }).catch(() => {})
 }
 /** Saves every voice file of a course for use without internet. */
-export async function downloadAll(l: Lang, tick: (done: number) => void) {
-  const i = await index(l), packs = [...new Set(Object.values(i).map(x => x[0]))]
+export async function downloadAll(l: Lang, tick: (done: number) => void, road = false) {
+  const from = road ? shelves(l) : [l], packs = (await Promise.all(from.map(async f => [...new Set(Object.values(await index(f)).map(x => `${f}/${x[0]}`))]))).flat()
   let n = 0
-  for (const p of packs) { await (await grab(`${l}/${p}.bin`)).arrayBuffer(); tick(++n / packs.length) }
+  for (const p of packs) { await (await grab(`${p}.bin`)).arrayBuffer(); tick(++n / packs.length) }
 }
 
 let ctx: AudioContext | null = null

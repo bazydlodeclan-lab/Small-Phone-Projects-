@@ -1,0 +1,570 @@
+%greet
+R Una mañana con Rac = A morning with Rac
+P ¡Buenos días! Soy Rac. = Good morning! I'm Rac.
+P Hola, Anna. ¿Cómo estás? = Hello, Anna. How are you?
+P Anna está bien. = Anna is fine.
+P Hola, Leo. ¿Cómo estás? = Hello, Leo. How are you?
+P Leo no está bien. = Leo is not fine.
+P Leo, ¿un café? = Leo, a coffee?
+P ¡Sí, por favor! Ahora Leo está muy bien. = Yes, please! Now Leo is very well.
+Q Who is not fine at first? = Leo = Anna = Rac
+Q What helps? = Coffee = A goodbye = A name
+C First hello = Your first real conversation. Short answers are perfect.
+! ¡Hola! ¿Cómo estás? = Hi! How are you?
+* bien,bueno,buena : ¡Qué bien! = Great!
+* mal,no : ¡Ay, lo siento! = Oh, I'm sorry!
+~ Estoy bien, gracias. ¿Y tú? = I'm fine, thank you. And you?
+! Yo estoy muy bien. ¿Un café? = I'm very well. A coffee?
+* si,favor : Aquí tienes. = Here you are.
+* no : Está bien. Más para mí. = That's fine. More for me.
+~ Sí, por favor. = Yes, please.
+. ¡Hasta mañana! = See you tomorrow!
+K Greet three people: a friend, a teacher, and someone in the evening. Ask how they are and say goodbye.
+M Say buenos días or buenas noches to someone at home today.
+%intro
+R Anna y Leo = Anna and Leo
+P Ella es Anna. Es de Alemania. = She is Anna. She's from Germany.
+P Habla español y alemán. = She speaks Spanish and German.
+P Él es Leo. Es de Canadá. = He is Leo. He's from Canada.
+P Leo habla inglés y un poco de español. = Leo speaks English and a little Spanish.
+P Anna y Leo viven en la misma ciudad. = Anna and Leo live in the same city.
+P Ahora son amigos. = Now they are friends.
+Q Where is Leo from? = Canada = Germany = Spain
+Q What are they now? = Friends = Brothers = Teachers
+C Nice to meet you = Rac wants to know who you are.
+! ¡Hola! Me llamo Rac. ¿Cómo te llamas? = Hi! My name is Rac. What's your name?
+~ Me llamo Alex. Mucho gusto. = My name is Alex. Nice to meet you.
+! Mucho gusto. ¿De dónde eres? = Nice to meet you. Where are you from?
+* estados,unidos,america : ¡Qué lejos de mi árbol! = So far from my tree!
+~ Soy de Estados Unidos. = I'm from the United States.
+! ¿Qué idiomas hablas? = What languages do you speak?
+* español : ¡Sí! Hablas español muy bien. = Yes! You speak Spanish very well.
+* ingles : ¿Inglés? Yo hablo mapache. = English? I speak raccoon.
+~ Hablo inglés y un poco de español. = I speak English and a little Spanish.
+. ¡Ahora somos amigos! = Now we're friends!
+N I am, you are, he is
+n Spanish verbs change for each person, so the small word for I or you is often left out. Soy means I am, eres you are, es he or she is, somos we are, son they are or you all are. For a stranger or an older person use usted with the es form: ¿De dónde es usted?
+> Soy de Perú. = I'm from Peru.
+> Ellos son mis amigos. = They are my friends.
+? Yo ___ Leo. = soy = es,eres = I am Leo.
+? Tú ___ mi amigo. = eres = es,soy = You are my friend.
+? Anna ___ de Alemania. = es = soy,son = Anna is from Germany.
+? Nosotros ___ amigos. = somos = son,soy = We are friends.
+K Introduce yourself: your name, where you are from, which languages you speak. Then introduce a friend.
+M Look in the mirror and introduce yourself in Spanish three times, faster each time.
+%cafe
+R El café de Ana = Ana's coffee
+P Ana está en un café. = Ana is in a café.
+P Quiere un té caliente con leche. = She wants a hot tea with milk.
+P El camarero trae un café frío. = The waiter brings a cold coffee.
+P —No, gracias. Quiero un té —dice Ana. = "No, thank you. I want a tea," says Ana.
+P El camarero trae un pastel. = The waiter brings a cake.
+P Ana come el pastel. Está muy bueno. = Ana eats the cake. It's very good.
+Q What did Ana want? = Tea = Coffee = Juice
+Q What does she end up having? = Cake = Tea = Milk
+C At the café = Rac is your waiter.
+! ¡Buenos días! ¿Qué quieres beber? = Good morning! What do you want to drink?
+* cafe : Un café, perfecto. = A coffee, perfect.
+* te,agua,jugo,leche : Muy bien, ahora mismo. = Very good, right away.
+~ Quiero un café con leche, por favor. = I want a coffee with milk, please.
+! ¿Grande o pequeño? = Large or small?
+~ Grande, por favor. = Large, please.
+! ¿Y para comer? ¿Un pastel? = And to eat? A cake?
+* si,pastel : ¡Buena idea! = Good idea!
+* no,nada : Está bien, solo la bebida. = Okay, just the drink.
+~ Sí, un pastel pequeño. = Yes, a small cake.
+. Aquí tienes. ¡Gracias! = Here you are. Thank you!
+K Order drinks for yourself and two friends. Say hot or cold, big or small, with or without sugar.
+M Next time you have a drink, name it in Spanish and say how it is: caliente, frío, grande.
+%food
+R ¿Qué come Leo? = What does Leo eat?
+P A Leo le gusta la fruta. = Leo likes fruit.
+P Come una manzana todos los días. = He eats an apple every day.
+P No le gusta el pescado. = He doesn't like fish.
+P Hoy su abuela cocina pescado con arroz. = Today his grandmother cooks fish with rice.
+P Leo come un poco. ¡Está delicioso! = Leo eats a little. It's delicious!
+P Ahora a Leo le gusta el pescado. = Now Leo likes fish.
+Q What didn't Leo like? = Fish = Apples = Rice
+Q Who cooks? = His grandmother = Leo = His friend
+C Hungry Rac = Rac wants to cook for you.
+! ¿Qué te gusta comer? = What do you like to eat?
+* pollo,carne,pizza,queso : ¡A mí también! = Me too!
+* fruta,verdura,ensalada : ¡Qué sano! = So healthy!
+~ Me gusta el pollo con arroz. = I like chicken with rice.
+! ¿Y qué no te gusta? = And what don't you like?
+~ No me gusta el pescado. = I don't like fish.
+! ¿Te gusta el queso? ¡A mí me encanta! = Do you like cheese? I love it!
+* si,encant : ¡Somos iguales! = We're the same!
+* no : ¡Más queso para mí! = More cheese for me!
+~ Sí, me gusta mucho. = Yes, I like it a lot.
+. ¡Vamos a comer! = Let's eat!
+K Say five foods you like and three you don't. Say what you eat in the morning and at night.
+M At your next meal, name everything on the plate in Spanish.
+%family
+R Mi familia = My family
+P Mi familia es grande. = My family is big.
+P Tengo dos hermanas y un hermano. = I have two sisters and a brother.
+P Mi abuela vive con nosotros. = My grandmother lives with us.
+P Mi abuela tiene un gato viejo. = My grandmother has an old cat.
+P El gato se llama Perro. = The cat is called Dog.
+P Mi abuela es muy divertida. = My grandmother is very funny.
+Q How many sisters are there? = Two = One = Three
+Q What is funny about the cat? = Its name = Its color = Its age
+C Your family = Rac has forty cousins. What about you?
+! ¿Cómo es tu familia? ¿Es grande o pequeña? = What is your family like? Big or small?
+* grande : ¡Como la mía! = Like mine!
+* pequeñ : Pequeña y bonita. = Small and lovely.
+~ Mi familia es pequeña. = My family is small.
+! ¿Tienes hermanos? = Do you have brothers or sisters?
+* si,un,dos,tres,tengo : ¡Qué bien! = How nice!
+* no : Entonces yo soy tu hermano. = Then I'm your brother.
+~ Sí, tengo un hermano y una hermana. = Yes, I have a brother and a sister.
+! ¿Tienes un perro o un gato? = Do you have a dog or a cat?
+~ Tengo un perro. Se llama Max. = I have a dog. His name is Max.
+. ¡Saludos a tu familia! = Say hi to your family!
+K Describe your family: who they are, their names and ages, and one thing about each.
+M Show someone a family photo, or look at one, and name each person in Spanish.
+%numbers
+R Cinco gatos = Five cats
+P Mi vecina tiene un gato. = My neighbor has one cat.
+P No, tiene dos gatos. = No, she has two cats.
+P Hoy veo tres gatos en su casa. = Today I see three cats in her house.
+P El lunes hay cuatro. = On Monday there are four.
+P ¿Cuántos gatos tiene? = How many cats does she have?
+P —Cinco —dice—. Uno está en tu casa. = "Five," she says. "One is in your house."
+Q How many cats are there in total? = Five = Three = Ten
+Q Where is the last cat? = In the writer's house = In the street = At school
+C Numbers game = Rac can only count to ten.
+! ¿Cuántos años tienes? = How old are you?
+~ Tengo quince años. = I'm fifteen years old.
+! ¡Muy bien! ¿Cuál es tu número favorito? = Very good! What's your favorite number?
+* siete : ¡El siete! Es el mío también. = Seven! It's mine too.
+~ Mi número favorito es el ocho. = My favorite number is eight.
+! Una pregunta difícil: ¿cuánto es dos más tres? = A hard question: how much is two plus three?
+* cinco,5 : ¡Correcto! Eres un genio. = Correct! You're a genius.
+* uno,dos,tres,cuatro,seis,siete : Mmm... cuenta otra vez conmigo. = Hmm... count again with me.
+~ Es cinco. = It's five.
+. ¡Gracias! Ahora sé contar más. = Thank you! Now I can count more.
+N One, several, and there is
+n For more than one, add -s after a vowel (gato, gatos) and -es after a consonant (ciudad, ciudades). El becomes los and la becomes las. Hay means both there is and there are: hay un gato, hay dos gatos. For age, Spanish uses to have: tengo quince años.
+> Hay tres libros. = There are three books.
+> Las ciudades son grandes. = The cities are big.
+? ___ dos gatos en la casa. = Hay = Son,Es = There are two cats in the house.
+? ___ libros son nuevos. = Los = El,Las = The books are new.
+? Tengo tres ___. = hermanos = hermano,hermanas dos = I have three brothers.
+? Yo ___ diez años. = tengo = soy,estoy = I'm ten years old.
+K Count to twenty. Then say your age, the ages of your family, and your phone number made up of any digits.
+M Count your steps or the stairs in Spanish today.
+%home
+R La casa pequeña = The small house
+P Mi casa es pequeña, pero me gusta. = My house is small, but I like it.
+P La cocina tiene una ventana grande. = The kitchen has a big window.
+P En la mesa hay un libro y una llave. = On the table there is a book and a key.
+P No sé de quién es la llave. = I don't know whose key it is.
+P La llave abre una puerta pequeña en el jardín. = The key opens a small door in the garden.
+P Detrás de la puerta hay otro jardín, muy bonito. = Behind the door there is another garden, very beautiful.
+Q What is on the table? = A book and a key = Two cups = A cat
+Q What is behind the door? = Another garden = A kitchen = The street
+C House tour = Rac is looking for a new home.
+! ¿Cómo es tu casa? = What is your house like?
+* grande : ¿Hay espacio para mí? = Is there space for me?
+* pequeñ : Pequeña, pero seguro que es bonita. = Small, but surely lovely.
+~ Mi casa es pequeña y bonita. = My house is small and beautiful.
+! ¿Qué hay en tu cuarto? = What is in your room?
+~ Hay una cama, una mesa y una silla. = There is a bed, a table and a chair.
+! Y la pregunta más importante: ¿dónde está la cocina? = And the most important question: where is the kitchen?
+~ La cocina está al lado de la sala. = The kitchen is next to the living room.
+. ¡Perfecto! Voy mañana. = Perfect! I'm coming tomorrow.
+K Give a tour of your home, room by room. Say what there is and what it's like.
+M Name ten things in your room in Spanish while you touch them.
+%directions
+R ¿Dónde está el museo? = Where is the museum?
+P Leo busca el museo. = Leo is looking for the museum.
+P —Está cerca —dice una mujer—. Todo recto. = "It's close," says a woman. "Straight ahead."
+P Leo va todo recto. Hay un banco. = Leo goes straight ahead. There is a bank.
+P Va a la derecha. Hay un parque. = He goes right. There is a park.
+P Va a la izquierda. ¡Otra vez el banco! = He goes left. The bank again!
+P El museo está al lado del banco. = The museum is next to the bank.
+Q Where is the museum? = Next to the bank = In the park = Far away
+Q What does Leo find twice? = The bank = The park = The woman
+C Lost raccoon = Rac can't find anything.
+! Perdón, ¿dónde estás ahora? = Excuse me, where are you now?
+* casa : En casa. ¡Qué bien! = At home. How nice!
+* escuela : En la escuela. ¡Muy bien! = At school. Very good!
+~ Estoy en casa. = I'm at home.
+! ¿Hay un parque cerca? = Is there a park nearby?
+* si : ¡Genial! Busco comida. = Great! I'm looking for food.
+* no : ¡Ay, qué triste! = Oh, how sad!
+~ Sí, hay un parque muy cerca. = Yes, there is a park very near.
+! ¿Cómo voy? ¿A la derecha o a la izquierda? = How do I go? Right or left?
+* recto : Todo recto. ¡Fácil! = Straight ahead. Easy!
+* derecha,izquierda : Entiendo, gracias. = I understand, thank you.
+~ Todo recto y a la derecha. = Straight ahead and to the right.
+. ¡Gracias! Eres muy amable. = Thank you! You're very kind.
+N Hay or está?
+n Use hay to say that something exists: hay un banco aquí. Use está to say where a known thing is: el banco está cerca. Hay goes with un, una and numbers. Está goes with el, la and names.
+> ¿Hay un hospital cerca? = Is there a hospital nearby?
+> El hospital está en esta calle. = The hospital is on this street.
+? ¿Dónde ___ la estación? = está = hay,es = Where is the station?
+? ___ un parque aquí. = Hay = Está,Es = There is a park here.
+? El museo ___ lejos. = está = hay,son = The museum is far.
+? ¿___ una tienda cerca? = Hay = Está,Son = Is there a store nearby?
+K Explain where five places in your town are: cerca, lejos, al lado de, a la derecha.
+M On your next trip, say derecha, izquierda or todo recto at every turn.
+%shopping
+R Los zapatos rojos = The red shoes
+P Ana quiere zapatos nuevos. = Ana wants new shoes.
+P Ve unos zapatos rojos. Son bonitos. = She sees some red shoes. They are beautiful.
+P —¿Cuánto cuestan? —pregunta. = "How much do they cost?" she asks.
+P —Cien dólares. = "A hundred dollars."
+P ¡Son muy caros! Ana compra unos calcetines rojos. = They're very expensive! Ana buys some red socks.
+P Son baratos y también son bonitos. = They are cheap and they're beautiful too.
+Q Why doesn't Ana buy the shoes? = They are expensive = They are small = They are black
+Q What does she buy? = Socks = A dress = A hat
+C Rac's shop = Rac sells clothes. Badly.
+! ¡Bienvenido! ¿Qué quieres comprar? = Welcome! What do you want to buy?
+* camisa,pantal,zapat,vestid,sombrero : ¡Tengo muchos! = I have lots!
+~ Quiero comprar una camisa. = I want to buy a shirt.
+! ¿De qué color? = What color?
+* negr,azul,roj,blanc,verde,amarill : ¡Un color muy bonito! = A very beautiful color!
+~ Azul, por favor. = Blue, please.
+! Cuesta cincuenta dólares. ¿Está bien? = It costs fifty dollars. Is that okay?
+* no,caro,cara : Está bien, ¡cuarenta! = Okay, forty!
+* si,bien : ¡Perfecto! = Perfect!
+~ Es muy cara. ¿Cuarenta? = It's very expensive. Forty?
+. ¡Gracias por comprar en la tienda de Rac! = Thank you for shopping at Rac's store!
+N This one, that one
+n Este and esta mean this, ese and esa mean that. They match the thing: este vestido, esta camisa, estos zapatos, esas bolsas. Color words go after the thing and match it too: la camisa roja, los zapatos negros.
+> Quiero esta camisa blanca. = I want this white shirt.
+> Esos zapatos son caros. = Those shoes are expensive.
+? ___ camisa es barata. = Esta = Este,Estos = This shirt is cheap.
+? Los zapatos son ___. = negros = negro,negra = The shoes are black.
+? Quiero ___ vestido, por favor. = ese = esa,esos = I want that dress, please.
+? La bolsa es ___. = roja = rojo,rojos = The bag is red.
+K Describe what you are wearing: each thing and its color. Then say what you want to buy and why.
+M Say the color and name of five things you see outside.
+%time
+R Tarde otra vez = Late again
+P Hoy es viernes. Leo tiene una fiesta a las ocho. = Today is Friday. Leo has a party at eight.
+P Son las siete. Hay tiempo. = It's seven. There is time.
+P Leo come, lee y escucha música. = Leo eats, reads and listens to music.
+P ¿Qué hora es? ¡Son las nueve! = What time is it? It's nine!
+P Leo llega a la fiesta a las diez. = Leo arrives at the party at ten.
+P —¡Hola! Eres el primero —dice su amiga. = "Hi! You're the first," says his friend.
+Q What time is the party? = Eight = Seven = Ten
+Q Is Leo really late? = No, he is the first to arrive = Yes, it is over = Yes, everyone is angry
+C Making a date = Rac wants to meet up.
+! ¿Qué día es hoy? = What day is it today?
+~ Hoy es martes. = Today is Tuesday.
+! ¿Estás libre el sábado? = Are you free on Saturday?
+* si : ¡Genial! = Great!
+* no : ¿Y el domingo? ¡Está bien! = And Sunday? That's fine!
+~ Sí, estoy libre el sábado. = Yes, I'm free on Saturday.
+! ¿A qué hora? = At what time?
+~ A las cinco de la tarde. = At five in the afternoon.
+. ¡Perfecto! Hasta pronto. = Perfect! See you soon.
+N Telling the time
+n Say son las for every hour except one: son las tres, but es la una. Add y for minutes after, y media for half past, y cuarto for quarter past. For when something happens, use a las: la fiesta es a las ocho. Days take el: el lunes means on Monday.
+> Son las dos y media. = It's half past two.
+> El tren sale a la una. = The train leaves at one.
+? ___ las cuatro. = Son = Es,Está = It's four o'clock.
+? ___ la una. = Es = Son,Está = It's one o'clock.
+? La clase es ___ las nueve. = a = en,son = The class is at nine.
+? Trabajo ___ lunes. = el = en,a = I work on Monday.
+K Describe your week: what you do on each day and at what time.
+M Every time you check the clock today, say the time in Spanish.
+%routine
+R Un domingo perfecto = A perfect Sunday
+P Los domingos no trabajo. = On Sundays I don't work.
+P Me despierto tarde y desayuno en la cama. = I wake up late and have breakfast in bed.
+P Leo un libro y escucho música. = I read a book and listen to music.
+P Por la tarde duermo un poco más. = In the afternoon I sleep a little more.
+P A veces limpio la casa. = Sometimes I clean the house.
+P A veces. No siempre. = Sometimes. Not always.
+Q What does the person do in the morning? = Has breakfast in bed = Works = Cleans
+Q How often do they clean? = Sometimes = Always = Every Sunday
+C My day, your day = Rac sleeps all day.
+! ¿Qué haces por la mañana? = What do you do in the morning?
+~ Por la mañana desayuno y voy a la escuela. = In the morning I have breakfast and go to school.
+! ¿Y por la noche? ¿Lees o ves la televisión? = And at night? Do you read or watch television?
+* leo,libro : ¡Me gustan los libros! = I like books!
+* tele,veo : A mí también me gusta. = I like it too.
+~ Por la noche leo un libro. = At night I read a book.
+! ¿Duermes mucho? = Do you sleep a lot?
+* si : ¡Muy bien! = Very good!
+* no,poco : ¡Ay! Dormir es importante. = Oh! Sleeping is important.
+~ No, duermo siete horas. = No, I sleep seven hours.
+. ¡Buenas noches! Yo voy a dormir. = Good night! I'm going to sleep.
+K Say what you always, often, sometimes and never do in a normal week.
+M Tonight, say three things you did today using words you know.
+%weather
+R El paraguas = The umbrella
+P Hoy hace sol. Ana no toma el paraguas. = Today it's sunny. Ana doesn't take the umbrella.
+P A las tres llueve mucho. = At three it rains a lot.
+P Mañana toma el paraguas. Hace sol todo el día. = The next day she takes the umbrella. It's sunny all day.
+P El miércoles no toma el paraguas. ¡Llueve! = On Wednesday she doesn't take the umbrella. It rains!
+P Ahora su familia siempre pregunta: —Ana, ¿tienes el paraguas? = Now her family always asks: "Ana, do you have the umbrella?"
+P Si dice que no, todos toman un abrigo. = If she says no, everyone takes a coat.
+Q When does it rain? = When Ana has no umbrella = Every day = On Mondays
+Q What does the family do? = They check if Ana has her umbrella = They stay home = They buy a car
+C Weather report = Rac is going out.
+! ¿Qué tiempo hace hoy? = What's the weather like today?
+* sol,calor : ¡Qué bien! Vamos al parque. = Great! Let's go to the park.
+* llueve,lluvia,frio,nieva : ¡Brrr! Necesito un abrigo. = Brrr! I need a coat.
+~ Hoy hace sol y calor. = Today it's sunny and hot.
+! ¿Qué te gusta más, el verano o el invierno? = What do you like more, summer or winter?
+* verano : ¡El verano y los helados! = Summer and ice cream!
+* invierno : ¡La nieve es bonita! = Snow is beautiful!
+~ Me gusta más el verano. = I like summer more.
+! ¿Qué haces cuando llueve? = What do you do when it rains?
+~ Cuando llueve, veo películas en casa. = When it rains, I watch movies at home.
+. ¡Yo duermo cuando llueve! = I sleep when it rains!
+K Describe the weather today, then your favorite season and what you do in it.
+M Look out the window and describe the weather aloud, as if on TV.
+%transport
+R El tren de las seis = The six o'clock train
+P Leo está en la estación con una maleta grande. = Leo is at the station with a big suitcase.
+P Su tren sale a las seis. = His train leaves at six.
+P Son las seis y cinco. El tren no está. = It's five past six. The train isn't there.
+P —¿Dónde está el tren? —pregunta Leo. = "Where is the train?" Leo asks.
+P —Señor, esto es el aeropuerto —dice una mujer. = "Sir, this is the airport," says a woman.
+P Leo compra un billete de avión. = Leo buys a plane ticket.
+Q Where is Leo really? = At the airport = At the station = At a hotel
+Q What does he buy? = A plane ticket = A suitcase = A train ticket
+C Ticket, please = Rac sells tickets.
+! ¡Buenos días! ¿Adónde quieres ir? = Good morning! Where do you want to go?
+* mexico,españa,madrid,playa : ¡Qué bonito viaje! = What a lovely trip!
+~ Quiero ir a México. = I want to go to Mexico.
+! ¿Prefieres el tren, el autobús o el avión? = Do you prefer the train, the bus or the plane?
+* avion : Rápido, pero caro. = Fast, but expensive.
+* tren,autobus : Barato y bonito. = Cheap and lovely.
+~ En avión, por favor. = By plane, please.
+! ¿Cuántos billetes necesitas? = How many tickets do you need?
+~ Dos billetes, por favor. = Two tickets, please.
+. ¡Buen viaje! = Have a good trip!
+K Say how you go to school, to the store and on holiday, and how long each takes.
+M Ask and answer out loud: ¿Dónde está la estación? ¿A qué hora sale el tren?
+%hotel
+R La habitación siete = Room seven
+P El hotel es barato y tranquilo. = The hotel is cheap and quiet.
+P Mi habitación es la número siete. = My room is number seven.
+P La cama es grande, pero no hay ventana. = The bed is big, but there is no window.
+P No hay wifi, no hay toalla y el ascensor está roto. = There is no wifi, no towel, and the elevator is broken.
+P —¿Hay un problema? —pregunta el hombre del hotel. = "Is there a problem?" asks the hotel man.
+P —No —digo—. Duermo muy bien aquí. = "No," I say. "I sleep very well here."
+Q What is good about the hotel? = It is quiet = It has wifi = The elevator
+Q What does the guest say at the end? = They sleep well = They want to leave = They need a window
+C Checking in = Rac runs a small hotel.
+! ¡Bienvenido al Hotel Rac! ¿Tienes una reserva? = Welcome to Hotel Rac! Do you have a reservation?
+* si : ¡Perfecto! = Perfect!
+* no : No hay problema. Hay habitaciones libres. = No problem. There are free rooms.
+~ Sí, tengo una reserva para dos noches. = Yes, I have a reservation for two nights.
+! ¿Quieres una habitación con una cama o con dos? = Do you want a room with one bed or two?
+~ Con una cama grande, por favor. = With one big bed, please.
+! ¿Necesitas algo más? = Do you need anything else?
+* wifi,contraseña : La contraseña es «queso». = The password is "cheese".
+* toalla,jabon,manta : ¡Ahora mismo! = Right away!
+* no : ¡Muy bien! = Very good!
+~ Sí, ¿cuál es la contraseña del wifi? = Yes, what is the wifi password?
+. ¡Buenas noches! = Good night!
+K You arrive at a hotel. Ask for a room, describe a problem, and ask for three things you need.
+M Describe your bedroom as if it were a hotel room you were selling.
+%restaurant
+R La sopa picante = The spicy soup
+P Anna y Leo están en un restaurante. = Anna and Leo are in a restaurant.
+P —¿La sopa es picante? —pregunta Leo. = "Is the soup spicy?" asks Leo.
+P —Un poco —dice el camarero. = "A little," says the waiter.
+P Leo come la sopa. Su cara está roja. = Leo eats the soup. His face is red.
+P —¡Agua, por favor! ¡Mucha agua! = "Water, please! Lots of water!"
+P Anna come la sopa de Leo. —Está deliciosa —dice. = Anna eats Leo's soup. "It's delicious," she says.
+Q Why is Leo's face red? = The soup is spicy = He is angry = It is hot outside
+Q Who likes the soup? = Anna = Leo = The waiter
+C Table for two = Rac is the waiter again.
+! Buenas noches. ¿Una mesa para cuántas personas? = Good evening. A table for how many people?
+~ Una mesa para dos, por favor. = A table for two, please.
+! Aquí está el menú. ¿Qué quieres pedir? = Here is the menu. What do you want to order?
+* sopa : ¿Picante o no picante? ¡Sorpresa! = Spicy or not spicy? Surprise!
+* pollo,carne,pescado,pizza,ensalada : Excelente. Es el mejor plato. = Excellent. It's the best dish.
+~ Quiero el pollo con ensalada. = I want the chicken with salad.
+! ¿Quieres postre? = Do you want dessert?
+* si,helado,pastel : ¡Siempre hay espacio para el postre! = There's always room for dessert!
+* no,cuenta : Está bien. Aquí está la cuenta. = Okay. Here is the bill.
+~ No, gracias. La cuenta, por favor. = No, thank you. The bill, please.
+. ¡Gracias y hasta pronto! = Thank you and see you soon!
+K Play both parts in a restaurant: the waiter and the customer, from hello to the bill.
+M Read a menu and say what you would order in Spanish.
+%work
+R El trabajo de mi padre = My father's job
+P Mi padre es profesor. = My father is a teacher.
+P Trabaja en una escuela grande. = He works at a big school.
+P Yo soy estudiante en la misma escuela. = I am a student at the same school.
+P En casa es «papá». En clase es «señor López». = At home he is "Dad." In class he is "Mr. López."
+P Hoy tenemos un examen muy difícil. = Today we have a very difficult test.
+P —Papá, ¿cuáles son las respuestas? = "Dad, what are the answers?"
+P —El señor López no sabe —dice mi padre. = "Mr. López doesn't know," says my father.
+Q What does the father do? = He is a teacher = He is a doctor = He is a waiter
+Q What does the child want? = The test answers = A new school = Lunch
+C What do you do? = Rac is looking for a job.
+! ¿Trabajas o estudias? = Do you work or study?
+* estudi : ¡Estudiar también es un trabajo! = Studying is a job too!
+* trabaj : ¡Qué bien! = Great!
+~ Soy estudiante, pero también trabajo. = I'm a student, but I also work.
+! ¿Te gusta? ¿Es fácil o difícil? = Do you like it? Is it easy or difficult?
+~ Me gusta, pero a veces es difícil. = I like it, but sometimes it's difficult.
+! Yo busco trabajo. ¿Qué trabajo es bueno para mí? = I'm looking for work. What job is good for me?
+* camarero,cocin,restaurante : ¡Sí! Como y trabajo. = Yes! I eat and work.
+* medico,profesor : ¿Yo? ¡Qué idea tan buena! = Me? What a good idea!
+~ Puedes ser camarero. = You can be a waiter.
+. ¡Gracias! Empiezo mañana. = Thank you! I start tomorrow.
+K Say what you do, where, with whom, and what you like and don't like about it.
+M Say what job each person in your family has.
+%hobbies
+R La guitarra = The guitar
+P Leo toca la guitarra todos los días. = Leo plays the guitar every day.
+P Canta también, pero canta muy mal. = He sings too, but he sings very badly.
+P Su familia no dice nada. = His family says nothing.
+P El perro sale al jardín. = The dog goes out to the garden.
+P Un día, Leo no toca. La casa está en silencio. = One day, Leo doesn't play. The house is silent.
+P —Leo, ¿y la música? —pregunta su madre. = "Leo, what about the music?" asks his mother.
+Q What does the dog do? = Goes outside = Sings = Sleeps
+Q What happens when Leo stops? = His mother misses it = Everyone dances = The dog comes back
+C Free time = Rac wants a new hobby.
+! ¿Qué te gusta hacer en tu tiempo libre? = What do you like to do in your free time?
+* jug,futbol,deporte,correr,nadar : ¡Muy bien! Yo corro cuando veo un perro. = Very good! I run when I see a dog.
+* music,cantar,bailar,guitarra : ¡Me encanta la música! = I love music!
+* leer,dibujar,pelicula,juego : ¡Qué tranquilo! = How peaceful!
+~ Me gusta jugar al fútbol y escuchar música. = I like playing soccer and listening to music.
+! ¿Con quién lo haces? = Who do you do it with?
+~ Con mis amigos. = With my friends.
+! ¿Sabes cocinar? = Can you cook?
+* si : ¡Eres mi mejor amigo! = You're my best friend!
+* no,poco : Yo tampoco. Solo sé comer. = Me neither. I only know how to eat.
+~ Sí, un poco. = Yes, a little.
+. ¡Vamos a hacer algo juntos! = Let's do something together!
+K Talk about three hobbies: when, where, with whom, and why you like them.
+M Invite someone to do something: ¿Quieres jugar? ¿Quieres ver una película?
+%health
+R Comer demasiado = Eating too much
+P A Rac le duele el estómago. = Rac's stomach hurts.
+P Va al médico. = He goes to the doctor.
+P —¿Qué comes? —pregunta el médico. = "What do you eat?" asks the doctor.
+P —Pan, queso, pastel, pizza y un zapato. = "Bread, cheese, cake, pizza and a shoe."
+P —¿Un zapato? = "A shoe?"
+P —Solo uno —dice Rac. = "Only one," says Rac.
+Q What hurts? = His stomach = His head = His leg
+Q What strange thing did he eat? = A shoe = A book = A hat
+C Feeling bad = Rac is worried about you.
+! ¿Cómo estás hoy? ¿Estás enfermo? = How are you today? Are you sick?
+* no,bien : ¡Qué bueno! Estar sano es importante. = Good! Being healthy is important.
+* si,mal,enferm : ¡Ay, no! Necesitas descansar. = Oh no! You need to rest.
+~ No, pero estoy cansado. = No, but I'm tired.
+! ¿Te duele algo? = Does anything hurt?
+* cabeza,estomago,pierna,mano,pie,diente : Toma agua y duerme un poco. = Drink water and sleep a little.
+* no,nada : ¡Perfecto! = Perfect!
+~ Sí, me duele la cabeza. = Yes, my head hurts.
+! ¿Comes bien? ¿Qué comes? = Do you eat well? What do you eat?
+~ Como mucha fruta y verduras. = I eat a lot of fruit and vegetables.
+. ¡Muy bien! Hasta pronto. = Very good! See you soon.
+K Say what hurts, what you need, and what you eat to stay healthy.
+M Touch each part of your body and name it in Spanish.
+%feelings
+R El regalo de Ana = Ana's gift
+P Hoy Ana está triste. = Today Ana is sad.
+P Es su cumpleaños y nadie llama. = It's her birthday and nobody calls.
+P Llega a casa. No hay luz. = She gets home. There is no light.
+P ¡Sorpresa! Todos sus amigos están allí. = Surprise! All her friends are there.
+P Ana llora, pero ahora está feliz. = Ana cries, but now she is happy.
+P —No sé qué decir —dice Ana. = "I don't know what to say," says Ana.
+Q Why is Ana sad at first? = Nobody called on her birthday = She is sick = She lost a gift
+Q Why does she cry? = Because she is happy = Because she fell = Because it is late
+C How do you feel? = Rac is listening.
+! ¿Cómo te sientes hoy? = How do you feel today?
+* feliz,bien,content : ¡Yo también estoy feliz! = I'm happy too!
+* trist,cansad,mal,enojad,nervios : Lo siento. Aquí estoy. = I'm sorry. I'm here.
+~ Hoy estoy feliz. = Today I'm happy.
+! ¿Por qué? = Why?
+* porque : Ah, entiendo. = Ah, I understand.
+~ Porque hoy es viernes. = Because today is Friday.
+! ¿De qué tienes miedo? Yo tengo miedo de los perros. = What are you afraid of? I'm afraid of dogs.
+* nada : ¡Qué valiente! = How brave!
+~ Tengo miedo de la noche. = I'm afraid of the night.
+. Gracias por hablar conmigo. = Thank you for talking with me.
+N Saying no and asking
+n To say no, put no before the verb: no sé, no estoy triste. Spanish often says no twice: no tengo nada, no viene nadie. To ask a question, just raise your voice at the end: ¿Estás triste? Written questions open with an upside-down mark.
+> No quiero nada. = I don't want anything.
+> ¿Tienes miedo? = Are you afraid?
+? ___ estoy cansado. = No = Nada,Ni = I'm not tired.
+? No quiero ___. = nada = algo,todo = I don't want anything.
+? No hay ___ aquí. = nadie = alguien,nada de = There is nobody here.
+? ¿___ estás triste? = Por qué = Porque,Qué = Why are you sad?
+K Say how you feel today and why. Then say what makes you happy, sad, angry and nervous.
+M Ask someone ¿Cómo te sientes? today, and explain what it means.
+%past
+R El sábado de Leo = Leo's Saturday
+P El sábado fui al parque con mi perro. = On Saturday I went to the park with my dog.
+P Perdí la llave de mi casa. = I lost the key to my house.
+P Busqué dos horas. = I looked for two hours.
+P Visité a mi amiga Anna y comí con ella. = I visited my friend Anna and ate with her.
+P Después volví a mi casa. = Then I went back to my house.
+P ¡Mi perro tenía la llave en la boca! = My dog had the key in his mouth!
+Q What did Leo lose? = A key = His dog = His phone
+Q Who had it? = The dog = Anna = A man in the park
+C Yesterday = Rac forgot yesterday completely.
+! ¿Qué hiciste ayer? = What did you do yesterday?
+~ Ayer fui a la escuela y vi una película. = Yesterday I went to school and watched a movie.
+! ¿Qué comiste? = What did you eat?
+* pizza,pollo,pasta,arroz : ¡Mmm! Tengo hambre. = Mmm! I'm hungry.
+~ Comí pizza con mi familia. = I ate pizza with my family.
+! ¿Te gustó el día? = Did you like the day?
+* si : ¡Qué bueno! = Great!
+* no : Mañana es otro día. = Tomorrow is another day.
+~ Sí, me gustó mucho. = Yes, I liked it a lot.
+. ¡Gracias! Yo dormí todo el día. = Thank you! I slept all day.
+K Say five things you did yesterday: where you went, what you ate, who you saw.
+M Before you sleep, say three things you did today.
+%plans
+R El gran plan = The big plan
+P Anna tiene un plan. = Anna has a plan.
+P —Mañana voy a correr a las seis —dice. = "Tomorrow I'm going to run at six," she says.
+P —Después voy a estudiar y a limpiar la casa. = "Then I'm going to study and clean the house."
+P Mañana llega. Son las once. = Tomorrow comes. It's eleven.
+P Anna está en la cama. = Anna is in bed.
+P —Mañana voy a empezar —dice. = "I'm going to start tomorrow," she says.
+Q What time did Anna plan to run? = Six = Eleven = Eight
+Q Did she do it? = No = Yes = She ran twice
+C Big plans = Rac has nothing to do.
+! ¿Qué vas a hacer mañana? = What are you going to do tomorrow?
+~ Mañana voy a estudiar y a jugar. = Tomorrow I'm going to study and play.
+! ¿Y en las vacaciones? ¿Vas a viajar? = And on your vacation? Are you going to travel?
+* si,viaj,playa,ir : ¡Yo también quiero ir! = I want to go too!
+* no,casa : En casa también es divertido. = At home it's fun too.
+~ Sí, voy a viajar con mi familia. = Yes, I'm going to travel with my family.
+! ¿Cuál es tu sueño? = What is your dream?
+~ Quiero conocer el mundo. = I want to see the world.
+. ¡Me gusta tu plan! Vamos juntos. = I like your plan! Let's go together.
+K Say your plans for tomorrow, the weekend and next year with voy a.
+M Say one thing you are going to do today, then do it.
+%opinions
+R Dos amigos = Two friends
+P A Leo le gusta el café. Anna cree que el té es mejor. = Leo likes coffee. Anna thinks tea is better.
+P Leo cree que el fútbol es interesante. Anna cree que es aburrido. = Leo thinks football is interesting. Anna thinks it's boring.
+P A Anna le gusta la noche. A Leo le gusta la mañana. = Anna likes the night. Leo likes the morning.
+P —Somos muy diferentes —dice Leo. = "We are very different," says Leo.
+P —No —dice Anna—. A los dos nos gusta hablar. = "No," says Anna. "We both like to talk."
+P —Tienes razón —dice Leo—. ¿Café o té? = "You're right," says Leo. "Coffee or tea?"
+Q What does Anna think of football? = It is boring = It is interesting = It is the best
+Q What do they both like? = Talking = Coffee = Mornings
+C What do you think? = Rac has strong opinions about pizza.
+! Yo creo que la pizza es la mejor comida del mundo. ¿Qué crees tú? = I think pizza is the best food in the world. What do you think?
+* si,razon,tambien : ¡Lo sé! Tengo razón. = I know! I'm right.
+* no : ¿No? ¡Qué interesante! = No? How interesting!
+~ Creo que tienes razón. = I think you're right.
+! ¿Qué música te gusta? ¿Por qué? = What music do you like? Why?
+~ Me gusta el rock porque es fuerte. = I like rock because it's strong.
+! ¿Aprender español es fácil o difícil? = Is learning Spanish easy or difficult?
+* facil : ¡Para ti, sí! = For you, yes!
+* dificil : Un poco, pero hablas muy bien. = A little, but you speak very well.
+~ Es difícil, pero muy interesante. = It's difficult, but very interesting.
+. ¡Gracias por tu opinión! = Thank you for your opinion!
+K Give your opinion on food, music, school and sport. Use creo que and porque.
+M Say what you think about one thing you see today: creo que es...

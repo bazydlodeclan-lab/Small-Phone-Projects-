@@ -27,8 +27,30 @@ export interface LangData {
   grammar: GrammarNote[]
   script?: ScriptGroup[]
 }
+/** One topic on the full path: a story to follow, a chat with Rac, something to say and something to do. */
+export interface RoadUnit {
+  stage: number; title: [string, string]; story: string[]; qs: { q: string; a: string; w: string[] }[]
+  /** Each turn: Rac's line, replies by keyword, and an example answer. */
+  chat: { t: string; s: string; end: string; turns: { id: string; re: [string[], string][]; m: string }[] }
+  say: string; task: string
+}
+export type Tense = 'pres' | 'pret' | 'impf' | 'perf' | 'fut' | 'cond' | 'subj' | 'past'
+export type Verb = { v: string; en: string } & Record<Tense, string[]>
+/** The full path from zero to fluent. Only Spanish for English speakers has one so far. */
+export interface Road { units: Record<string, RoadUnit>; acks: string[]; verbs: Verb[] }
+export type StepKind = 'lesson' | 'tale' | 'chat' | 'verbs' | 'tell' | 'talk' | 'watch'
+export interface Step { kind: StepKind; arg: string; min: number; done: boolean }
+export interface RoadLog {
+  /** How many times each topic's story, chat and talk was done. */
+  tale: Record<string, number>; chat: Record<string, number>; tell: Record<string, number>; tasks: string[]
+  /** Best checkpoint score per stage, in percent. */
+  tests: Record<number, number>
+  /** Last twenty results per tense, newest last. */
+  verbs: Partial<Record<Tense, number[]>>
+  plan?: { day: string; minutes: number; steps: Step[] }
+}
 /** A loaded course: what you learn (target) seen from what you speak (base). */
-export interface Course { base: Lang; target: Lang; units: Unit[]; b: LangData; t: LangData; emoji: Record<string, string>; unitOf: Record<string, Unit> }
+export interface Course { base: Lang; target: Lang; units: Unit[]; b: LangData; t: LangData; emoji: Record<string, string>; unitOf: Record<string, Unit>; road?: Road }
 
 export type Mistake = 'accent' | 'gender' | 'order' | 'missing' | 'form' | 'typo' | 'word'
 
@@ -52,6 +74,7 @@ export interface Progress {
   saved: string[]
   /** The skill check, saved after every answer. */
   check?: Check
+  road: RoadLog
 }
 export interface Check {
   /** Topic being checked. Past the last one means finished. */

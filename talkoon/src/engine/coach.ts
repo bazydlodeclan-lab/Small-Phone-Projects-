@@ -204,10 +204,11 @@ export function paceOf(p: Progress): number {
  * It is rebuilt from what we know every time, so there is no fixed path.
  */
 export function buildSession(c: Course, p: Progress, s: Settings, rnd: Rng = Math.random, now = new Date(), unitId?: string): Plan {
-  const total = Math.max(8, Math.round((s.minutes * 60) / paceOf(p)))
+  const total = Math.max(8, Math.round((Math.min(60, s.minutes) * 60) / paceOf(p)))
   const d = due(p, now)
   const unit = unitId ? c.units.find(u => u.id === unitId) : nextUnit(c, p, s.interests)
-  const quota = unitId ? Math.max(5, newQuota(p, s.minutes, d.length)) : newQuota(p, s.minutes, d.length)
+  // The very first days are easy words, so even a short lesson teaches four.
+  const quota = Math.max(unitId ? 5 : wordCount(p) < 12 && d.length < 5 ? 4 : 0, newQuota(p, s.minutes, d.length))
 
   // New things: from the current unit, then the next one if there is room, then bonus words.
   // Starred phrases come first, and at least two get in even when new material is on hold.
@@ -255,8 +256,8 @@ export function buildSession(c: Course, p: Progress, s: Settings, rnd: Rng = Mat
     out.push(...old.map(i => make(c, p, s, i, 'review', rnd, now)))
   }
   // Always make at least one sentence yourself, so you leave with something you can say.
-  const only = out.filter(e => e.type === 'hearBuild').pop()
-  if (only && !out.some(e => ['build', 'type', 'speak'].includes(e.type))) only.type = 'build'
+  const only = out.filter(e => e.type === 'hearBuild').pop() ?? out.filter(e => e.type === 'meaning' || e.type === 'word' || e.type === 'hearMeaning').pop()
+  if (only && !out.some(e => ['build', 'type', 'speak'].includes(e.type))) { only.type = testType(c, only.id); delete only.opts }
   // End on something quick and winnable.
   const words = [...new Set([...fresh, ...d, ...Object.keys(p.mem)])].filter(isWord)
   const picked: string[] = []
@@ -275,7 +276,7 @@ function dedupe(l: Exercise[]): Exercise[] {
 export function handsFree(c: Course, p: Progress, s: Settings, now = new Date()): string[] {
   const known = Object.keys(p.mem).filter(i => c.unitOf[i]).sort((a, b) => shine(p.mem[a], now) - shine(p.mem[b], now)), u = nextUnit(c, p, s.interests)
   const all = [...new Set([...due(p, now).filter(i => c.unitOf[i]), ...p.saved.filter(i => c.unitOf[i]), ...known, ...(u ? unitItems(u) : [])])]
-  return all.slice(0, Math.max(6, s.minutes * 5))
+  return all.slice(0, Math.max(6, Math.min(60, s.minutes) * 5))
 }
 /** Finds words and sentences by either language or by pronunciation. */
 export function find(c: Course, text: string): string[] {

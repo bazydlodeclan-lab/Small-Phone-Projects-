@@ -13,7 +13,8 @@ This needs Python with `supertonic`, `kokoro-onnx`, `misaki[zh]`, `scipy` and `l
 
 ```
 python scripts/build_content.py
-python scripts/make_audio.py gen MODELS_FOLDER CACHE_FOLDER es,fr
+python scripts/build_road.py
+python scripts/make_audio.py gen MODELS_FOLDER CACHE_FOLDER es,fr,es-road,en-road
 python scripts/make_audio.py pack CACHE_FOLDER
 ```
 

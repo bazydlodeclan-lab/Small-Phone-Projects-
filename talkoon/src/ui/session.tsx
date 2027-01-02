@@ -3,11 +3,13 @@ import { chime, warm } from '../audio'
 import { coach, testType, wordCount } from '../engine/coach'
 import { assumeKnown } from '../engine/memory'
 import { dayKey, record, rhythm } from '../engine/profile'
+import { tick } from '../engine/road'
 import { num, t } from '../i18n'
 import { get, setProgress, setSettings } from '../store'
 import type { Course, Exercise } from '../types'
 import { Bar, Btn, Icon, Rac, Sheet } from './bits'
 import { ExerciseView, type Done } from './exercise'
+import { NextStep } from './road'
 import { TipCard } from './today'
 import { Row } from './explore'
 
@@ -17,14 +19,14 @@ export function without(list: Exercise[], skill: 'speak' | 'listen'): Exercise[]
     : e.type === 'hearMeaning' ? { ...e, type: 'meaning' as const } : e.type === 'hearBuild' ? { ...e, type: 'build' as const } : e.type === 'hearType' ? { ...e, type: 'type' as const } : e)
 }
 
-export function SessionView({ c, list, onExit, onTip }: { c: Course; list: Exercise[]; onExit: () => void; onTip: (t: ReturnType<typeof coach>[number]) => void }) {
+export function SessionView({ c, list, onExit, onTip, go }: { c: Course; list: Exercise[]; onExit: () => void; go: (h: string) => void; onTip: (t: ReturnType<typeof coach>[number]) => void }) {
   const [queue, setQueue] = useState(list), [i, setI] = useState(0), [menu, setMenu] = useState(false), [leave, setLeave] = useState(false)
   const began = useRef(performance.now()), stats = useRef({ secs: 0, right: 0, n: 0, fresh: 0, polished: new Set<string>(), said: new Set<string>(), misses: {} as Record<string, number> })
   const before = useMemo(() => wordCount(get().courses[c.target]!), [])
   useEffect(() => { warm(c.target, list.map(e => e.id)) }, [])
   useEffect(() => { began.current = performance.now(); scrollTo(0, 0) }, [i])
   const ex = queue[i]
-  if (!ex) return <Summary c={c} s={stats.current} before={before} onExit={onExit} onTip={onTip} />
+  if (!ex) return <Summary c={c} s={stats.current} before={before} onExit={onExit} onTip={onTip} go={go} />
 
   const done = (d: Done) => {
     const seconds = (performance.now() - began.current) / 1000, s = stats.current
@@ -67,12 +69,12 @@ export function SessionView({ c, list, onExit, onTip }: { c: Course; list: Exerc
   </main>
 }
 
-function Summary({ c, s, before, onExit, onTip }: { c: Course; s: { secs: number; right: number; n: number; fresh: number; polished: Set<string>; said: Set<string> }; before: number; onExit: () => void; onTip: (t: ReturnType<typeof coach>[number]) => void }) {
+function Summary({ c, s, before, onExit, onTip, go }: { go: (h: string) => void; c: Course; s: { secs: number; right: number; n: number; fresh: number; polished: Set<string>; said: Set<string> }; before: number; onExit: () => void; onTip: (t: ReturnType<typeof coach>[number]) => void }) {
   const st = get(), p = st.courses[c.target]!, r = rhythm(p, st.settings.daysPerWeek)
   const [felt, setFelt] = useState(0)
   const tip = useMemo(() => coach(c, p, st.settings)[0], [])
   const h = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { h.current?.focus(); if (st.settings.sounds) chime('done') }, [])
+  useEffect(() => { h.current?.focus(); if (st.settings.sounds) chime('done'); if (c.road) setProgress(q => tick(q, 'lesson')) }, [])
   const feel = (d: number) => { setFelt(d || 9); setProgress(q => ({ ...q, likes: { ...q.likes, pace: Math.max(-2, Math.min(2, (q.likes.pace ?? 0) + d)) } })) }
   const acc = s.n ? Math.round((s.right / s.n) * 100) : 100
   const can = [...s.said].sort((a, b) => c.t.items[b].v[0].length - c.t.items[a].v[0].length).slice(0, 3)
@@ -82,8 +84,8 @@ function Summary({ c, s, before, onExit, onTip }: { c: Course; s: { secs: number
     {can.length > 0 && <section class="card can"><h2>{t('say_now')}</h2><ul class="list">{can.map(id => <Row key={id} c={c} id={id} />)}</ul></section>}
     <Week />
     <section class="card feel"><p>{t('felt_q')}</p>{felt ? <p role="status"><b>{t('felt_thanks')}</b></p> : <div class="row"><Btn kind="soft" onClick={() => feel(1)}>{t('felt_easy')}</Btn><Btn kind="soft" onClick={() => feel(0)}>{t('felt_right')}</Btn><Btn kind="soft" onClick={() => feel(-1)}>{t('felt_hard')}</Btn></div>}</section>
-    {tip && <section><h2>{t('next_up')}</h2><TipCard c={c} tip={tip} onGo={() => onTip(tip)} /></section>}
-    <Btn onClick={onExit}>{t('done')}</Btn></main>
+    {!c.road && tip && <section><h2>{t('next_up')}</h2><TipCard c={c} tip={tip} onGo={() => onTip(tip)} /></section>}
+    {c.road ? <NextStep c={c} go={go} /> : <Btn onClick={onExit}>{t('done')}</Btn>}</main>
 }
 export function Week() {
   const st = get(), p = st.courses[st.settings.active!]!, r = rhythm(p, st.settings.daysPerWeek), today = (new Date().getDay() + 6) % 7

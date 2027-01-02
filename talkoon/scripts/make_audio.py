@@ -1,16 +1,41 @@
 """Creates the recorded voices. Needs the open voice models listed in docs/VOICES.md.
 
-  python scripts/make_audio.py gen  <models_dir> <cache_dir> <lang,lang,...>   (makes missing clips)
+  python scripts/make_audio.py gen  <models_dir> <cache_dir> <lang,lang,...> [part/parts]   (makes missing clips)
   python scripts/make_audio.py pack <cache_dir>                                (bundles clips for the app)
 """
 import hashlib, json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT, AUDIO = ROOT / "public" / "content", ROOT / "public" / "audio"
-LANGS = ["en", "es", "fr", "de", "it", "pt", "ja", "ko", "zh", "ar", "hi"]
+LANGS = ["en", "es", "fr", "de", "it", "pt", "ja", "ko", "zh", "ar", "hi", "es-road", "en-road"]
+
+def road(lang):
+    """The full Spanish path. English needs only the words and sentences, for hands-free practice."""
+    d = json.loads((CONTENT / "es-road.json").read_text("utf8")); es = lang == "es"; items = d["t" if es else "b"]["items"]
+    def text(i): return items[i]["v"][0]
+    new = {u["id"]: u for u in d["units"]}
+    for n, (uid, r) in enumerate(d["road"].items()):
+        f, m, u = f"F{n % 5 + 1}", f"M{n % 5 + 1}", new.get(uid, {"words": [], "sents": [], "lines": []})
+        for j, i in enumerate([w[0] for w in u["words"]] + u["sents"]):
+            a, b = (f, m) if j % 2 else (m, f); speed = 0.9 if ".w" in i else 0.95
+            yield uid, i, a, speed, text(i)
+            if es: yield uid, i + "#2", b, speed, text(i)
+        if not es: continue
+        for i, who in u["lines"]: yield uid, i, f if who == "A" else m, 0.95, text(i)
+        for i in r["story"]: yield f"{uid}-c", i, f if n % 2 else m, 0.95, text(i)
+        for t in r["chat"]["turns"]:
+            for i in [t["id"], *(x[1] for x in t["re"])]: yield f"{uid}-c", i, "M1", 0.95, text(i)
+            yield f"{uid}-c", t["m"], f, 0.95, text(t["m"])
+        yield f"{uid}-c", r["chat"]["end"], "M1", 0.95, text(r["chat"]["end"])
+    if es:
+        for i in d["acks"]: yield "grammar", i, "M1", 0.95, text(i)
+        for n, g in enumerate(d["t"]["grammar"]):
+            for j, e in enumerate(g["ex"]): yield "grammar", f"g.{g['id']}.e{j}", f"{'FM'[n % 2]}{n % 5 + 1}", 0.95, e[0]
+            for j, q in enumerate(g["drills"]): yield "grammar", f"g.{g['id']}.q{j}", f"{'FM'[n % 2]}{n % 5 + 1}", 0.95, q["q"].replace("___", q["a"])
 
 def clips(lang):
     """Every clip as (pack, clip id, voice, speed, text). Voices rotate so learners hear ten different speakers."""
+    if lang.endswith("-road"): yield from road(lang[:2]); return
     course = json.loads((CONTENT / "course.json").read_text("utf8"))["units"]
     d = json.loads((CONTENT / f"{lang}.json").read_text("utf8"))
     for n, u in enumerate(course):
@@ -34,7 +59,7 @@ def clips(lang):
         for j, c in enumerate(group["c"]):
             yield "script", f"c.{s}.{j}", "F1", 0.85, c[0] + ("َ" if lang == "ar" and c[0] not in "اوية" else "")
 
-def key(lang, voice, speed, text): return hashlib.sha1(f"{lang}|{voice}|{speed}|{text}".encode()).hexdigest()[:20]
+def key(lang, voice, speed, text): return hashlib.sha1(f"{lang[:2]}|{voice}|{speed}|{text}".encode()).hexdigest()[:20]
 
 def to_mp3(a, sr):
     import numpy as np, lameenc
@@ -56,12 +81,14 @@ def zh_sounds(g2p, text):
     ph = g2p(text); ph = (ph[0] if isinstance(ph, tuple) else ph).translate(str.maketrans("。？！，：；、", ".?!,:;,"))
     return ph if ph[-1] in ".?!" else ph + "."
 
-def gen(models, cache, langs):
+def gen(models, cache, langs, part="0/1"):
+    part, parts = map(int, part.split("/"))
     cache = Path(cache); cache.mkdir(parents=True, exist_ok=True)
     st = zh = None
     for lang in langs:
         made = 0
-        for pack, cid, voice, speed, text in clips(lang):
+        for n, (pack, cid, voice, speed, text) in enumerate(clips(lang)):
+            if n % parts != part: continue
             p = cache / f"{key(lang, voice, speed, text)}.mp3"
             if p.exists(): continue
             if lang == "zh":
@@ -75,7 +102,7 @@ def gen(models, cache, langs):
                     from supertonic import TTS
                     st = TTS(model_dir=f"{models}/st", auto_download=False, intra_op_num_threads=2)
                     styles = {v: st.get_voice_style(voice_name=v) for v in [f"{s}{i}" for s in "FM" for i in range(1, 6)]}
-                wav, _ = st.synthesize(text, voice_style=styles[voice], lang=lang, speed=speed); sr = 44100
+                wav, _ = st.synthesize(text, voice_style=styles[voice], lang=lang[:2], speed=speed); sr = 44100
             p.write_bytes(to_mp3(wav, sr)); made += 1
         print(lang, "made", made, flush=True)
 
@@ -92,5 +119,5 @@ def pack(cache):
     print("packed", round(total / 1e6, 1), "MB")
 
 if __name__ == "__main__":
-    if sys.argv[1] == "gen": gen(sys.argv[2], sys.argv[3], sys.argv[4].split(","))
+    if sys.argv[1] == "gen": gen(sys.argv[2], sys.argv[3], sys.argv[4].split(","), *sys.argv[5:])
     elif sys.argv[1] == "pack": pack(sys.argv[2])

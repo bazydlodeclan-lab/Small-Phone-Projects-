@@ -28,12 +28,12 @@ export function parseState(text: string): State | null {
       if (!c) continue
       if (typeof c.mem !== 'object' || typeof c.skills !== 'object' || typeof c.days !== 'object') return null
       const e = emptyProgress()
-      courses[l] = dropGuesses({ ...e, ...c, skills: { ...e.skills, ...c.skills }, saved: Array.isArray(c.saved) ? c.saved : [] })
+      courses[l] = dropGuesses({ ...e, ...c, skills: { ...e.skills, ...c.skills }, saved: Array.isArray(c.saved) ? c.saved : [], road: { ...e.road, ...c.road } })
     }
     const s: Settings = { ...freshSettings(), ...x.settings }
     if (!LANGS.includes(s.base)) s.base = 'en'
     if (!s.active || !courses[s.active] || s.active === s.base) s.active = (Object.keys(courses) as Lang[]).find(l => l !== s.base) ?? null
-    s.minutes = Math.min(60, Math.max(3, Number(s.minutes) || 10)); s.daysPerWeek = Math.min(7, Math.max(1, Number(s.daysPerWeek) || 4))
+    s.minutes = Math.min(120, Math.max(3, Number(s.minutes) || 10)); s.daysPerWeek = Math.min(7, Math.max(1, Number(s.daysPerWeek) || 4))
     return { v: 1, settings: s, courses }
   } catch { return null }
 }

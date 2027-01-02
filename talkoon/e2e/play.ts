@@ -1,7 +1,10 @@
 import type { Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 const cache: Record<string, any> = {}
-export const lang = (l: string) => (cache[l] ??= JSON.parse(readFileSync(`public/content/${l}.json`, 'utf8')))
+const file = (f: string) => JSON.parse(readFileSync(`public/content/${f}.json`, 'utf8'))
+export const road = () => (cache.road ??= file('es-road'))
+/** Course text. Spanish and English include the full path. */
+export const lang = (l: string) => (cache[l] ??= (d => (l === 'es' || l === 'en' ? { ...d, items: { ...d.items, ...road()[l === 'es' ? 't' : 'b'].items } } : d))(file(l)))
 
 /** Starts the app as a new learner with the welcome steps done. */
 export async function begin(p: Page, base = 'en', target = 'es', extra: object = {}) {

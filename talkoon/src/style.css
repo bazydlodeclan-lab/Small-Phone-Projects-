@@ -45,7 +45,7 @@ nav a { flex: 1; min-height: 56px; display: flex; flex-direction: column; align-
 summary { font-weight: 700; cursor: pointer; min-height: 28px; } details p { margin-top: 8px; white-space: pre-line; }
 
 .target { font-weight: 650; } .target.big { font-size: clamp(1.7rem, 7vw, 2.4rem); line-height: 1.25; } .target.mid { font-size: clamp(1.3rem, 5vw, 1.6rem); line-height: 1.35; } .target.small { font-size: 1.1rem; }
-.tok { position: relative; display: inline-block; vertical-align: top; } .tapword { border: 0; background: none; padding: 0; font-weight: inherit; border-bottom: 2px dotted var(--soft); border-radius: 0; } .tapword, .plainword { display: inline-flex; flex-direction: column; align-items: center; } .gloss { position: absolute; z-index: 4; top: calc(100% + 6px); inset-inline-start: 0; background: var(--ink); color: var(--bg); font-size: 1rem; padding: 6px 12px; border-radius: 10px; white-space: nowrap; }
+.tok { position: relative; display: inline-block; vertical-align: top; } .tapword { border: 0; background: none; padding: 0; font-weight: inherit; border-bottom: 2px dotted var(--soft); border-radius: 0; min-width: 24px; } .tapword, .plainword { display: inline-flex; flex-direction: column; align-items: center; } .gloss { position: absolute; z-index: 4; top: calc(100% + 6px); inset-inline-start: 0; background: var(--ink); color: var(--bg); font-size: 1rem; padding: 6px 12px; border-radius: 10px; white-space: nowrap; }
 .roman { font-size: .55em; font-weight: 500; color: var(--soft); line-height: 1.2; padding-inline: .15em; min-height: 1.2em; } .small .roman { font-size: .78em; } .roman.inline { display: block; font-size: .95rem; }
 
 .session, .onboard, .summary { max-width: 640px; margin: 0 auto; min-height: 100dvh; padding: max(12px, env(safe-area-inset-top)) var(--pad) max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; } .sbar { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 14px; } .sbar .btn { white-space: nowrap; font-size: .92rem; } .sbar .round { background: none; }
@@ -83,3 +83,12 @@ summary { font-weight: 700; cursor: pointer; min-height: 28px; } details p { mar
 .can { width: 100%; text-align: start; } .can li:last-child { border: 0; }
 .wide { width: 100%; margin: 8px 0 20px; } .hero + section { margin-top: 14px; }
 @media (max-width: 600px) { .foot .main:only-child { flex: 1; } } .chips + p, form .small { margin-top: 10px; } a.backlink { text-decoration: none; }
+
+.plan-list { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px; } .tip.now { border-color: var(--main-d); background: var(--tint); } .today > .tip { margin-bottom: 14px; } .today .start span { text-wrap: balance; }
+.stagecard.now { border: 2px solid var(--main-d); } .stagecard h2, .card > h2:first-child { margin-top: 0; } .stagecard .btn { margin-top: 14px; } .stagecard details { margin-top: 14px; } .topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; } .topic { text-align: start; align-items: flex-start; } .card > .bar { margin-block: 8px 12px; }
+.plain { padding-inline-start: 1.3em; margin: 8px 0; display: grid; gap: 8px; }
+.bubble .slip { margin: 8px 0 0; padding-top: 8px; border-top: 1px solid var(--line); } .bubble details { margin-top: 6px; } .bubble summary { font-weight: 600; font-size: .9rem; } s { text-decoration-thickness: 2px; }
+.reply .row { align-items: stretch; } .reply label { font-weight: 700; display: block; margin-bottom: 6px; } .micsmall { width: 52px; height: 52px; background: var(--main); color: var(--on-main); } .micsmall.on { background: var(--no); color: var(--card); }
+.mid { justify-content: center; } .tale p { padding: 8px 12px; border-radius: 12px; margin: 0; } .tale p.now { background: var(--tint); } .tale .muted { display: block; }
+.timer { font-family: Gabarito, system-ui, sans-serif; font-size: 3.2rem; font-weight: 700; margin: 6px 0; font-variant-numeric: tabular-nums; } .promptbox { font: inherit; font-size: .95rem; resize: vertical; margin-bottom: 12px; }
+.verb .field { margin-top: 10px; } .verb .verdict { margin-top: 14px; position: static; } .nextstep h2 { margin-top: 0; } .nextstep .btn { max-width: 100%; }

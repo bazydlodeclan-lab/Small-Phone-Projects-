@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks'
 import { say } from '../audio'
 import { find, unitProgress } from '../engine/coach'
 import { shine } from '../engine/memory'
+import { LOOK, STAGES } from '../engine/road'
 import { t } from '../i18n'
 import { get, setProgress } from '../store'
 import type { Course, Unit } from '../types'
@@ -20,7 +21,7 @@ export function Explore({ c, go }: { c: Course; go: (h: string) => void }) {
     <div aria-live="polite">{q.trim() && !hits.length && <p>{t('find_none')}</p>}</div>
     {q.trim() ? <ul class="list">{hits.map(id => <Row key={id} c={c} id={id} />)}</ul> : saved.length > 0 && <details class="card"><summary>{t('saved')} · {saved.length}</summary><p class="muted">{t('saved_text')}</p><ul class="list">{saved.map(id => <Row key={id} c={c} id={id} />)}</ul></details>}
     {!!c.t.script?.length && <section><h2>{t('reading_signs')}</h2><div class="chips">{c.t.script.map((g, i) => { const n = g.c.filter((_, k) => (p.chars[`${i}.${k}`] ?? 0) > 1).length; return <button key={i} type="button" class="chip" onClick={() => go(`script/${i}`)}><b lang={c.target}>{g.c.slice(0, 3).map(x => x[0]).join(' ')}</b><small>{g.t} · {n}/{g.c.length}</small></button> })}</div></section>}
-    {[1, 2, 3, 4].map(l => { const us = c.units.filter(u => u.level === l); return us.length > 0 && <section key={l}><h2>{t(`level_${l}`)}</h2><div class="units">{us.map(u => <button key={u.id} type="button" class="unit" onClick={() => go(`unit/${u.id}`)}><span class="uemo" aria-hidden="true">{u.e}</span><strong dir="auto">{c.b.units[u.id].t}</strong><span class="muted" dir="auto">{c.b.units[u.id].g}</span><Bar value={unitProgress(p, u)} label={t('learned')} /></button>)}</div></section> })}
+    {[1, 2, 3, 4, 5, 6, 7].map(l => { const us = c.units.filter(u => u.level === l); return us.length > 0 && <section key={l}><h2>{l > 4 ? STAGES[l - 4].t : t(`level_${l}`)}</h2><div class="units">{us.map(u => <button key={u.id} type="button" class="unit" onClick={() => go(`unit/${u.id}`)}><span class="uemo" aria-hidden="true">{u.e}</span><strong dir="auto">{c.b.units[u.id].t}</strong><span class="muted" dir="auto">{c.b.units[u.id].g}</span><Bar value={unitProgress(p, u)} label={t('learned')} /></button>)}</div></section> })}
   </div>
 }
 export function UnitView({ c, u, go }: { c: Course; u: Unit; go: (h: string) => void }) {
@@ -28,7 +29,8 @@ export function UnitView({ c, u, go }: { c: Course; u: Unit; go: (h: string) => 
   const notes = c.t.grammar.filter(g => g.unit === u.id && g.x[c.base])
   return <div class="page"><button type="button" class="btn text backlink" onClick={() => go('explore')}><Icon n="back" size={20} />{t('explore')}</button>
     <header class="uhead"><span class="uemo" aria-hidden="true">{u.e}</span><div><h1 dir="auto">{b.t}</h1><p dir="auto">{b.g}</p></div></header><Bar value={pr} label={t('learned')} />
-    <div class="row wrap"><Btn onClick={() => go(`learn/${u.id}`)}>{t(pr > 0 ? 'keep_learning' : 'start_unit')}</Btn><Btn kind="soft" onClick={() => go(`story/${u.id}`)}>{t('listen_story')}</Btn><Btn kind="soft" onClick={() => go(`talk/${u.id}`)}>{t('role_play')}</Btn></div>
+    <div class="row wrap"><Btn onClick={() => go(`learn/${u.id}`)}>{t(pr > 0 ? 'keep_learning' : 'start_unit')}</Btn><Btn kind="soft" onClick={() => go(`story/${u.id}`)}>{t('listen_story')}</Btn><Btn kind="soft" onClick={() => go(`talk/${u.id}`)}>{t('role_play')}</Btn>
+      {c.road && (['chat', 'tale', 'tell'] as const).map(k => <Btn key={k} kind="soft" onClick={() => go(`${k}/${u.id}`)}>{LOOK[k].t}</Btn>)}</div>
     {notes.map(g => <details key={g.id} class="card"><summary dir="auto">{g.t[c.base] ?? g.t.en}</summary><p dir="auto">{g.x[c.base]}</p></details>)}
     <h2>{t('words')}</h2><ul class="list">{u.words.map(w => <Row key={w[0]} c={c} id={w[0]} />)}</ul><h2>{t('sentences')}</h2><ul class="list">{u.sents.map(i => <Row key={i} c={c} id={i} />)}</ul>
     {u.extra.length > 0 && <><h2>{t('bonus')}</h2><ul class="list">{u.extra.map(w => <Row key={w[0]} c={c} id={w[0]} />)}</ul></>}

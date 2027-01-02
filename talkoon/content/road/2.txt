@@ -1,0 +1,793 @@
+#people|🧑‍🤝‍🧑|What people are like|Describe people you know
+W alto = tall ; bajo = short ; delgado = thin ; guapo = good-looking ; amable = kind ; divertido = fun ; serio = serious ; tímido = shy ; inteligente = smart ; trabajador = hard-working ; perezoso = lazy ; generoso = generous ; el pelo = hair ; la barba = beard ; los lentes = glasses ; la cara = face ; la edad = age ; el primo = cousin ; la tía = aunt ; el tío = uncle ; el vecino = neighbor ; el novio = boyfriend ; la novia = girlfriend ; la persona = person ; parecer = to seem ; llevar = to wear ; casi = almost ; también = also
+S Mi hermano es alto y muy divertido. = My brother is tall and very fun.
+S Mi tía lleva lentes. = My aunt wears glasses.
+S ¿Cómo es tu mejor amigo? = What is your best friend like?
+S Parece serio, pero es muy amable. = He seems serious, but he's very kind.
+S Mi prima tiene el pelo negro. = My cousin has black hair.
+S Somos casi de la misma edad. = We are almost the same age.
+S El vecino es una persona tranquila. = The neighbor is a calm person.
+S Ella también es un poco tímida. = She is also a bit shy.
+D Who is that?
+A ¿Quién es esa chica? = Who is that girl?
+B Es mi prima Lucía. = That's my cousin Lucía.
+A Parece muy simpática. = She seems very nice.
+B Sí, es divertida y muy generosa. = Yes, she's fun and very generous.
+A ¿Tiene novio? = Does she have a boyfriend?
+B Sí, es ese chico alto con barba. = Yes, it's that tall guy with the beard.
++ Lucía is a cousin.
+- Lucía is single.
+R El nuevo vecino = The new neighbor
+P Tenemos un vecino nuevo. = We have a new neighbor.
+P Se llama Andrés y vive en la casa azul. = His name is Andrés and he lives in the blue house.
+P Es alto, delgado y lleva lentes grandes. = He is tall and thin, and he wears big glasses.
+P Mi madre dice que parece serio. = My mother says that he seems serious.
+P Pero hoy Andrés llega a nuestra puerta con un pastel. = But today Andrés arrives at our door with a cake.
+P —Hola, soy muy tímido, pero cocino bien —dice. = "Hello, I'm very shy, but I cook well," he says.
+P El pastel está delicioso. = The cake is delicious.
+P Ahora mi madre dice que Andrés es su vecino favorito. = Now my mother says that Andrés is her favorite neighbor.
+Q What does Andrés bring? = A cake = A book = Some flowers
+Q What does he say about himself? = He is shy = He is lazy = He is hungry
+C Tell Rac about someone = Rac wants to hear about a person you like.
+! Hola, soy Rac. Háblame de una persona importante para ti. ¿Quién es? = Hi, I'm Rac. Tell me about a person who matters to you. Who is it?
+* madre,mama,padre,papa,herman,abuel,tia,tio,prim : ¡Qué bonito! La familia es muy importante. = How lovely! Family is very important.
+* amig,novi : ¡Qué bien! Los buenos amigos son como familia. = Great! Good friends are like family.
+~ Es mi hermana. Se llama Ana. = It's my sister. Her name is Ana.
+! ¿Y cómo es? ¿Es alta, divertida, seria...? = And what is she or he like? Tall, fun, serious...?
+* divertid,simpatic,alegre : ¡Me gusta la gente divertida! = I like fun people!
+* seri,timid,tranquil : Yo también soy un poco tímido. = I'm a little shy too.
+~ Es alta y muy divertida, pero un poco perezosa. = She is tall and very fun, but a little lazy.
+! ¿Qué hacen ustedes juntos? = What do you do together?
+* com,cocin : ¡Mmm! ¿Me invitan la próxima vez? = Mmm! Will you invite me next time?
+* jug,futbol,deport : ¡Qué divertido! Yo corro muy lento. = How fun! I run very slowly.
+~ Vemos películas y cocinamos juntos. = We watch movies and cook together.
+. Gracias por contarme. ¡Parece una persona especial! = Thanks for telling me. They seem like a special person!
+N Describing words that match
+n Describing words change to match the person: alto for a man, alta for a woman, altos or altas for several. Words ending in -e or a consonant only change for several: inteligente, inteligentes. Words ending in -dor add an a for a woman: trabajador, trabajadora.
+> Mi primo es alto y trabajador. = My cousin is tall and hard-working.
+> Mis tías son altas y amables. = My aunts are tall and kind.
+? Mi hermana es muy ___. = divertida = divertido,divertidos = My sister is very fun.
+? Mis primos son ___. = altos = alto,altas = My cousins are tall.
+? Ana es muy ___. = trabajadora = trabajador,trabajadores = Ana is very hard-working.
+? Los vecinos son ___. = amables = amable,amablos = The neighbors are kind.
+K Describe three people you know: what they look like, what they are like, and what you do with them.
+M Describe everyone you see at home today in Spanish, out loud or in your head.
+
+#morning|⏰|Your day, step by step|Talk about your daily routine
+W levantarse = to get up ; ducharse = to shower ; vestirse = to get dressed ; acostarse = to go to bed ; lavarse = to wash ; sentarse = to sit down ; irse = to leave ; quedarse = to stay ; salir = to go out ; desayunar = to have breakfast ; almorzar = to have lunch ; cenar = to have dinner ; terminar = to finish ; la medianoche = midnight ; el mediodía = noon ; primero = first ; luego = then ; por fin = finally ; todos los días = every day ; normalmente = normally ; la ropa = clothes ; el espejo = mirror ; los dientes = teeth ; el despertador = alarm clock ; la clase = class ; la tarea = homework ; listo = ready ; solo = only
+S Me levanto a las siete todos los días. = I get up at seven every day.
+S Primero me ducho y luego desayuno. = First I shower and then I have breakfast.
+S ¿A qué hora te acuestas? = What time do you go to bed?
+S Salgo de casa a las ocho. = I leave the house at eight.
+S Normalmente cenamos a las siete. = We normally have dinner at seven.
+S Hoy me quedo en casa. = I'm staying home today.
+S Me lavo los dientes y me voy. = I brush my teeth and I leave.
+S Mi hermana se viste muy rápido. = My sister gets dressed very fast.
+D Early or late?
+A ¿A qué hora te levantas? = What time do you get up?
+B Me levanto a las seis y media. = I get up at half past six.
+A ¡Qué temprano! ¿Por qué? = That's early! Why?
+B Porque mi clase empieza a las ocho. = Because my class starts at eight.
+A Yo me levanto a mediodía los sábados. = I get up at noon on Saturdays.
+B ¡Eso no es la mañana! = That's not the morning!
++ One person gets up at six thirty.
+- Both people get up early on Saturdays.
+R Una mañana difícil = A difficult morning
+P El despertador de Marta suena a las seis. = Marta's alarm clock rings at six.
+P Marta quiere dormir cinco minutos más. = Marta wants to sleep five more minutes.
+P Cuando abre los ojos, son las siete y media. = When she opens her eyes, it's seven thirty.
+P Se levanta, se viste y corre a la cocina. = She gets up, gets dressed and runs to the kitchen.
+P No tiene tiempo para desayunar. = She doesn't have time for breakfast.
+P Sale de casa y corre hasta la escuela. = She leaves the house and runs to the school.
+P La puerta está cerrada y no hay nadie. = The door is closed and there is nobody there.
+P Entonces Marta mira el teléfono: hoy es domingo. = Then Marta looks at her phone: today is Sunday.
+Q Why is Marta late? = She went back to sleep = She missed the bus = She lost her keys
+Q Why is the school closed? = It is Sunday = It is a holiday party = It is too early
+C A normal day = Rac is curious about your routine.
+! ¡Buenos días! ¿A qué hora te levantas normalmente? = Good morning! What time do you normally get up?
+* cinco,seis,siete : ¡Qué temprano! Yo estoy dormido a esa hora. = So early! I'm asleep at that time.
+* ocho,nueve,diez,once,doce : ¡Qué suerte! Duermes mucho. = Lucky you! You sleep a lot.
+~ Me levanto a las siete. = I get up at seven.
+! ¿Y qué haces primero? = And what do you do first?
+* duch,lav : Muy bien, ¡limpio y listo! = Very good, clean and ready!
+* desayun,com,cafe : El desayuno es mi parte favorita del día. = Breakfast is my favorite part of the day.
+~ Primero me ducho y luego desayuno. = First I shower and then I have breakfast.
+! ¿Qué haces por la tarde, después de la escuela o del trabajo? = What do you do in the afternoon, after school or work?
+* tarea,estudi : ¡Qué trabajador! Yo prefiero dormir. = So hard-working! I prefer sleeping.
+* jug,amig,deport : ¡Eso parece divertido! = That sounds fun!
+~ Hago la tarea y juego con mis amigos. = I do my homework and play with my friends.
+! Última pregunta: ¿a qué hora te acuestas? = Last question: what time do you go to bed?
+* diez,nueve,once : Muy bien. Dormir es importante. = Very good. Sleeping is important.
+* doce,medianoche,una : ¡Qué tarde! Como yo. Soy un mapache. = So late! Like me. I'm a raccoon.
+~ Me acuesto a las diez y media. = I go to bed at half past ten.
+. ¡Gracias! Ahora conozco tu día. = Thank you! Now I know your day.
+N Things you do to yourself
+n Some verbs need a small word for the person: me, te, se, nos, se. You use them when you do something to yourself: me ducho, te duchas, se ducha, nos duchamos, se duchan. The small word goes before the verb, or on the end of the basic form: quiero ducharme.
+> Me levanto a las siete. = I get up at seven.
+> ¿Te quedas en casa? = Are you staying home?
+? Yo ___ levanto temprano. = me = te,se = I get up early.
+? Mi hermano ___ ducha por la noche. = se = me,te = My brother showers at night.
+? Nosotros ___ acostamos tarde. = nos = se,me = We go to bed late.
+? Quiero ___ ahora. = ducharme = me ducho,duchar me = I want to shower now.
+K Tell your whole day from waking up to going to bed, using primero, luego and por fin.
+M Tomorrow morning, say each thing you do as you do it: me levanto, me ducho, desayuno.
+
+#choices|🤔|Wanting and choosing|Say what you want, prefer and need
+W preferir = to prefer ; necesitar = to need ; poner = to put ; traer = to bring ; decir = to say ; entender = to understand ; probar = to try something out ; servir = to serve ; costar = to cost ; elegir = to choose ; decidir = to decide ; invitar = to invite ; la comida = food ; la bebida = drink ; el sabor = flavor ; la opción = option ; la cosa = thing ; el pedazo = piece ; otro = other ; mismo = the very same ; cada = each ; algo = something ; nada = nothing ; todo = everything ; bastante = quite ; demasiado = too much ; cuál = which ; cuánto = how much
+S Prefiero el té sin azúcar. = I prefer tea without sugar.
+S ¿Puedes traer algo de beber? = Can you bring something to drink?
+S No entiendo la pregunta. = I don't understand the question.
+S ¿Cuánto cuesta esta camisa? = How much does this shirt cost?
+S Necesito otro plato, por favor. = I need another plate, please.
+S ¿Cuál prefieres, el rojo o el azul? = Which do you prefer, the red one or the blue one?
+S No quiero nada, gracias. = I don't want anything, thank you.
+S Quiero probar cada sabor. = I want to try each flavor.
+D Ice cream decisions
+A ¿Qué sabor quieres? = What flavor do you want?
+B No puedo decidir. ¿Cuál prefieres tú? = I can't decide. Which do you prefer?
+A Yo siempre pido chocolate. = I always order chocolate.
+B Entonces quiero algo diferente: limón. = Then I want something different: lemon.
+A ¿Quieres probar el mío? = Do you want to try mine?
+B ¡Sí! Mmm, prefiero el tuyo. = Yes! Mmm, I prefer yours.
++ One person always orders chocolate.
+- Both people order lemon.
+R Mi abuelo en el restaurante = My grandfather at the restaurant
+P Mi abuelo siempre pide la misma cosa: pollo con arroz. = My grandfather always orders the same thing: chicken with rice.
+P Hoy vamos a un restaurante nuevo. = Today we go to a new restaurant.
+P El camarero trae el menú, y hay más de cien opciones. = The waiter brings the menu, and there are more than a hundred options.
+P Mi abuelo lee cada página. = My grandfather reads each page.
+P —¿Qué prefiere, señor? —pregunta el camarero. = "What do you prefer, sir?" asks the waiter.
+P Mi abuelo piensa durante diez minutos. = My grandfather thinks for ten minutes.
+P —Quiero probar algo nuevo —dice. = "I want to try something new," he says.
+P Y pide pollo... sin arroz. = And he orders chicken... without rice.
+Q What does the grandfather usually order? = Chicken with rice = Fish with potatoes = Soup
+Q What is the joke? = His new choice is nearly the same = He leaves without eating = He eats everything
+C Ordering with Rac = You and Rac are at a café. Rac is hungry.
+! ¡Tengo mucha hambre! ¿Qué quieres comer? = I'm so hungry! What do you want to eat?
+* pizza,hambur,taco : ¡Excelente idea! Yo quiero lo mismo. = Excellent idea! I want the same.
+* ensalad,sopa,verdur : Muy sano. Yo prefiero algo con queso. = Very healthy. I prefer something with cheese.
+~ Quiero una pizza con queso. = I want a pizza with cheese.
+! ¿Y para beber? ¿Prefieres agua, jugo o café? = And to drink? Do you prefer water, juice or coffee?
+* agua : Agua, perfecto. Es gratis aquí. = Water, perfect. It's free here.
+* jugo,cafe,te : Buena opción. = Good choice.
+~ Prefiero un jugo de naranja. = I prefer an orange juice.
+! Hay helado de postre. ¿Qué sabor eliges? = There's ice cream for dessert. What flavor do you choose?
+* chocolat : ¡El chocolate es el mejor! = Chocolate is the best!
+* no,nada : ¿No? ¡Entonces como el tuyo! = No? Then I'll eat yours!
+~ Elijo chocolate, pero quiero probar el tuyo. = I choose chocolate, but I want to try yours.
+. ¡Qué rica comida! Hoy pago yo. = What delicious food! Today I'm paying.
+N Verbs that change inside
+n Many common verbs change a vowel in every form except nosotros. E becomes ie: quiero, queremos. O becomes ue: puedo, podemos. E becomes i: pido, pedimos. It helps to picture a boot: the change is in the boot, and nosotros stays outside.
+> Yo prefiero café, pero nosotros preferimos té. = I prefer coffee, but we prefer tea.
+> ¿Puedes ayudar? = Can you help?
+? Yo ___ el azul. = prefiero = prefero,prefieres = I prefer the blue one.
+? ¿Tú ___ venir hoy? = puedes = podes,puedo = Can you come today?
+? Nosotros ___ salir. = queremos = quieremos,quieren = We want to go out.
+? Ella siempre ___ sopa. = pide = pede,pido = She always orders soup.
+K Order a full meal for two people: food, drinks and dessert. Say what each of you prefers and why.
+M Next time you choose food, decide in Spanish first: quiero, prefiero, no quiero.
+
+#now|📱|What's happening now|Say what you and others are doing right now
+W mirar = to look at ; buscar = to look for ; caminar = to walk ; conducir = to drive ; construir = to build ; preparar = to prepare ; usar = to use ; charlar = to chat ; pasar = to happen ; sonar = to ring ; subir = to go up ; bajar = to go down ; el mensaje = message ; la pantalla = screen ; el ruido = noise ; la reunión en línea = online meeting ; el edificio = building ; el piso = floor ; la sala = living room ; el patio = yard ; afuera = outside ; adentro = inside ; arriba = upstairs ; abajo = downstairs ; todavía = still ; ya = already ; mientras = while ; ocupado = busy
+S ¿Qué estás haciendo? = What are you doing?
+S Estoy buscando mis llaves. = I'm looking for my keys.
+S Están charlando en el patio. = They are chatting in the yard.
+S Mi padre está preparando la cena. = My father is preparing dinner.
+S ¿Qué está pasando afuera? = What is happening outside?
+S Todavía está lloviendo. = It's still raining.
+S Estoy ocupado ahora. = I'm busy now.
+S Escucho música mientras camino. = I listen to music while I walk.
+D A call at a bad time
+A ¡Hola! ¿Qué estás haciendo? = Hi! What are you doing?
+B Estoy cocinando, y el teléfono no para de sonar. = I'm cooking, and the phone won't stop ringing.
+A ¿Está tu hermano en casa? = Is your brother home?
+B Sí, está arriba. Está durmiendo. = Yes, he's upstairs. He's sleeping.
+A ¿Todavía? ¡Son las dos de la tarde! = Still? It's two in the afternoon!
+B Ya lo sé. ¡Espera, algo se está quemando! = I know. Wait, something is burning!
++ The brother is asleep.
+- The brother is cooking.
+R El ruido de arriba = The noise upstairs
+P Son las once de la noche y estoy leyendo en la cama. = It's eleven at night and I'm reading in bed.
+P De repente, escucho un ruido arriba. = Suddenly, I hear a noise upstairs.
+P Alguien está caminando. = Someone is walking.
+P Pero yo vivo en el último piso. = But I live on the top floor.
+P Subo las escaleras muy despacio con una cuchara grande en la mano. = I go up the stairs very slowly with a big spoon in my hand.
+P Abro la puerta y miro afuera. = I open the door and look outside.
+P Un mapache está comiendo mi pizza de ayer. = A raccoon is eating my pizza from yesterday.
+P Me mira, pero no para de comer. = It looks at me, but it doesn't stop eating.
+Q What is the person doing at the start? = Reading in bed = Watching TV = Cooking
+Q Who is making the noise? = A raccoon = A neighbor = A cat
+C Video call with Rac = Rac calls to see what you are up to.
+! ¡Hola! ¿Dónde estás ahora? = Hi! Where are you now?
+* casa,cuarto,habitacion,sala : En casa, ¡perfecto! Yo estoy en el jardín. = At home, perfect! I'm in the garden.
+* escuela,trabajo,oficina : ¡Shhh! Hablamos bajo, entonces. = Shhh! Let's talk quietly, then.
+~ Estoy en casa, en la sala. = I'm at home, in the living room.
+! ¿Y qué estás haciendo? = And what are you doing?
+* estudi,aprend,practic : ¡Muy bien! Estás aprendiendo mucho. = Very good! You're learning a lot.
+* nada,descans : Descansar también es importante. = Resting is important too.
+~ Estoy estudiando español. = I'm studying Spanish.
+! ¿Qué está haciendo tu familia o la gente cerca de ti? = What is your family, or the people near you, doing?
+* durm : ¡Shhh! No hagas ruido. = Shhh! Don't make noise.
+* cocin,prepar,com : ¿Hay comida? ¡Ya voy! = Is there food? I'm on my way!
+~ Mi madre está trabajando y mi hermano está jugando. = My mother is working and my brother is playing.
+. Yo estoy buscando comida, como siempre. ¡Hablamos luego! = I'm looking for food, as always. Talk later!
+N Happening right now
+n For something happening at this moment, use estar plus the -ando or -iendo form: hablar gives hablando, comer gives comiendo, vivir gives viviendo. A few change inside: durmiendo, diciendo, leyendo. For habits and plans, use the simple present, not this form.
+> Estoy comiendo. = I'm eating right now.
+> Como a las dos. = I eat at two (a habit).
+? Ana está ___ un libro. = leyendo = leer,lee = Ana is reading a book.
+? Nosotros ___ cocinando. = estamos = somos,están = We are cooking.
+? El bebé está ___. = durmiendo = dormiendo,duerme = The baby is sleeping.
+? ¿Qué ___ haciendo tú? = estás = eres,estoy = What are you doing?
+K Look around you. Say everything that is happening right now, inside and outside.
+M Three times today, stop and say in Spanish what you are doing at that moment.
+
+#weekend|🎉|Last weekend|Tell someone what you did
+W anoche = last night ; la semana pasada = last week ; el sábado pasado = last Saturday ; el concierto = concert ; la playa = beach ; el partido = sports game ; el equipo = team ; la entrada = ticket for an event ; el cine = movie theater ; la cola = line of people ; celebrar = to celebrate ; pasear = to go for a walk ; gastar = to spend money ; pasar tiempo = to spend time ; regresar = to come back ; arreglar = to fix ; invitado = guest ; el grupo = group ; la canción = song ; el aire = air ; genial = great ; horrible = horrible ; increíble = incredible ; durante = during ; hasta = until ; desde = since ; entonces = so then ; ¡qué lástima! = what a pity!
+S Anoche cené con mis abuelos. = Last night I had dinner with my grandparents.
+S ¿Qué pasó en el partido? = What happened in the game?
+S Nuestro equipo ganó tres a uno. = Our team won three to one.
+S Pasamos todo el día en la playa. = We spent the whole day at the beach.
+S Compré dos entradas para el concierto. = I bought two tickets for the concert.
+S Bailaron hasta la medianoche. = They danced until midnight.
+S ¿A qué hora regresaste? = What time did you come back?
+S La película me gustó mucho. = I liked the movie a lot.
+D Monday morning
+A ¿Qué tal el fin de semana? = How was the weekend?
+B ¡Genial! Visité a mi prima en la costa. = Great! I visited my cousin on the coast.
+A ¿Nadaste en el mar? = Did you swim in the sea?
+B Sí, pero el agua estaba muy fría. ¿Y tú? = Yes, but the water was very cold. And you?
+A Yo limpié la casa y lavé la ropa. = I cleaned the house and washed the clothes.
+B ¡Qué lástima! La próxima vez te invito. = What a pity! Next time I'll invite you.
++ One person swam in the sea.
+- Both people went to the beach.
+R El concierto = The concert
+P El sábado pasado compré una entrada para mi grupo favorito. = Last Saturday I bought a ticket for my favorite band.
+P Llegué temprano y esperé tres horas en la cola. = I arrived early and waited three hours in the line.
+P Por fin abrieron las puertas y corrí hasta el frente. = At last they opened the doors and I ran to the front.
+P El grupo salió y todos gritaron. = The band came out and everyone shouted.
+P Cantaron solo una canción. = They sang only one song.
+P Entonces empezó una tormenta y se apagaron las luces. = Then a storm started and the lights went out.
+P Regresé a casa mojado, cansado y triste. = I came back home wet, tired and sad.
+P Pero el cantante me saludó, y eso me gustó mucho. = But the singer waved to me, and I liked that a lot.
+Q How long did the person wait? = Three hours = One hour = All night
+Q Why did the concert end? = A storm = The singer was sick = Nobody came
+C What did you do? = It is Monday, and Rac wants the news.
+! ¡Hola! ¿Qué hiciste el fin de semana? = Hi! What did you do on the weekend?
+* jugue,partido,futbol : ¿Y ganaste? ¡Espero que sí! = And did you win? I hope so!
+* nada,dormi,descans,casa : A veces eso es el mejor plan. = Sometimes that's the best plan.
+~ Jugué al fútbol y visité a mis abuelos. = I played soccer and visited my grandparents.
+! ¿Con quién pasaste el tiempo? = Who did you spend time with?
+* amig : ¡Qué bueno pasar tiempo con amigos! = It's so good to spend time with friends!
+* famil,herman,madre,padre,abuel : ¡Qué bonito, en familia! = How lovely, with family!
+* solo,sola,nadie : Un poco de tranquilidad también es buena. = A bit of peace and quiet is good too.
+~ Pasé el sábado con mis amigos. = I spent Saturday with my friends.
+! ¿Qué comiste? ¡Necesito saberlo todo! = What did you eat? I need to know everything!
+* pizza,taco,hambur : ¡Y no me invitaste! = And you didn't invite me!
+~ Comí tacos con mi familia. = I ate tacos with my family.
+! ¿Y qué fue lo mejor del fin de semana? = And what was the best part of the weekend?
+~ Lo mejor fue el partido del domingo. = The best part was Sunday's game.
+. ¡Suena genial! Yo encontré media pizza en la calle. Un buen fin de semana. = Sounds great! I found half a pizza in the street. A good weekend.
+N Finished actions: regular verbs
+n For something that happened and finished, use these endings. Verbs in -ar: -é, -aste, -ó, -amos, -aron. Verbs in -er and -ir: -í, -iste, -ió, -imos, -ieron. The accent matters: hablo means I speak, habló means he or she spoke.
+> Ayer trabajé y luego comí. = Yesterday I worked and then I ate.
+> Mis amigos llegaron tarde. = My friends arrived late.
+? Ayer yo ___ a mi abuela. = visité = visito,visitó = Yesterday I visited my grandmother.
+? Ellos ___ una pizza. = comieron = comen,comió = They ate a pizza.
+? ¿Tú ___ el partido? = ganaste = ganas,ganó = Did you win the game?
+? Ella ___ a las ocho. = salió = salí,sale = She left at eight.
+K Tell the story of your last weekend: where you went, who you saw, what you ate, and the best part.
+M Ask someone who speaks Spanish: ¿Qué hiciste el fin de semana? No one around? Write five lines about yours.
+
+#trips|🧳|A trip that went wrong|Tell a travel story
+W perderse = to get lost ; el vuelo = flight ; el equipaje = luggage ; el retraso = delay ; la salida = exit ; la llegada = arrival ; el extranjero = foreigner ; la aventura = adventure ; el recuerdo = memory ; la isla = island ; el lago = lake ; el bosque = forest ; el pueblo = town ; el conductor = driver ; el pasajero = passenger ; la gasolina = gas ; la carretera = road ; reservar = to book ; cancelar = to cancel ; quedarse dormido = to fall asleep ; robar = to steal ; la policía = police ; preocupado = worried ; afortunado = lucky ; peligroso = dangerous ; seguro = safe ; de repente = suddenly ; al final = in the end
+S Fuimos a México el año pasado. = We went to Mexico last year.
+S Tuve un problema con el equipaje. = I had a problem with the luggage.
+S El vuelo salió con dos horas de retraso. = The flight left two hours late.
+S Nos perdimos en el bosque. = We got lost in the forest.
+S No pude dormir en el avión. = I couldn't sleep on the plane.
+S ¿Qué hicieron ustedes en la isla? = What did you all do on the island?
+S El conductor nos dijo la verdad. = The driver told us the truth.
+S Al final, todo salió bien. = In the end, everything turned out well.
+D Lost luggage
+A Buenas tardes. Mi maleta no llegó. = Good afternoon. My suitcase didn't arrive.
+B Lo siento. ¿De dónde vino usted? = I'm sorry. Where did you come from?
+A Vine de Lima en el vuelo de las nueve. = I came from Lima on the nine o'clock flight.
+B ¿Cómo es su maleta? = What is your suitcase like?
+A Es grande y roja, con una estrella blanca. = It's big and red, with a white star.
+B ¡Ah! La pusieron en el vuelo a París. = Ah! They put it on the flight to Paris.
++ The suitcase is red.
+- The suitcase is in Lima.
+R Un tren equivocado = The wrong train
+P El verano pasado fui a visitar a un amigo en un pueblo pequeño. = Last summer I went to visit a friend in a small town.
+P Tuve que tomar un tren a las seis de la mañana. = I had to take a train at six in the morning.
+P Estaba tan cansado que me quedé dormido. = I was so tired that I fell asleep.
+P Cuando abrí los ojos, vi el mar. = When I opened my eyes, I saw the sea.
+P ¡El pueblo de mi amigo está en las montañas! = My friend's town is in the mountains!
+P Le pregunté a una señora, y ella se rio. = I asked a lady, and she laughed.
+P Me dijo que no había más trenes hasta el día siguiente. = She told me there were no more trains until the next day.
+P Así que nadé, comí pescado fresco y dormí en un hotel junto a la playa. = So I swam, ate fresh fish and slept in a hotel by the beach.
+P Fue el mejor error de mi vida. = It was the best mistake of my life.
+Q Where was the person trying to go? = A town in the mountains = The beach = A big city
+Q How does the person feel about it now? = Happy it happened = Angry with the lady = Sorry for the friend
+C Travel stories = Rac wants to hear about a trip.
+! ¡Me encantan los viajes! ¿Adónde fuiste en tu último viaje? = I love trips! Where did you go on your last trip?
+* playa,mar,isla : ¡La playa! Yo nado como una piedra. = The beach! I swim like a stone.
+* montan,bosque,lago : ¡Naturaleza! Me siento en casa allí. = Nature! I feel at home there.
+~ Fui a la playa con mi familia. = I went to the beach with my family.
+! ¿Cómo viajaste? ¿En coche, en avión, en tren? = How did you travel? By car, plane, train?
+* avion,vuelo : ¿Pudiste dormir en el avión? Yo nunca puedo. = Could you sleep on the plane? I never can.
+* coche,carro : Un viaje en coche necesita buena música. = A car trip needs good music.
+~ Fuimos en coche. Fueron cinco horas. = We went by car. It was five hours.
+! ¿Tuviste algún problema? = Did you have any problem?
+* no,ningun : ¡Qué suerte! = How lucky!
+* si,perd,retras,llov : ¡Ay, no! Pero ahora es una buena historia. = Oh no! But now it's a good story.
+~ Sí, perdimos las llaves del hotel. = Yes, we lost the hotel keys.
+! ¿Qué fue lo que más te gustó? = What did you like most?
+~ Me gustó mucho la comida. = I liked the food a lot.
+. ¡Quiero ir contigo la próxima vez! = I want to go with you next time!
+N Finished actions: the odd ones
+n The most used verbs have their own past forms, with no accent marks. Ir and ser: fui, fuiste, fue, fuimos, fueron. Tener: tuve. Estar: estuve. Poder: pude. Poner: puse. Venir: vine. Hacer: hice, hizo. Decir: dije, dijeron. Learn the yo form and the rest follows: tuve, tuviste, tuvo, tuvimos, tuvieron.
+> Fui al lago e hice muchas fotos. = I went to the lake and took many photos.
+> Tuvimos suerte. = We were lucky.
+? Ayer ___ al cine. = fui = iba,fue = Yesterday I went to the movies.
+? Ellos ___ un problema. = tuvieron = tenieron,tienen = They had a problem.
+? ¿Qué ___ tú anoche? = hiciste = haciste,hizo = What did you do last night?
+? Ella me ___ la verdad. = dijo = deció,dije = She told me the truth.
+K Tell the story of a trip, real or invented, where something went wrong. How did it end?
+M Look at an old travel photo. Say five sentences about what happened that day.
+
+#give|🎁|Giving and getting|Talk about things without repeating yourself
+W mandar = to send ; recibir = to receive ; prestar = to lend ; devolver = to give back ; mostrar = to show ; explicar = to explain ; regalar = to give as a gift ; guardar = to keep ; vender = to sell ; pagar = to pay ; preguntar = to ask ; contestar = to answer ; contar = to tell ; la carta = letter ; el paquete = package ; la caja = box ; el juguete = toy ; el anillo = ring ; la cartera = wallet ; el favor = favor ; el secreto = secret ; la tienda en línea = online store ; gratis = free of charge ; especial = special ; propio = own ; alguien = someone ; nadie = nobody ; en seguida = right away
+S ¿Me prestas tu libro? = Will you lend me your book?
+S Te lo devuelvo mañana. = I'll give it back to you tomorrow.
+S Le mandé una carta a mi abuela. = I sent my grandmother a letter.
+S No la conozco. = I don't know her.
+S ¿Puedes explicarme esto? = Can you explain this to me?
+S Nadie me contestó. = Nobody answered me.
+S Les conté un secreto. = I told them a secret.
+S El paquete llegó, pero no lo abrí. = The package arrived, but I didn't open it.
+D Where is my book?
+A ¿Tienes mi libro? = Do you have my book?
+B Sí, lo tengo en casa. = Yes, I have it at home.
+A Lo necesito para mañana. = I need it for tomorrow.
+B Bueno... se lo presté a Carlos. = Well... I lent it to Carlos.
+A ¿Y Carlos lo tiene? = And does Carlos have it?
+B No, su perro se lo comió. = No, his dog ate it.
++ Carlos borrowed the book.
+- The book is safe at home.
+R El regalo perfecto = The perfect gift
+P Diego quiere comprarle un regalo a su madre. = Diego wants to buy his mother a gift.
+P Ve un anillo bonito, pero es demasiado caro. = He sees a beautiful ring, but it's too expensive.
+P Ve unas flores, pero ella ya las tiene en el jardín. = He sees some flowers, but she already has them in the garden.
+P En casa encuentra una caja vieja con fotos de la familia. = At home he finds an old box with photos of the family.
+P Las limpia, las ordena y escribe una carta para cada una. = He cleans them, puts them in order and writes a letter for each one.
+P El domingo le da la caja a su madre. = On Sunday he gives his mother the box.
+P Ella la abre y empieza a llorar. = She opens it and starts to cry.
+P —Es el mejor regalo del mundo —le dice—, y no te costó nada. = "It's the best gift in the world," she tells him, "and it didn't cost you anything."
+Q Why doesn't Diego buy the ring? = It is too expensive = It is ugly = She has one
+Q What is in the box? = Family photos and letters = A ring = Flowers
+C Gift ideas = Rac needs your help with a present.
+! Ayúdame, por favor. Mañana es el cumpleaños de mi amiga. ¿Qué le compro? = Help me, please. Tomorrow is my friend's birthday. What do I buy her?
+* libro : ¡Un libro! Le encanta leer. = A book! She loves to read.
+* flor,chocolat,dulce : ¡Buena idea! A todo el mundo le gusta eso. = Good idea! Everybody likes that.
+~ Cómprale un libro o unas flores. = Buy her a book or some flowers.
+! ¿Y qué le escribo en la tarjeta? = And what do I write to her on the card?
+* feliz,cumple : ¡Perfecto! Simple y bonito. = Perfect! Simple and lovely.
+~ Escríbele: Feliz cumpleaños, te quiero mucho. = Write to her: Happy birthday, I love you lots.
+! ¿Cuál es el mejor regalo que recibiste tú? = What's the best gift you ever received?
+* perr,gat : ¡Un animal! Ese es un regalo para toda la vida. = An animal! That's a gift for life.
+~ Mis padres me regalaron una guitarra. = My parents gave me a guitar.
+! ¿Todavía lo tienes? = Do you still have it?
+* si : ¡Guárdalo bien! = Keep it safe!
+* no : ¡Ay, qué lástima! = Oh, what a pity!
+~ Sí, lo tengo en mi cuarto. = Yes, I have it in my room.
+. Gracias. ¡Eres un buen amigo! = Thank you. You're a good friend!
+N Short words for it, him and her
+n To avoid repeating a thing, use lo, la, los, las: ¿El libro? Lo tengo. To say who receives something, use me, te, le, nos, les: Le doy el libro. They go before the verb, or on the end of a basic form or command: quiero verlo, dame. With two together, the person comes first, and le becomes se: se lo doy.
+> ¿La carta? La mandé ayer. = The letter? I sent it yesterday.
+> Te lo explico. = I'll explain it to you.
+? ¿Las llaves? No ___ tengo. = las = los,les = The keys? I don't have them.
+? ___ di el regalo a Ana. = Le = La,Lo = I gave Ana the gift.
+? ¿El paquete? ___ recibí hoy. = Lo = Le,La = The package? I got it today.
+? ___ lo doy a ella. = Se = Le,La = I give it to her.
+K Talk about three gifts: one you gave, one you received, and one you want to give. Who, what, when and why?
+M Ask for one thing today in Spanish: ¿Me das...? ¿Me prestas...? ¿Me ayudas...?
+
+#child|🧒|When you were little|Talk about your childhood
+W la niñez = childhood ; crecer = to grow up ; nacer = to be born ; subir a un árbol = to climb a tree ; esconderse = to hide ; pelear = to fight ; portarse = to behave yourself ; el cuento = tale ; los dibujos animados = cartoons ; la muñeca = doll ; la pelota = ball ; el recreo = recess ; el compañero = classmate ; la maestra = schoolteacher ; el barrio = neighborhood ; el campo = countryside ; la bici = bike ; travieso = naughty ; valiente = brave ; antiguo = old or ancient ; la escuela primaria = elementary school ; de niño = as a child ; cuando = when something happens ; cada día = each day ; antes de = before doing ; todo el tiempo = all the time ; ya no = not anymore ; único = only one
+S De niño, yo jugaba en la calle. = As a child, I used to play in the street.
+S Mi abuela nos contaba cuentos. = My grandmother used to tell us tales.
+S Vivíamos en el campo. = We used to live in the countryside.
+S ¿Dónde vivías cuando eras pequeño? = Where did you live when you were little?
+S Yo era muy travieso. = I was very naughty.
+S Siempre peleaba con mi hermano. = I was always fighting with my brother.
+S Ya no veo dibujos animados. = I don't watch cartoons anymore.
+S Mi abuelo nació en un pueblo pequeño. = My grandfather was born in a small town.
+D Before the internet
+A Abuelo, ¿qué hacías cuando eras niño? = Grandpa, what did you do when you were a child?
+B Jugaba en la calle todo el día. = I played in the street all day.
+A ¿No tenías videojuegos? = Didn't you have video games?
+B No, teníamos una pelota y muchos amigos. = No, we had a ball and lots of friends.
+A ¿Y no te aburrías? = And didn't you get bored?
+B Nunca. ¡Mi madre tenía que buscarme para cenar! = Never. My mother had to come find me for dinner!
++ The grandfather played outside.
+- The grandfather was often bored.
+R La casa del árbol = The tree house
+P Cuando yo tenía ocho años, vivíamos cerca de un bosque. = When I was eight, we lived near a forest.
+P Mi hermana y yo teníamos una casa secreta en un árbol. = My sister and I had a secret house in a tree.
+P Cada día, después de la escuela, subíamos con libros y galletas. = Each day after school, we climbed up with books and cookies.
+P Desde arriba veíamos todo el barrio. = From up there we could see the whole neighborhood.
+P Mi hermana decía que era la reina del mundo. = My sister used to say she was the queen of the world.
+P Yo tenía miedo de bajar, pero nunca lo decía. = I was afraid of climbing down, but I never said so.
+P Ahora somos grandes y el árbol ya no está. = Now we are grown up and the tree is gone.
+P Pero todavía comemos galletas juntos y hablamos de esos días. = But we still eat cookies together and talk about those days.
+Q What did they take up the tree? = Books and cookies = Toys and water = A phone
+Q What was the writer's secret? = Being afraid to climb down = Hiding the cookies = Hating school
+C Little you = Rac asks about your childhood.
+! ¿Cómo eras de niño? ¿Eras tranquilo o travieso? = What were you like as a child? Were you calm or naughty?
+* travies : ¡Lo sabía! Yo también era travieso. = I knew it! I was naughty too.
+* tranquil,timid,buen : ¡Qué bueno! Tus padres tenían suerte. = How good! Your parents were lucky.
+~ Era un poco travieso, pero simpático. = I was a bit naughty, but nice.
+! ¿A qué jugabas? = What did you use to play?
+* pelota,futbol : ¡La pelota! Un clásico. = Ball! A classic.
+* videojueg,juego,muñec,leg : ¿Y jugabas solo o con amigos? = And did you play alone or with friends?
+~ Jugaba al fútbol con mis vecinos. = I used to play soccer with my neighbors.
+! ¿Qué comida no te gustaba? = What food didn't you like?
+* verdur,brocoli,sopa,pescad : ¡Como a todos los niños! = Like every child!
+~ No me gustaban las verduras. = I didn't like vegetables.
+! ¿Y ahora te gusta? = And do you like it now?
+* si : ¡Creciste! = You grew up!
+* no : Algunas cosas nunca cambian. = Some things never change.
+~ Sí, ahora me gustan mucho. = Yes, now I like them a lot.
+. ¡Qué bonitos recuerdos! = What lovely memories!
+N How things used to be
+n For how things were or what you used to do, use these endings. Verbs in -ar: -aba, -abas, -aba, -ábamos, -aban. Verbs in -er and -ir: -ía, -ías, -ía, -íamos, -ían. Only three are irregular: ser (era), ir (iba) and ver (veía). Use it for habits, descriptions, ages and feelings in the past.
+> Cada verano íbamos al lago. = Every summer we used to go to the lake.
+> Tenía diez años. = I was ten years old.
+? De niña, Ana ___ en el campo. = vivía = vivió,vive = As a child, Ana lived in the countryside.
+? Nosotros ___ al parque cada día. = íbamos = fuimos,vamos = We used to go to the park each day.
+? Yo ___ muy tímido. = era = fui,soy = I was very shy.
+? Ellos ___ con la pelota. = jugaban = jugaron,juegan = They used to play with the ball.
+K Describe your life when you were seven: where you lived, what you were like, what you did every day.
+M Ask an older person what they did as a child. Then tell their story in Spanish.
+
+#stories|📖|Telling a good story|Mix what was going on with what happened
+W el testimonio = eyewitness account ; había una vez = once upon a time ; ocurrir = to occur ; caerse = to fall down ; romper = to break ; gritar = to shout ; asustar = to scare ; seguir = to follow ; parar = to stop ; oír = to hear ; sentir = to feel ; morir = to die ; el ladrón = thief ; el fuego = fire ; la oscuridad = darkness ; la luz = light ; la sombra = shadow ; el silencio = silence ; el susto = a fright ; oscuro = dark ; extraño = strange ; vacío = empty ; enorme = enormous ; lentamente = slowly ; de pronto = all of a sudden ; en ese momento = at that moment ; sin embargo = however ; por eso = that's why
+S Estaba durmiendo cuando sonó el teléfono. = I was sleeping when the phone rang.
+S Llovía mucho, por eso nos quedamos en casa. = It was raining a lot, that's why we stayed home.
+S La calle estaba oscura y vacía. = The street was dark and empty.
+S De pronto, oí un ruido extraño. = All of a sudden, I heard a strange noise.
+S Mientras cocinaba, me corté el dedo. = While I was cooking, I cut my finger.
+S El niño se cayó, pero no lloró. = The boy fell, but he didn't cry.
+S ¿Qué hacías cuando te llamé? = What were you doing when I called you?
+S En ese momento, se apagó la luz. = At that moment, the light went out.
+D What happened to you?
+A ¿Qué te pasó en el brazo? = What happened to your arm?
+B Me caí de la bici ayer. = I fell off my bike yesterday.
+A ¿Cómo fue? = How did it happen?
+B Iba muy rápido y un gato cruzó la calle. = I was going very fast and a cat crossed the street.
+A ¿Y el gato está bien? = And is the cat okay?
+B Sí, me miró y siguió caminando. = Yes, it looked at me and kept walking.
++ The person fell off a bike.
+- The cat was hurt.
+R La casa vacía = The empty house
+P Había una vez una casa vacía al final de mi calle. = Once upon a time there was an empty house at the end of my street.
+P Todos los niños decían que allí vivía un fantasma. = All the children said that a ghost lived there.
+P Una noche, mi amigo Pablo y yo decidimos entrar. = One night, my friend Pablo and I decided to go in.
+P Hacía frío y todo estaba oscuro. = It was cold and everything was dark.
+P Caminábamos lentamente cuando oímos una voz. = We were walking slowly when we heard a voice.
+P —¿Quién está ahí? —gritó alguien. = "Who is there?" someone shouted.
+P Pablo corrió hacia la puerta, pero yo no podía moverme. = Pablo ran toward the door, but I couldn't move.
+P Entonces se encendió una luz. = Then a light came on.
+P Era la señora Rosa, que buscaba a su gato. = It was Mrs. Rosa, who was looking for her cat.
+P El «fantasma» pesaba cuatro kilos y tenía hambre. = The "ghost" weighed four kilos and was hungry.
+Q Who was in the house? = A neighbor looking for her cat = A thief = Pablo's brother
+Q What did Pablo do? = He ran to the door = He shouted back = He found the cat
+C A scary night = Rac tells a story with your help.
+! Te cuento una historia. Era de noche y yo caminaba solo. ¿Qué tiempo hacía? = I'll tell you a story. It was night and I was walking alone. What was the weather like?
+* llov,tormenta,lluvia : ¡Sí! Llovía mucho y había una tormenta. = Yes! It was raining hard and there was a storm.
+* frio,niev,viento : ¡Sí! Hacía tanto frío que no sentía la cola. = Yes! It was so cold I couldn't feel my tail.
+~ Llovía y hacía mucho viento. = It was raining and very windy.
+! De pronto, oí un ruido. ¿Qué era? = Suddenly, I heard a noise. What was it?
+* gato,perro,animal : ¡Exacto! Era un animal enorme. = Exactly! It was an enormous animal.
+* hombre,persona,ladron,fantasma : ¡Qué miedo! Yo pensé lo mismo. = How scary! I thought the same.
+~ Era un perro grande y negro. = It was a big black dog.
+! ¿Y qué hice yo? = And what did I do?
+* corr,corri : ¡Claro que corrí! Corrí muchísimo. = Of course I ran! I ran like crazy.
+* grit,escond : ¡Sí! Y me escondí detrás de un árbol. = Yes! And I hid behind a tree.
+~ Corriste y gritaste. = You ran and shouted.
+! ¿Cómo terminó la historia? ¡Decide tú! = How did the story end? You decide!
+~ Al final, el perro solo quería jugar. = In the end, the dog only wanted to play.
+. ¡Me encanta ese final! Eres muy bueno contando historias. = I love that ending! You're very good at telling stories.
+N Was happening or happened?
+n Good stories mix two pasts. Use -aba and -ía for the scene: what was going on, the weather, how people felt. Use the finished past for the events that move the story forward. A useful test: if you can say "was doing" or "used to", it is the scene.
+> Dormía cuando llegaste. = I was sleeping when you arrived.
+> Hacía sol y salimos. = It was sunny and we went out.
+? Yo ___ cuando sonó el teléfono. = cenaba = cené,ceno = I was having dinner when the phone rang.
+? De pronto, el perro ___. = corrió = corría,corre = Suddenly, the dog ran.
+? ___ frío aquella noche. = Hacía = Hizo de,Hago = It was cold that night.
+? Mientras ella leía, alguien ___ a la puerta. = llamó = llamaba a,llama = While she was reading, someone knocked at the door.
+K Tell a story about a time you were scared or surprised. Set the scene first, then say what happened.
+M Watch a short clip with the sound off and tell the story of it in Spanish.
+
+#compare|⚖️|Better, worse, more|Compare things and say why
+W más que = more than ; menos = less ; peor = worse ; mayor = older ; menor = younger ; tan = so very ; tanto = so much ; moderno = modern ; cómodo = comfortable ; útil = useful ; ligero = light in weight ; ancho = wide ; estrecho = narrow ; largo = long ; corto = short in length ; la calidad = quality ; la talla = clothes size ; la ventaja = advantage ; la diferencia = difference ; la marca = brand ; el apartamento = apartment ; el alquiler = rent ; el centro = downtown ; comparar = to compare ; valer la pena = to be worth it ; ahorrar = to save money ; depender = to depend ; ambos = both
+S Este apartamento es más grande que el otro. = This apartment is bigger than the other one.
+S Mi hermana es mayor que yo. = My sister is older than me.
+S El tren es tan rápido como el avión. = The train is as fast as the plane.
+S Es la mejor pizza de la ciudad. = It's the best pizza in the city.
+S No tengo tanto dinero como tú. = I don't have as much money as you.
+S Ambos son buenos, pero este es más barato. = Both are good, but this one is cheaper.
+S Depende del precio. = It depends on the price.
+S Creo que vale la pena. = I think it's worth it.
+D Two apartments
+A ¿Cuál te gusta más? = Which one do you like more?
+B El primero es más moderno, pero el segundo es más barato. = The first one is more modern, but the second one is cheaper.
+A El segundo está más lejos del centro. = The second one is farther from downtown.
+B Sí, pero es tan cómodo como el primero. = Yes, but it's as comfortable as the first.
+A Entonces, ¿vale la pena pagar más? = So, is it worth paying more?
+B No. Prefiero ahorrar dinero y caminar un poco. = No. I prefer to save money and walk a little.
++ The second apartment is cheaper.
+- They choose the more expensive one.
+R Ciudad o campo = City or countryside
+P Mi hermano vive en la ciudad y yo vivo en el campo. = My brother lives in the city and I live in the countryside.
+P Él dice que la ciudad es más interesante que el campo. = He says the city is more interesting than the countryside.
+P Yo digo que aquí el aire es más limpio y la gente es menos nerviosa. = I say that here the air is cleaner and people are less tense.
+P El mes pasado cambiamos de casa durante una semana. = Last month we swapped houses for a week.
+P Yo no pude dormir por el ruido de los coches. = I couldn't sleep because of the noise of the cars.
+P Él no pudo dormir por el silencio... y por las vacas. = He couldn't sleep because of the silence... and the cows.
+P Ahora los dos estamos de acuerdo: no hay lugar mejor que nuestra propia casa. = Now we both agree: there is no place better than our own home.
+Q Why couldn't the brother sleep? = The silence and the cows = The cars = The heat
+Q What do they agree on? = Home is best = The city is better = Cows are noisy neighbors to have
+C City or country? = Rac wants to compare places with you.
+! ¿Qué prefieres, la ciudad o el campo? = Which do you prefer, the city or the countryside?
+* ciudad : La ciudad tiene más basura. Para mí, ¡eso es una ventaja! = The city has more trash. For me, that's an advantage!
+* campo : En el campo hay más estrellas. = In the countryside there are more stars.
+~ Prefiero la ciudad porque hay más cosas que hacer. = I prefer the city because there are more things to do.
+! ¿Por qué es mejor? Dame una razón. = Why is it better? Give me a reason.
+* tranquil,aire,natural,animal : Es verdad, es mucho más tranquilo. = It's true, it's much calmer.
+* tienda,amig,cine,gente : Sí, hay más gente y más vida. = Yes, there are more people and more life.
+~ Es más divertida que el campo. = It's more fun than the countryside.
+! ¿Y qué es lo peor de ese lugar? = And what's the worst thing about that place?
+* ruid,caro,trafic : Sí, eso es un problema. = Yes, that's a problem.
+~ Lo peor es el ruido. = The worst thing is the noise.
+. Muy buena comparación. Yo vivo entre la ciudad y el bosque: lo mejor de ambos. = Very good comparison. I live between the city and the forest: the best of both.
+N More, less, as
+n Use más ... que for more than, menos ... que for less than, and tan ... como for as ... as. With things you count, use tanto, tanta, tantos, tantas ... como. Four words are special: mejor (better), peor (worse), mayor (older) and menor (younger). For the most, add el or la: el más alto de la clase.
+> Ana es más alta que Luis. = Ana is taller than Luis.
+> Tengo tantos libros como tú. = I have as many books as you.
+? Mi casa es ___ grande que la tuya. = más = tan,tanto = My house is bigger than yours.
+? Este libro es tan bueno ___ el otro. = como = que,de = This book is as good as the other.
+? Mi café es ___ que el tuyo. = mejor = más bueno,bien = My coffee is better than yours.
+? No tengo ___ amigos como ella. = tantos = tan,tanto = I don't have as many friends as her.
+K Compare two places, phones, foods or sports. Say which is better, cheaper, easier, and which you would choose.
+M Compare two things at a store or at home out loud: este es más..., este es menos...
+
+#kitchen|🍳|In the kitchen|Follow and give instructions
+W la receta = recipe ; el ingrediente = ingredient ; el aceite = oil ; el ajo = garlic ; la pimienta = pepper ; la harina = flour ; la sartén = frying pan ; la olla = pot ; el horno = oven ; la taza = cup ; la cucharada = tablespoon ; cortar = to cut ; mezclar = to mix ; añadir = to add ; calentar = to heat ; hervir = to boil ; freír = to fry ; quemar = to burn ; echar = to pour in ; tapar = to cover ; oler = to smell ; fresco = fresh ; maduro = ripe ; crudo = raw ; salado = salty ; a fuego lento = on low heat ; la mitad = half ; cuidado = careful
+S Corta las cebollas y el ajo. = Cut the onions and the garlic.
+S Añade dos cucharadas de aceite. = Add two tablespoons of oil.
+S Ten cuidado, está caliente. = Be careful, it's hot.
+S Huele muy bien. = It smells very good.
+S No pongas demasiada sal. = Don't put in too much salt.
+S Mezcla la harina con los huevos. = Mix the flour with the eggs.
+S Cocina todo a fuego lento. = Cook everything on low heat.
+S Ponlo en el horno durante media hora. = Put it in the oven for half an hour.
+D Cooking together
+A ¿Te ayudo con la cena? = Can I help you with dinner?
+B Sí, corta las verduras, por favor. = Yes, cut the vegetables, please.
+A ¿Así está bien? = Is this okay?
+B Un poco más pequeñas. Y cuidado con los dedos. = A bit smaller. And watch your fingers.
+A Listo. ¿Ahora qué hago? = Done. What do I do now?
+B Ahora pon la mesa. ¡Y no comas el queso! = Now set the table. And don't eat the cheese!
++ They are making dinner.
+- The helper cooks alone.
+R La tortilla de mi abuela = My grandmother's omelette
+P Mi abuela hace la mejor tortilla de papas del mundo. = My grandmother makes the best potato omelette in the world.
+P Un día le pedí la receta. = One day I asked her for the recipe.
+P —Corta las papas y fríelas a fuego lento —me dijo. = "Cut the potatoes and fry them on low heat," she told me.
+P —Luego mezcla los huevos con un poco de sal. = "Then mix the eggs with a bit of salt."
+P —¿Cuánta sal, abuela? = "How much salt, Grandma?"
+P —La necesaria. = "As much as it needs."
+P Seguí todas sus instrucciones, pero mi tortilla salió horrible. = I followed all her instructions, but my omelette came out horrible.
+P Ella la probó, sonrió y dijo: —Te faltó paciencia. Ese es el ingrediente secreto. = She tasted it, smiled and said: "You lacked patience. That's the secret ingredient."
+Q How much salt does she say to use? = As much as it needs = Two spoons = None
+Q What is the secret ingredient? = Patience = Garlic = Cheese
+C Teach Rac to cook = Rac is in your kitchen and has no idea what to do.
+! ¡Quiero cocinar! ¿Qué plato me enseñas? = I want to cook! What dish will you teach me?
+* pasta,fideo,arroz : ¡Fácil y delicioso! = Easy and delicious!
+* huev,tortilla,sandwich : ¡Me encanta! Necesito pocos ingredientes. = I love it! I need few ingredients.
+~ Te enseño a hacer arroz con pollo. = I'll teach you to make chicken with rice.
+! ¿Qué ingredientes necesito? = What ingredients do I need?
+~ Necesitas arroz, pollo, ajo y aceite. = You need rice, chicken, garlic and oil.
+! Ya los tengo. ¿Qué hago primero? = I've got them. What do I do first?
+* corta : ¡Corto todo muy pequeño! = I'm cutting everything very small!
+* lava : ¡Sí! Los mapaches siempre lavamos la comida. = Yes! We raccoons always wash our food.
+* pon,calient,hierv : ¡Ya está caliente! = It's hot already!
+~ Primero corta el pollo y el ajo. = First cut the chicken and the garlic.
+! ¡Hecho! ¿Y después? = Done! And after that?
+~ Después añade el arroz y el agua, y espera veinte minutos. = Then add the rice and the water, and wait twenty minutes.
+. ¡Huele increíble! Gracias, chef. = It smells incredible! Thank you, chef.
+N Telling a friend what to do
+n To tell one friend to do something, use the same form as he or she: corta, come, escribe. Eight short ones are special: ven, di, haz, ve, pon, sal, sé, ten. To say don't, the vowel swaps: -ar verbs take -es, and -er and -ir verbs take -as. No cortes, no comas, no pongas.
+> Ven aquí y pon la mesa. = Come here and set the table.
+> No comas eso. = Don't eat that.
+? ___ la puerta, por favor. = Cierra = Cierras,Cerrar = Close the door, please.
+? ___ la sal en la mesa. = Pon = Pones,Pone = Put the salt on the table.
+? No ___ tanto ruido. = hagas = haces,haz = Don't make so much noise.
+? No ___ carne cruda. = comas = comes,come = Don't eat raw meat.
+K Explain how to make your favorite food, step by step, as if teaching a friend.
+M Make a snack today and say each step aloud as an instruction.
+
+#town|🏙️|Why and what for|Run errands and explain your reasons
+W el correo = post office ; el cajero = ATM ; la panadería = bakery ; la biblioteca = library ; la peluquería = hair salon ; la gasolinera = gas station ; la cuadra = city block ; la obra = construction work ; el cliente = customer ; el recibo = receipt ; el descuento = discount ; el efectivo = cash ; la moneda = coin ; la razón = reason ; recoger = to pick up ; cruzar = to cross ; doblar = to turn ; estacionar = to park ; atravesar = to go through ; cobrar = to charge ; por aquí = around here ; por supuesto = of course ; por cierto = by the way ; por lo menos = at least ; para siempre = forever ; gracias por = thanks for ; enfrente = across the street ; hacia = toward
+S Este regalo es para ti. = This gift is for you.
+S Gracias por tu ayuda. = Thanks for your help.
+S ¿Hay un cajero por aquí? = Is there an ATM around here?
+S Voy a la panadería para comprar pan. = I'm going to the bakery to buy bread.
+S Pagué diez dólares por el libro. = I paid ten dollars for the book.
+S Camina dos cuadras y dobla a la derecha. = Walk two blocks and turn right.
+S Necesito el informe para el lunes. = I need the report by Monday.
+S Paseamos por el centro. = We walked around downtown.
+D Errands
+A ¿Adónde vas? = Where are you going?
+B Voy al correo para recoger un paquete. = I'm going to the post office to pick up a package.
+A ¿Puedes pasar por la panadería? = Can you stop by the bakery?
+B Por supuesto. ¿Qué necesitas? = Of course. What do you need?
+A Pan para la cena. Gracias por ayudarme. = Bread for dinner. Thanks for helping me.
+B De nada. Por cierto, ¿tienes efectivo? = You're welcome. By the way, do you have cash?
++ There is a package to pick up.
+- They need bread for breakfast.
+R Cinco minutos = Five minutes
+P Mi madre me pidió un favor: comprar leche. = My mother asked me for a favor: to buy milk.
+P —Solo son cinco minutos —me dijo. = "It's only five minutes," she told me.
+P La tienda de enfrente estaba cerrada por una obra. = The store across the street was closed because of construction work.
+P Caminé seis cuadras para llegar al supermercado. = I walked six blocks to get to the supermarket.
+P Allí no aceptaban tarjeta, y yo no tenía efectivo. = There they didn't accept cards, and I had no cash.
+P Busqué un cajero por todo el barrio. = I looked for an ATM all around the neighborhood.
+P Una hora después, regresé a casa con la leche. = An hour later, I came back home with the milk.
+P —Gracias, hijo —dijo mi madre—. ¿Y los huevos? = "Thank you, son," my mother said. "And the eggs?"
+Q Why couldn't he pay at first? = No cash = No milk = No time
+Q What does his mother say at the end? = She asks for the eggs = She is angry = She already has milk
+C Lost downtown = Rac stops you in the street and needs directions.
+! Disculpa, ¿hay un banco por aquí? = Excuse me, is there a bank around here?
+* si : ¡Qué bien! = Great!
+* no : ¡Ay! Entonces busco un cajero. = Oh! Then I'll look for an ATM.
+~ Sí, hay uno enfrente de la biblioteca. = Yes, there's one across from the library.
+! ¿Cómo llego? = How do I get there?
+* derech,izquierd,recto,cuadra : Perfecto, entiendo. = Perfect, I understand.
+~ Camina dos cuadras y dobla a la izquierda. = Walk two blocks and turn left.
+! ¿Está lejos? ¿Puedo ir a pie? = Is it far? Can I go on foot?
+* cerca,minuto,no : ¡Genial! Me gusta caminar. = Great! I like walking.
+* lejos,bus,taxi : Entonces tomo el autobús. = Then I'll take the bus.
+~ No, está a cinco minutos a pie. = No, it's five minutes on foot.
+! Muchas gracias. Por cierto, ¿para qué vas tú al centro? = Thank you so much. By the way, what are you going downtown for?
+~ Voy para comprar un regalo. = I'm going to buy a gift.
+. ¡Que tengas un buen día! = Have a good day!
+N Por and para
+n Para points forward to a goal: a person (para ti), a purpose (para comer), a deadline (para el lunes), a destination. Por looks at the cause or the path: a reason (por el ruido), thanks (gracias por), an exchange (diez dólares por), moving through (por el parque), a length of time.
+> Estudio para aprender. = I study in order to learn.
+> Gracias por todo. = Thanks for everything.
+? Este café es ___ ti. = para = por,a = This coffee is for you.
+? Gracias ___ la cena. = por = para,de = Thanks for dinner.
+? Caminamos ___ la playa. = por = para,a = We walked along the beach.
+? Lo necesito ___ mañana. = para = por,en = I need it by tomorrow.
+K Give directions from your home to three places nearby, and say what you go to each one for.
+M Say why you are doing each errand today: voy a ... para ...
+
+#health2|🩺|At the doctor|Explain what hurts and follow advice
+W la cita = appointment ; la fiebre = fever ; la tos = cough ; la gripe = flu ; el resfriado = cold sickness ; la garganta = throat ; la espalda = back ; el cuello = neck ; la rodilla = knee ; el dedo = finger ; la piel = skin ; la sangre = blood ; la herida = wound ; la pastilla = pill ; la alergia = allergy ; el dolor = pain ; el seguro médico = health insurance ; la enfermera = nurse ; grave = serious illness ; mareado = dizzy ; respirar = to breathe ; toser = to cough ; cuidarse = to take care of yourself ; mejorarse = to get better ; deber = should ; tener que = to have to ; hay que = one has to ; dejar de = to stop doing
+S Me duele la garganta. = My throat hurts.
+S Tengo fiebre desde ayer. = I've had a fever since yesterday.
+S Tienes que descansar. = You have to rest.
+S Debes beber mucha agua. = You should drink a lot of water.
+S Soy alérgico a la leche. = I'm allergic to milk.
+S Hay que llamar al médico. = We have to call the doctor.
+S Tome una pastilla cada ocho horas. = Take one pill every eight hours.
+S ¡Que te mejores pronto! = Get well soon!
+D At the clinic
+A Buenos días. ¿Qué le pasa? = Good morning. What's the matter?
+B Me duele mucho la cabeza y tengo tos. = My head hurts a lot and I have a cough.
+A ¿Desde cuándo se siente así? = Since when have you felt like this?
+B Desde el lunes. = Since Monday.
+A Tiene gripe. Debe descansar y beber agua. = You have the flu. You should rest and drink water.
+B ¿Tengo que dejar de trabajar? = Do I have to stop working?
+A Sí, por lo menos tres días. = Yes, at least three days.
++ The patient has the flu.
+- The patient can go to work tomorrow.
+R El peor paciente = The worst patient
+P Mi padre nunca va al médico. = My father never goes to the doctor.
+P La semana pasada tenía tos, fiebre y dolor de espalda. = Last week he had a cough, a fever and back pain.
+P —No es nada —decía—. Solo necesito una sopa. = "It's nothing," he kept saying. "I just need some soup."
+P Después de cuatro días, mi madre llamó a la doctora. = After four days, my mother called the doctor.
+P —Tiene que tomar estas pastillas y quedarse en la cama —le dijo ella. = "You have to take these pills and stay in bed," she told him.
+P Mi padre dijo que sí, pero por la tarde lo encontré en el jardín. = My father said yes, but in the afternoon I found him in the garden.
+P —¡Papá, debes descansar! = "Dad, you should be resting!"
+P —Estoy descansando —contestó—. Las plantas están trabajando. = "I am resting," he answered. "The plants are working."
+Q What did the father say he needed? = Soup = Pills = Sleep
+Q Where was he in the afternoon? = In the garden = In bed = At work
+C Doctor Rac = You feel bad. Rac is the doctor today.
+! Buenos días, soy el doctor Rac. ¿Qué le duele? = Good morning, I'm Doctor Rac. What hurts?
+* cabez,gargant : Ya veo. ¿Duerme usted bien? Dormir ayuda mucho. = I see. Do you sleep well? Sleeping helps a lot.
+* estomag,barriga : Mmm, ¿comió algo extraño ayer? = Hmm, did you eat something strange yesterday?
+* espald,pierna,rodill,brazo,pie : ¿Hizo mucho deporte? = Did you do a lot of sport?
+~ Me duele la cabeza y estoy mareado. = My head hurts and I'm dizzy.
+! ¿Desde cuándo se siente mal? = Since when have you felt bad?
+* ayer,hoy,anoche : No hace mucho tiempo. Eso es bueno. = Not long ago. That's good.
+* semana,mes,lunes,martes,dias : Es bastante tiempo. = That's quite a long time.
+~ Desde ayer por la noche. = Since last night.
+! ¿Tiene alguna alergia? = Do you have any allergies?
+* no,ningun : Perfecto. Le doy unas pastillas. = Perfect. I'll give you some pills.
+* si,alergi : Gracias por decírmelo. Es muy importante. = Thank you for telling me. It's very important.
+~ Sí, soy alérgico a los gatos. = Yes, I'm allergic to cats.
+! Entonces, ¿qué debe hacer hoy? Repítame mis consejos. = So, what should you do today? Repeat my advice to me.
+~ Debo descansar y beber mucha agua. = I should rest and drink a lot of water.
+. ¡Muy bien! Y coma una galleta. ¡Que se mejore! = Very good! And eat a cookie. Get well soon!
+N Have to, should, must
+n Tener que plus a basic verb is the everyday way to say have to: tengo que ir. Deber is advice, like should: debes dormir. Hay que means people in general must, with no named person: hay que comer bien. Only the first verb changes.
+> Tengo que trabajar. = I have to work.
+> Hay que tener paciencia. = One has to be patient.
+? Yo ___ que estudiar. = tengo = debo,hay = I have to study.
+? Tú ___ dormir más. = debes = tienes,hay que = You should sleep more.
+? ___ que respirar despacio. = Hay = Debe,Es = One has to breathe slowly.
+? Ellos tienen que ___. = descansar = descansan,descansando = They have to rest.
+K You are at the doctor. Explain what hurts, since when, and what you have tried. Then give the advice yourself.
+M Name ten parts of your body aloud while stretching. Say how each one feels.
+
+#done|✅|Have you ever?|Talk about experiences and news
+W la experiencia = experience ; la noticia = news item ; el premio = prize ; el error = mistake ; la oportunidad = opportunity ; el resultado = result ; el éxito personal = personal success ; la vez = occasion ; la prueba de manejo = driving test ; el mundo entero = the whole world ; últimamente = lately ; alguna vez = ever ; jamás = never ever ; todavía no = not yet ; una vez = once ; varias veces = several times ; hasta ahora = until now ; acabar de = to have just ; lograr = to achieve ; aprobar = to pass a test ; resolver = to solve ; descubrir = to discover ; conseguir = to get ; participar = to take part ; famoso = famous ; orgulloso = proud ; el carnet = ID card ; a tiempo = on time
+S ¿Has viajado alguna vez en barco? = Have you ever traveled by boat?
+S Todavía no he terminado. = I haven't finished yet.
+S Acabo de llegar. = I have just arrived.
+S Hemos visto esa película varias veces. = We have seen that movie several times.
+S Nunca he comido sushi. = I have never eaten sushi.
+S ¿Ya has hecho la tarea? = Have you done your homework already?
+S He aprobado el examen. = I have passed the test.
+S Últimamente ha llovido mucho. = It has rained a lot lately.
+D Good news
+A ¡Tengo una noticia increíble! = I have incredible news!
+B ¿Qué ha pasado? = What has happened?
+A He conseguido el trabajo. = I have gotten the job.
+B ¡Felicidades! ¿Se lo has dicho a tu familia? = Congratulations! Have you told your family?
+A Todavía no. Acabo de recibir la llamada. = Not yet. I have just received the call.
+B ¡Entonces soy el primero! Estoy muy orgulloso de ti. = So I'm the first! I'm very proud of you.
++ Someone got a job.
+- The family already knows.
+R La lista de la señora Vega = Mrs. Vega's list
+P La señora Vega tiene ochenta años y una lista muy larga. = Mrs. Vega is eighty years old and has a very long list.
+P Son las cosas que quiere hacer en su vida. = They are the things she wants to do in her life.
+P Ya ha visto las pirámides, ha aprendido a bailar tango y ha escrito un libro. = She has already seen the pyramids, learned to dance tango and written a book.
+P Todavía no ha volado en globo. = She hasn't flown in a balloon yet.
+P El mes pasado terminó de ahorrar el dinero. = Last month she finished saving the money.
+P Esta mañana ha subido al globo con una sonrisa enorme. = This morning she went up in the balloon with an enormous smile.
+P Desde arriba, ha mirado el mundo y ha llorado un poco. = From up there, she looked at the world and cried a little.
+P Cuando ha bajado, ha tomado un bolígrafo y ha escrito una cosa más en la lista: «otra vez». = When she came down, she took a pen and wrote one more thing on the list: "again."
+Q What had she not done yet? = Flown in a balloon = Written a book = Danced tango
+Q What did she add to her list? = To do it again = To climb a mountain = To buy a house
+C Have you ever...? = Rac plays a game about your experiences.
+! ¡Vamos a jugar! ¿Alguna vez has visto un animal salvaje? = Let's play! Have you ever seen a wild animal?
+* mapach : ¡Un mapache! Seguro que era mi primo. = A raccoon! It was surely my cousin.
+* si,oso,leon,lobo,zorro,serpient,ciervo : ¡Qué emocionante! ¿Tuviste miedo? = How exciting! Were you afraid?
+* no,nunca : ¿Nunca? ¡Ahora estás viendo uno! = Never? You're seeing one now!
+~ Sí, he visto un oso en el bosque. = Yes, I have seen a bear in the forest.
+! ¿Qué comida extraña has probado? = What strange food have you tried?
+~ He probado los insectos. Son salados. = I have tried insects. They are salty.
+! ¿Has ganado algo alguna vez? = Have you ever won anything?
+* si,gan,premio : ¡Felicidades! Eres un campeón. = Congratulations! You're a champion.
+* no,nunca : Todavía no, pero hay tiempo. = Not yet, but there's time.
+~ Sí, he ganado un partido importante. = Yes, I have won an important game.
+! ¿Qué cosa no has hecho todavía, pero quieres hacer? = What have you not done yet, but want to do?
+* viaj,ir,visit : ¡Viajar! Llévame en tu maleta. = Travel! Take me in your suitcase.
+~ Todavía no he viajado a España, pero quiero ir. = I haven't traveled to Spain yet, but I want to go.
+. ¡Tu vida es muy interesante! = Your life is very interesting!
+N What you have done
+n Use haber plus the done form: he, has, ha, hemos, han, then hablado, comido, vivido. Some done forms are irregular: hecho, visto, dicho, escrito, puesto, abierto, vuelto, roto. In Latin America people often use the simple past instead: ¿Ya comiste? Both are correct. Acabar de plus a basic verb means you did it a moment ago.
+> He visto esa película. = I have seen that movie.
+> Acabo de comer. = I have just eaten.
+? ¿Has ___ la película? = visto = viste,ver = Have you seen the movie?
+? Nosotros ___ comido ya. = hemos = han,somos = We have already eaten.
+? Ella ha ___ una carta. = escrito = escribido,escribió = She has written a letter.
+? Yo ___ de llegar. = acabo = acabado,he = I have just arrived.
+K Talk about five things you have done in your life and three you haven't done yet.
+M Ask someone ¿Alguna vez has...? with three different endings. Alone? Answer them yourself out loud.

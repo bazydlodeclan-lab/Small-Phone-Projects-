@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks'
+import { hasRoad } from '../content'
 import { emptyProgress } from '../engine/profile'
 import { t } from '../i18n'
 import { INFO, LANGS, langName } from '../langs'
@@ -26,13 +27,13 @@ export function Onboard({ onReady, adding, onCancel }: { onReady: () => void; ad
       <label class="pick">{t('i_speak')}<select value={st.base} onChange={e => setSettings({ base: e.currentTarget.value as Lang })}>{LANGS.map(l => <option key={l} value={l} lang={l}>{INFO[l].name}</option>)}</select></label><Btn onClick={() => setStep(1)}>{t('lets_go')}</Btn><Restore /></div>}
     {step === 1 && <><Head k="ob_lang" /><LangGrid skip={st.base} value={target} onPick={pickLang} label={t('ob_lang')} /></>}
     {step === 2 && <><Head k="ob_why" /><p class="muted">{t('ob_why_text')}</p><div class="chips big">{TAGS.map(x => <button key={x} type="button" class="chip" aria-pressed={st.interests.includes(x)} onClick={() => toggle(x)}>{t(`tag_${x}`)}</button>)}</div><div class="foot"><Btn onClick={() => setStep(3)}>{t(st.interests.length ? 'continue' : 'skip')}</Btn></div></>}
-    {step === 3 && <><Head k="ob_time" /><Time /><div class="foot"><Btn onClick={() => setStep(4)}>{t('continue')}</Btn></div></>}
+    {step === 3 && <><Head k="ob_time" /><Time road={hasRoad(st.base, target)} /><div class="foot"><Btn onClick={() => setStep(4)}>{t('continue')}</Btn></div></>}
     {step === 4 && <><Head k="ob_know" /><div class="stack"><button type="button" class="tip" onClick={() => { begin(target!); onReady() }}><span class="temo" aria-hidden="true">🌱</span><span><strong>{t('im_new')}</strong><span class="muted">{t('im_new_text')}</span></span></button>
       <button type="button" class="tip" onClick={() => { begin(target!); location.hash = '/check' }}><span class="temo" aria-hidden="true">🧭</span><span><strong>{t('know_some')}</strong><span class="muted">{t('know_some_text')}</span></span></button></div></>}
   </main>
 }
-export function Time() {
+export function Time({ road }: { road?: boolean }) {
   const st = useStore().settings
-  return <><h2>{t('mins_day')}</h2><div class="chips big">{[5, 10, 15, 20, 30].map(m => <button key={m} type="button" class="chip" aria-pressed={st.minutes === m} onClick={() => setSettings({ minutes: m })}>{t('n_min', { n: m })}</button>)}</div>
+  return <><h2>{t('mins_day')}</h2><div class="chips big">{[...[5, 10, 15, 20, 30, 45, 60], ...(road ? [90, 120] : [])].map(m => <button key={m} type="button" class="chip" aria-pressed={st.minutes === m} onClick={() => setSettings({ minutes: m })}>{t('n_min', { n: m })}</button>)}</div>
     <h2>{t('days_week')}</h2><div class="chips big">{[2, 3, 4, 5, 6, 7].map(d => <button key={d} type="button" class="chip" aria-pressed={st.daysPerWeek === d} onClick={() => setSettings({ daysPerWeek: d })}>{d}</button>)}</div><p class="muted">{t('days_text')}</p></>
 }

@@ -12,7 +12,7 @@ export const KIND: Record<ExType, { skill: Skill | null; hard: number }> = {
 
 export function emptyProgress(): Progress {
   return {
-    mem: {}, grammar: {}, mistakes: {}, days: {}, seenNotes: [], stories: {}, talks: {}, chars: {}, recent: [], likes: {}, saved: [],
+    mem: {}, grammar: {}, mistakes: {}, days: {}, seenNotes: [], stories: {}, talks: {}, chars: {}, recent: [], likes: {}, saved: [], road: { tale: {}, chat: {}, tell: {}, tasks: [], tests: {}, verbs: {} },
     skills: { read: { r: 0, n: 0 }, listen: { r: 0, n: 0 }, write: { r: 0, n: 0 }, speak: { r: 0, n: 0 } },
   }
 }
