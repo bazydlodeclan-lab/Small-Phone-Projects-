@@ -1,0 +1,35 @@
+#|cafe|☕|food,travel,everyday|1
+T|At the café|En la cafetería|Au café|Im Café|Al bar|No café|カフェ で|카페에서|在 咖啡馆|في المقهى|कैफ़े में
+G|Order a drink|Pedir una bebida|Commander une boisson|Ein Getränk bestellen|Ordinare da bere|Pedir uma bebida|飲み物 を 注文 する|음료 주문하기|点 饮料|أن تطلب مشروبًا|पीने की चीज़ मँगाना
+W|☕|coffee|el café|le café|der Kaffee|il caffè|o café|コーヒー|커피|咖啡|قَهْوَة|कॉफ़ी
+W|🍵|tea|el té|le thé|der Tee|il tè|o chá|お茶|차|茶|شاي|चाय
+W|💧|water|el agua|l'eau|das Wasser|l'acqua|a água|水|물|水|ماء|पानी
+W|🥛|milk|la leche|le lait|die Milch|il latte|o leite|牛乳|우유|牛奶|حَليب|दूध
+W|🧃|juice|el jugo~el zumo|le jus|der Saft|il succo|o suco|ジュース|주스|果汁|عَصير|जूस
+W|🍬|sugar|el azúcar|le sucre|der Zucker|lo zucchero|o açúcar|砂糖|설탕|糖|سُكَّر|चीनी
+W|🍰|cake|el pastel~la tarta|le gâteau|der Kuchen|la torta|o bolo|ケーキ|케이크|蛋糕|كَعْكَة|केक
+W|🧾|bill|la cuenta|l'addition|die Rechnung|il conto|a conta|お会計|계산서|账单|حِساب|बिल
+W|🔥|hot|caliente|chaud~chaude|heiß|caldo|quente|熱い|뜨겁다|热|ساخِن|गरम
+W|🧊|cold|frío|froid~froide|kalt|freddo|frio|冷たい|차갑다|冷|بارِد|ठंडा
+W|🐁|small|pequeño|petit|klein|piccolo|pequeno|小さい|작다|小|صَغير|छोटा
+W|🐘|big|grande|grand|groß|grande|grande|大きい|크다|大|كَبير|बड़ा
+W|🫴|to want|querer|vouloir|wollen|volere|querer|欲しい|원하다|想要|أَرادَ|चाहना
+W|🥤|to drink|beber~tomar|boire|trinken|bere|beber~tomar|飲む|마시다|喝|شَرِبَ|पीना
+S|I would like a coffee, please.|Quisiera un café, por favor.~Quiero un café, por favor.|Je voudrais un café, s'il vous plaît.|Ich möchte einen Kaffee, bitte.|Vorrei un caffè, per favore.|Eu queria um café, por favor.~Eu gostaria de um café, por favor.~Queria um café, por favor.|コーヒー を お願いします。~コーヒー を ください。|커피 주세요.|我 想 要 一 杯 咖啡。|أُريدُ قَهْوَة مِنْ فَضْلِك.|मुझे एक कॉफ़ी चाहिए।
+S|Do you have tea?|¿Tienen té?~¿Tienes té?|Vous avez du thé ?~Avez-vous du thé ?|Haben Sie Tee?|Avete il tè?|Vocês têm chá?~Você tem chá?|お茶 は あります か。|차 있어요?|有 茶 吗？~你们 有 茶 吗？|هَلْ عِنْدَكُمْ شاي؟|क्या आपके पास चाय है?
+S|With milk, but without sugar.|Con leche, pero sin azúcar.|Avec du lait, mais sans sucre.|Mit Milch, aber ohne Zucker.|Con latte, ma senza zucchero.|Com leite, mas sem açúcar.|牛乳 を 入れて、 砂糖 は 入れないで ください。|우유는 넣고 설탕은 빼 주세요.|要 牛奶， 不 要 糖。|مَعَ حَليب، لَكِنْ بِدونِ سُكَّر.|दूध के साथ, लेकिन चीनी के बिना।
+S|The coffee is very hot.|El café está muy caliente.|Le café est très chaud.|Der Kaffee ist sehr heiß.|Il caffè è molto caldo.|O café está muito quente.|コーヒー は とても 熱い です。|커피가 아주 뜨거워요.|咖啡 很 热。|القَهْوَة ساخِنَة جِدًّا.|कॉफ़ी बहुत गरम है।
+S|I drink water every day.|Bebo agua todos los días.~Tomo agua todos los días.|Je bois de l'eau tous les jours.|Ich trinke jeden Tag Wasser.|Bevo acqua ogni giorno.~Bevo acqua tutti i giorni.|Eu bebo água todos os dias.~Bebo água todos os dias.|毎日 水 を 飲みます。|매일 물을 마셔요.|我 每天 喝 水。|أَشْرَبُ الماءَ كُلَّ يَوْم.|मैं हर दिन पानी पीता हूँ।
+S|A small coffee or a big coffee?|¿Un café pequeño o grande?|Un petit café ou un grand café ?|Einen kleinen oder einen großen Kaffee?|Un caffè piccolo o grande?|Um café pequeno ou grande?|小さい コーヒー です か、 大きい コーヒー です か。|작은 커피요, 큰 커피요?|小 杯 咖啡 还是 大 杯 咖啡？|قَهْوَة صَغيرَة أَمْ كَبيرَة؟|छोटी कॉफ़ी या बड़ी कॉफ़ी?
+S|The bill, please.|La cuenta, por favor.|L'addition, s'il vous plaît.|Die Rechnung, bitte.|Il conto, per favore.|A conta, por favor.|お会計 を お願いします。|계산서 주세요.|买单， 谢谢。|الحِساب مِنْ فَضْلِك.|बिल दीजिए।
+S|This cake is delicious.|Este pastel está delicioso.~Esta tarta está deliciosa.|Ce gâteau est délicieux.|Dieser Kuchen ist lecker.|Questa torta è deliziosa.|Este bolo está delicioso.|この ケーキ は おいしい です。|이 케이크는 맛있어요.|这 个 蛋糕 很 好吃。|هَذِهِ الكَعْكَة لَذيذَة.|यह केक बहुत स्वादिष्ट है।
+S|I don't drink milk.|No bebo leche.~No tomo leche.|Je ne bois pas de lait.|Ich trinke keine Milch.|Non bevo latte.|Eu não bebo leite.~Não bebo leite.|牛乳 は 飲みません。|우유를 안 마셔요.|我 不 喝 牛奶。|لا أَشْرَبُ الحَليب.|मैं दूध नहीं पीता हूँ।
+D|A hot tea|Un té caliente|Un thé chaud|Ein heißer Tee|Un tè caldo|Um chá quente|熱い お茶|뜨거운 차|一 杯 热 茶|شاي ساخن|गरम चाय
+A|Hello! What would you like?|¡Hola! ¿Qué desea?|Bonjour ! Que désirez-vous ?|Hallo! Was möchten Sie?|Buongiorno! Cosa desidera?|Olá! O que você deseja?|こんにちは！ 何 に します か。|안녕하세요! 뭐 드릴까요?|你好！ 你 想 要 什么？|مَرْحَبًا! ماذا تُريد؟|नमस्ते! आपको क्या चाहिए?
+B|Do you have tea?|¿Tienen té?~¿Tienes té?|Vous avez du thé ?~Avez-vous du thé ?|Haben Sie Tee?|Avete il tè?|Vocês têm chá?~Você tem chá?|お茶 は あります か。|차 있어요?|有 茶 吗？|هَلْ عِنْدَكُمْ شاي؟|क्या आपके पास चाय है?
+A|Yes, of course. With milk?|Sí, claro. ¿Con leche?|Oui, bien sûr. Avec du lait ?|Ja, natürlich. Mit Milch?|Sì, certo. Con latte?|Sim, claro. Com leite?|はい、 もちろん。 牛乳 を 入れます か。|네, 물론이죠. 우유 넣어 드릴까요?|当然 有。 要 牛奶 吗？|نَعَم، بِالطَّبْع. مَعَ حَليب؟|हाँ, ज़रूर। दूध के साथ?
+B|No, without milk. And a cake, please.|No, sin leche. Y un pastel, por favor.~No, sin leche. Y una tarta, por favor.|Non, sans lait. Et un gâteau, s'il vous plaît.|Nein, ohne Milch. Und einen Kuchen, bitte.|No, senza latte. E una torta, per favore.|Não, sem leite. E um bolo, por favor.|いいえ、 牛乳 は いりません。 ケーキ も お願いします。|아니요, 우유는 빼 주세요. 케이크도 주세요.|不 要 牛奶。 再 要 一 个 蛋糕。|لا، بِدونِ حَليب. وَكَعْكَة مِنْ فَضْلِك.|नहीं, दूध के बिना। और एक केक दीजिए।
+A|Here you are. The tea is very hot!|Aquí tiene. ¡El té está muy caliente!|Voilà. Le thé est très chaud !|Bitte schön. Der Tee ist sehr heiß!|Ecco a Lei. Il tè è molto caldo!|Aqui está. O chá está muito quente!|どうぞ。 お茶 は とても 熱い です よ！|여기 있어요. 차가 아주 뜨거워요!|给 你。 茶 很 热！|تَفَضَّل. الشّاي ساخِن جِدًّا!|यह लीजिए। चाय बहुत गरम है!
+B|Thank you! The bill, please.|¡Gracias! La cuenta, por favor.|Merci ! L'addition, s'il vous plaît.|Danke! Die Rechnung, bitte.|Grazie! Il conto, per favore.|Obrigado! A conta, por favor.~Obrigada! A conta, por favor.|ありがとう！ お会計 を お願いします。|감사합니다! 계산서 주세요.|谢谢！ 买单。|شُكْرًا! الحِساب مِنْ فَضْلِك.|धन्यवाद! बिल दीजिए।
++|The customer orders tea and cake.|El cliente pide té y pastel.|Le client commande un thé et un gâteau.|Der Gast bestellt Tee und Kuchen.|Il cliente ordina tè e torta.|O cliente pede chá e bolo.|お客さん は お茶 と ケーキ を 注文 します。|손님은 차와 케이크를 주문해요.|客人 点 了 茶 和 蛋糕。|الزبون يطلب شايًا وكعكة.|ग्राहक चाय और केक मँगाता है।
+-|The customer wants milk in the tea.|El cliente quiere leche en el té.|Le client veut du lait dans son thé.|Der Gast möchte Milch in den Tee.|Il cliente vuole il latte nel tè.|O cliente quer leite no chá.|お客さん は お茶 に 牛乳 を 入れます。|손님은 차에 우유를 넣고 싶어 해요.|客人 想 在 茶 里 加 牛奶。|الزبون يريد الحليب في الشاي.|ग्राहक को चाय में दूध चाहिए।

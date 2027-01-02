@@ -1,0 +1,94 @@
+@people
+ellos = they ; la pareja = couple ; los familiares = relatives ; el esposo = husband ; el rostro = face in writing ; la personalidad = personality ; hermoso = beautiful or lovely ; lindo = cute ; el cabello = hair on the head
+@morning
+el hogar = household ; enseguida de = right after ; la actividad = activity ; el descanso = break ; rápidamente = quickly ; fácilmente = easily ; generalmente = generally
+@choices
+alguno = some of them ; varios = several ; ninguno = none of them ; la posibilidad = possibility ; la selección = selection ; similar = similar ; el orden = tidiness ; favorito = favorite
+@now
+el sitio = spot ; la página web = web page ; el video = video ; el archivo = file ; la red = network ; la aplicación = app ; el sonido = sound ; la conexión = connection ; utilizar = to make use of
+@weekend
+el evento = event ; el festival = festival ; el artista = artist ; el club = club ; la banda = band ; el espectáculo = live show ; el estadio = stadium ; la selección nacional = national team ; disfrutar = to enjoy
+@trips
+la ruta = route ; el puerto = harbor ; la costa = coast ; el valle = valley ; la distancia = distance ; el turismo = tourism ; la velocidad = speed ; el norte = north ; el sur = south
+@give
+entregar en mano = to hand over in person ; ofrecer = to offer ; el valor = value ; compartido = shared ; la tarjeta de regalo = gift card
+@child
+la infancia = early childhood ; la escuela secundaria = high school ; el colegio = school for children ; el alumno = pupil ; el cariño = affection ; la travesura = prank by a child ; la inocencia = innocence
+@stories
+suceder = to come about ; la escena final = final scene ; aparecer = to appear ; continuar = to continue ; el comienzo = start ; inmediatamente = immediately ; finalmente = finally, at last ; el enemigo = enemy ; el príncipe = prince ; la princesa = princess
+@compare
+superior = superior ; inferior = inferior ; el límite = limit ; el modelo = model ; la altura = height ; el volumen = volume ; exactamente = exactly ; aproximadamente = approximately ; máximo = maximum ; mínimo = minimum ; el nivel = level
+@kitchen
+el alimento = food item ; el gas = gas for cooking ; la temperatura = temperature ; el recipiente = container ; la masa = dough ; la mezcla = mixture ; suficientemente = sufficiently ; al gusto = to taste
+@town
+el ayuntamiento = city hall ; el barrio antiguo = old quarter ; la acera = sidewalk ; el tráfico = traffic ; la zona = zone ; la ubicación = location ; la torre = tower ; el departamento = department ; el vehículo = vehicle ; alrededor de = around
+@health2
+el tratamiento = treatment ; el paciente = patient ; el cuerpo humano = human body ; el pecho = chest ; el cáncer = cancer ; el virus = virus ; la droga = drug ; recuperarse = to recover ; físico = physical ; mental = mental
+@done
+el intento = attempt ; el reto = challenge to take on ; el récord = record ; la medalla = medal ; la meta cumplida = goal reached ; ganador = winner ; jugador = player ; realizar = to carry out ; el torneo = tournament
+@future
+la década = decade ; el avance médico = medical advance ; el progreso = progress ; la tendencia = trend ; automáticamente = automatically ; el transporte = transport ; el destino final = final destination ; acá = over here ; allá = over there
+@polite
+la petición = formal request ; el respeto = respect ; la atención = attention ; definitivamente = definitely ; por cortesía = out of courtesy ; ofender sin querer = to offend by accident
+@wishes
+la voluntad = will ; la felicidad = happiness ; la gloria = glory ; el alma = soul ; el espíritu = spirit ; la fe = faith ; el santo = saint ; Dios = God ; la religión = religion
+@doubt
+el odio = hatred ; la pasión = passion ; la sensación = sensation ; la reacción = reaction ; la actitud = attitude ; verdadero = true or real ; falso = false ; obvio = obvious ; evidente = evident ; claramente = clearly
+@rules
+la seguridad pública = public safety ; el elemento = element ; el recurso = resource ; los recursos naturales = natural resources ; la norma = standard ; la medida = measure ; la protección = protection ; la superficie = surface ; la agricultura = agriculture ; la planta = plant
+@who
+aquel = that one over there ; quienes = those who ; la pieza = piece of a set ; la característica = feature ; el material = material ; el hierro = iron ; el oro = gold ; la línea = drawn line ; el círculo = circle ; la sección = section ; la serie de = a series of
+@selling
+el consumidor = consumer ; el costo = cost ; la entrega gratis = free delivery ; el comercio = commerce ; la tarifa = rate ; comercial = commercial ; la promoción = promotion ; el peso = peso or weight ; el crédito = credit
+@howdone
+cultural = cultural ; la región andina = Andean region ; el símbolo = symbol ; la ceremonia = ceremony ; popular = popular ; tradicional = traditional ; el origen = origin ; el continente = continent ; la provincia = province ; el distrito = district
+@formal
+la autoridad = authority ; la licencia = license ; el certificado = certificate ; oficial = official ; el registro = registry ; la solicitud = application ; el secretario = secretary ; el plazo de entrega = due date ; el sistema = system ; el proceso = process
+@before
+el arma = weapon ; matar = to kill ; el asesinato = murder ; el criminal = criminal ; la escena del crimen = crime scene ; la cámara = camera ; la huella = footprint ; el motivo = motive ; el asunto = matter ; anterior = previous
+@change
+la transformación = transformation ; la identidad = identity ; la existencia = existence ; el crecimiento = growth ; la evolución = evolution ; totalmente = totally ; completamente = completely ; actualmente = currently ; la posición = position
+@said
+la voz = voice ; el lenguaje = language skill ; la frase = phrase ; la palabra clave = key word ; el comentario = comment ; la respuesta corta = short answer ; responder = to respond ; la comunicación = communication ; acerca de = about a subject ; sinceramente = sincerely
+@ifwhen
+la situación = situation ; la circunstancia = circumstance ; el caso = case ; el ritmo = pace ; la temporada = season of the year ; el terreno = ground ; el suelo = floor or soil ; el área = area ; salvo = save for
+@prep
+la relación = relationship ; el contacto = contact ; estar en contacto = to be in touch ; a través de = through ; en torno a = around a theme ; frente a = facing ; junto a = next to ; respecto a = regarding ; lleno de = full of
+@opinion
+el punto = point ; considerar = to consider ; incluso = even ; sin duda = without a doubt ; principalmente = mainly ; especialmente = especially ; fundamental = fundamental ; la crítica = criticism ; positivo = positive ; negativo = negative ; la importancia = importance ; absolutamente = absolutely
+@work2
+el proyecto = project ; el jefe de equipo = team leader ; la industria = industry ; la fábrica = factory ; el capital = capital ; la tasa = percentage rate ; profesional = professional ; el sector = sector ; la gestión = management ; el responsable = person in charge ; la compañía = firm ; la técnica = technique ; el salario = wage
+@media
+la prensa = press ; el artículo = article ; la revista = magazine ; el público joven = young audience ; el escritor = writer ; el poeta = poet ; el documental = documentary ; la imagen = image ; el estilo = style ; la versión = version ; el título = title ; el cuadro = painting ; la pintura = paint ; la publicidad = advertising
+@chat
+aún = still or yet ; asimismo = likewise ; en realidad = in reality ; realmente = really truly ; precisamente = precisely ; igualmente = same to you ; obviamente = obviously ; afortunadamente = fortunately ; de todos modos = in any case
+@ifonly
+la fantasía = fantasy ; el ángel = angel ; el infierno = hell ; el paraíso = paradise ; eterno = eternal ; la locura = madness ; absurdo = absurd ; ideal = ideal ; el escenario = scenario or stage ; existir = to exist
+@regret
+la caída = fall ; el fallo = failure or fault ; el juicio = trial ; el desastre = disaster ; definitivo = final and certain ; evitar a tiempo = to avoid in time ; la ausencia = absence ; el paso = step ; el daño = harm
+@purpose
+el objetivo claro = clear aim ; la acción = action ; el ejercicio = exercise ; la disciplina = discipline ; la capacidad = capacity ; mantener = to maintain ; obtener = to obtain ; el apoyo mutuo = mutual support ; la práctica = practice ; el método = method ; permanente = permanent
+@news
+la política = politics ; político = political ; el ministro = minister ; el ejército = army ; el soldado = soldier ; el militar = military officer ; la violencia = violence ; el ataque = attack ; la defensa = defense ; la noticia falsa = fake news ; la capital del país = capital city ; la población = population ; la cifra = figure ; la república = republic ; internacional = international ; federal = federal
+@nuance
+particular = particular ; conocido = well known ; lleno = full ; complejo = complex ; sencillo = simple ; puro = pure ; salvaje = wild ; la belleza = beauty ; el perfil = profile ; la manera de ser = way of being
+@idioms
+la raíz del problema = root of the problem ; ser la gota que colma el vaso = to be the last straw ; estar como una cabra = to be crazy ; a la vuelta de la esquina = just around the corner ; al pie de la letra = to the letter
+@regions
+el este = east ; el oeste = west ; la frontera sur = southern border ; europeo = European ; americano = American ; latino = Latin ; el territorio = territory ; la comunidad = community ; la población local = local people ; mundialmente = globally
+@deal
+el interés = interest ; la oferta final = final offer ; el intercambio = exchange ; la comisión = commission ; la empresa privada = private company ; la propiedad = property ; el valor real = real value ; el porcentaje = percentage ; económico = economical ; la suma = sum
+@mind
+la emoción = emotion ; la presión = pressure ; la realidad = reality ; consciente = conscious ; profundo = deep ; sufrir = to suffer ; el alcohol = alcohol ; el placer = pleasure
+@science
+el análisis = analysis ; el estudio = study ; la tecnología digital = digital technology ; la física = physics ; la materia = subject matter ; el petróleo = oil from the ground ; la mina = mine ; el motor = engine ; el universo = universe ; crear = to create ; la creación = creation ; el experto = expert
+@past2
+la revolución = revolution ; el ejército enemigo = enemy army ; la nación = nation ; la conquista = conquest ; histórico = historic ; el castillo = castle ; el templo = temple ; el período = period ; la cruz = cross ; la patria = homeland ; la riqueza = wealth
+@justice
+el tribunal = court ; la constitución = constitution ; la sentencia = verdict ; el delito = offense ; la libertad de expresión = freedom of speech ; la lucha = struggle ; luchar = to struggle ; la dignidad = dignity ; el sexo = sex ; la raza = race of people ; legal = legal ; ilegal = illegal ; judicial = judicial
+@humor
+la comedia ligera = light comedy ; el humor negro = dark humor ; la gracia = charm ; el truco = trick ; reírse a carcajadas = to roar with laughter ; la máscara = mask
+@conflict
+la tensión = tension ; la amenaza = threat ; la resistencia = resistance ; el golpe = blow ; el grito = shout ; el trato injusto = unfair treatment ; el diálogo = dialogue ; el compromiso = commitment ; la paz interior = inner peace
+@speech
+la presencia = presence ; la introducción = introduction ; el contenido = content ; el contexto = context ; la estructura = structure ; el concepto = concept ; la idea central = central idea ; la influencia = influence ; concreto = concrete ; anteriormente = previously ; por último = lastly

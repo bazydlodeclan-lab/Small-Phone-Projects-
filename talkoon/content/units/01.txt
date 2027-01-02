@@ -1,0 +1,28 @@
+#|greet|👋|everyday,travel|1
+T|Say hello|Saludar|Dire bonjour|Hallo sagen|Salutare|Cumprimentar|あいさつ|인사하기|打招呼|التحية|नमस्ते कहना
+G|Greet people and be polite|Saludar y ser amable|Saluer et être poli|Leute höflich begrüßen|Salutare ed essere gentile|Cumprimentar com educação|ていねいに あいさつ する|공손하게 인사하기|礼貌 地 打招呼|أن تحيي الناس بأدب|विनम्रता से अभिवादन करना
+W|👋|hello|hola|bonjour|hallo|ciao|olá|こんにちは|안녕하세요|你好|مَرْحَبًا|नमस्ते
+W|🚪|goodbye|adiós|au revoir|tschüss~auf Wiedersehen|arrivederci|tchau|さようなら|안녕히 가세요|再见|مَعَ السَّلامَة|अलविदा
+W|🙏|please|por favor|s'il vous plaît~s'il te plaît|bitte|per favore|por favor|お願いします|부탁합니다|请|مِنْ فَضْلِك|कृपया
+W|💛|thank you|gracias|merci|danke|grazie|obrigado~obrigada|ありがとう|감사합니다|谢谢|شُكْرًا|धन्यवाद~शुक्रिया
+W|✅|yes|sí|oui|ja|sì|sim|はい|네|是|نَعَم|हाँ
+W|❌|no|no|non|nein|no|não|いいえ|아니요|不|لا|नहीं
+W|🙇|sorry|perdón~lo siento|pardon~désolé|Entschuldigung|scusa~mi dispiace|desculpe~desculpa|すみません|죄송합니다|对不起|آسِف~آسِفة|माफ़ कीजिए
+W|🌅|good morning|buenos días|bonjour|guten Morgen|buongiorno|bom dia|おはようございます|좋은 아침이에요|早上好|صَباحُ الخَيْر|सुप्रभात
+W|🌙|good night|buenas noches|bonne nuit|gute Nacht|buonanotte|boa noite|おやすみなさい|안녕히 주무세요|晚安|تُصْبِحُ عَلى خَيْر|शुभ रात्रि
+W|👍|good|bien|bien|gut|bene|bem|いい|좋다|好|جَيِّد|अच्छा
+S|Hello, how are you?|Hola, ¿cómo estás?|Bonjour, comment allez-vous ?|Hallo, wie geht es dir?|Ciao, come stai?|Olá, como você está?|こんにちは、 お元気 です か。|안녕하세요, 잘 지내세요?|你好， 你 好 吗？|مَرْحَبًا، كَيْفَ حالُك؟|नमस्ते, आप कैसे हैं?
+S|I'm fine, thank you.|Estoy bien, gracias.|Je vais bien, merci.|Mir geht es gut, danke.|Sto bene, grazie.|Estou bem, obrigado.~Estou bem, obrigada.|元気 です、 ありがとう。|잘 지내요, 감사합니다.|我 很 好， 谢谢。|أَنا بِخَيْر، شُكْرًا.|मैं ठीक हूँ, धन्यवाद।
+S|And you?|¿Y tú?|Et vous ?|Und dir?|E tu?|E você?|あなた は？|당신은요?|你 呢？|وَأَنْت؟|और आप?
+S|Good morning, Anna!|¡Buenos días, Anna!|Bonjour, Anna !|Guten Morgen, Anna!|Buongiorno, Anna!|Bom dia, Anna!|アンナ さん、 おはようございます。|안나 씨, 좋은 아침이에요!|安娜， 早上好！|صَباحُ الخَيْر يا آنا!|सुप्रभात, आना!
+S|Yes, please.|Sí, por favor.|Oui, s'il vous plaît.|Ja, bitte.|Sì, per favore.|Sim, por favor.|はい、 お願いします。|네, 부탁합니다.|好 的， 谢谢。|نَعَم، مِنْ فَضْلِك.|हाँ, कृपया।
+S|No, thank you.|No, gracias.|Non, merci.|Nein, danke.|No, grazie.|Não, obrigado.~Não, obrigada.|いいえ、 けっこう です。|아니요, 괜찮아요.|不 用， 谢谢。|لا، شُكْرًا.|नहीं, धन्यवाद।
+S|Sorry, I don't understand.|Perdón, no entiendo.|Pardon, je ne comprends pas.|Entschuldigung, ich verstehe nicht.|Scusa, non capisco.|Desculpe, não entendo.|すみません、 わかりません。|죄송합니다, 이해를 못 해요.|对不起， 我 不 明白。|آسِف، لا أَفْهَم.~آسِفة، لا أَفْهَم.|माफ़ कीजिए, मुझे समझ नहीं आया।
+S|See you tomorrow!|¡Hasta mañana!|À demain !|Bis morgen!|A domani!|Até amanhã!|また 明日！|내일 봐요!|明天 见！|أَراكَ غَدًا!|कल मिलते हैं!
+D|Good morning!|¡Buenos días!|Bonjour !|Guten Morgen!|Buongiorno!|Bom dia!|おはようございます！|좋은 아침!|早上好！|صباح الخير!|सुप्रभात!
+A|Good morning! How are you?|¡Buenos días! ¿Cómo estás?|Bonjour ! Comment allez-vous ?|Guten Morgen! Wie geht es dir?|Buongiorno! Come stai?|Bom dia! Como você está?|おはようございます！ お元気 です か。|좋은 아침이에요! 잘 지내세요?|早上好！ 你 好 吗？|صَباحُ الخَيْر! كَيْفَ حالُك؟|सुप्रभात! आप कैसे हैं?
+B|I'm fine, thank you. And you?|Estoy bien, gracias. ¿Y tú?|Je vais bien, merci. Et vous ?|Mir geht es gut, danke. Und dir?|Sto bene, grazie. E tu?|Estou bem, obrigado. E você?~Estou bem, obrigada. E você?|元気 です、 ありがとう。 あなた は？|잘 지내요, 감사합니다. 당신은요?|我 很 好， 谢谢。 你 呢？|أَنا بِخَيْر، شُكْرًا. وَأَنْت؟|मैं ठीक हूँ, धन्यवाद। और आप?
+A|Very good! A coffee?|¡Muy bien! ¿Un café?|Très bien ! Un café ?|Sehr gut! Einen Kaffee?|Molto bene! Un caffè?|Muito bem! Um café?|とても いい です！ コーヒー は いかが です か。|아주 좋아요! 커피 드실래요?|很 好！ 喝 咖啡 吗？|جَيِّد جِدًّا! هَلْ تُريدُ قَهْوَة؟|बहुत अच्छा! कॉफ़ी लेंगे?
+B|No, thank you. See you tomorrow!|No, gracias. ¡Hasta mañana!|Non, merci. À demain !|Nein, danke. Bis morgen!|No, grazie. A domani!|Não, obrigado. Até amanhã!~Não, obrigada. Até amanhã!|いいえ、 けっこう です。 また 明日！|아니요, 괜찮아요. 내일 봐요!|不 用， 谢谢。 明天 见！|لا، شُكْرًا. أَراكَ غَدًا!|नहीं, धन्यवाद। कल मिलते हैं!
++|It is morning.|Es por la mañana.|C'est le matin.|Es ist Morgen.|È mattina.|É de manhã.|朝 です。|아침이에요.|现在 是 早上。|الوقت صباح.|सुबह का समय है।
+-|They drink coffee together.|Toman café juntos.|Ils boivent un café ensemble.|Sie trinken zusammen Kaffee.|Bevono un caffè insieme.|Eles tomam café juntos.|二人 は いっしょに コーヒー を 飲みます。|두 사람은 함께 커피를 마셔요.|他们 一起 喝 咖啡。|يشربان القهوة معًا.|वे साथ में कॉफ़ी पीते हैं।

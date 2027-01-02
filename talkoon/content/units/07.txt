@@ -1,0 +1,32 @@
+#|home|🏠|everyday|1
+T|At home|En casa|À la maison|Zu Hause|A casa|Em casa|家 で|집에서|在 家|في البيت|घर पर
+G|Describe where you live|Describir dónde vives|Décrire où tu habites|Beschreiben, wo du wohnst|Descrivere dove abiti|Descrever onde você mora|住んで いる 所 を 説明 する|사는 곳 설명하기|描述 你 住 的 地方|أن تصف مكان سكنك|अपने घर के बारे में बताना
+W|🏠|house|la casa|la maison|das Haus|la casa|a casa|家|집|房子|بَيْت|घर
+W|🚪|door|la puerta|la porte|die Tür|la porta|a porta|ドア|문|门|باب|दरवाज़ा
+W|🪟|window|la ventana|la fenêtre|das Fenster|la finestra|a janela|窓|창문|窗户|نافِذَة|खिड़की
+W|🍳|kitchen|la cocina|la cuisine|die Küche|la cucina|a cozinha|台所|부엌|厨房|مَطْبَخ|रसोई
+W|🚿|bathroom|el baño|la salle de bains|das Badezimmer~das Bad|il bagno|o banheiro|お風呂~お手洗い|화장실|浴室~洗手间|حَمّام|बाथरूम
+W|🛏️|bed|la cama|le lit|das Bett|il letto|a cama|ベッド|침대|床|سَرير|बिस्तर
+W|🪑|chair|la silla|la chaise|der Stuhl|la sedia|a cadeira|いす|의자|椅子|كُرْسِيّ|कुर्सी
+W|🍽️|table|la mesa|la table|der Tisch|il tavolo|a mesa|テーブル|식탁|桌子|طاوِلَة|मेज़
+W|🔑|key|la llave|la clé|der Schlüssel|la chiave|a chave|鍵|열쇠|钥匙|مِفْتاح|चाबी
+W|📖|book|el libro|le livre|das Buch|il libro|o livro|本|책|书|كِتاب|किताब
+W|✨|new|nuevo|nouveau|neu|nuovo|novo|新しい|새롭다|新|جَديد|नया
+W|😍|beautiful|bonito~hermoso|beau|schön|bello|bonito|きれい|아름답다|漂亮|جَميل|सुंदर
+W|📌|here|aquí|ici|hier|qui|aqui|ここ|여기|这里|هُنا|यहाँ
+S|My house is small but beautiful.|Mi casa es pequeña pero bonita.|Ma maison est petite mais belle.|Mein Haus ist klein, aber schön.|La mia casa è piccola ma bella.|Minha casa é pequena, mas bonita.|私 の 家 は 小さい です が、 きれい です。|우리 집은 작지만 아름다워요.|我 的 房子 很 小， 但是 很 漂亮。|بَيْتي صَغير لَكِنَّهُ جَميل.|मेरा घर छोटा है लेकिन सुंदर है।
+S|Where is the bathroom?|¿Dónde está el baño?|Où sont les toilettes ?|Wo ist das Badezimmer?~Wo ist die Toilette?|Dov'è il bagno?|Onde fica o banheiro?~Onde é o banheiro?|お手洗い は どこ です か。|화장실이 어디예요?|洗手间 在 哪儿？|أَيْنَ الحَمّام؟|बाथरूम कहाँ है?
+S|The key is on the table.|La llave está en la mesa.~La llave está sobre la mesa.|La clé est sur la table.|Der Schlüssel ist auf dem Tisch.~Der Schlüssel liegt auf dem Tisch.|La chiave è sul tavolo.|A chave está na mesa.~A chave está em cima da mesa.|鍵 は テーブル の 上 に あります。|열쇠는 식탁 위에 있어요.|钥匙 在 桌子 上。|المِفْتاحُ عَلى الطّاوِلَة.|चाबी मेज़ पर है।
+S|There are two chairs in the kitchen.|Hay dos sillas en la cocina.~En la cocina hay dos sillas.|Il y a deux chaises dans la cuisine.|In der Küche sind zwei Stühle.~In der Küche gibt es zwei Stühle.|Ci sono due sedie in cucina.~In cucina ci sono due sedie.|Há duas cadeiras na cozinha.~Tem duas cadeiras na cozinha.|台所 に いす が 二つ あります。|부엌에 의자가 두 개 있어요.|厨房 里 有 两 把 椅子。|في المَطْبَخِ كُرْسِيّان.|रसोई में दो कुर्सियाँ हैं।
+S|Open the window, please.|Abre la ventana, por favor.~Abra la ventana, por favor.|Ouvrez la fenêtre, s'il vous plaît.~Ouvre la fenêtre, s'il te plaît.|Mach bitte das Fenster auf.~Öffne bitte das Fenster.|Apri la finestra, per favore.|Abra a janela, por favor.|窓 を 開けて ください。|창문을 열어 주세요.|请 打开 窗户。|افْتَحِ النّافِذَةَ مِنْ فَضْلِك.|कृपया खिड़की खोलिए।
+S|I'm at home.|Estoy en casa.|Je suis à la maison.~Je suis chez moi.|Ich bin zu Hause.|Sono a casa.|Estou em casa.~Eu estou em casa.|家 に います。|집에 있어요.|我 在 家。|أَنا في البَيْت.|मैं घर पर हूँ।
+S|This is a new book.|Este es un libro nuevo.|C'est un nouveau livre.|Das ist ein neues Buch.|Questo è un libro nuovo.~Questo è un nuovo libro.|Este é um livro novo.|これ は 新しい 本 です。|이것은 새 책이에요.|这 是 一 本 新 书。|هَذا كِتاب جَديد.|यह एक नई किताब है।
+S|The bed is next to the window.|La cama está al lado de la ventana.~La cama está junto a la ventana.|Le lit est à côté de la fenêtre.|Das Bett ist neben dem Fenster.~Das Bett steht neben dem Fenster.|Il letto è accanto alla finestra.|A cama está ao lado da janela.~A cama fica ao lado da janela.|ベッド は 窓 の となり に あります。|침대는 창문 옆에 있어요.|床 在 窗户 旁边。|السَّريرُ بِجانِبِ النّافِذَة.|बिस्तर खिड़की के पास है।
+D|Where is my key?|¿Dónde está mi llave?|Où est ma clé ?|Wo ist mein Schlüssel?|Dov'è la mia chiave?|Onde está minha chave?|鍵 は どこ？|열쇠가 어디 있지?|我 的 钥匙 在 哪儿？|أين مفتاحي؟|मेरी चाबी कहाँ है?
+A|Where is my key?|¿Dónde está mi llave?|Où est ma clé ?|Wo ist mein Schlüssel?|Dov'è la mia chiave?|Onde está a minha chave?|私 の 鍵 は どこ です か。|제 열쇠가 어디 있어요?|我 的 钥匙 在 哪儿？|أَيْنَ مِفْتاحي؟|मेरी चाबी कहाँ है?
+B|Is it on the table?|¿Está en la mesa?~¿Está sobre la mesa?|Elle est sur la table ?~Est-elle sur la table ?|Ist er auf dem Tisch?|È sul tavolo?|Está na mesa?~Está em cima da mesa?|テーブル の 上 に あります か。|식탁 위에 있어요?|在 桌子 上 吗？|هَلْ هُوَ عَلى الطّاوِلَة؟|क्या वह मेज़ पर है?
+A|No, there is only a book here.|No, aquí solo hay un libro.|Non, il y a seulement un livre ici.|Nein, hier ist nur ein Buch.|No, qui c'è solo un libro.|Não, aqui só tem um livro.|いいえ、 ここ に は 本 しか ありません。|아니요, 여기에는 책만 있어요.|没有， 这里 只 有 一 本 书。|لا، هُنا كِتاب فَقَط.|नहीं, यहाँ सिर्फ़ एक किताब है।
+B|Is it in the kitchen?|¿Está en la cocina?|Elle est dans la cuisine ?~Est-elle dans la cuisine ?|Ist er in der Küche?|È in cucina?|Está na cozinha?|台所 に あります か。|부엌에 있어요?|在 厨房 里 吗？|هَلْ هُوَ في المَطْبَخ؟|क्या वह रसोई में है?
+A|No. Oh, it's in the door!|No. ¡Ah, está en la puerta!|Non. Ah, elle est sur la porte !|Nein. Ach, er steckt in der Tür!|No. Ah, è nella porta!|Não. Ah, está na porta!|いいえ。 あ、 ドア に あります！|아니요. 아, 문에 있어요!|不 在。 啊， 在 门 上！|لا. آه، هُوَ في الباب!|नहीं। अरे, वह दरवाज़े में है!
++|The key is in the door.|La llave está en la puerta.|La clé est sur la porte.|Der Schlüssel steckt in der Tür.|La chiave è nella porta.|A chave está na porta.|鍵 は ドア に あります。|열쇠는 문에 있어요.|钥匙 在 门 上。|المفتاح في الباب.|चाबी दरवाज़े में है।
+-|The key is under the bed.|La llave está debajo de la cama.|La clé est sous le lit.|Der Schlüssel ist unter dem Bett.|La chiave è sotto il letto.|A chave está embaixo da cama.|鍵 は ベッド の 下 に あります。|열쇠는 침대 아래에 있어요.|钥匙 在 床 下面。|المفتاح تحت السرير.|चाबी बिस्तर के नीचे है।

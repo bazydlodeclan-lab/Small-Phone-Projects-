@@ -1,0 +1,52 @@
+@nominal|intro|No word for "is"
+In the present, Arabic has no word for "am, is, are". You simply put the two parts together: أنا طالب, "I student".
+> أَنا طالِب.|I am a student.
+> القَهْوَة ساخِنَة.|The coffee is hot.
+? أَنا مِنْ ___.|كَنَدا|أَنْت,هُوَ|I'm from Canada.
+? ___ طالِب.|أَنا|في,مِنْ|I am a student.
+? القَهْوَة ___.|ساخِنَة|أَشْرَبُ,في|The coffee is hot.
+@al|cafe|The: الـ
+Attach ال to the front of a word for "the". There is no word for "a". Before some letters (t, d, r, s, sh, n and others) the l is silent and that letter doubles: الشاي is said ash-shāy.
+> بَيْت، البَيْت|a house, the house
+? أَشْرَبُ ___. (the coffee)|القَهْوَة|قَهْوَة,في|I drink the coffee.
+? هَذا ___ جَديد. (a book)|كِتاب|الكِتاب,كُتُب|This is a new book.
+? أَنا في ___. (the house)|البَيْت|بَيْت,بُيوت|I'm at home.
+@gender|home|Feminine words and ة
+Words ending in ة are nearly always feminine. Describing words come after the noun and match it by adding ة.
+> بَيْت كَبير|a big house
+> مَدينَة كَبيرَة|a big city
+? مَدينَة ___|كَبيرَة|كَبير,كِبار|a big city
+? بَيْت ___|صَغير|صَغيرَة,الصَّغيرَة|a small house
+? حَقيبَة ___|جَديدَة|جَديد,الجَديد|a new bag
+? كِتاب ___|جَديد|جَديدَة,الجَديدَة|a new book
+@inda|family|I have: عندي
+Arabic says "at me is": عِنْدي (I), عِنْدَكَ (you, to a man), عِنْدَكِ (you, to a woman), عِنْدَنا (we).
+> عِنْدي أَخ.|I have a brother.
+? ___ أَخ وَأُخْت. (I)|عِنْدي|عِنْدَنا,عِنْدَكَ|I have a brother and a sister.
+? ___ كَلْب. (we)|عِنْدَنا|عِنْدي,عِنْدَكَ|We have a dog.
+? هَلْ ___ أَطْفال؟ (you)|عِنْدَكَ|عِنْدي,عِنْدَنا|Do you have children?
+@present|routine|Everyday verbs
+The start of the verb shows who acts: أَ (I), تَ (you, she), يَ (he), نَ (we). So أَشْرَبُ is I drink, يَشْرَبُ is he drinks.
+> أَشْرَبُ، تَشْرَبُ، يَشْرَبُ، نَشْرَبُ|I, you/she, he, we drink
+? ___ الماءَ كُلَّ يَوْم. (I)|أَشْرَبُ|يَشْرَبُ,نَشْرَبُ|I drink water every day.
+? هِيَ ___ في بَنْك.|تَعْمَلُ|أَعْمَلُ,نَعْمَلُ|She works in a bank.
+? نَحْنُ ___ الخُبْز.|نَأْكُلُ|آكُلُ,يَأْكُلُ|We eat bread.
+@negation|food|Not: لا and ليس
+Put لا before a verb. To negate a description, use لَيْسَ (masculine) or لَيْسَتْ (feminine).
+> لا أَفْهَم.|I don't understand.
+> هَذا لَيْسَ سَهْلًا.|This isn't easy.
+? ___ أُحِبُّ السَّمَك.|لا|لَيْسَ,هَلْ|I don't like fish.
+? الفُسْتانُ ___ رَخيصًا.|لَيْسَ|لا,هَلْ|The dress isn't cheap.
+? ___ أَشْرَبُ الحَليب.|لا|لَيْسَ,مَتى|I don't drink milk.
+@past|past|Finished actions
+In the past, the ending shows who acted: ذَهَبْتُ (I went), ذَهَبَ (he went), ذَهَبَتْ (she went), ذَهَبْنا (we went).
+> ذَهَبْتُ إِلى الحَديقَة.|I went to the park.
+? أَمْس ___ إِلى الحَديقَة. (I)|ذَهَبْتُ|أَذْهَبُ,ذَهَبْنا|Yesterday I went to the park.
+? ___ البيتْزا. (we)|أَكَلْنا|أَكَلْتُ,نَأْكُلُ|We ate pizza.
+? ___ القِطارُ مُتَأَخِّرًا.|وَصَلَ|يَصِلُ غَدًا,وَصَلْتُ|The train arrived late.
+@future|plans|Will: سـ
+Attach سَ to the front of a present verb: أَزورُ (I visit) becomes سَأَزورُ (I will visit).
+> سَأُسافِرُ إِلى اليابان.|I will travel to Japan.
+? غَدًا ___ إِلى اليابان. (I)|سَأُسافِرُ|سافَرْتُ,سافَرَ|Tomorrow I'll travel to Japan.
+? ___ عَمَلًا جَديدًا. (I)|سَأَبْدَأُ|بَدَأْتُ,بَدَأَ|I will start a new job.
+? ___ إِلى اليابان. (we)|سَنُسافِرُ|سافَرْنا,سافَرَ|We will travel to Japan.

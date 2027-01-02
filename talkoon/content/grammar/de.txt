@@ -1,0 +1,54 @@
+@sein-haben|intro|To be and to have
+Sein (to be): ich bin, du bist, er ist, wir sind, Sie sind. Haben (to have): ich habe, du hast, er hat, wir haben, Sie haben.
+> Ich bin Mia. Ich habe Hunger.|I'm Mia. I'm hungry.
+? Ich ___ müde.|bin|habe,ist|I'm tired.
+? Wir ___ einen Hund.|haben|sind,hat|We have a dog.
+? Du ___ recht.|hast|bist,habe|You're right.
+? Das Haus ___ klein.|ist|hat,bin|The house is small.
+? ___ du aus Kanada?|Bist|Hast,Ist|Are you from Canada?
+@gender|home|Der, die, das
+Every noun is der (masculine), die (feminine) or das (neuter). Learn the word together with its article. Every plural uses die. Nouns always start with a capital letter.
+> der Tisch, die Tür, das Haus|the table, the door, the house
+? ___ Haus ist schön.|Das|Der,Die|The house is beautiful.
+? ___ Tür ist neu.|Die|Der,Das|The door is new.
+? ___ Kaffee ist heiß.|Der|Die,Das|The coffee is hot.
+? ___ Bücher sind neu.|Die|Der,Das|The books are new.
+? ___ Buch ist besser.|Das|Der,Die|The book is better.
+@accusative|cafe|A coffee: ein or einen?
+When something is the target of the action, only masculine words change: der becomes den, ein becomes einen. Feminine and neuter stay the same.
+> Ich möchte einen Kaffee.|I'd like a coffee.
+> Ich nehme das Hemd.|I'll take the shirt.
+? Ich möchte ___ Kaffee.|einen|ein,eine|I'd like a coffee.
+? Ich habe ___ Schwester.|eine|einen,ein|I have a sister.
+? Wir brauchen ___ Arzt.|einen|ein,eine|We need a doctor.
+? Ich nehme ___ Fisch.|den|der,das|I'll take the fish.
+? Haben Sie ___ Zimmer?|ein|einen,eine|Do you have a room?
+@kein|food|Not: nicht or kein
+Use kein to say "no" or "not any" before a noun. Use nicht for everything else. Kein changes like ein: keinen Fisch, keine Milch.
+> Ich trinke keine Milch.|I don't drink milk.
+> Ich verstehe nicht.|I don't understand.
+? Ich verstehe ___.|nicht|kein,keine|I don't understand.
+? Ich trinke ___ Milch.|keine|nicht,keinen|I don't drink milk.
+? Das ist ___ einfach.|nicht|kein,keine|That's not easy.
+? Sie isst ___ Fleisch.|kein|nicht,keinen|She doesn't eat meat.
+@word-order|time|The verb comes second
+In a statement the verb is always the second element. If you start with a time, the person moves behind the verb: Heute habe ich keine Zeit.
+> Morgens trinke ich Kaffee.|In the morning I drink coffee.
+? Heute ___ ich keine Zeit.|habe|ich,Zeit|Today I have no time.
+? Am Abend lese ___ ein Buch.|ich|lese,mich|In the evening I read a book.
+? Morgen ___ wir nach Berlin.|fahren|wir,fährt|Tomorrow we're going to Berlin.
+? Am Freitag ___ ich.|arbeite|ich,arbeitet|On Friday I work.
+@weil|feelings|Because: weil
+After weil the verb jumps to the very end of the sentence.
+> Ich bin traurig, weil mein Freund weit weg ist.|I'm sad because my friend is far away.
+? Ich schlafe, weil ich müde ___.|bin|ist,habe|I'm sleeping because I'm tired.
+? Ich esse, ___ ich Hunger habe.|weil|aber,und|I'm eating because I'm hungry.
+? Er lernt, weil er nach Japan ___.|reist|reisen,reise|He's learning because he's travelling to Japan.
+@past|past|Finished actions
+In conversation use haben + the ge- form at the end of the sentence. Verbs of movement use sein. War means "was".
+> Ich habe Pizza gegessen.|I ate pizza.
+> Ich bin in den Park gegangen.|I went to the park.
+? Ich ___ einen Film gesehen.|habe|bin,hat|I saw a film.
+? Wir haben Pizza ___.|gegessen|essen,isst|We ate pizza.
+? Ich ___ nach Hause gegangen.|bin|habe,war|I went home.
+? Gestern ___ ich zu Hause.|war|bin,habe|Yesterday I was at home.

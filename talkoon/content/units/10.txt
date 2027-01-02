@@ -1,0 +1,32 @@
+#|time|⏰|everyday,work|2
+T|Time and days|La hora y los días|L'heure et les jours|Uhrzeit und Tage|L'ora e i giorni|Horas e dias|時間 と 曜日|시간과 요일|时间 和 日子|الوقت والأيام|समय और दिन
+G|Tell the time and make plans|Decir la hora y quedar|Dire l'heure et prévoir un rendez-vous|Die Uhrzeit sagen und sich verabreden|Dire l'ora e prendere appuntamento|Dizer as horas e marcar algo|時間 を 言って、 約束 する|시간을 말하고 약속하기|说 时间 和 约 时间|أن تقول الوقت وتحدد موعدًا|समय बताना और योजना बनाना
+W|📅|today|hoy|aujourd'hui|heute|oggi|hoje|今日|오늘|今天|اليَوْم|आज
+W|🌅|tomorrow|mañana|demain|morgen|domani|amanhã|明日|내일|明天|غَدًا|कल
+W|⏪|yesterday|ayer|hier|gestern|ieri|ontem|昨日|어제|昨天|أَمْس|बीता कल
+W|⏳|hour|la hora|l'heure|die Stunde|l'ora|a hora|時間|시간|小时|ساعَة|घंटा
+W|⏱️|minute|el minuto|la minute|die Minute|il minuto|o minuto|分|분|分钟|دَقيقَة|मिनट
+W|☀️|day|el día|le jour|der Tag|il giorno|o dia|日|날|天|يَوْم|दिन
+W|🗓️|week|la semana|la semaine|die Woche|la settimana|a semana|週|주|星期|أُسْبوع|हफ़्ता
+W|📆|month|el mes|le mois|der Monat|il mese|o mês|月|달|月|شَهْر|महीना
+W|1️⃣|Monday|el lunes|lundi|der Montag|il lunedì|a segunda-feira|月曜日|월요일|星期一|الاثْنَيْن|सोमवार
+W|5️⃣|Friday|el viernes|vendredi|der Freitag|il venerdì|a sexta-feira|金曜日|금요일|星期五|الجُمْعَة|शुक्रवार
+W|🎉|weekend|el fin de semana|le week-end|das Wochenende|il fine settimana|o fim de semana|週末|주말|周末|عُطْلَة نِهايَةِ الأُسْبوع|सप्ताहांत
+W|⏩|now|ahora|maintenant|jetzt|adesso~ora|agora|今|지금|现在|الآن|अभी
+W|❔|when|cuándo|quand|wann|quando|quando|いつ|언제|什么时候|مَتى|कब
+S|What time is it?|¿Qué hora es?|Quelle heure est-il ?~Il est quelle heure ?|Wie spät ist es?~Wie viel Uhr ist es?|Che ora è?~Che ore sono?|Que horas são?|今 何 時 です か。|지금 몇 시예요?|现在 几 点？|كَمِ السّاعَة؟|कितने बजे हैं?
+S|It's three o'clock.|Son las tres.|Il est trois heures.|Es ist drei Uhr.|Sono le tre.|São três horas.|三 時 です。|세 시예요.|现在 三 点。|السّاعَةُ الثّالِثَة.|तीन बजे हैं।
+S|Today is Monday.|Hoy es lunes.|Aujourd'hui, c'est lundi.~On est lundi.|Heute ist Montag.|Oggi è lunedì.|Hoje é segunda-feira.|今日 は 月曜日 です。|오늘은 월요일이에요.|今天 是 星期一。|اليَوْمُ هُوَ الاثْنَيْن.|आज सोमवार है।
+S|When does the shop open?|¿Cuándo abre la tienda?~¿A qué hora abre la tienda?|Quand est-ce que le magasin ouvre ?~À quelle heure ouvre le magasin ?|Wann öffnet das Geschäft?~Wann macht der Laden auf?|Quando apre il negozio?~A che ora apre il negozio?|Quando a loja abre?~Que horas a loja abre?|店 は いつ 開きます か。|가게는 언제 열어요?|商店 什么时候 开门？|مَتى يَفْتَحُ المَحَلّ؟|दुकान कब खुलती है?
+S|I don't have time today.|Hoy no tengo tiempo.~No tengo tiempo hoy.|Je n'ai pas le temps aujourd'hui.~Aujourd'hui, je n'ai pas le temps.|Ich habe heute keine Zeit.~Heute habe ich keine Zeit.|Oggi non ho tempo.~Non ho tempo oggi.|Hoje não tenho tempo.~Não tenho tempo hoje.|今日 は 時間 が ありません。|오늘은 시간이 없어요.|我 今天 没有 时间。|لَيْسَ عِنْدي وَقْت اليَوْم.|आज मेरे पास समय नहीं है।
+S|Are you free on Friday?|¿Estás libre el viernes?|Tu es libre vendredi ?~Vous êtes libre vendredi ?|Hast du am Freitag Zeit?~Bist du am Freitag frei?|Sei libero venerdì?~Sei libera venerdì?|Você está livre na sexta-feira?~Você está livre na sexta?|金曜日 は 暇 です か。|금요일에 시간 있어요?|你 星期五 有 空 吗？|هَلْ أَنْتَ مُتَفَرِّغ يَوْمَ الجُمْعَة؟|क्या आप शुक्रवार को ख़ाली हैं?
+S|We'll see each other next week.|Nos vemos la próxima semana.~Nos vemos la semana que viene.|On se voit la semaine prochaine.|Wir sehen uns nächste Woche.|Ci vediamo la prossima settimana.~Ci vediamo la settimana prossima.|Nos vemos na próxima semana.~Nos vemos na semana que vem.|来週 会いましょう。|다음 주에 봐요.|下 个 星期 见。|نَلْتَقي الأُسْبوعَ القادِم.|अगले हफ़्ते मिलते हैं।
+S|The week has seven days.|La semana tiene siete días.|La semaine a sept jours.|Die Woche hat sieben Tage.|La settimana ha sette giorni.|A semana tem sete dias.|一 週間 は 七日 です。|일주일은 칠 일이에요.|一 个 星期 有 七 天。|في الأُسْبوعِ سَبْعَةُ أَيّام.|हफ़्ते में सात दिन होते हैं।
+D|Making plans|Hacer planes|Prendre rendez-vous|Eine Verabredung|Prendere un appuntamento|Marcando um encontro|約束|약속 잡기|约 时间|تحديد موعد|मिलने की योजना
+A|Are you free on Friday?|¿Estás libre el viernes?|Tu es libre vendredi ?|Hast du am Freitag Zeit?|Sei libero venerdì?|Você está livre na sexta-feira?|金曜日 は 暇 です か。|금요일에 시간 있어요?|你 星期五 有 空 吗？|هَلْ أَنْتَ مُتَفَرِّغ يَوْمَ الجُمْعَة؟|क्या आप शुक्रवार को ख़ाली हैं?
+B|No, on Friday I work. But I'm free on the weekend.|No, el viernes trabajo. Pero estoy libre el fin de semana.|Non, vendredi je travaille. Mais je suis libre le week-end.|Nein, am Freitag arbeite ich. Aber am Wochenende habe ich Zeit.|No, venerdì lavoro. Ma sono libero nel fine settimana.~No, venerdì lavoro. Ma sono libera nel fine settimana.|Não, na sexta eu trabalho. Mas estou livre no fim de semana.|いいえ、 金曜日 は 仕事 です。 でも 週末 は 暇 です。|아니요, 금요일에는 일해요. 하지만 주말에는 시간 있어요.|没有， 我 星期五 工作。 但是 周末 有 空。|لا، أَعْمَلُ يَوْمَ الجُمْعَة. لَكِنَّني مُتَفَرِّغ في عُطْلَةِ نِهايَةِ الأُسْبوع.|नहीं, शुक्रवार को मैं काम करता हूँ। लेकिन सप्ताहांत में ख़ाली हूँ।
+A|Good! At what time?|¡Bien! ¿A qué hora?|Bien ! À quelle heure ?|Gut! Um wie viel Uhr?|Bene! A che ora?|Bom! A que horas?|いい です ね！ 何 時 に します か。|좋아요! 몇 시에요?|好！ 几 点？|جَيِّد! في أَيِّ ساعَة؟|अच्छा! कितने बजे?
+B|At four o'clock, in the park.|A las cuatro, en el parque.|À quatre heures, dans le parc.~À quatre heures, au parc.|Um vier Uhr, im Park.|Alle quattro, al parco.|Às quatro horas, no parque.|四 時 に 公園 で。|네 시에 공원에서요.|四 点， 在 公园。|في السّاعَةِ الرّابِعَة، في الحَديقَة.|चार बजे, पार्क में।
+A|Perfect. See you on the weekend!|Perfecto. ¡Nos vemos el fin de semana!|Parfait. À ce week-end !|Perfekt. Bis zum Wochenende!|Perfetto. Ci vediamo nel fine settimana!|Perfeito. Até o fim de semana!|わかりました。 また 週末 に！|좋아요. 주말에 봐요!|太 好 了。 周末 见！|مُمْتاز. أَراكَ في عُطْلَةِ نِهايَةِ الأُسْبوع!|बढ़िया। सप्ताहांत में मिलते हैं!
++|They will meet at four.|Se verán a las cuatro.|Ils se verront à quatre heures.|Sie treffen sich um vier.|Si vedranno alle quattro.|Eles vão se encontrar às quatro.|二人 は 四 時 に 会います。|두 사람은 네 시에 만나요.|他们 四 点 见面。|سيلتقيان في الساعة الرابعة.|वे चार बजे मिलेंगे।
+-|They will meet on Friday.|Se verán el viernes.|Ils se verront vendredi.|Sie treffen sich am Freitag.|Si vedranno venerdì.|Eles vão se encontrar na sexta.|二人 は 金曜日 に 会います。|두 사람은 금요일에 만나요.|他们 星期五 见面。|سيلتقيان يوم الجمعة.|वे शुक्रवार को मिलेंगे।

@@ -1,0 +1,32 @@
+#|numbers|🔢|everyday,travel|1
+T|Numbers and age|Números y edad|Les nombres et l'âge|Zahlen und Alter|Numeri ed età|Números e idade|数字 と 年齢|숫자와 나이|数字 和 年龄|الأرقام والعمر|संख्या और उम्र
+G|Count and say how old you are|Contar y decir tu edad|Compter et dire ton âge|Zählen und dein Alter sagen|Contare e dire la tua età|Contar e dizer sua idade|数えて、 年齢 を 言う|숫자를 세고 나이 말하기|数数 和 说 年龄|أن تعدّ وتقول عمرك|गिनना और अपनी उम्र बताना
+W|1️⃣|one|uno|un|eins|uno|um|一|하나|一|واحِد|एक
+W|2️⃣|two|dos|deux|zwei|due|dois|二|둘|二|اثْنان|दो
+W|3️⃣|three|tres|trois|drei|tre|três|三|셋|三|ثَلاثَة|तीन
+W|4️⃣|four|cuatro|quatre|vier|quattro|quatro|四|넷|四|أَرْبَعَة|चार
+W|5️⃣|five|cinco|cinq|fünf|cinque|cinco|五|다섯|五|خَمْسَة|पाँच
+W|6️⃣|six|seis|six|sechs|sei|seis|六|여섯|六|سِتَّة|छह
+W|7️⃣|seven|siete|sept|sieben|sette|sete|七|일곱|七|سَبْعَة|सात
+W|8️⃣|eight|ocho|huit|acht|otto|oito|八|여덟|八|ثَمانِيَة|आठ
+W|9️⃣|nine|nueve|neuf|neun|nove|nove|九|아홉|九|تِسْعَة|नौ
+W|🔟|ten|diez|dix|zehn|dieci|dez|十|열|十|عَشَرَة|दस
+W|💯|hundred|cien|cent|hundert|cento|cem|百|백|一百|مِئَة|सौ
+W|🎂|year|el año|l'an~l'année|das Jahr|l'anno|o ano|年|년|年|سَنَة|साल
+W|📞|number|el número|le numéro|die Nummer|il numero|o número|番号|번호|号码|رَقْم|नंबर
+W|➕|more|más|plus|mehr|più|mais|もっと|더|更多|أَكْثَر|ज़्यादा
+S|I'm twenty years old.|Tengo veinte años.|J'ai vingt ans.|Ich bin zwanzig Jahre alt.~Ich bin zwanzig.|Ho vent'anni.|Eu tenho vinte anos.~Tenho vinte anos.|二十 歳 です。|저는 스무 살이에요.|我 二十 岁。|عُمْري عِشْرونَ سَنَة.|मैं बीस साल का हूँ।~मैं बीस साल की हूँ।
+S|How old are you?|¿Cuántos años tienes?|Quel âge avez-vous ?~Quel âge as-tu ?|Wie alt bist du?~Wie alt sind Sie?|Quanti anni hai?|Quantos anos você tem?|何 歳 です か。|몇 살이에요?|你 多大 了？|كَمْ عُمْرُك؟|आप कितने साल के हैं?
+S|I have three books.|Tengo tres libros.|J'ai trois livres.|Ich habe drei Bücher.|Ho tre libri.|Eu tenho três livros.~Tenho três livros.|本 が 三冊 あります。|저는 책이 세 권 있어요.|我 有 三 本 书。|عِنْدي ثَلاثَةُ كُتُب.|मेरे पास तीन किताबें हैं।
+S|What's your phone number?|¿Cuál es tu número de teléfono?|Quel est votre numéro de téléphone ?~Quel est ton numéro de téléphone ?|Wie ist deine Telefonnummer?~Wie ist Ihre Telefonnummer?|Qual è il tuo numero di telefono?|Qual é o seu número de telefone?|電話 番号 は 何番 です か。|전화번호가 뭐예요?|你 的 电话 号码 是 多少？|ما رَقْمُ هاتِفِك؟|आपका फ़ोन नंबर क्या है?
+S|There are five people here.|Hay cinco personas aquí.~Aquí hay cinco personas.|Il y a cinq personnes ici.|Hier sind fünf Leute.~Hier sind fünf Personen.|Ci sono cinque persone qui.|Há cinco pessoas aqui.~Tem cinco pessoas aqui.|ここ に 五人 います。|여기에 다섯 명이 있어요.|这里 有 五 个 人。|هُنا خَمْسَةُ أَشْخاص.|यहाँ पाँच लोग हैं।
+S|Two teas, please.|Dos tés, por favor.|Deux thés, s'il vous plaît.|Zwei Tee, bitte.~Zwei Tees, bitte.|Due tè, per favore.|Dois chás, por favor.|お茶 を 二つ お願いします。|차 두 잔 주세요.|请 给 我 两 杯 茶。|كوبانِ مِنَ الشّاي مِنْ فَضْلِك.|दो चाय दीजिए।
+S|One hundred is a big number.|Cien es un número grande.|Cent est un grand nombre.|Hundert ist eine große Zahl.|Cento è un numero grande.|Cem é um número grande.|百 は 大きい 数字 です。|백은 큰 숫자예요.|一百 是 一 个 大 数字。|مِئَة رَقْم كَبير.|सौ एक बड़ी संख्या है।
+D|Happy birthday!|¡Feliz cumpleaños!|Joyeux anniversaire !|Alles Gute zum Geburtstag!|Buon compleanno!|Feliz aniversário!|お誕生日 おめでとう！|생일 축하해!|生日 快乐！|عيد ميلاد سعيد!|जन्मदिन मुबारक!
+A|Happy birthday! How old are you?|¡Feliz cumpleaños! ¿Cuántos años tienes?|Joyeux anniversaire ! Quel âge as-tu ?|Alles Gute zum Geburtstag! Wie alt bist du?|Buon compleanno! Quanti anni hai?|Feliz aniversário! Quantos anos você tem?|お誕生日 おめでとう ございます！ 何 歳 です か。|생일 축하해요! 몇 살이에요?|生日 快乐！ 你 多大 了？|عيد ميلاد سَعيد! كَمْ عُمْرُك؟|जन्मदिन मुबारक हो! आप कितने साल के हैं?
+B|Thank you! I'm twenty years old.|¡Gracias! Tengo veinte años.|Merci ! J'ai vingt ans.|Danke! Ich bin zwanzig Jahre alt.|Grazie! Ho vent'anni.|Obrigado! Tenho vinte anos.~Obrigada! Tenho vinte anos.|ありがとう！ 二十 歳 です。|감사합니다! 스무 살이에요.|谢谢！ 我 二十 岁。|شُكْرًا! عُمْري عِشْرونَ سَنَة.|धन्यवाद! मैं बीस साल का हूँ।~धन्यवाद! मैं बीस साल की हूँ।
+A|How many people are coming today?|¿Cuántas personas vienen hoy?|Combien de personnes viennent aujourd'hui ?|Wie viele Leute kommen heute?|Quante persone vengono oggi?|Quantas pessoas vêm hoje?|今日 は 何人 来ます か。|오늘 몇 명이 와요?|今天 有 几 个 人 来？|كَمْ شَخْصًا يَأْتي اليَوْم؟|आज कितने लोग आ रहे हैं?
+B|Eight people. My family and three friends.|Ocho personas. Mi familia y tres amigos.|Huit personnes. Ma famille et trois amis.|Acht Leute. Meine Familie und drei Freunde.|Otto persone. La mia famiglia e tre amici.|Oito pessoas. Minha família e três amigos.|八人 です。 家族 と 友達 が 三人 です。|여덟 명이에요. 우리 가족과 친구 세 명이요.|八 个 人。 我 的 家人 和 三 个 朋友。|ثَمانِيَةُ أَشْخاص. عائِلَتي وَثَلاثَةُ أَصْدِقاء.|आठ लोग। मेरा परिवार और तीन दोस्त।
+A|Great! I have a big cake for you.|¡Genial! Tengo un pastel grande para ti.|Super ! J'ai un grand gâteau pour toi.|Toll! Ich habe einen großen Kuchen für dich.|Fantastico! Ho una torta grande per te.|Ótimo! Tenho um bolo grande para você.|いい です ね！ 大きい ケーキ が あります よ。|좋아요! 당신을 위한 큰 케이크가 있어요.|太 好 了！ 我 有 一 个 大 蛋糕 给 你。|رائِع! عِنْدي كَعْكَة كَبيرَة لَك.|बढ़िया! मेरे पास आपके लिए एक बड़ा केक है।
++|Eight people are coming.|Vienen ocho personas.|Huit personnes viennent.|Es kommen acht Leute.|Vengono otto persone.|Oito pessoas vêm.|八人 来ます。|여덟 명이 와요.|有 八 个 人 来。|سيأتي ثمانية أشخاص.|आठ लोग आ रहे हैं।
+-|The birthday person is thirty.|La persona que cumple años tiene treinta.|La personne qui fête son anniversaire a trente ans.|Das Geburtstagskind ist dreißig.|Chi compie gli anni ne ha trenta.|O aniversariante tem trinta anos.|誕生日 の 人 は 三十 歳 です。|생일인 사람은 서른 살이에요.|过 生日 的 人 三十 岁。|صاحب عيد الميلاد عمره ثلاثون سنة.|जन्मदिन वाला तीस साल का है।

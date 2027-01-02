@@ -1,0 +1,31 @@
+#|weather|⛅|everyday,travel|2
+T|The weather|El tiempo|Le temps|Das Wetter|Il tempo|O clima|天気|날씨|天气|الطقس|मौसम
+G|Talk about the weather|Hablar del tiempo|Parler du temps qu'il fait|Über das Wetter sprechen|Parlare del tempo|Falar sobre o clima|天気 に ついて 話す|날씨에 대해 말하기|谈论 天气|أن تتحدث عن الطقس|मौसम के बारे में बात करना
+W|☀️|sun|el sol|le soleil|die Sonne|il sole|o sol|太陽|해|太阳|شَمْس|सूरज
+W|🌧️|rain|la lluvia|la pluie|der Regen|la pioggia|a chuva|雨|비|雨|مَطَر|बारिश
+W|❄️|snow|la nieve|la neige|der Schnee|la neve|a neve|雪|눈|雪|ثَلْج|बर्फ़
+W|💨|wind|el viento|le vent|der Wind|il vento|o vento|風|바람|风|ريح|हवा
+W|🌤️|sky|el cielo|le ciel|der Himmel|il cielo|o céu|空|하늘|天空|سَماء|आसमान
+W|🏖️|summer|el verano|l'été|der Sommer|l'estate|o verão|夏|여름|夏天|صَيْف|गर्मी
+W|⛄|winter|el invierno|l'hiver|der Winter|l'inverno|o inverno|冬|겨울|冬天|شِتاء|सर्दी
+W|🌷|spring|la primavera|le printemps|der Frühling|la primavera|a primavera|春|봄|春天|رَبيع|वसंत
+W|🍂|autumn|el otoño|l'automne|der Herbst|l'autunno|o outono|秋|가을|秋天|خَريف|पतझड़
+W|☂️|umbrella|el paraguas|le parapluie|der Regenschirm|l'ombrello|o guarda-chuva|傘|우산|雨伞|مِظَلَّة|छाता
+W|🧥|coat|el abrigo|le manteau|der Mantel|il cappotto|o casaco|コート|코트|外套|مِعْطَف|कोट
+W|🌊|sea|el mar|la mer|das Meer|il mare|o mar|海|바다|大海|بَحْر|समुद्र
+S|It's cold today.|Hoy hace frío.~Hace frío hoy.|Il fait froid aujourd'hui.~Aujourd'hui, il fait froid.|Heute ist es kalt.~Es ist heute kalt.|Oggi fa freddo.~Fa freddo oggi.|Hoje está frio.~Está frio hoje.|今日 は 寒い です。|오늘은 추워요.|今天 很 冷。|الجَوُّ بارِد اليَوْم.|आज ठंड है।
+S|It's raining.|Está lloviendo.~Llueve.|Il pleut.|Es regnet.|Piove.~Sta piovendo.|Está chovendo.|雨 が 降って います。|비가 와요.|下雨 了。~在 下雨。|إِنَّها تُمْطِر.|बारिश हो रही है।
+S|I need an umbrella.|Necesito un paraguas.|J'ai besoin d'un parapluie.|Ich brauche einen Regenschirm.|Ho bisogno di un ombrello.|Eu preciso de um guarda-chuva.~Preciso de um guarda-chuva.|傘 が 必要 です。|우산이 필요해요.|我 需要 一 把 雨伞。|أَحْتاجُ إِلى مِظَلَّة.|मुझे छाता चाहिए।
+S|In summer it's very hot.|En verano hace mucho calor.|En été, il fait très chaud.|Im Sommer ist es sehr heiß.|In estate fa molto caldo.~D'estate fa molto caldo.|No verão faz muito calor.|夏 は とても 暑い です。|여름에는 아주 더워요.|夏天 很 热。|الجَوُّ حارّ جِدًّا في الصَّيْف.|गर्मी में बहुत गर्मी होती है।
+S|What's the weather like tomorrow?|¿Qué tiempo hace mañana?~¿Qué tiempo hará mañana?|Quel temps fera-t-il demain ?~Il fait quel temps demain ?|Wie wird das Wetter morgen?~Wie ist das Wetter morgen?|Che tempo fa domani?~Che tempo farà domani?|Como vai estar o tempo amanhã?|明日 の 天気 は どう です か。|내일 날씨가 어때요?|明天 天气 怎么样？|كَيْفَ الطَّقْسُ غَدًا؟|कल मौसम कैसा होगा?
+S|The sky is blue.|El cielo es azul.~El cielo está azul.|Le ciel est bleu.|Der Himmel ist blau.|Il cielo è blu.~Il cielo è azzurro.|O céu está azul.~O céu é azul.|空 が 青い です。|하늘이 파래요.|天空 是 蓝色 的。|السَّماءُ زَرْقاء.|आसमान नीला है।
+S|I like spring more than winter.|Me gusta más la primavera que el invierno.|J'aime plus le printemps que l'hiver.~Je préfère le printemps à l'hiver.|Ich mag den Frühling mehr als den Winter.|Mi piace più la primavera dell'inverno.~Preferisco la primavera all'inverno.|Eu gosto mais da primavera do que do inverno.~Gosto mais da primavera do que do inverno.|冬 より 春 の 方 が 好き です。|겨울보다 봄을 더 좋아해요.|比起 冬天， 我 更 喜欢 春天。|أُحِبُّ الرَّبيعَ أَكْثَرَ مِنَ الشِّتاء.|मुझे सर्दी से ज़्यादा वसंत पसंद है।
+S|Let's go to the sea!|¡Vamos al mar!~¡Vamos a la playa!|Allons à la mer !~On va à la mer !|Lass uns ans Meer fahren!~Fahren wir ans Meer!|Andiamo al mare!|Vamos para o mar!~Vamos ao mar!|海 に 行きましょう！|바다에 가요!|我们 去 海边 吧！|هَيّا نَذْهَبْ إِلى البَحْر!|चलो समुद्र चलते हैं!
+D|Sun or rain?|¿Sol o lluvia?|Soleil ou pluie ?|Sonne oder Regen?|Sole o pioggia?|Sol ou chuva?|晴れ？ 雨？|해? 비?|晴天 还是 下雨？|شمس أم مطر؟|धूप या बारिश?
+A|What's the weather like today?|¿Qué tiempo hace hoy?|Quel temps fait-il aujourd'hui ?~Il fait quel temps aujourd'hui ?|Wie ist das Wetter heute?|Che tempo fa oggi?|Como está o tempo hoje?|今日 の 天気 は どう です か。|오늘 날씨가 어때요?|今天 天气 怎么样？|كَيْفَ الطَّقْسُ اليَوْم؟|आज मौसम कैसा है?
+B|It's cold and it's raining.|Hace frío y está lloviendo.~Hace frío y llueve.|Il fait froid et il pleut.|Es ist kalt und es regnet.|Fa freddo e piove.|Está frio e está chovendo.~Está frio e chovendo.|寒くて、 雨 が 降って います。|춥고 비가 와요.|很 冷， 还 在 下雨。|الجَوُّ بارِد وَإِنَّها تُمْطِر.|ठंड है और बारिश हो रही है।
+A|Oh no! I wanted to go to the sea.|¡Oh, no! Quería ir al mar.|Oh non ! Je voulais aller à la mer.|Oh nein! Ich wollte ans Meer fahren.|Oh no! Volevo andare al mare.|Ah, não! Eu queria ir ao mar.|ああ！ 海 に 行きたかった です。|이런! 바다에 가고 싶었어요.|哎呀！ 我 本来 想 去 海边。|يا لِلْأَسَف! كُنْتُ أُريدُ الذَّهابَ إِلى البَحْر.|अरे नहीं! मैं समुद्र जाना चाहता था।
+B|Take an umbrella and a coat!|¡Lleva un paraguas y un abrigo!|Prends un parapluie et un manteau !|Nimm einen Regenschirm und einen Mantel mit!|Prendi un ombrello e un cappotto!|Leve um guarda-chuva e um casaco!|傘 と コート を 持って 行って ください！|우산과 코트를 가져가세요!|带 上 雨伞 和 外套 吧！|خُذْ مِظَلَّة وَمِعْطَفًا!|छाता और कोट ले जाइए!
+A|Or we stay at home and drink tea.|O nos quedamos en casa y bebemos té.~O nos quedamos en casa y tomamos té.|Ou on reste à la maison et on boit du thé.|Oder wir bleiben zu Hause und trinken Tee.|Oppure restiamo a casa e beviamo un tè.|Ou ficamos em casa e tomamos chá.|それとも 家 で お茶 を 飲みましょう か。|아니면 집에서 차를 마셔요.|或者 我们 在 家 喝 茶。|أَوْ نَبْقى في البَيْتِ وَنَشْرَبُ الشّاي.|या हम घर पर रहकर चाय पीते हैं।
++|It is cold and rainy.|Hace frío y llueve.|Il fait froid et il pleut.|Es ist kalt und regnerisch.|Fa freddo e piove.|Está frio e chuvoso.|寒くて 雨 です。|춥고 비가 와요.|天气 又 冷 又 下雨。|الجو بارد وممطر.|ठंड है और बारिश है।
+-|They are at the sea.|Están en el mar.|Ils sont à la mer.|Sie sind am Meer.|Sono al mare.|Eles estão no mar.|二人 は 海 に います。|두 사람은 바다에 있어요.|他们 在 海边。|هما على شاطئ البحر.|वे समुद्र पर हैं।

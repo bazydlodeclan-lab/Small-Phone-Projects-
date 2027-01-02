@@ -1,0 +1,995 @@
+#future|🔮|What will happen|Make predictions and promises
+W el futuro = future ; la predicción = prediction ; la promesa = promise ; prometer = to promise ; mudarse = to move house ; casarse = to get married ; envejecer = to get old ; la carrera = career ; la universidad = university ; el robot = robot ; el planeta = planet ; el sueldo = salary ; dentro de = within ; algún día = someday ; probablemente = probably ; seguramente = surely ; desaparecer = to disappear ; aumentar = to increase ; mejorar = to improve ; reemplazar = to replace ; la máquina = machine ; la mitad del año = middle of the year ; tal vez = perhaps ; pasado mañana = the day after tomorrow ; el siglo = century ; cumplir = to fulfill
+S Algún día viviré cerca del mar. = Someday I will live near the sea.
+S ¿Qué harás después de la escuela? = What will you do after school?
+S Te prometo que volveré. = I promise you that I will come back.
+S Nos mudaremos dentro de dos meses. = We will move in two months.
+S Seguramente lloverá mañana. = It will surely rain tomorrow.
+S Las máquinas harán muchos trabajos. = Machines will do many jobs.
+S No se lo diré a nadie. = I won't tell anyone.
+S ¿Dónde estará mi teléfono? = I wonder where my phone is.
+D Ten years from now
+A ¿Dónde estarás en diez años? = Where will you be in ten years?
+B Viviré en otro país y hablaré tres idiomas. = I'll live in another country and speak three languages.
+A ¿Tendrás hijos? = Will you have children?
+B No lo sé. Seguramente tendré un perro. = I don't know. I'll surely have a dog.
+A Yo seré rico y no trabajaré. = I'll be rich and I won't work.
+B ¡Entonces tú pagarás la cena! = Then you'll pay for dinner!
++ One person wants to live in another country.
+- Both people will have children.
+R La adivina = The fortune teller
+P Por curiosidad, entré en la tienda de una adivina. = Out of curiosity, I went into a fortune teller's shop.
+P Me tomó la mano y cerró los ojos. = She took my hand and closed her eyes.
+P —Harás un viaje largo —dijo—. Conocerás a una persona importante. = "You will make a long trip," she said. "You will meet an important person."
+P —¿Seré feliz? —pregunté. = "Will I be happy?" I asked.
+P —Sí, pero antes perderás algo de valor. = "Yes, but first you will lose something of value."
+P Le pagué veinte dólares y salí muy contento. = I paid her twenty dollars and left very pleased.
+P En la parada del autobús busqué mi cartera. = At the bus stop I looked for my wallet.
+P No estaba. Tuve que volver a casa a pie: un viaje muy largo. = It wasn't there. I had to go home on foot: a very long trip.
+P La adivina tenía razón en todo. = The fortune teller was right about everything.
+Q What did he lose? = His wallet = His keys = His phone
+Q What was the long trip? = Walking home = Flying abroad = A bus tour
+C Your future = Rac has a crystal ball today.
+! Bienvenido. Veo tu futuro... ¿Dónde vivirás en diez años? = Welcome. I see your future... Where will you live in ten years?
+* playa,mar,costa : Veo mucho sol y mucha arena en los zapatos. = I see lots of sun and lots of sand in your shoes.
+* ciudad : Veo luces, ruido y muy buena comida. = I see lights, noise and very good food.
+~ Viviré en una ciudad grande cerca del mar. = I will live in a big city near the sea.
+! Interesante. ¿Y en qué trabajarás? = Interesting. And what will you work as?
+~ Tendré mi propio negocio. = I will have my own business.
+! ¿Cómo será tu casa? = What will your house be like?
+* grand,enorm : ¡Perfecto! Habrá un cuarto para mí. = Perfect! There'll be a room for me.
+* pequeñ : Pequeña, pero con jardín, espero. = Small, but with a garden, I hope.
+~ Será pequeña, pero tendrá un jardín bonito. = It will be small, but it will have a beautiful garden.
+! Una última cosa: ¿qué le prometes a tu yo del futuro? = One last thing: what do you promise your future self?
+~ Prometo que practicaré español todos los días. = I promise that I will practice Spanish every day.
+. La bola dice que lo lograrás. ¡Y la bola nunca se equivoca! = The ball says you'll make it. And the ball is never wrong!
+N Will do
+n Add these endings to the whole verb: -é, -ás, -á, -emos, -án. Hablaré, comerás, vivirá. A few verbs shorten first: tendré, podré, haré, diré, saldré, vendré, pondré, querré, sabré, habrá. This form also shows a guess about now: ¿Dónde estará? means I wonder where he is.
+> Mañana hablaré con ella. = Tomorrow I will talk to her.
+> Serán las diez. = It must be about ten.
+? Mañana ___ a mi jefe. = llamaré = llamé,llamaría = Tomorrow I will call my boss.
+? Nosotros ___ tiempo. = tendremos = teneremos,tenimos = We will have time.
+? ¿Qué ___ tú? = harás = hacerás,hiciste = What will you do?
+? Ellos no ___ venir. = podrán = poderán,pueden a = They won't be able to come.
+K Describe your life in ten years: where you will live, what you will do, who will be with you.
+M Write three promises to yourself in Spanish and put them where you will see them.
+
+#polite|🙇|Would you...?|Be polite and talk about what you would do
+W el consejo = advice ; la sugerencia = suggestion ; recomendar = to recommend ; aconsejar = to advise ; molestar = to bother ; disculparse = to apologize ; aceptar = to accept ; rechazar = to reject ; agradecer = to be grateful for ; la invitación = invitation ; el huésped = house guest ; la costumbre = custom ; la educación = good manners ; grosero = rude ; educado = polite ; sería = it would be ; me gustaría = I would like ; podría = could you ; con mucho gusto = with pleasure ; no hay de qué = don't mention it ; en tu lugar = in your place ; mudo = mute ; encantar = to delight ; el lugar = place ; la mesa libre = free table ; quedar = to meet up ; la cosa buena = good thing ; depende de ti = it's up to you
+S Me gustaría reservar una mesa. = I would like to book a table.
+S ¿Podría repetir, por favor? = Could you repeat that, please?
+S Yo en tu lugar hablaría con ella. = In your place, I would talk to her.
+S ¿Te molestaría abrir la ventana? = Would you mind opening the window?
+S Sería mejor esperar. = It would be better to wait.
+S ¿Qué harías con un millón de dólares? = What would you do with a million dollars?
+S Me encantaría ir, pero no puedo. = I would love to go, but I can't.
+S Te recomiendo este restaurante. = I recommend this restaurant to you.
+D An invitation
+A ¿Te gustaría cenar con nosotros el viernes? = Would you like to have dinner with us on Friday?
+B Me encantaría, pero ese día trabajo. = I would love to, but I work that day.
+A ¿Podrías venir el sábado? = Could you come on Saturday?
+B Sí, el sábado sería perfecto. ¿Qué podría llevar? = Yes, Saturday would be perfect. What could I bring?
+A Nada. Bueno... un postre estaría bien. = Nothing. Well... a dessert would be nice.
+B ¡Con mucho gusto! = With pleasure!
++ They will meet on Saturday.
+- The guest will bring nothing.
+R El buen consejo = The good advice
+P Mi amiga Julia siempre pide consejos, pero nunca los sigue. = My friend Julia always asks for advice, but never follows it.
+P —¿Qué harías en mi lugar? —me preguntó ayer—. No me gusta mi trabajo. = "What would you do in my place?" she asked me yesterday. "I don't like my job."
+P —Yo buscaría otro —contesté. = "I would look for another," I answered.
+P —Sería muy difícil. = "It would be very hard."
+P —Entonces hablaría con tu jefe. = "Then I would talk to your boss."
+P —Nunca me escucharía. = "He would never listen to me."
+P —Entonces, Julia, ¿qué te gustaría oír? = "Then, Julia, what would you like to hear?"
+P Ella pensó un momento. —Que tengo razón. = She thought for a moment. "That I'm right."
+P —Tienes razón —le dije—. ¿Otro café? = "You're right," I told her. "Another coffee?"
+Q What is Julia's problem? = She doesn't like her job = She lost her job = She has no friends
+Q What did Julia really want? = To be told she was right = A new job = Money
+C A million dollars = Rac found a winning lottery ticket.
+! ¡Gané la lotería! Tengo un millón de dólares. ¿Qué harías tú con ese dinero? = I won the lottery! I have a million dollars. What would you do with that money?
+* compr,casa,coche : ¡Claro! Yo compraría un refrigerador enorme. = Of course! I would buy an enormous fridge.
+* viaj : ¡Viajar! Yo iría contigo. = Travel! I would go with you.
+* ahorr,invert,guard : Muy inteligente. Yo lo gastaría en una semana. = Very smart. I would spend it in a week.
+~ Yo viajaría por todo el mundo con mi familia. = I would travel all over the world with my family.
+! ¿Dejarías de trabajar o de estudiar? = Would you stop working or studying?
+* no : ¡Qué admirable! = How admirable!
+* si : Te entiendo perfectamente. = I understand you perfectly.
+~ No, pero trabajaría menos horas. = No, but I would work fewer hours.
+! ¿Ayudarías a alguien? ¿A quién? = Would you help someone? Who?
+~ Sí, ayudaría a mis padres. = Yes, I would help my parents.
+! Dame un consejo: ¿qué debería hacer yo primero? = Give me some advice: what should I do first?
+~ Yo en tu lugar hablaría con un experto. = In your place, I would talk to an expert.
+. Buen consejo. Pero primero... ¡una pizza! = Good advice. But first... a pizza!
+N Would do
+n Add these endings to the whole verb: -ía, -ías, -ía, -íamos, -ían. Hablaría, comerías, viviría. The same short forms as the future are used: tendría, podría, haría, diría. Use it for polite requests, for advice and for imagined situations.
+> ¿Podrías ayudarme? = Could you help me?
+> Yo no lo haría. = I wouldn't do it.
+? Me ___ un café, por favor. = gustaría = gustaré,gusto = I would like a coffee, please.
+? ¿___ usted ayudarme? = Podría = Poderá,Pudo = Could you help me?
+? Nosotros ___ en la playa. = viviríamos = viviremos,vivíamos = We would live on the beach.
+? Yo ___ la verdad. = diría = decería,diré = I would tell the truth.
+K A friend hates their job and wants to move abroad. Give them five pieces of advice.
+M Use one polite Spanish request today: ¿Podrías...? ¿Te molestaría...?
+
+#wishes|🌠|Hopes and wishes|Say what you want other people to do
+W desear = to wish ; exigir = to demand ; permitir = to allow ; prohibir = to forbid ; pedir un favor = to ask a favor ; el deseo = wish ; la esperanza = hope ; la suerte = luck ; el éxito = success ; la salud = health ; ojalá = hopefully ; que te vaya bien = hope it goes well ; enfadarse = to get annoyed ; obedecer = to obey ; insistir = to insist ; dejar = to let ; callarse = to be quiet ; apurarse = to hurry ; portarse bien = to behave well ; la regla = rule ; el permiso = permission ; la fiesta sorpresa = surprise party ; el brindis = toast ; felicitar = to congratulate ; los demás = the others ; a solas = alone together
+S Quiero que vengas a mi fiesta. = I want you to come to my party.
+S Espero que estés bien. = I hope you are well.
+S Mi madre quiere que estudie más. = My mother wants me to study more.
+S Ojalá no llueva mañana. = Hopefully it won't rain tomorrow.
+S Te pido que me escuches. = I ask you to listen to me.
+S ¡Que tengas suerte! = Good luck!
+S No quiero que te vayas. = I don't want you to leave.
+S Prefiero que hablemos mañana. = I'd rather we talked tomorrow.
+D Before the trip
+A Quiero que me llames cuando llegues. = I want you to call me when you arrive.
+B Sí, mamá. = Yes, Mom.
+A Y espero que comas bien. = And I hope you eat well.
+B No quiero que te preocupes. = I don't want you to worry.
+A Ojalá haga buen tiempo. ¿Llevas el abrigo? = Hopefully the weather is good. Do you have your coat?
+B ¡Mamá, voy a la playa! = Mom, I'm going to the beach!
++ The traveler is going to the beach.
+- The mother doesn't worry at all.
+R Tres deseos = Three wishes
+P Un hombre encontró una lámpara vieja en la playa. = A man found an old lamp on the beach.
+P La limpió, y de la lámpara salió un genio. = He cleaned it, and a genie came out of the lamp.
+P —Te doy tres deseos. ¿Qué quieres que haga? = "I give you three wishes. What do you want me to do?"
+P —Quiero que mi casa sea más grande. = "I want my house to be bigger."
+P En un segundo, su casa tenía veinte habitaciones. = In a second, his house had twenty rooms.
+P —Quiero que mi familia venga a vivir conmigo. = "I want my family to come live with me."
+P Llegaron sus padres, sus seis hermanos, sus tíos y sus primos. = His parents, his six siblings, his aunts and uncles and his cousins arrived.
+P Después de tres días, el hombre buscó la lámpara otra vez. = After three days, the man looked for the lamp again.
+P —Mi último deseo —dijo— es que me lleves a una isla. Solo. = "My last wish," he said, "is for you to take me to an island. Alone."
+Q What was the second wish? = For his family to live with him = For money = For a smaller house
+Q Why did he want the island? = To be alone = To find the lamp = To go fishing
+C The genie = Rac is a genie and grants three wishes.
+! ¡Hola, humano! Soy el genio Rac. Tienes tres deseos. ¿Qué quieres que haga primero? = Hello, human! I'm Rac the genie. You have three wishes. What do you want me to do first?
+* dinero,rico : ¿Dinero? ¡Listo! Mira debajo de tu cama. = Money? Done! Look under your bed.
+* comida,pizza,cocin : ¡Un deseo excelente! Yo pediría lo mismo. = An excellent wish! I'd ask for the same.
+~ Quiero que me des una casa en la playa. = I want you to give me a house on the beach.
+! ¡Hecho! ¿Y qué deseas para tu familia? = Done! And what do you wish for your family?
+* salud,san,feliz,felic : Qué deseo tan bonito. = What a beautiful wish.
+~ Espero que mi familia esté siempre sana. = I hope my family is always healthy.
+! Último deseo. ¿Qué quieres que pase en el mundo? = Last wish. What do you want to happen in the world?
+* paz,guerra : La paz... Ese deseo es difícil, pero lo intentaré. = Peace... That wish is hard, but I'll try.
+~ Ojalá no haya más guerras. = I hope there are no more wars.
+! Ahora me toca a mí. ¡Pídeme que haga algo divertido! = Now it's my turn. Ask me to do something fun!
+~ Quiero que bailes. = I want you to dance.
+. ¡Estoy bailando! Tus deseos se cumplirán. = I'm dancing! Your wishes will come true.
+N Wanting someone else to do something
+n When you want another person to do something, Spanish uses quiero que plus a special form. Swap the vowel: -ar verbs take e (hables, hable, hablen) and -er and -ir verbs take a (comas, coma, coman). Start from the yo form: tengo gives tenga, hago gives haga. Six are irregular: sea, esté, vaya, haya, sepa, dé. If only one person is involved, use the basic form: quiero ir.
+> Quiero que vengas. = I want you to come.
+> Quiero venir. = I want to come.
+? Quiero que tú me ___. = ayudes = ayudas,ayudar = I want you to help me.
+? Espero que él ___ bien. = esté = está,estar = I hope he is well.
+? Mi padre quiere que yo ___ médico. = sea = soy,ser = My father wants me to be a doctor.
+? Ojalá ___ sol mañana. = haga = hace,hará = Hopefully it will be sunny tomorrow.
+K Say what you want your family, your friends and your teachers to do differently. Use quiero que, espero que and ojalá.
+M Wish someone something in Spanish today: que tengas un buen día, que te vaya bien.
+
+#doubt|🤨|Doubts and feelings|React to news and say you're not sure
+W dudar = to doubt ; alegrarse = to be glad ; sorprender = to surprise ; la duda = doubt ; el sentimiento = feeling ; la alegría = joy ; la tristeza = sadness ; la rabia = rage ; la vergüenza = embarrassment ; la mentira = lie ; mentir = to lie ; celoso = jealous ; harto = fed up ; decepcionado = disappointed ; emocionado = excited ; posible = possible ; imposible = impossible ; extrañar = to miss someone ; quejarse = to complain ; preocuparse = to worry ; burlarse = to make fun ; la sonrisa = smile ; el abrazo = hug ; sincero = sincere ; la sospecha = suspicion ; es una pena = it's a shame ; de verdad = really ; en serio = seriously
+S Me alegro de que estés aquí. = I'm glad you are here.
+S No creo que sea verdad. = I don't think it's true.
+S Dudo que llegue a tiempo. = I doubt that he'll arrive on time.
+S Es posible que llueva. = It's possible that it will rain.
+S Me molesta que no me escuches. = It bothers me that you don't listen to me.
+S Es una pena que no puedas venir. = It's a shame you can't come.
+S Tengo miedo de que se pierda. = I'm afraid that he'll get lost.
+S Estoy harto de sus mentiras. = I'm fed up with his lies.
+D Is it true?
+A Dicen que Marcos se va a otro país. = They say Marcos is moving to another country.
+B No creo que sea verdad. = I don't think it's true.
+A ¿En serio? Me lo contó su hermana. = Seriously? His sister told me.
+B Entonces me alegro por él, pero me da pena que se vaya. = Then I'm happy for him, but I'm sad he's leaving.
+A Es posible que vuelva en un año. = It's possible that he'll come back in a year.
+B Ojalá. Lo voy a extrañar mucho. = I hope so. I'm going to miss him a lot.
++ Marcos may be moving abroad.
+- His friend is glad to lose him.
+R El mensaje = The message
+P Carla recibe un mensaje de su mejor amiga: «Tenemos que hablar». = Carla gets a message from her best friend: "We need to talk."
+P Carla se preocupa. Quizá esté enojada con ella. = Carla worries. Maybe her friend is angry with her.
+P Es posible que sepa lo de la camisa rota. = It's possible that she knows about the torn shirt.
+P O tal vez alguien le haya contado una mentira. = Or perhaps someone has told her a lie.
+P Carla no puede comer ni dormir. = Carla can't eat or sleep.
+P Al día siguiente, va a casa de su amiga con flores y mucha vergüenza. = The next day, she goes to her friend's house with flowers and a lot of embarrassment.
+P —Siento mucho que estés enojada —dice. = "I'm so sorry that you're angry," she says.
+P —¿Enojada? ¡Quiero que seas la madrina de mi boda! = "Angry? I want you to be the maid of honor at my wedding!"
+Q What did Carla fear? = Her friend was angry = Her friend was sick = Her friend was moving
+Q What was the real news? = A wedding = A lie = A torn shirt
+C Truth or lie = Rac tells you things. Do you believe him?
+! Te voy a contar algo: un mapache puede abrir una puerta cerrada. ¿Lo crees? = I'm going to tell you something: a raccoon can open a closed door. Do you believe it?
+* no,dud : ¡Pues es verdad! Tenemos manos muy hábiles. = Well, it's true! We have very skillful hands.
+* si,creo : ¡Muy bien! Me conoces. = Very good! You know me.
+~ No creo que sea verdad. = I don't think it's true.
+! Otra: mi abuelo fue presidente de un país. ¿Qué piensas? = Another one: my grandfather was president of a country. What do you think?
+* no,dud,imposib,mentir : Está bien, es mentira. ¡Pero sería un gran presidente! = Okay, it's a lie. But he'd be a great president!
+~ Dudo que tu abuelo fuera presidente. = I doubt your grandfather was president.
+! Ahora en serio: ¿qué te molesta de la gente? = Now seriously: what bothers you about people?
+~ Me molesta que la gente mienta. = It bothers me when people lie.
+! Te entiendo. ¿Y qué te alegra? = I understand you. And what makes you glad?
+~ Me alegra que mis amigos me llamen. = I'm glad when my friends call me.
+. Me alegro mucho de que hablemos. De verdad. = I'm very glad that we talk. Really.
+N Feelings and doubts
+n Use the same special form after feelings and doubts about another person or thing: me alegro de que, me molesta que, dudo que, no creo que, es posible que. When you are sure, use the normal form: creo que viene, but no creo que venga.
+> Creo que tiene razón. = I think he is right.
+> No creo que tenga razón. = I don't think he is right.
+? Me alegro de que ___ aquí. = estés = estás,estar = I'm glad you're here.
+? Creo que ella ___ la verdad. = dice = diga,decir = I think she's telling the truth.
+? Dudo que ellos ___ hoy. = vengan = vienen,venir = I doubt they're coming today.
+? Es posible que ___ tarde. = lleguemos = llegamos,llegar = It's possible that we'll arrive late.
+K React to five pieces of real news from your week: what makes you glad, what bothers you, what you doubt.
+M Listen to one piece of news and say your reaction in Spanish: me alegra que..., no creo que...
+
+#rules|📏|What's important|Give rules, advice and reasons
+W necesario = necessary ; obligatorio = mandatory ; prohibido = forbidden ; recomendable = advisable ; suficiente = enough ; respetar = to respect ; proteger = to protect ; evitar = to avoid ; reciclar = to recycle ; la basura = trash ; el medio ambiente = environment ; la contaminación = pollution ; la energía = energy ; el plástico = plastic ; el peligro = danger ; la ley = law ; el derecho = legal right ; la obligación = obligation ; el ciudadano = citizen ; la seguridad = safety ; cuidar = to take care of ; apagar = to turn off ; encender = to turn on ; desperdiciar = to waste ; compartir = to share ; es mejor que = it's better that ; basta con = it's enough to ; a pesar de = despite
+S Es importante que duermas bien. = It's important that you sleep well.
+S Es necesario que reciclemos más. = It's necessary that we recycle more.
+S Está prohibido fumar aquí. = Smoking is forbidden here.
+S Es mejor que apagues el teléfono. = It's better that you turn off the phone.
+S Hay que cuidar el medio ambiente. = We have to take care of the environment.
+S No hace falta que traigas nada. = You don't need to bring anything.
+S Todos tenemos los mismos derechos. = We all have the same rights.
+S Evita desperdiciar agua. = Avoid wasting water.
+D New roommate
+A Es importante que hablemos de las reglas de la casa. = It's important that we talk about the house rules.
+B Claro. ¿Qué es lo más importante? = Of course. What's the most important thing?
+A Es necesario que cada uno limpie la cocina. = Each of us needs to clean the kitchen.
+B De acuerdo. ¿Y la basura? = Okay. And the trash?
+A Es mejor que la saquemos todos los días. = It's better that we take it out every day.
+B Perfecto. ¿Está prohibido tocar la trompeta? = Perfect. Is playing the trumpet forbidden?
++ They must each clean the kitchen.
+- There are no house rules.
+R Un río limpio = A clean river
+P Cuando mi abuela era joven, se podía nadar en el río. = When my grandmother was young, you could swim in the river.
+P Ahora hay plástico y nadie quiere acercarse. = Now there is plastic and nobody wants to go near.
+P El año pasado, una niña de doce años escribió una carta al alcalde. = Last year, a twelve-year-old girl wrote a letter to the mayor.
+P «Es necesario que usted vea el río», decía. «Basta con una mañana.» = "It is necessary that you see the river," it said. "One morning is enough."
+P El alcalde fue, y se sintió avergonzado. = The mayor went, and he felt ashamed.
+P El sábado siguiente, trescientas personas limpiaron las orillas. = The next Saturday, three hundred people cleaned the banks.
+P Todavía falta mucho, pero ayer mi abuela metió los pies en el agua. = There's still a long way to go, but yesterday my grandmother put her feet in the water.
+P —Está fría —dijo, sonriendo—. Igual que antes. = "It's cold," she said, smiling. "Just like before."
+Q Who wrote to the mayor? = A twelve-year-old girl = The grandmother = A teacher
+Q What did the people do? = They cleaned the river banks = They built a pool = They moved away
+C Mayor Rac = Rac is mayor for a day and wants your advice.
+! ¡Hoy soy el alcalde! ¿Qué es lo más importante para nuestra ciudad? = Today I'm the mayor! What's the most important thing for our city?
+* limpi,basur,recicl : Cuidado, la basura es mi restaurante. ¡Pero tienes razón! = Careful, trash is my restaurant. But you're right!
+* escuel,educac : Sí, las escuelas son el futuro. = Yes, schools are the future.
+* segur,polic : La seguridad es esencial, de acuerdo. = Safety is essential, I agree.
+~ Es importante que la ciudad esté limpia. = It's important that the city is clean.
+! ¿Y qué debería estar prohibido? = And what should be forbidden?
+~ Debería estar prohibido tirar plástico en la calle. = Throwing plastic in the street should be forbidden.
+! ¿Qué es necesario que haga la gente cada día? = What is it necessary for people to do every day?
+~ Es necesario que la gente use menos el coche. = People need to use the car less.
+! Buena idea. ¿Qué haces tú para cuidar el planeta? = Good idea. What do you do to look after the planet?
+~ Reciclo y apago las luces. = I recycle and turn off the lights.
+. Gracias, ciudadano. ¡Mañana cambio todas las leyes! = Thank you, citizen. Tomorrow I'll change all the laws!
+N It's important that...
+n After es importante que, es necesario que, es mejor que and similar opinions about someone, use the special form: es importante que comas bien. If you are talking about people in general, use the basic verb with no que: es importante comer bien.
+> Es importante que lo sepas. = It's important that you know it.
+> Es importante saberlo. = It's important to know it.
+? Es mejor que tú ___ hoy. = salgas = sales,salir = It's better that you leave today.
+? Es necesario ___ agua. = beber = bebas,bebe = It's necessary to drink water.
+? Es importante que nosotros ___ la verdad. = digamos = decimos,decir = It's important that we tell the truth.
+? No hace falta que ellos ___. = paguen = pagan,pagar = They don't need to pay.
+K You run a school. Explain five rules and why each one matters.
+M Say three things aloud that you should do this week: es importante que..., es mejor que...
+
+#who|🔗|The one who...|Explain things when you don't know the word
+W el significado = meaning ; describir = to describe ; significar = to mean ; el objeto = object ; la herramienta = tool ; el martillo = hammer ; las tijeras = scissors ; la cuerda = rope ; el botón = button ; la forma = shape ; el tamaño = size ; redondo = round ; cuadrado = square ; la madera = wood ; el metal = metal ; el vidrio = glass material ; suave = soft ; duro = hard ; servir para = to be used for ; parecido a = similar to ; lo que = what or that which ; cuyo = whose ; el tipo de = kind of ; la especie = species ; el dueño = owner ; el resto = the rest ; la mayoría = majority ; cualquier = any
+S Es una cosa que sirve para cortar papel. = It's a thing that is used to cut paper.
+S La mujer que vive aquí es médica. = The woman who lives here is a doctor.
+S No entiendo lo que dices. = I don't understand what you're saying.
+S Es el lugar donde nací. = It's the place where I was born.
+S ¿Cómo se dice esto en español? = How do you say this in Spanish?
+S ¿Qué significa esta palabra? = What does this word mean?
+S El amigo con quien viajé es chileno. = The friend I traveled with is Chilean.
+S Lo que más me gusta es la gente. = What I like most is the people.
+D What's it called?
+A Necesito una cosa, pero no sé cómo se llama. = I need a thing, but I don't know what it's called.
+B ¿Para qué sirve? = What is it for?
+A Sirve para abrir botellas. = It's for opening bottles.
+B ¿Es algo que está en la cocina? = Is it something that's in the kitchen?
+A Sí, es pequeño y de metal. = Yes, it's small and made of metal.
+B ¡Ah, un abridor! Está en el cajón que está a tu lado. = Ah, a bottle opener! It's in the drawer next to you.
++ They are looking for a bottle opener.
+- It is made of wood.
+R El hombre que lo arreglaba todo = The man who fixed everything
+P En mi pueblo había un hombre que arreglaba cualquier cosa. = In my town there was a man who fixed anything.
+P Los relojes que no funcionaban, las sillas a las que les faltaba una pata, todo llegaba a su taller. = Clocks that didn't work, chairs that were missing a leg, everything came to his workshop.
+P Nadie sabía dónde había aprendido. = Nobody knew where he had learned.
+P Un día, una niña le llevó una muñeca cuya sonrisa se había borrado. = One day, a girl brought him a doll whose smile had worn off.
+P —Lo que necesito es que esté feliz otra vez —le dijo. = "What I need is for her to be happy again," she told him.
+P El hombre trabajó toda la noche. = The man worked all night.
+P Por la mañana, la muñeca tenía una sonrisa nueva. = In the morning, the doll had a new smile.
+P Y el hombre, que casi nunca sonreía, también. = And the man, who almost never smiled, had one too.
+Q What was wrong with the doll? = Its smile had worn off = It had lost a leg = It was dirty
+Q Who else changed? = The man = The mother = The girl's father
+C Guess the word = Describe things without naming them. This is how fluent speakers survive.
+! ¡Juguemos! Describe un objeto de tu casa, pero no digas el nombre. ¿Para qué sirve? = Let's play! Describe an object in your home, but don't say its name. What is it for?
+* cocin,com,cort : Mmm, está en la cocina. ¿Es un cuchillo? = Hmm, it's in the kitchen. Is it a knife?
+* dorm,durm,sent : ¿Es algo cómodo? ¿Una cama? = Is it something comfortable? A bed?
+~ Es una cosa que sirve para hablar con gente que está lejos. = It's a thing used to talk to people who are far away.
+! ¡Interesante! ¿Cómo es? Dime la forma, el tamaño, el color. = Interesting! What is it like? Tell me the shape, size, color.
+~ Es pequeño, cuadrado y negro. = It's small, square and black.
+! ¡Creo que ya lo sé! Ahora describe a una persona famosa. = I think I've got it! Now describe a famous person.
+~ Es un hombre que juega al fútbol y que nació en Argentina. = He's a man who plays soccer and was born in Argentina.
+! ¡Muy bien! Última: ¿qué es lo que más te gusta de aprender español? = Very good! Last one: what do you like most about learning Spanish?
+~ Lo que más me gusta es hablar con gente nueva. = What I like most is talking to new people.
+. ¡Excelente! Si sabes describir, nunca te quedas sin palabras. = Excellent! If you can describe things, you never run out of words.
+N Que, donde, lo que
+n Que joins two ideas and means that, which or who. You can never leave it out: el libro que leo is the book I'm reading. After a small word like con or para, use quien for people or el que, la que for anything. Lo que means the thing that: lo que quiero es dormir. Donde means where.
+> La chica con quien hablé es mi prima. = The girl I talked to is my cousin.
+> Eso es lo que pienso. = That's what I think.
+? El coche ___ compré es rojo. = que = quien,lo que = The car I bought is red.
+? No sé ___ quiere. = lo que = que,quien = I don't know what he wants.
+? La casa ___ vivo es vieja. = donde = que,quien = The house where I live is old.
+? El hombre con ___ trabajo es amable. = quien = que,lo que = The man I work with is kind.
+K Describe five objects in the room without naming them. Say the shape, size, material and use.
+M Every time you don't know a Spanish word today, describe it instead of looking it up.
+
+#selling|🛍️|Problems at the store|Complain, return things and pass things on
+W la queja = complaint ; el reembolso = refund ; la garantía = warranty ; el pedido = an order ; la entrega = delivery ; funcionar = to work properly ; quedar bien = to fit well ; cambiar por = to exchange for ; envolver = to wrap ; entregar = to deliver ; la tela = fabric ; el algodón = cotton ; el cuero = leather ; la manga = sleeve ; el bolsillo = pocket ; la chaqueta = jacket ; la falda = skirt ; las botas = boots ; probarse = to try on ; el probador = fitting room ; la vendedora = saleswoman ; la oferta = special offer ; agotado = sold out ; disponible = available ; defectuoso = faulty ; enseguida = at once ; en vez de = instead of ; de vuelta = back again
+S Quiero devolver esta chaqueta. = I want to return this jacket.
+S Me queda demasiado grande. = It's too big on me.
+S ¿Me lo puede cambiar por otro? = Can you exchange it for another one?
+S El teléfono no funciona. = The phone doesn't work.
+S ¿Se lo envuelvo? = Shall I wrap it for you?
+S Te los traigo enseguida. = I'll bring them to you right away.
+S ¿Puedo probármela? = Can I try it on?
+S Ya se lo dije a la vendedora. = I already told the saleswoman.
+D The broken headphones
+A Compré estos audífonos ayer y no funcionan. = I bought these headphones yesterday and they don't work.
+B ¿Tiene el recibo? = Do you have the receipt?
+A Sí, aquí se lo muestro. = Yes, here, I'll show it to you.
+B Se los puedo cambiar por otros. = I can exchange them for others.
+A Prefiero que me devuelva el dinero. = I'd rather you gave me my money back.
+B Está bien. Se lo devuelvo enseguida. = All right. I'll give it back to you right away.
++ The customer has the receipt.
+- The customer wants new headphones.
+R Las botas rojas = The red boots
+P Sofía vio unas botas rojas en la ventana de una tienda. = Sofía saw some red boots in a shop window.
+P Se las probó tres días seguidos, pero eran carísimas. = She tried them on three days in a row, but they were extremely expensive.
+P —¿Me las puede guardar hasta el viernes? —preguntó. = "Can you keep them for me until Friday?" she asked.
+P —No puedo guardárselas —contestó la vendedora. = "I can't keep them for you," the saleswoman answered.
+P El viernes, Sofía volvió con el dinero, pero las botas ya no estaban. = On Friday, Sofía came back with the money, but the boots were gone.
+P —Se las vendí a una señora esta mañana. = "I sold them to a lady this morning."
+P Sofía regresó a casa muy triste. = Sofía went home very sad.
+P En su cama había una caja con una nota de su abuela: «Me las probé y me quedan mal. Te las regalo». = On her bed there was a box with a note from her grandmother: "I tried them on and they look bad on me. They're yours."
+Q Who bought the boots? = Her grandmother = The saleswoman = Sofía
+Q Why couldn't Sofía buy them at first? = They were too expensive = They were too small = The store was closed
+C Return it = You bought something that doesn't work. Rac runs the store.
+! Buenas tardes, ¿en qué le puedo ayudar? = Good afternoon, how can I help you?
+* devolv,cambi : Claro. Muéstremelo, por favor. = Of course. Show it to me, please.
+* no funciona,roto,mal : ¡Ay, lo siento mucho! = Oh, I'm so sorry!
+~ Quiero devolver este reloj porque no funciona. = I want to return this watch because it doesn't work.
+! ¿Cuándo lo compró? ¿Tiene el recibo? = When did you buy it? Do you have the receipt?
+* si,tengo : Perfecto, gracias. = Perfect, thank you.
+* no,perd : Sin recibo es difícil, pero vamos a ver. = Without a receipt it's hard, but let's see.
+~ Lo compré la semana pasada. Aquí tiene el recibo. = I bought it last week. Here is the receipt.
+! ¿Prefiere otro igual o que le devuelva el dinero? = Would you prefer another one the same, or your money back?
+* dinero,devuelv,reembols : Muy bien, se lo devuelvo ahora mismo. = Very well, I'll give it back right now.
+* otro,cambi,igual : Perfecto, se lo cambio enseguida. = Perfect, I'll exchange it at once.
+~ Prefiero que me devuelva el dinero. = I'd rather have my money back.
+! Una pregunta más: ¿qué le pareció el servicio? = One more question: how was the service?
+~ Muy bueno. Usted fue muy amable. = Very good. You were very kind.
+. ¡Gracias! Vuelva pronto. = Thank you! Come back soon.
+N Me lo, te la, se los
+n When you use two short words together, the person always comes first and the thing second: me lo das, te la mando. If both start with l, the first becomes se: le lo is impossible, so say se lo. They go before the verb, or stuck to the end of a basic form, an -ando form or a command: voy a dártelo, dámelo.
+> ¿El libro? Te lo presto. = The book? I'll lend it to you.
+> ¿Las fotos? Se las mandé a Ana. = The photos? I sent them to Ana.
+? ¿La carta? Ya ___ mandé a él. = se la = le la,la se = The letter? I already sent it to him.
+? ¿Me prestas el libro? Sí, ___ presto. = te lo = lo te,me lo = Will you lend me the book? Yes, I'll lend it to you.
+? ¿Las llaves? ___ por favor. = Dámelas = Las me da,Dalasme = The keys? Give them to me please.
+? Voy a ___ mañana. = explicártelo = te lo explicar,explicarlote = I'm going to explain it to you tomorrow.
+K Complain about a faulty product: what you bought, what's wrong, what you want them to do.
+M Next time you hand someone something, say it: te lo doy, aquí lo tienes.
+
+#howdone|🛠️|How it's done here|Explain customs and how things work
+W la tradición = tradition ; la fiesta nacional = national holiday ; la costumbre local = local custom ; el saludo = greeting ; el beso = kiss ; la propina = tip ; el plato típico = typical dish ; los fuegos artificiales = fireworks ; el desfile = parade ; la iglesia antigua = old church ; la bandera = flag ; el pueblo entero = whole town ; cerrar temprano = to close early ; celebrarse = to be held ; producir = to produce ; fabricar = to manufacture ; cultivar = to grow crops ; el maíz = corn ; los frijoles = beans ; el aguacate = avocado ; el cacao = cocoa ; la cosecha = harvest ; mundial = worldwide ; común = common ; se dice que = it is said that ; en general = in general ; sobre todo = above all ; hoy en día = nowadays
+S Aquí se habla español. = Spanish is spoken here.
+S ¿Cómo se escribe tu nombre? = How do you spell your name?
+S En México se come mucho maíz. = In Mexico people eat a lot of corn.
+S No se puede entrar sin zapatos. = You can't go in without shoes.
+S Se venden flores en la plaza. = Flowers are sold in the square.
+S Se cena muy tarde en España. = People eat dinner very late in Spain.
+S ¿Se puede pagar con tarjeta? = Can you pay by card?
+S Se dice que trae buena suerte. = It's said that it brings good luck.
+D When in Madrid
+A ¿A qué hora se cena aquí? = What time do people eat dinner here?
+B Normalmente se cena a las nueve o a las diez. = Normally people have dinner at nine or ten.
+A ¡Tan tarde! ¿Y se deja propina? = So late! And do people leave a tip?
+B Un poco, pero no es obligatorio. = A little, but it's not mandatory.
+A ¿Cómo se saluda a la gente? = How do you greet people?
+B Con dos besos, sobre todo entre amigos. = With two kisses, above all between friends.
++ Dinner is late in Spain.
+- Tipping is mandatory.
+R El Día de Muertos = The Day of the Dead
+P En México, a principios de noviembre, se celebra el Día de Muertos. = In Mexico, at the beginning of November, the Day of the Dead is celebrated.
+P No es una fiesta triste. = It is not a sad holiday.
+P Se dice que esos días los muertos vuelven para visitar a su familia. = It is said that on those days the dead come back to visit their family.
+P En las casas se prepara un altar con fotos, velas y flores naranjas. = In homes, an altar is prepared with photos, candles and orange flowers.
+P También se pone la comida favorita de cada persona. = Each person's favorite food is also put there.
+P Mi familia pone café y pan dulce para mi bisabuela. = My family puts out coffee and sweet bread for my great-grandmother.
+P Se cuentan historias, se ríe y a veces se llora. = Stories are told, people laugh and sometimes they cry.
+P Así, nadie se olvida por completo. = That way, nobody is completely forgotten.
+Q What goes on the altar? = Photos, candles, flowers and food = Money and clothes = Only candles
+Q What is the mood? = Not sad = Very sad = Frightening
+C Visiting your country = Rac is traveling to your home town and needs to know the customs.
+! ¡Voy a visitar tu ciudad! ¿Qué se come allí? = I'm going to visit your city! What do people eat there?
+* hambur,pizza,pollo,carne : ¡Perfecto! Ya tengo hambre. = Perfect! I'm already hungry.
+~ Se comen muchas hamburguesas y pizza. = People eat a lot of burgers and pizza.
+! ¿Y a qué hora se cena? = And what time do people eat dinner?
+* seis,siete,cinco : ¡Qué temprano! En España se cena a las diez. = So early! In Spain people have dinner at ten.
+* ocho,nueve,diez : Muy bien, me gusta cenar tarde. = Very good, I like having dinner late.
+~ Normalmente se cena a las seis o a las siete. = Normally people have dinner at six or seven.
+! ¿Qué fiestas importantes se celebran? = What important holidays are celebrated?
+~ Se celebra el Día de la Independencia con fuegos artificiales. = Independence Day is celebrated with fireworks.
+! ¿Hay algo que no se debe hacer? No quiero ser grosero. = Is there anything one shouldn't do? I don't want to be rude.
+~ No se debe llegar tarde. = You shouldn't arrive late.
+. ¡Gracias por los consejos! Llego el sábado. = Thanks for the advice! I arrive on Saturday.
+N Se: when it doesn't matter who
+n Put se before the verb to say what people do in general, without naming anyone: aquí se trabaja mucho. If you mention a thing, the verb matches it: se vende pan, se venden casas. English often says you, people, or is done.
+> Se habla español. = Spanish is spoken.
+> Se venden libros usados. = Used books are sold.
+? Aquí se ___ muy bien. = come = comen,comer = People eat very well here.
+? Se ___ apartamentos. = alquilan = alquila,alquilar = Apartments for rent.
+? ¿Cómo se ___ esto? = dice = dicen,decir = How do you say this?
+? No se ___ fumar. = puede = pueden,poder = You can't smoke.
+K Explain three customs from your country to a visitor: food, greetings, and a holiday.
+M Look up one holiday from a Spanish-speaking country and explain it aloud in six sentences.
+
+#formal|👔|Yes, sir|Be formal and give instructions politely
+W el señor = sir ; la señora = madam ; el formulario = form ; la firma = signature ; firmar = to sign ; rellenar = to fill in ; la fecha = date ; el apellido = last name ; el domicilio = home address ; el documento = document ; la copia = copy ; el trámite = paperwork ; la ventanilla = service window ; el funcionario = public official ; el turno = your turn ; adjuntar = to attach ; enviar = to ship ; imprimir = to print ; permanecer = to remain ; dirigirse a = to go up to ; estimado = dear in a letter ; atentamente = yours sincerely ; pase = come in ; siéntese = sit down ; disculpe = excuse me ; a continuación = next up ; cuanto antes = as soon as possible ; por escrito = in writing
+S Pase, por favor, y siéntese. = Come in, please, and sit down.
+S Rellene este formulario. = Fill in this form.
+S Firme aquí, por favor. = Sign here, please.
+S No se preocupe, señora. = Don't worry, madam.
+S Esperen su turno. = Wait for your turn.
+S Dígame su apellido. = Tell me your last name.
+S No olvide traer una copia. = Don't forget to bring a copy.
+S Envíeme el documento cuanto antes. = Send me the document as soon as possible.
+D At the office
+A Disculpe, ¿es aquí la oficina de pasaportes? = Excuse me, is this the passport office?
+B Sí, tome un número y espere su turno. = Yes, take a number and wait for your turn.
+A ¿Qué documentos necesito? = What documents do I need?
+B Traiga una foto y rellene este formulario. = Bring a photo and fill in this form.
+A No tengo foto. = I don't have a photo.
+B No se preocupe. Vaya a la tienda de enfrente y vuelva. = Don't worry. Go to the store across the street and come back.
++ A photo is needed.
+- The office is closed.
+R Ventanilla número siete = Window number seven
+P —Buenos días. Necesito cambiar mi dirección. = "Good morning. I need to change my address."
+P —Vaya a la ventanilla tres —me dijo el funcionario. = "Go to window three," the official told me.
+P En la ventanilla tres me dijeron: —Rellene este formulario y vaya a la cinco. = At window three they told me: "Fill in this form and go to five."
+P En la cinco: —Falta una firma. Regrese a la tres. = At five: "A signature is missing. Go back to three."
+P Pasé la mañana de una ventanilla a otra. = I spent the morning going from one window to another.
+P Por fin llegué a la siete, donde una señora miró mis papeles con calma. = At last I reached seven, where a lady looked at my papers calmly.
+P —Todo está perfecto —dijo—. Pero no hacía falta que viniera. = "Everything is perfect," she said. "But you didn't need to come."
+P —Hágalo por internet la próxima vez. Son dos minutos. = "Do it online next time. It takes two minutes."
+Q What did the person need? = To change an address = A passport = A job
+Q What was the surprise? = It could be done online = The office was closed = It cost a lot
+C The official = Rac works at a very serious office.
+! Buenos días. Siéntese, por favor. Dígame su nombre completo. = Good morning. Sit down, please. Tell me your full name.
+~ Me llamo Daniel Smith. = My name is Daniel Smith.
+! Muy bien. ¿Y cuál es el motivo de su visita? = Very good. And what is the reason for your visit?
+* pasaport,visa : Ah, un pasaporte. Necesito una foto muy seria. = Ah, a passport. I need a very serious photo.
+* trabaj,estudi : Entiendo. Le doy el formulario correcto. = I understand. I'll give you the right form.
+~ Necesito un permiso para estudiar en México. = I need a permit to study in Mexico.
+! ¿Cuánto tiempo piensa quedarse? = How long do you plan to stay?
+~ Pienso quedarme seis meses. = I plan to stay six months.
+! Perfecto. Ahora usted: pregúnteme algo sobre el trámite. Con usted, por favor. = Perfect. Now you: ask me something about the paperwork. Formally, please.
+* cuand,cuant,donde,tarda : Buena pregunta. Tardará unas dos semanas. = Good question. It will take about two weeks.
+~ Disculpe, ¿cuánto tarda el permiso? = Excuse me, how long does the permit take?
+. Firme aquí. ¡Que tenga un buen día! = Sign here. Have a good day!
+N Talking to usted
+n With strangers, older people and officials, use usted and its verb forms, which match he and she. For instructions, swap the vowel: -ar verbs take e (hable, espere), and -er and -ir verbs take a (coma, escriba). For several people add n: hablen, coman. Irregular: vaya, sea, dé, sepa. The short words follow a yes and go before a no: siéntese, no se siente.
+> Espere un momento, por favor. = Wait a moment, please.
+> No se vaya todavía. = Don't leave yet.
+? ___ aquí, señor. = Firme = Firma,Firmar = Sign here, sir.
+? No ___ la puerta, por favor. = abra = abre,abrir = Don't open the door, please.
+? ___ ustedes a la ventanilla dos. = Vayan = Van,Ir = Go to window two.
+? ___, por favor. = Siéntese = Se siente,Siéntate usted = Sit down, please.
+K Act as a receptionist: welcome a visitor, ask for their details, and explain where to go.
+M Write a short formal email in Spanish asking for information. Start with Estimado señor or Estimada señora.
+
+#before|⏪|What had happened|Tell stories with flashbacks
+W darse cuenta = to realize ; el lío = mess ; la culpa = fault ; el testigo = witness ; la prueba = proof ; el juez = judge ; la cárcel = jail ; el crimen = crime ; inocente = innocent ; culpable = guilty ; sospechar = to suspect ; investigar = to investigate ; confesar = to confess ; escapar = to escape ; la pista = clue ; el misterio = mystery ; el detective = detective ; la joya = jewel ; el cajón = drawer ; cerrar con llave = to lock ; sin querer = by accident ; a propósito = on purpose ; para entonces = by then ; apenas = hardly ; recién = just recently ; antes de que = before something happens ; por culpa de = because of ; mientras tanto = meanwhile
+S Cuando llegué, ya se habían ido. = When I arrived, they had already left.
+S Me di cuenta de que había perdido las llaves. = I realized that I had lost the keys.
+S Nunca había visto tanta nieve. = I had never seen so much snow.
+S No fue mi culpa. = It wasn't my fault.
+S Lo rompí sin querer. = I broke it by accident.
+S El detective encontró una pista. = The detective found a clue.
+S Alguien había dejado la puerta abierta. = Someone had left the door open.
+S ¿Ya habías estado en Perú antes? = Had you been to Peru before?
+D Who ate the cake?
+A ¿Quién se comió el pastel? = Who ate the cake?
+B Yo no fui. Cuando entré, ya había desaparecido. = It wasn't me. When I came in, it had already disappeared.
+A ¿Y qué habías hecho antes? = And what had you done before that?
+B Había salido a pasear al perro. = I had gone out to walk the dog.
+A ¿Y por qué tienes chocolate en la camisa? = And why do you have chocolate on your shirt?
+B Está bien... ¡fue a propósito! = All right... it was on purpose!
++ There is chocolate on the shirt.
+- The dog ate the cake.
+R El collar de la señora Montes = Mrs. Montes's necklace
+P El detective Ruiz llegó a la mansión a las nueve. = Detective Ruiz arrived at the mansion at nine.
+P El collar de la señora Montes había desaparecido durante la cena. = Mrs. Montes's necklace had disappeared during dinner.
+P —Lo había dejado en el cajón —dijo ella—. Lo había cerrado con llave. = "I had left it in the drawer," she said. "I had locked it."
+P El detective habló con los cuatro invitados. = The detective spoke with the four guests.
+P Nadie había salido del comedor, excepto el perro. = Nobody had left the dining room, except the dog.
+P Ruiz miró el jardín y vio que alguien había movido la tierra. = Ruiz looked at the garden and saw that someone had moved the soil.
+P Allí, junto a tres huesos, estaba el collar. = There, next to three bones, was the necklace.
+P La señora Montes se dio cuenta de que no había cerrado el cajón. = Mrs. Montes realized that she had not locked the drawer.
+P —Caso resuelto —dijo Ruiz—. El culpable quiere una galleta. = "Case solved," said Ruiz. "The guilty one wants a cookie."
+Q Who took the necklace? = The dog = A guest = The detective
+Q What mistake had Mrs. Montes made? = She hadn't locked the drawer = She wore it to dinner = She called late
+C Detective Rac = Something is missing and Rac has questions.
+! Soy el detective Rac. Alguien se comió mi sándwich. ¿Dónde estaba usted ayer a las ocho? = I'm Detective Rac. Someone ate my sandwich. Where were you yesterday at eight?
+* casa : En casa... ¿y quién lo puede confirmar? = At home... and who can confirm it?
+* no : Mmm, eso es sospechoso. = Hmm, that's suspicious.
+~ Estaba en casa con mi familia. = I was at home with my family.
+! ¿Qué había hecho usted antes de las ocho? = What had you done before eight?
+* com,cen : ¿Ya había cenado? Entonces no tenía hambre. Interesante. = You had already had dinner? Then you weren't hungry. Interesting.
+~ Ya había cenado y había visto una película. = I had already had dinner and watched a movie.
+! ¿Vio algo extraño? = Did you see anything strange?
+* perr,gat,anim,sombr : ¡Una pista! Siga, por favor. = A clue! Go on, please.
+~ Sí, vi que alguien había abierto la ventana. = Yes, I saw that someone had opened the window.
+! Entonces, según usted, ¿quién es el culpable? = So, according to you, who is the guilty one?
+* tu,usted,rac,mapach : ¿Yo? Eh... bueno... ¡es posible! = Me? Uh... well... it's possible!
+~ Creo que el culpable es usted, detective. = I think the guilty one is you, detective.
+. Caso cerrado. Gracias por su ayuda. = Case closed. Thank you for your help.
+N What had happened before
+n To go one step further back in the past, use había, habías, había, habíamos, habían plus the done form: había comido means I had eaten. It shows which of two past events came first.
+> Cuando llegamos, la película ya había empezado. = When we arrived, the movie had already started.
+> Nunca había probado el mate. = I had never tried mate.
+? Ella ya ___ salido. = había = ha,habías = She had already left.
+? Nosotros no ___ comido. = habíamos = hemos sido,habían = We hadn't eaten.
+? Me dijo que lo había ___. = visto = vio,ver = He told me he had seen it.
+? Cuando llegué, el tren ya ___. = se había ido = se fue ya,se va = When I arrived, the train had already left.
+K Tell a mystery: something disappeared. Say what had happened before, and who did it.
+M Tell someone about a day when everything had already gone wrong before breakfast.
+
+#change|🦋|Becoming someone new|Talk about change and personal growth
+W volverse = to become by nature ; hacerse = to become by effort ; ponerse = to become for a moment ; convertirse en = to turn into ; cambiar de opinión = to change your mind ; acostumbrarse = to get used to ; enamorarse = to fall in love ; divorciarse = to get divorced ; jubilarse = to retire ; madurar = to mature ; el cambio = change ; la etapa = stage ; la meta = goal ; el hábito = habit ; el esfuerzo = effort ; el fracaso = failure ; superar = to overcome ; atreverse = to dare ; rendirse = to give up ; arrepentirse = to regret ; maduro de carácter = mature person ; independiente = independent ; capaz = capable ; rojo de vergüenza = red with embarrassment ; poco a poco = little by little ; de nuevo = again ; a partir de = from then on ; al principio = at first
+S Se puso nervioso antes del examen. = He got nervous before the test.
+S Mi hermana se hizo abogada. = My sister became a lawyer.
+S Me estoy acostumbrando al frío. = I'm getting used to the cold.
+S El pueblo se convirtió en una ciudad. = The town turned into a city.
+S Poco a poco fui mejorando. = Little by little I got better.
+S No te rindas. = Don't give up.
+S Me atreví a hablar con ella. = I dared to talk to her.
+S Cambié de opinión. = I changed my mind.
+D After ten years
+A ¡Cuánto has cambiado! = How you've changed!
+B Sí, me hice profesor y me mudé a la costa. = Yes, I became a teacher and moved to the coast.
+A Antes te ponías rojo cuando hablabas en público. = You used to turn red when you spoke in public.
+B Al principio fue difícil, pero me acostumbré. = At first it was hard, but I got used to it.
+A Yo me volví más tranquilo. = I became calmer.
+B ¿Tú? ¡No lo creo! = You? I don't believe it!
++ One of them became a teacher.
+- He is still scared of speaking in public.
+R Empezar a los setenta = Starting at seventy
+P Cuando mi abuelo se jubiló, se puso muy triste. = When my grandfather retired, he got very sad.
+P No sabía qué hacer con tanto tiempo. = He didn't know what to do with so much time.
+P Un día vio un anuncio de clases de natación. = One day he saw an ad for swimming classes.
+P Nunca había aprendido a nadar y le daba vergüenza. = He had never learned to swim and it embarrassed him.
+P Al principio, apenas se atrevía a entrar en el agua. = At first, he hardly dared to get into the water.
+P Poco a poco, perdió el miedo. = Little by little, he lost his fear.
+P A los dos años, se convirtió en campeón de su categoría. = After two years, he became champion of his category.
+P Había solo un competidor más, pero no importa. = There was only one other competitor, but it doesn't matter.
+P —Lo difícil no es aprender —dice—, sino atreverse. = "The hard part isn't learning," he says, "but daring."
+Q Why was the grandfather sad? = He had nothing to do = He was sick = He lost a race
+Q What does he say is hard? = Daring = Swimming = Getting old
+C How you've changed = Rac wants to know how you have grown.
+! ¿Cómo has cambiado en los últimos años? = How have you changed in recent years?
+* alto,crec : ¡Y seguirás creciendo! = And you'll keep growing!
+* tranquil,madur,seguro,fuert : Eso es un gran cambio. ¡Felicidades! = That's a big change. Congratulations!
+~ Me he vuelto más independiente. = I have become more independent.
+! ¿Hay algo que te costó mucho aprender? = Is there something that was very hard for you to learn?
+* español : ¡Y mírate ahora, hablando conmigo! = And look at you now, talking with me!
+~ Me costó mucho aprender a hablar en público. = Learning to speak in public was very hard for me.
+! ¿Qué te pone nervioso? = What makes you nervous?
+* exam : Los exámenes ponen nervioso a todo el mundo. = Tests make everyone nervous.
+~ Me pongo nervioso antes de los exámenes. = I get nervous before tests.
+! ¿En qué te gustaría convertirte? = What would you like to become?
+~ Me gustaría convertirme en una persona más valiente. = I'd like to become a braver person.
+. Poco a poco lo lograrás. ¡No te rindas nunca! = Little by little you'll make it. Never give up!
+N Four ways to become
+n English uses become or get for everything. Spanish chooses. Ponerse is a quick change of mood or looks: se puso triste. Hacerse is a change by choice or effort: se hizo médico. Volverse is a deep change of character: se volvió más serio. Convertirse en is turning into something else: se convirtió en un héroe.
+> Me puse rojo. = I turned red.
+> Se volvió loco. = He went crazy.
+? Ana ___ nerviosa ayer. = se puso = se hizo,se convirtió = Ana got nervous yesterday.
+? Luis ___ abogado. = se hizo = se puso,se volvió en = Luis became a lawyer.
+? El agua se convirtió ___ hielo. = en = a,de = The water turned into ice.
+? Con los años ___ más amable. = se volvió = se puso a,se convirtió = Over the years he became kinder.
+K Tell the story of a change in your life: before, what happened, and how you are now.
+M Name one thing you have got better at this month, in Spanish, and how you did it.
+
+#said|🗣️|He said, she said|Pass on what people told you
+W el chisme = gossip ; el rumor = rumor ; afirmar = to state ; negar = to deny ; comentar = to comment ; admitir = to admit ; avisar = to let someone know ; recordarle = to remind ; discutir = to argue ; la discusión = argument ; la conversación = conversation ; el malentendido = misunderstanding ; la entrevista = interview ; el periodista = journalist ; la declaración = statement ; la fuente = source ; según = according to ; supuestamente = supposedly ; el detalle = detail ; confiar en = to trust ; guardar un secreto = to keep a secret ; exagerar = to exaggerate ; interrumpir = to interrupt ; repetir = to repeat ; aclarar = to clear up ; palabra por palabra = word for word ; de parte de = on behalf of ; en persona = in person
+S Me dijo que estaba cansada. = She told me that she was tired.
+S Dijeron que vendrían a las ocho. = They said they would come at eight.
+S Me preguntó si quería café. = He asked me if I wanted coffee.
+S Me pidió que lo llamara. = He asked me to call him.
+S Según el periódico, no es verdad. = According to the newspaper, it's not true.
+S ¿Qué te dijo el médico? = What did the doctor tell you?
+S Fue un malentendido. = It was a misunderstanding.
+S Avísame cuando llegues. = Let me know when you arrive.
+D The phone message
+A Llamó tu jefa. = Your boss called.
+B ¿Qué dijo? = What did she say?
+A Dijo que la reunión era a las nueve, no a las diez. = She said the meeting was at nine, not at ten.
+B ¿Algo más? = Anything else?
+A Me preguntó si habías terminado el informe. = She asked me if you had finished the report.
+B ¿Y qué le contestaste? = And what did you answer?
+A Que no hablabas de otra cosa. = That you talked about nothing else.
++ The meeting is at nine.
+- The boss came in person.
+R El rumor = The rumor
+P El lunes, Elena dijo que le dolía un diente. = On Monday, Elena said that her tooth hurt.
+P El martes, un compañero comentó que Elena estaba enferma. = On Tuesday, a colleague commented that Elena was sick.
+P El miércoles, alguien dijo que Elena estaba en el hospital. = On Wednesday, someone said that Elena was in the hospital.
+P El jueves, el jefe preguntó si Elena iba a dejar el trabajo. = On Thursday, the boss asked if Elena was going to leave her job.
+P El viernes, Elena entró en la oficina con una sonrisa perfecta. = On Friday, Elena came into the office with a perfect smile.
+P Encontró flores, tarjetas y a tres personas llorando. = She found flowers, cards and three people crying.
+P —¿Quién se murió? —preguntó. = "Who died?" she asked.
+P Todos se miraron en silencio. = Everyone looked at each other in silence.
+P —Tú, según la última versión —contestó el jefe. = "You, according to the latest version," the boss answered.
+Q What was really wrong with Elena? = A toothache = A broken leg = Nothing ever
+Q What grew during the week? = A rumor = A debt = A plant
+C Pass it on = Rac missed a conversation and wants the details.
+! No pude ir a la fiesta. ¿Con quién hablaste últimamente? ¿Qué te dijo? = I couldn't go to the party. Who did you talk to lately? What did they tell you?
+* dijo que,conto,contó : ¡No me digas! Cuéntame más. = You don't say! Tell me more.
+~ Hablé con Ana. Me dijo que estaba muy cansada. = I talked to Ana. She told me she was very tired.
+! ¿Y te preguntó algo? = And did they ask you anything?
+~ Sí, me preguntó si quería ir al cine. = Yes, she asked me if I wanted to go to the movies.
+! ¿Qué le contestaste? = What did you answer?
+* si,no : Ah, ya entiendo. = Ah, I see.
+~ Le dije que sí, pero que no tenía mucho dinero. = I told her yes, but that I didn't have much money.
+! ¿Te contó algún secreto? A mí me lo puedes decir. = Did she tell you any secret? You can tell me.
+* no,secreto,puedo : ¡Muy bien! Sabes guardar un secreto. = Very good! You can keep a secret.
+~ Me pidió que no dijera nada. = She asked me not to say anything.
+. Respeto eso. ¡Eres un buen amigo! = I respect that. You're a good friend!
+N Reporting what someone said
+n When you pass on words with dijo que, the verbs step back in time. Estoy cansado becomes dijo que estaba cansado. Vendré becomes dijo que vendría. He comido becomes dijo que había comido. For a yes or no question use si: me preguntó si tenía hambre.
+> «Tengo hambre» → Dijo que tenía hambre. = "I'm hungry" → He said he was hungry.
+> «¿Vienes?» → Me preguntó si venía. = "Are you coming?" → He asked me if I was coming.
+? Dijo que ___ enfermo. = estaba = está ser,estar = He said he was sick.
+? Me preguntó ___ quería agua. = si = que,sí = He asked me if I wanted water.
+? Dijeron que ___ mañana. = vendrían = vinieron,venir = They said they would come tomorrow.
+? Ella dijo que ya ___ comido. = había = ha sido,hubo = She said she had already eaten.
+K Retell a real conversation you had this week: who said what, what they asked, what you answered.
+M Watch two minutes of an interview in any language and report it in Spanish: dijo que..., preguntó si...
+
+#ifwhen|🚦|If and when|Make plans with conditions
+W en cuanto = as soon as ; hasta que = until something happens ; a menos que = unless ; en caso de que = in case ; siempre que = as long as ; el clima = climate ; el paraguas roto = broken umbrella ; el plan de emergencia = emergency plan ; el riesgo = risk ; la consecuencia = consequence ; el trato = deal ; la condición = condition ; la excusa = excuse ; faltar = to be missing ; sobrar = to be left over ; alcanzar = to reach ; ponerse de acuerdo = to come to an agreement ; aprovechar = to make the most of ; la tienda de campaña = tent ; la fogata = campfire ; la linterna = flashlight ; la mochila = backpack ; el saco de dormir = sleeping bag ; el repelente = bug spray ; acampar = to camp ; por si acaso = just in case ; de lo contrario = otherwise ; tarde o temprano = sooner or later
+S Si llueve, nos quedamos en casa. = If it rains, we stay home.
+S Cuando llegues, llámame. = When you arrive, call me.
+S Te ayudaré si tengo tiempo. = I'll help you if I have time.
+S No saldremos hasta que pare la lluvia. = We won't go out until the rain stops.
+S En cuanto termine, te aviso. = As soon as I finish, I'll let you know.
+S Cuando sea mayor, viajaré mucho. = When I'm older, I'll travel a lot.
+S Lleva una linterna, por si acaso. = Bring a flashlight, just in case.
+S Si quieres, vamos juntos. = If you want, we'll go together.
+D Camping plans
+A Si hace buen tiempo, acampamos el sábado. = If the weather is good, we'll camp on Saturday.
+B ¿Y si llueve? = And if it rains?
+A Si llueve, dormimos en el coche. = If it rains, we'll sleep in the car.
+B Cuando lleguemos, yo preparo la fogata. = When we arrive, I'll prepare the campfire.
+A Perfecto. En cuanto oscurezca, comemos. = Perfect. As soon as it gets dark, we'll eat.
+B ¿Y si vienen los osos? = And if the bears come?
++ They have a plan for rain.
+- They will stay in a hotel.
+R La tienda de campaña = The tent
+P Mi padre dijo: «Si seguimos las instrucciones, será fácil». = My father said, "If we follow the instructions, it will be easy."
+P Las instrucciones estaban en japonés. = The instructions were in Japanese.
+P —Cuando terminemos, comeremos —prometió. = "When we finish, we'll eat," he promised.
+P Tres horas más tarde, sobraban cuatro piezas y faltaba una pared. = Three hours later, there were four pieces left over and a wall was missing.
+P —Si no llueve, no hay problema —dijo mi madre. = "If it doesn't rain, there's no problem," my mother said.
+P Tarde o temprano, siempre llueve. = Sooner or later, it always rains.
+P Dormimos los cuatro en el coche, mojados y muertos de risa. = All four of us slept in the car, wet and laughing our heads off.
+P Cuando tenga hijos, los llevaré a acampar. = When I have children, I'll take them camping.
+P Pero llevaré un hotel, por si acaso. = But I'll bring a hotel, just in case.
+Q What was the problem with the instructions? = They were in Japanese = They got wet = They were lost
+Q Where did the family sleep? = In the car = In the tent = In a hotel
+C Plan the weekend = You and Rac are making plans.
+! ¡Vamos a hacer planes! Si hace sol el sábado, ¿qué hacemos? = Let's make plans! If it's sunny on Saturday, what do we do?
+* playa,nad,parque : ¡Genial! Yo llevo la comida. = Great! I'll bring the food.
+~ Si hace sol, vamos a la playa. = If it's sunny, we'll go to the beach.
+! ¿Y si llueve? = And if it rains?
+* casa,pelicul,cine,jug : Perfecto, me gustan los días tranquilos. = Perfect, I like quiet days.
+~ Si llueve, nos quedamos en casa y vemos una película. = If it rains, we'll stay home and watch a movie.
+! Yo llego a las diez. ¿Qué harás en cuanto yo llegue? = I'll arrive at ten. What will you do as soon as I arrive?
+~ En cuanto llegues, prepararé el desayuno. = As soon as you arrive, I'll make breakfast.
+! Una pregunta personal: ¿qué harás cuando hables español perfectamente? = A personal question: what will you do when you speak perfect Spanish?
+~ Cuando hable español, viajaré por América del Sur. = When I speak Spanish, I'll travel around South America.
+. ¡Trato hecho! Nos vemos el sábado, llueva o no. = It's a deal! See you on Saturday, rain or not.
+N If and when
+n After si for a real possibility, use the normal present: si tengo tiempo, iré. Never put the special form there. After cuando, en cuanto and hasta que, when the moment is still in the future, use the special form: cuando llegues, llámame. For habits, use the normal form: cuando llego a casa, como.
+> Si puedes, ven. = If you can, come.
+> Cuando puedas, ven. = Whenever you can, come.
+? Si ___ tiempo, te llamo. = tengo = tenga,tendré = If I have time, I'll call you.
+? Cuando ___ a casa, avísame. = llegues = llegas,llegarás = When you get home, let me know.
+? No comeremos hasta que ellos ___. = vengan = vienen,vendrán = We won't eat until they come.
+? Siempre que llueve, me ___ en casa. = quedo = quede,quedaré a = Whenever it rains, I stay home.
+K Plan a trip with a backup plan for everything: if it rains, if the car breaks down, when you arrive.
+M Make three plans for this week out loud, each with si or cuando.
+
+#prep|🧲|Words that go together|Use the small words natives use
+W soñar con = to dream about ; enamorarse de = to fall in love with ; casarse con = to marry ; pensar en = to think about ; depender de = to depend on ; consistir en = to consist of ; tratar de = to try to ; acordarse de = to remember about ; olvidarse de = to forget about ; quejarse de = to complain about ; reírse de = to laugh at ; contar con = to count on ; empezar a = to begin to ; volver a = to do again ; ayudar a = to help to ; invitar a = to invite to ; negarse a = to refuse to ; dedicarse a = to do for a living ; parecerse a = to look like ; oler a = to smell of ; saber a = to taste like ; estar a punto de = to be about to ; tener ganas de = to feel like ; darse prisa = to hurry up ; echar de menos = to miss ; hacer caso = to pay attention to ; tener razón = to be right ; estar de acuerdo = to agree
+S Sueño con viajar por el mundo. = I dream about traveling the world.
+S ¿En qué estás pensando? = What are you thinking about?
+S Me acuerdo de ti. = I remember you.
+S Tengo ganas de dormir. = I feel like sleeping.
+S Puedes contar conmigo. = You can count on me.
+S Te pareces a tu madre. = You look like your mother.
+S Estoy a punto de salir. = I'm about to leave.
+S Volvió a llamar esta mañana. = He called again this morning.
+D What do you do?
+A ¿A qué te dedicas? = What do you do for a living?
+B Soy músico, pero sueño con abrir un restaurante. = I'm a musician, but I dream about opening a restaurant.
+A ¡Tengo ganas de probar tu comida! = I feel like trying your food!
+B Estoy a punto de encontrar un local. = I'm about to find a place.
+A Si necesitas ayuda, cuenta conmigo. = If you need help, count on me.
+B Gracias. ¿Sabes lavar platos? = Thanks. Can you wash dishes?
++ The musician dreams of a restaurant.
+- The restaurant is already open.
+R El olor de la casa de mi abuela = The smell of my grandmother's house
+P Cada vez que huelo a canela, me acuerdo de mi abuela. = Every time I smell cinnamon, I remember my grandmother.
+P Su cocina olía a pan y a café. = Her kitchen smelled of bread and coffee.
+P Ella se dedicaba a coser vestidos, pero soñaba con ser cantante. = She sewed dresses for a living, but she dreamed of being a singer.
+P Cantaba mientras cosía, y se reía de sus propios errores. = She sang while she sewed, and laughed at her own mistakes.
+P El mes pasado volví a entrar en esa casa por primera vez en años. = Last month I went into that house again for the first time in years.
+P Estaba a punto de irme cuando sentí un olor conocido. = I was about to leave when I noticed a familiar smell.
+P Era mi hija, que preparaba la receta de mi abuela. = It was my daughter, who was making my grandmother's recipe.
+P Estaba cantando. Se parece mucho a ella. = She was singing. She looks a lot like her.
+Q What did the grandmother dream of being? = A singer = A cook = A teacher
+Q Who was cooking at the end? = The writer's daughter = The grandmother = A neighbor
+C Dreams and memories = Rac is in a thoughtful mood.
+! Hoy estoy pensando en la vida. ¿Con qué sueñas tú? = Today I'm thinking about life. What do you dream about?
+* viaj : Viajar... ¡cuenta conmigo! = Travel... count on me!
+* negoc,trabaj,empres,dinero : Un sueño ambicioso. Me gusta. = An ambitious dream. I like it.
+~ Sueño con tener mi propia empresa. = I dream of having my own company.
+! ¿De qué te acuerdas cuando piensas en tu niñez? = What do you remember when you think about your childhood?
+~ Me acuerdo de los veranos en casa de mis abuelos. = I remember the summers at my grandparents' house.
+! ¿A quién te pareces más, a tu madre o a tu padre? = Who do you look like more, your mother or your father?
+* madre,mama : ¡Seguro que ella está orgullosa! = I'm sure she's proud!
+* padre,papa : ¿También tienes su sentido del humor? = Do you have his sense of humor too?
+~ Me parezco a mi padre, pero tengo los ojos de mi madre. = I look like my father, but I have my mother's eyes.
+! ¿Y qué tienes ganas de hacer hoy? = And what do you feel like doing today?
+~ Tengo ganas de salir con mis amigos. = I feel like going out with my friends.
+. ¡Buena idea! Yo estoy a punto de dormirme. = Good idea! I'm about to fall asleep.
+N Verbs with a partner
+n Many verbs always bring the same small word, and it is often different from English: soñar con, pensar en, depender de, casarse con. Learn them as pairs. After the small word, the next verb stays in its basic form: trato de dormir, empiezo a entender. Volver a plus a verb means to do it again.
+> Pienso en ti. = I think about you.
+> Volví a leerlo. = I read it again.
+? Sueño ___ ser piloto. = con = de,en = I dream of being a pilot.
+? Depende ___ tiempo. = del = en el,con el = It depends on the weather.
+? Se casó ___ un médico. = con = a,de = She married a doctor.
+? Empezó ___ llover. = a = de,en = It started to rain.
+K Talk about your dreams, your memories and who you look like. Use at least six verbs from this topic.
+M Pick three verb pairs and use each one in a real sentence today.
+
+#opinion|💬|What do you think?|Agree, disagree and defend your view
+W la opinión = opinion ; el argumento = reasoning ; el punto de vista = point of view ; la ventaja principal = main advantage ; la desventaja = disadvantage ; el tema = topic ; la sociedad = society ; la red social = social network ; la tecnología = technology ; la privacidad = privacy ; la libertad = freedom ; la igualdad = equality ; la pobreza = poverty ; el desempleo = unemployment ; justo = fair ; injusto = unfair ; opinar = to have an opinion ; convencer = to convince ; apoyar = to support ; criticar = to criticize ; por un lado = on one hand ; por otro lado = on the other hand ; además = besides ; en cambio = on the contrary ; en mi opinión = in my opinion ; desde luego = certainly ; al contrario = quite the opposite ; estar en contra = to be against
+S En mi opinión, es una buena idea. = In my opinion, it's a good idea.
+S No estoy de acuerdo contigo. = I don't agree with you.
+S Por un lado es útil, pero por otro lado es peligroso. = On one hand it's useful, but on the other hand it's dangerous.
+S Tienes razón en parte. = You're partly right.
+S ¿Qué opinas de las redes sociales? = What do you think of social networks?
+S Me parece injusto. = It seems unfair to me.
+S Además, es más barato. = Besides, it's cheaper.
+S No me convence. = I'm not convinced.
+D Phones at school
+A Yo creo que deberían prohibir los teléfonos en la escuela. = I think they should ban phones at school.
+B No estoy de acuerdo. Son útiles para buscar información. = I don't agree. They're useful for looking up information.
+A Puede ser, pero los estudiantes se distraen. = Maybe, but students get distracted.
+B Entonces hay que enseñarles a usarlos bien. = Then we have to teach them to use them well.
+A Me parece un buen argumento. = That seems like a good argument to me.
+B ¿Ves? Además, lo busqué en mi teléfono. = See? Besides, I looked it up on my phone.
++ They discuss banning phones.
+- They agree from the beginning.
+R La familia sin pantallas = The family without screens
+P Mi madre opinaba que pasábamos demasiado tiempo con el teléfono. = My mother thought we spent too much time on our phones.
+P Por eso propuso una semana sin pantallas. = That's why she proposed a week without screens.
+P Mi hermano estaba completamente en contra. = My brother was completely against it.
+P —Es una injusticia —decía—. Necesito hablar con mis amigos. = "It's an injustice," he said. "I need to talk to my friends."
+P El primer día fue horrible. El segundo, sacamos un juego de mesa. = The first day was horrible. On the second, we took out a board game.
+P El cuarto día, mi hermano invitó a sus amigos a casa. = On the fourth day, my brother invited his friends home.
+P El domingo, todos admitimos que había sido una buena idea. = On Sunday, we all admitted that it had been a good idea.
+P Todos menos mi madre, que corrió a ver sus mensajes. = All of us except my mother, who ran to check her messages.
+Q Who was against the idea? = The brother = The mother = The father
+Q What is the joke at the end? = The mother ran to her phone = They lost the game = The phones broke
+C Friendly debate = Rac takes the other side, whatever you say.
+! ¡Debate! ¿Crees que la tecnología nos hace más felices? = Debate! Do you think technology makes us happier?
+* si : Mmm, yo creo que no. Antes la gente hablaba más. = Hmm, I don't think so. People used to talk more.
+* no : Pues yo creo que sí. ¡Gracias a ella estamos hablando! = Well, I think so. Thanks to it we're talking!
+~ Por un lado sí, pero también nos quita tiempo. = On one hand yes, but it also takes our time.
+! Dame un argumento. ¡Convénceme! = Give me a reason. Convince me!
+* porque,ademas : No está mal. Pero todavía no me convences del todo. = Not bad. But you haven't fully convinced me yet.
+~ Creo que es útil porque podemos hablar con la familia que está lejos. = I think it's useful because we can talk with family who are far away.
+! ¿Y las redes sociales? ¿Son buenas o malas para los jóvenes? = And social networks? Are they good or bad for young people?
+~ Depende. Son buenas para aprender, pero malas si las usas todo el día. = It depends. They're good for learning, but bad if you use them all day.
+! Última: ¿a qué edad se debería tener un teléfono? = Last one: at what age should people have a phone?
+~ En mi opinión, a los doce o trece años. = In my opinion, at twelve or thirteen.
+. Tienes buenos argumentos. ¡Me has convencido! = You have good arguments. You've convinced me!
+N Building an argument
+n Order your ideas with small signposts: primero, además, por un lado, por otro lado, sin embargo, por eso, en conclusión. To agree: estoy de acuerdo, tienes razón. To disagree kindly: entiendo lo que dices, pero... Remember creo que takes the normal form, and no creo que takes the special one.
+> Es caro; sin embargo, vale la pena. = It's expensive; however, it's worth it.
+> Entiendo lo que dices, pero no estoy de acuerdo. = I understand what you're saying, but I don't agree.
+? Es barato y, ___, es bueno. = además = sin embargo,en cambio = It's cheap and, besides, it's good.
+? Llovía; ___, salimos. = sin embargo = por eso,además = It was raining; however, we went out.
+? No creo que ___ justo. = sea = es,será = I don't think it's fair.
+? Estoy de acuerdo ___ ella. = con = a,de = I agree with her.
+K Pick a topic you care about. Give two reasons for it, one against it, and your conclusion.
+M Read one headline and give your opinion aloud in three sentences.
+
+#work2|💼|Work and money|Talk about jobs, business and money
+W la empresa = company ; el negocio = business ; el empleado = employee ; el puesto = position ; el contrato = contract ; contratar = to hire ; despedir = to fire ; renunciar = to resign ; el ingreso = income ; el gasto = expense ; la deuda = debt ; el préstamo = loan ; el impuesto = tax ; la inversión = investment ; invertir = to invest ; el socio = business partner ; el mercado = market ; la venta = sale ; el producto = product ; el servicio = service ; la competencia = competition ; el horario = schedule ; las horas extra = overtime ; el currículum = résumé ; la habilidad = skill ; tener éxito = to be successful ; a cargo de = in charge of ; a tiempo completo = full-time
+S Trabajo a tiempo completo en una empresa pequeña. = I work full-time at a small company.
+S Quiero empezar mi propio negocio. = I want to start my own business.
+S Estoy a cargo de las ventas. = I'm in charge of sales.
+S La contrataron la semana pasada. = They hired her last week.
+S ¿Cuál es el horario? = What is the schedule?
+S Necesitamos reducir los gastos. = We need to cut expenses.
+S Renunció porque le pagaban mal. = He resigned because they paid him badly.
+S El cliente siempre pide descuentos. = The customer always asks for discounts.
+D The interview
+A Cuénteme un poco sobre usted. = Tell me a bit about yourself.
+B He trabajado tres años como vendedor. = I've worked for three years as a salesman.
+A ¿Por qué quiere este puesto? = Why do you want this position?
+B Porque me gusta su producto y quiero aprender más. = Because I like your product and I want to learn more.
+A ¿Cuál es su mayor debilidad? = What is your biggest weakness?
+B Trabajo demasiado... y hablo demasiado. = I work too much... and I talk too much.
++ The candidate has sales experience.
+- The candidate doesn't like the product.
+R El carrito de jugos = The juice cart
+P Camila tenía dieciséis años cuando empezó su negocio. = Camila was sixteen when she started her business.
+P Con sus ahorros compró naranjas y una mesa vieja. = With her savings she bought oranges and an old table.
+P El primer día vendió cuatro jugos, todos a su familia. = The first day she sold four juices, all to her family.
+P En vez de rendirse, preguntó a la gente qué quería. = Instead of giving up, she asked people what they wanted.
+P Descubrió que los corredores del parque querían algo frío a las siete de la mañana. = She discovered that the runners in the park wanted something cold at seven in the morning.
+P Cambió el horario, cambió de lugar y dobló el precio. = She changed the hours, changed the place and doubled the price.
+P En un mes ganó más que su hermano mayor. = In a month she earned more than her older brother.
+P —No vendo jugo —dice—. Vendo lo que la gente necesita cuando lo necesita. = "I don't sell juice," she says. "I sell what people need when they need it."
+Q What made the business work? = Asking people what they wanted = Lower prices = A bigger table
+Q Who bought her juice later? = Runners in the park = Only family = Students at school
+C Job interview = Rac is hiring. Speak with usted.
+! Buenos días. Cuénteme, ¿qué experiencia tiene? = Good morning. Tell me, what experience do you have?
+* trabaj,años,vend,negoc : Muy interesante. Siga, por favor. = Very interesting. Go on, please.
+* no,ningun,poca : No se preocupe. Todos empezamos así. = Don't worry. We all start like that.
+~ He trabajado en una tienda durante un año. = I have worked in a store for a year.
+! ¿Cuáles son sus mejores habilidades? = What are your best skills?
+~ Soy trabajador y aprendo muy rápido. = I'm hard-working and I learn very fast.
+! Imagine que un cliente está furioso. ¿Qué haría usted? = Imagine a customer is furious. What would you do?
+* escuch,disculp : Excelente respuesta. Escuchar es la clave. = Excellent answer. Listening is the key.
+~ Lo escucharía con calma y buscaría una solución. = I would listen to him calmly and look for a solution.
+! ¿Tiene alguna pregunta para mí? = Do you have any questions for me?
+* sueldo,pag,horario : Buena pregunta. Pagamos en pizza. = Good question. We pay in pizza.
+~ Sí, ¿cuál es el horario? = Yes, what is the schedule?
+. ¡Está contratado! Empieza el lunes. = You're hired! You start on Monday.
+N How long have you been...?
+n For something that started earlier and still goes on, use llevar plus time plus the -ando form: llevo dos años trabajando aquí. Or use hace plus time plus que: hace dos años que trabajo aquí. For something finished, hace means ago: empecé hace dos años.
+> Llevo un mes estudiando español. = I've been studying Spanish for a month.
+> Empecé hace un mes. = I started a month ago.
+? ___ tres años viviendo aquí. = Llevo = Hago,Soy = I've been living here for three years.
+? Llegué ___ dos días. = hace = desde,por = I arrived two days ago.
+? ¿Cuánto tiempo llevas ___? = esperando = esperar,esperas = How long have you been waiting?
+? Hace un año ___ la conozco. = que = de,desde = I've known her for a year.
+K Pitch a business idea in Spanish: what it sells, who wants it, what it costs, why it will work.
+M Describe your own project to someone in Spanish in one minute.
+
+#media|🎬|Movies, books and news|Recommend and review things
+W la serie = series ; el capítulo = chapter ; el personaje = character ; el protagonista = main character ; el actor = actor ; la escena = scene ; el final = ending ; la trama = plot ; el guion = script ; el director = director ; la novela = novel ; el autor = author ; el poema = poem ; la obra de teatro = play ; el programa = show ; el canal = channel ; el anuncio = advertisement ; la comedia = comedy ; el terror = horror ; la risa = laughter ; emocionante = exciting ; aburridísimo = extremely boring ; gracioso = funny ; conmovedor = moving ; tratarse de = to be about ; estrenar = to premiere ; engancharse = to get hooked ; no soportar = can't stand
+S ¿De qué se trata la película? = What is the movie about?
+S Se trata de dos hermanos que se pierden. = It's about two brothers who get lost.
+S El final me sorprendió. = The ending surprised me.
+S No soporto las películas de terror. = I can't stand horror movies.
+S Te va a encantar esta serie. = You're going to love this series.
+S Me enganché desde el primer capítulo. = I got hooked from the first episode.
+S Es la novela más conmovedora que he leído. = It's the most moving novel I've read.
+S No me cuentes el final. = Don't tell me the ending.
+D What should we watch?
+A ¿Qué vemos esta noche? = What shall we watch tonight?
+B Algo que nos haga reír. = Something that makes us laugh.
+A Hay una comedia que recomiendan mucho. = There's a comedy that people recommend a lot.
+B ¿De qué se trata? = What is it about?
+A De un hombre que hereda un zoológico. = About a man who inherits a zoo.
+B Perfecto, con tal de que no cantes encima. = Perfect, as long as you don't sing over it.
++ They choose a comedy.
+- They want something scary.
+R El crítico = The critic
+P Don Ernesto escribía críticas de cine en el periódico local. = Don Ernesto wrote movie reviews in the local newspaper.
+P Nunca le gustaba nada: los actores eran malos, la trama era absurda, el final era previsible. = He never liked anything: the actors were bad, the plot was absurd, the ending was predictable.
+P Un día, unos estudiantes lo invitaron a hacer su propia película. = One day, some students invited him to make his own movie.
+P —Es facilísimo —dijo él. = "It's extremely easy," he said.
+P Trabajó seis meses sin dormir. = He worked six months without sleeping.
+P El día del estreno había doce personas en la sala. = On premiere day there were twelve people in the theater.
+P A la mitad, se habían ido diez. = By the middle, ten had left.
+P Los otros dos eran su esposa y el hombre que limpiaba. = The other two were his wife and the cleaning man.
+P Desde entonces, todas sus críticas empiezan igual: «Hacer una película es muy difícil». = Since then, all his reviews begin the same way: "Making a movie is very difficult."
+Q What was Don Ernesto's job? = Movie critic = Actor = Cinema cleaner
+Q What did he learn? = Making movies is hard = Students are lazy = Nobody likes comedies
+C Movie night = Rac needs something new to watch.
+! Necesito una recomendación. ¿Cuál es tu película o serie favorita? = I need a recommendation. What's your favorite movie or series?
+~ Mi película favorita es El rey león. = My favorite movie is The Lion King.
+! No la he visto. ¿De qué se trata? = I haven't seen it. What is it about?
+* amor : ¡Ay, el amor! Voy a necesitar pañuelos. = Oh, love! I'm going to need tissues.
+* muer,guerra,terror,mied : Parece intensa. ¿La puedo ver con la luz encendida? = Sounds intense. Can I watch it with the light on?
+~ Se trata de un león joven que pierde a su padre y tiene que volver a casa. = It's about a young lion who loses his father and has to return home.
+! ¿Qué es lo que más te gusta de ella? = What do you like most about it?
+* music,cancion : La música puede cambiar toda una escena. = Music can change a whole scene.
+* person,actor : Un buen personaje es como un amigo. = A good character is like a friend.
+~ Me gusta la música, y el final es muy conmovedor. = I like the music, and the ending is very moving.
+! ¿Y hay alguna película que no soportes? = And is there any movie you can't stand?
+~ No soporto las películas de terror. = I can't stand horror movies.
+. Apuntado. ¡Esta noche preparo palomitas! = Noted. Tonight I'm making popcorn!
+N Looking for someone or something that...
+n When you describe something you want but haven't found, use the special form: busco un libro que sea divertido. When it is real and known, use the normal form: tengo un libro que es divertido. The same happens with things that don't exist: no hay nadie que lo sepa.
+> Busco una casa que tenga jardín. = I'm looking for a house with a garden (any).
+> Tengo una casa que tiene jardín. = I have a house that has a garden.
+? Quiero ver algo que me ___ reír. = haga = hace,hará = I want to watch something that makes me laugh.
+? Conozco a un hombre que ___ diez idiomas. = habla = hable,hablar = I know a man who speaks ten languages.
+? No hay nadie que ___ la respuesta. = sepa = sabe,saber = There's nobody who knows the answer.
+? Busco un teléfono que no ___ caro. = sea = es,será = I'm looking for a phone that isn't expensive.
+K Review a movie, series or book: what it's about, the best part, the worst part, and who should see it.
+M Switch one show you already know to Spanish audio with Spanish subtitles and watch ten minutes.
+
+#chat|🧉|Small talk|Start, keep going and end a conversation
+W charlar un rato = to chat for a while ; por cierto que = incidentally ; o sea = I mean ; pues = well then ; a ver = let's see ; es que = the thing is ; fíjate = just imagine ; no me digas = you don't say ; qué va = no way ; claro que sí = of course yes ; vale = okay in Spain ; menos mal = thank goodness ; ni idea = no idea ; qué bárbaro = wow ; total = in short ; la verdad es que = the truth is ; me da igual = I don't mind ; qué más da = what does it matter ; ya veo = I see ; cambiar de tema = to change the subject ; quedarse callado = to go quiet ; despedirse = to say goodbye ; nos vemos = see you ; un saludo = regards ; encontrarse con = to run into ; ponerse al día = to catch up ; desde hace = for the past ; cuánto tiempo = long time no see
+S ¡Cuánto tiempo sin verte! = I haven't seen you for so long!
+S Pues la verdad es que no lo sé. = Well, the truth is I don't know.
+S Es que ayer no pude dormir. = The thing is, I couldn't sleep yesterday.
+S ¡No me digas! ¿Y qué pasó? = You don't say! And what happened?
+S A ver, explícame otra vez. = Let's see, explain it to me again.
+S Me da igual, elige tú. = I don't mind, you choose.
+S Menos mal que llegaste. = Thank goodness you arrived.
+S Bueno, me tengo que ir. ¡Nos vemos! = Well, I have to go. See you!
+D Running into a friend
+A ¡Hombre, cuánto tiempo! ¿Qué es de tu vida? = Hey, long time no see! How's life?
+B Pues nada, trabajando mucho. ¿Y tú? = Oh, nothing much, working a lot. And you?
+A Fíjate, ¡me caso en mayo! = Just imagine, I'm getting married in May!
+B ¡No me digas! ¡Qué alegría! = You don't say! How wonderful!
+A Bueno, me tengo que ir, pero a ver si quedamos. = Well, I have to go, but let's try to meet up.
+B Claro que sí. ¡Un abrazo! = Of course. Big hug!
++ One of them is getting married.
+- They see each other every day.
+R Cinco paradas = Five stops
+P Hay un hombre en mi autobús que habla con todo el mundo. = There is a man on my bus who talks to everyone.
+P Al principio me molestaba. Es que yo, por la mañana, no soy persona. = At first it bothered me. The thing is, in the morning I'm not human.
+P Un día se sentó a mi lado y me dijo: —Menudo frío, ¿eh? = One day he sat next to me and said, "Some cold, huh?"
+P —Pues sí —contesté, y pensé que se quedaría callado. = "Well, yes," I answered, and I thought he would go quiet.
+P ¡Qué va! En cinco paradas me contó toda su vida. = No way! In five stops he told me his whole life.
+P Había sido capitán de un barco y conocía cuarenta países. = He had been the captain of a ship and knew forty countries.
+P La semana pasada no apareció, ni la siguiente. = Last week he didn't appear, nor the next.
+P Hoy, por fin, ha subido al autobús. = Today, at last, he got on the bus.
+P —Menos mal —le he dicho—. Menudo silencio, ¿eh? = "Thank goodness," I said to him. "Some silence, huh?"
+Q What was the man's old job? = Ship's captain = Bus driver = Teacher
+Q How does the writer feel in the end? = Glad he is back = Still bothered = Afraid of him
+C At the bus stop = Just chat. Keep it going as long as you can.
+! ¡Hola! Menudo día, ¿eh? ¿Qué tiempo hace por allí? = Hi! What a day, huh? What's the weather like there?
+* calor,sol : ¡Qué suerte! A mí el sol me da sueño. = Lucky you! The sun makes me sleepy.
+* frio,lluev,niev : ¡Uf! Menos mal que tengo este abrigo de pelo. = Ugh! Thank goodness I have this fur coat.
+~ Pues hace bastante calor. = Well, it's quite hot.
+! Ya veo. ¿Y qué es de tu vida? ¿Alguna novedad? = I see. And how's life? Anything new?
+* nada,igual : Bueno, sin novedades también se vive bien. = Well, no news is a good way to live too.
+~ Pues la verdad es que estoy trabajando mucho. = Well, the truth is I'm working a lot.
+! ¡No me digas! Oye, ¿y qué tal tu familia? = You don't say! Hey, and how's your family?
+~ Todos bien, gracias. ¿Y la tuya? = Everyone's fine, thanks. And yours?
+! La mía, durmiendo todo el día. Ahora pregúntame tú algo. Lo que quieras. = Mine, sleeping all day. Now you ask me something. Anything you want.
+* com,comida,pizza : ¡Pizza fría! Es un arte. = Cold pizza! It's an art.
+* viv,casa,donde : Vivo en un árbol con vistas al supermercado. = I live in a tree with views of the supermarket.
+* haces,hiciste,trabaj : De noche trabajo y de día descanso. = At night I work and in the day I rest.
+~ ¿Qué te gusta hacer los fines de semana? = What do you like to do on weekends?
+. Bueno, ahí viene mi autobús. ¡Nos vemos, y saludos a tu familia! = Well, here comes my bus. See you, and say hi to your family!
+N Sounding natural
+n Real speakers buy time with small words. Pues and bueno start an answer. Es que gives a reason or a soft excuse. A ver means let me think. O sea explains again in other words. To keep someone talking, react: ¿en serio?, ¡no me digas!, ¿y luego qué pasó? Silence feels longer than it is, so a good pues helps.
+> Pues... a ver... creo que sí. = Well... let's see... I think so.
+> No puedo ir. Es que tengo examen. = I can't go. The thing is, I have a test.
+? ___ no tengo dinero. = Es que = O sea que,A ver = The thing is, I don't have money.
+? —Me caso en mayo. —¡No me ___! = digas = dices,diga = "I'm getting married in May." "You don't say!"
+? —¿Playa o montaña? —Me da ___. = igual = mismo,bien = "Beach or mountains?" "I don't mind."
+? ¡Cuánto ___ sin verte! = tiempo = año,rato de = Long time no see!
+K Hold a one-person conversation: greet someone, give news, react to theirs, change the subject, say goodbye.
+M Have one real conversation in Spanish this week, even two minutes. Start with ¿Qué tal?

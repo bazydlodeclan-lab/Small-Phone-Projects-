@@ -1,0 +1,53 @@
+name: Talkoon
+on:
+  push: { paths: ['talkoon/**', '.github/workflows/talkoon.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: 'talkoon-${{ github.ref }}', cancel-in-progress: true }
+defaults: { run: { working-directory: talkoon } }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: talkoon/**/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: failed-tests, path: talkoon/test-results }
+      - run: npm ci && npm run check && npm test
+        working-directory: talkoon/server
+      - uses: actions/upload-artifact@v4
+        with: { name: Talkoon-web, path: talkoon/dist }
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: talkoon/package-lock.json }
+      - run: npm ci
+      - run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with: { name: Talkoon-windows, path: talkoon/release/*.exe }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm, cache-dependency-path: talkoon/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle, cache-dependency-path: 'talkoon/android/**/*.gradle*' }
+      - run: npm ci
+      - run: npm run android
+      - run: ./gradlew assembleDebug
+        working-directory: talkoon/android
+      - uses: actions/upload-artifact@v4
+        with: { name: Talkoon-android-test, path: talkoon/android/app/build/outputs/apk/debug/app-debug.apk }

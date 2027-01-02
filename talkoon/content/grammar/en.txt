@@ -1,0 +1,72 @@
+# columns: es|fr|de|it|pt|ja|ko|zh|ar|hi
+@be|intro
+t|El verbo to be|Le verbe to be|Das Verb to be|Il verbo to be|O verbo to be|be 動詞|be 동사|be 动词|الفعل to be|क्रिया to be
+x|I am, you are, he/she/it is, we are, they are. El sujeto nunca se omite en inglés. Al hablar se acorta: I'm, you're, it's.|I am, you are, he/she/it is, we are, they are. À l'oral, on raccourcit : I'm, you're, it's. Pour l'âge, on dit I am twenty.|I am, you are, he/she/it is, we are, they are. Beim Sprechen kürzt man ab: I'm, you're, it's.|I am, you are, he/she/it is, we are, they are. In inglese il soggetto non si omette mai. Parlando si abbrevia: I'm, you're, it's.|I am, you are, he/she/it is, we are, they are. Em inglês o sujeito nunca é omitido. Na fala, abrevia-se: I'm, you're, it's.|I am、you are、he/she/it is、we are、they are と変わります。英語では主語を省略しません。話すときは I'm、you're、it's と短くします。|I am, you are, he/she/it is, we are, they are로 바뀝니다. 영어에서는 주어를 생략하지 않습니다. 말할 때는 I'm, you're, it's로 줄입니다.|变化形式:I am, you are, he/she/it is, we are, they are。英语不能省略主语。口语中常缩写为 I'm, you're, it's。|I am و you are و he/she/it is و we are و they are. في الإنجليزية لا بد من هذا الفعل في الحاضر. وفي الكلام نختصر: I'm, you're, it's.|I am, you are, he/she/it is, we are, they are. अंग्रेज़ी में कर्ता कभी नहीं छोड़ा जाता। बोलते समय छोटा करते हैं: I'm, you're, it's.
+> I'm from Canada.
+> She is my sister.
+? I ___ a student.|am|is,are
+? They ___ my friends.|are|is,am
+? The coffee ___ hot.|is|are,am
+? We ___ at home.|are|is,am
+? ___ you from Italy?|Are|Is,Am
+@articles|cafe
+t|A, an y the|A, an et the|A, an und the|A, an e the|A, an e the|a, an, the の使い方|a, an, the|a, an 和 the|a و an و the|a, an और the
+x|A coffee es "un café"; usa an antes de sonido vocal: an apple. The sirve para todo: singular, plural, masculino y femenino.|A coffee veut dire « un café » ; on met an devant un son de voyelle : an apple. The remplace le, la et les.|A coffee heißt „ein Kaffee“; vor einem Vokallaut steht an: an apple. The steht für der, die und das.|A coffee vuol dire "un caffè"; davanti a suono di vocale si usa an: an apple. The vale per il, lo, la, i, gli e le.|A coffee é "um café"; use an antes de som de vogal: an apple. The serve para o, a, os e as.|一つの物を初めて言うときは a、母音の音の前では an(an apple)。どれのことか分かっている物には the を使います。|하나를 처음 말할 때는 a, 모음 소리 앞에서는 an(an apple)을 씁니다. 서로 아는 것을 말할 때는 the를 씁니다.|第一次提到一个东西用 a,元音发音前用 an(an apple)。双方都知道的东西用 the。|نستعمل a للنكرة المفردة، و an قبل صوت حركة: an apple. أما the فهي مثل "الـ" ولا تتغير أبدًا.|एक चीज़ के लिए a, और स्वर की ध्वनि से पहले an: an apple. जिस चीज़ के बारे में दोनों जानते हैं, उसके लिए the.
+> I would like a coffee.
+> The coffee is hot.
+? I have ___ dog.|a|an,are
+? I eat ___ apple.|an|a,is
+? Where is ___ station?|the|a,an
+? She works in ___ office.|an|a,are
+@third|routine
+t|La -s de he y she|Le -s de he et she|Das -s bei he und she|La -s di he e she|O -s de he e she|he と she の -s|he와 she의 -s|he 和 she 后的 -s|حرف s مع he و she|he और she के साथ -s
+x|En presente el verbo casi no cambia: I work, you work, we work. Solo con he, she o it se añade -s: she works.|Au présent, le verbe change peu : I work, you work, we work. On ajoute -s seulement avec he, she et it : she works.|Im Präsens ändert sich das Verb kaum: I work, you work, we work. Nur bei he, she und it kommt ein -s dazu: she works.|Al presente il verbo cambia poco: I work, you work, we work. Solo con he, she e it si aggiunge -s: she works.|No presente o verbo quase não muda: I work, you work, we work. Só com he, she e it acrescenta-se -s: she works.|現在形の動詞はほとんど変わりません(I work, you work)。he、she、it のときだけ -s を付けます:she works。|현재형 동사는 거의 변하지 않습니다(I work, you work). he, she, it일 때만 -s를 붙입니다: she works.|现在时动词几乎不变:I work, you work。只有主语是 he, she, it 时才加 -s:she works。|في المضارع لا يتغير الفعل تقريبًا: I work, you work. نضيف s فقط مع he و she و it: she works.|वर्तमान में क्रिया लगभग नहीं बदलती: I work, you work. सिर्फ़ he, she और it के साथ -s लगता है: she works.
+> I live in Paris.
+> She lives in Paris.
+? She ___ in a bank.|works|work,working
+? I ___ tea every day.|drink|drinks,drinking
+? He ___ coffee.|likes|like,liking
+? We ___ football.|play|plays,playing
+@do|food
+t|Preguntas y negación con do|Questions et négation avec do|Fragen und Verneinung mit do|Domande e negazione con do|Perguntas e negação com do|do を使う質問と否定|do로 묻고 부정하기|用 do 提问和否定|السؤال والنفي مع do|do से सवाल और नकार
+x|Para preguntar pon do al principio: Do you like tea? Para negar usa don't: I don't like fish. Con he y she: does y doesn't, y el verbo pierde la -s.|Pour poser une question, mets do au début : Do you like tea? Pour la négation : I don't like fish. Avec he et she : does et doesn't, et le verbe perd son -s.|Für Fragen steht do am Anfang: Do you like tea? Für die Verneinung don't: I don't like fish. Bei he und she: does und doesn't, und das Verb verliert das -s.|Per le domande metti do all'inizio: Do you like tea? Per negare usa don't: I don't like fish. Con he e she: does e doesn't, e il verbo perde la -s.|Para perguntar, coloque do no início: Do you like tea? Para negar use don't: I don't like fish. Com he e she: does e doesn't, e o verbo perde o -s.|質問は文の初めに do を置きます:Do you like tea? 否定は don't:I don't like fish. he と she では does、doesn't を使い、動詞の -s は消えます。|질문은 문장 앞에 do를 둡니다: Do you like tea? 부정은 don't: I don't like fish. he와 she는 does, doesn't를 쓰고 동사의 -s는 없어집니다.|提问时把 do 放在句首:Do you like tea? 否定用 don't:I don't like fish. he 和 she 用 does、doesn't,动词去掉 -s。|للسؤال نضع do في البداية: Do you like tea? وللنفي don't: I don't like fish. مع he و she نستعمل does و doesn't، ويفقد الفعل حرف s.|सवाल के लिए do शुरू में रखें: Do you like tea? नकार के लिए don't: I don't like fish. he और she के साथ does और doesn't, और क्रिया का -s हट जाता है।
+> Do you have children?
+> She doesn't eat meat.
+? ___ you like apples?|Do|Does,Are
+? I ___ like fish.|don't|doesn't,not
+? She ___ eat meat.|doesn't|don't,isn't
+? ___ he speak English?|Does|Do,Is
+@there|home
+t|There is y there are|There is et there are|There is und there are|There is e there are|There is e there are|There is と there are|There is와 there are|There is 和 there are|There is و there are|There is और there are
+x|"Hay" se dice there is para una cosa y there are para varias.|« Il y a » se dit there is pour une chose et there are pour plusieurs.|„Es gibt“ heißt there is bei einer Sache und there are bei mehreren.|"C'è" si dice there is, "ci sono" si dice there are.|"Há" ou "tem" é there is para uma coisa e there are para várias.|「~があります/います」は、一つなら there is、二つ以上なら there are を使います。|"~이 있다"는 하나일 때 there is, 둘 이상일 때 there are를 씁니다.|表示"有":一个用 there is,多个用 there are。|لقول "يوجد" نستعمل there is للمفرد و there are للجمع.|"है" बताने के लिए एक चीज़ पर there is और कई चीज़ों पर there are.
+> There is a book on the table.
+> There are two chairs in the kitchen.
+? There ___ a bank near here.|is|are,be
+? There ___ five people here.|are|is,am
+? Is ___ a hospital near here?|there|it,here
+@pastsimple|past
+t|Hablar del pasado|Parler du passé|Über die Vergangenheit sprechen|Parlare del passato|Falar do passado|過去のことを話す|과거 말하기|谈论过去|الحديث عن الماضي|बीते समय की बात
+x|Añade -ed: work, worked. Los verbos más comunes son irregulares: go, went; eat, ate; see, saw; buy, bought. Para preguntar o negar usa did y didn't con el verbo normal.|Ajoute -ed : work, worked. Les verbes les plus courants sont irréguliers : go, went ; eat, ate ; see, saw ; buy, bought. Pour les questions et la négation : did et didn't avec le verbe simple.|Hänge -ed an: work, worked. Die häufigsten Verben sind unregelmäßig: go, went; eat, ate; see, saw; buy, bought. Fragen und Verneinung bildest du mit did und didn't und dem Grundverb.|Aggiungi -ed: work, worked. I verbi più comuni sono irregolari: go, went; eat, ate; see, saw; buy, bought. Per domande e negazioni usa did e didn't con il verbo base.|Acrescente -ed: work, worked. Os verbos mais comuns são irregulares: go, went; eat, ate; see, saw; buy, bought. Para perguntar ou negar use did e didn't com o verbo normal.|動詞に -ed を付けます:work, worked。よく使う動詞は不規則です:go, went / eat, ate / see, saw / buy, bought。質問と否定は did、didn't と元の形を使います。|동사에 -ed를 붙입니다: work, worked. 자주 쓰는 동사는 불규칙입니다: go, went / eat, ate / see, saw / buy, bought. 질문과 부정은 did, didn't와 원형을 씁니다.|动词加 -ed:work, worked。常用动词不规则:go, went;eat, ate;see, saw;buy, bought。提问和否定用 did、didn't 加动词原形。|نضيف ed: work, worked. أكثر الأفعال شيوعًا شاذة: go, went / eat, ate / see, saw / buy, bought. للسؤال والنفي نستعمل did و didn't مع الفعل الأصلي.|क्रिया में -ed जोड़ें: work, worked. सबसे आम क्रियाएँ अनियमित हैं: go, went / eat, ate / see, saw / buy, bought. सवाल और नकार में did और didn't के साथ मूल क्रिया आती है।
+> Yesterday I went to the park.
+> Did you find it?
+? Yesterday I ___ to the park.|went|go,gone
+? We ___ pizza last night.|ate|eat,eated
+? She ___ a gift.|bought|buyed,buy
+? ___ you see the film?|Did|Do,Was
+? I ___ find my keys.|didn't|don't yesterday,wasn't
+@future|plans
+t|Hablar del futuro|Parler de l'avenir|Über die Zukunft sprechen|Parlare del futuro|Falar do futuro|未来のことを話す|미래 말하기|谈论将来|الحديث عن المستقبل|भविष्य की बात
+x|Para planes usa am/is/are going to + verbo: I'm going to travel. Para decisiones del momento y promesas usa will: I'll come.|Pour un projet : am/is/are going to + verbe : I'm going to travel. Pour une décision immédiate ou une promesse : will : I'll come.|Für Pläne: am/is/are going to + Verb: I'm going to travel. Für spontane Entscheidungen und Versprechen: will: I'll come.|Per i progetti usa am/is/are going to + verbo: I'm going to travel. Per decisioni del momento e promesse usa will: I'll come.|Para planos use am/is/are going to + verbo: I'm going to travel. Para decisões na hora e promessas use will: I'll come.|予定には am/is/are going to + 動詞を使います:I'm going to travel. その場で決めたことや約束には will:I'll come.|계획은 am/is/are going to + 동사: I'm going to travel. 그 자리에서 정한 일이나 약속은 will: I'll come.|计划用 am/is/are going to + 动词:I'm going to travel。临时决定和承诺用 will:I'll come。|للخطط نستعمل am/is/are going to + الفعل: I'm going to travel. وللقرارات الفورية والوعود نستعمل will: I'll come.|योजना के लिए am/is/are going to + क्रिया: I'm going to travel. तुरंत लिए फ़ैसले और वादे के लिए will: I'll come.
+> I'm going to visit my parents.
+> We'll travel to Japan.
+? I'm ___ to travel to Japan.|going|go,will
+? She ___ going to start a new job.|is|are,will
+? We ___ see you soon.|will|are,going
+@comparing|opinions
+t|Comparar cosas|Comparer|Vergleichen|Fare confronti|Comparar coisas|くらべる|비교하기|比较|المقارنة|तुलना करना
+x|Palabras cortas: añade -er: faster than. Palabras largas: pon more delante: more important than. Irregulares: good, better; bad, worse.|Mots courts : ajoute -er : faster than. Mots longs : mets more devant : more important than. Irréguliers : good, better ; bad, worse.|Kurze Wörter bekommen -er: faster than. Vor lange Wörter setzt man more: more important than. Unregelmäßig: good, better; bad, worse.|Parole corte: aggiungi -er: faster than. Parole lunghe: metti more davanti: more important than. Irregolari: good, better; bad, worse.|Palavras curtas: acrescente -er: faster than. Palavras longas: use more antes: more important than. Irregulares: good, better; bad, worse.|短い言葉には -er を付けます:faster than。長い言葉の前には more を置きます:more important than。不規則:good, better / bad, worse。|짧은 단어에는 -er를 붙입니다: faster than. 긴 단어 앞에는 more를 둡니다: more important than. 불규칙: good, better / bad, worse.|短词加 -er:faster than。长词前加 more:more important than。不规则:good, better;bad, worse。|الكلمات القصيرة نضيف لها er: faster than. والطويلة نضع قبلها more: more important than. شاذة: good, better / bad, worse.|छोटे शब्दों में -er जोड़ें: faster than. लंबे शब्दों से पहले more: more important than. अनियमित: good, better / bad, worse.
+> The train is faster than the car.
+> Family is more important than money.
+? The train is ___ than the car.|faster|more fast,fast
+? This book is ___ than the film.|better|gooder,more good
+? Family is ___ important than money.|more|most,much

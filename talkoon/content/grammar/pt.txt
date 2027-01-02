@@ -1,0 +1,54 @@
+@ser-estar|cafe|Two ways to say "to be"
+Use ser for what something is: identity, origin, job (sou, é, somos, são). Use estar for how something is right now: feelings, temperature (estou, está, estamos, estão).
+> Eu sou do Canadá.|I'm from Canada.
+> O café está quente.|The coffee is hot.
+? Eu ___ do Canadá.|sou|estou,é|I'm from Canada.
+? O chá ___ muito quente.|está|é,sou|The tea is very hot.
+? Minha mãe ___ professora.|é|está,sou|My mother is a teacher.
+? Hoje eu ___ cansado.|estou|sou,é|I'm tired today.
+? Nós ___ em casa.|estamos|somos,estou|We're at home.
+@gender|home|O and a
+Every noun is masculine (o, um) or feminine (a, uma). Most end in -o or -a. Describing words match: livro novo, casa nova.
+> o livro novo|the new book
+> a casa bonita|the beautiful house
+? ___ casa é pequena.|A|O,Os|The house is small.
+? ___ livro é novo.|O|A,As|The book is new.
+? Quero ___ bolsa nova.|uma|um,uns|I want a new bag.
+? A camisa é ___.|vermelha|vermelho,vermelhos|The shirt is red.
+@gostar|food|Saying what you like
+Gostar always brings de with it. De melts into the article: de + o = do, de + a = da.
+> Eu gosto de maçãs.|I like apples.
+> Gosto do Brasil.|I like Brazil.
+? Eu gosto ___ peixe.|de|o,a|I like fish.
+? Você gosta ___ cozinhar?|de|a,em|Do you like to cook?
+? Eu ___ de futebol.|gosto|gosta,gostam|I like football.
+? Ela gosta ___ Brasil.|do|de,o|She likes Brazil.
+@present|routine|Everyday verbs
+Brazilians mostly use four forms. Falar: eu falo, você fala, nós falamos, eles falam. Comer: eu como, você come, nós comemos, eles comem. Você uses the same form as he and she.
+> Você fala inglês?|Do you speak English?
+? Eu ___ um pouco.|falo|fala,falam|I speak a little.
+? Você ___ inglês?|fala|falo,falamos|Do you speak English?
+? Nós ___ muitos legumes.|comemos|come,comem|We eat a lot of vegetables.
+? Ela ___ em um banco.|trabalha|trabalho,trabalham|She works in a bank.
+@contractions|directions|In the, to the
+Em + o = no, em + a = na. A + o = ao, a + a = à. De + aqui = daqui.
+> A chave está na mesa.|The key is on the table.
+> Vou ao parque.|I'm going to the park.
+? A chave está ___ mesa.|na|no,em|The key is on the table.
+? Vou ___ parque.|ao|à,na|I'm going to the park.
+? O leite está ___ copo.|no|na,ao|The milk is in the glass.
+? Vire ___ esquerda.|à|ao,no|Turn left.
+@future|plans|Talking about the future
+Use ir + a verb: eu vou, você vai, nós vamos, eles vão. It works like "going to", with no extra word in between.
+> Vou viajar para o Japão.|I'm going to travel to Japan.
+? Amanhã eu ___ visitar meus pais.|vou|vai,sou|Tomorrow I'm going to visit my parents.
+? Nós ___ comer bolo.|vamos|vão,vou|We're going to eat cake.
+? Ela ___ começar amanhã.|vai|vou,vamos|She's going to start tomorrow.
+@past|past|Finished actions
+-ar verbs: falei, falou, falamos, falaram. -er verbs: comi, comeu, comemos, comeram. Ir is irregular: fui, foi, fomos, foram.
+> Ontem fui ao parque.|Yesterday I went to the park.
+> Comemos pizza.|We ate pizza.
+? Ontem eu ___ ao parque.|fui|vou,foi|Yesterday I went to the park.
+? Ela ___ um presente.|comprou|compra,comprei|She bought a gift.
+? Eu ___ minhas chaves.|perdi|perco,perdeu|I lost my keys.
+? O trem ___ atrasado.|chegou|chega,cheguei|The train arrived late.

@@ -1,0 +1,57 @@
+@ser-estar|cafe|Two ways to say "to be"
+Spanish has two verbs for "to be". Use ser for what something is: who you are, where you are from, your job. Use estar for how or where something is right now: feelings, temperature, location.
+> Soy Leo. Soy de Canadá.|I am Leo. I'm from Canada.
+> Estoy bien. El café está caliente.|I'm fine. The coffee is hot.
+? Yo ___ de Canadá.|soy|estoy,es|I'm from Canada.
+? El café ___ muy caliente.|está|es,soy|The coffee is very hot.
+? Mi madre ___ profesora.|es|está,soy|My mother is a teacher.
+? ¿Dónde ___ el baño?|está|es,estoy|Where is the bathroom?
+? Hoy ___ muy cansado.|estoy|soy,es|I'm very tired today.
+@gender|home|El and la
+Every noun is masculine (el, un) or feminine (la, una). Most words ending in -o are masculine and most ending in -a are feminine. Describing words change to match: un café pequeño, una casa pequeña.
+> el libro nuevo|the new book
+> la casa bonita|the beautiful house
+? ___ casa es pequeña.|La|El,Los|The house is small.
+? ___ libro es nuevo.|El|La,Las|The book is new.
+? Vivo en una casa ___.|pequeña|pequeño,pequeños|I live in a small house.
+? Quiero ___ café.|un|una,unas|I want a coffee.
+? La camisa es ___.|roja|rojo,rojos|The shirt is red.
+@gustar|food|Saying what you like
+Me gusta literally means "it pleases me". Use gusta for one thing or an action, and gustan for several things.
+> Me gusta el pan.|I like bread.
+> Me gustan las manzanas.|I like apples.
+? Me ___ las manzanas.|gustan|gusta,gusto|I like apples.
+? Me ___ cocinar.|gusta|gustan,gusto|I like to cook.
+? ¿Te ___ el pescado?|gusta|gustan,gustas|Do you like fish?
+? No me ___ los perros.|gustan|gusta,gusto|I don't like dogs.
+@present|routine|Everyday verbs
+The ending tells you who does it, so yo and tú are often dropped. For -ar verbs: hablo, hablas, habla, hablamos, hablan. For -er verbs: como, comes, come, comemos, comen.
+> Hablo un poco.|I speak a little.
+> Ella no come carne.|She doesn't eat meat.
+? Yo ___ agua todos los días.|bebo|bebe,beben|I drink water every day.
+? Ella ___ en un banco.|trabaja|trabajo,trabajan|She works in a bank.
+? ¿Tú ___ inglés?|hablas|hablo,habla|Do you speak English?
+? Nosotros ___ muchas verduras.|comemos|comen,como|We eat a lot of vegetables.
+@tener|family|Tener: to have, and more
+Spanish uses tener where English uses "to be" for age, hunger and fear: I have 20 years, I have hunger.
+> Tengo veinte años.|I'm twenty years old.
+> Tengo hambre.|I'm hungry.
+? ___ veinte años.|Tengo|Soy,Estoy|I'm twenty years old.
+? ¿___ hambre?|Tienes|Eres,Estás|Are you hungry?
+? Mi hijo ___ diez años.|tiene|es,está|My son is ten.
+? Nosotros ___ un perro.|tenemos|tienen,tengo|We have a dog.
+@ir-a|plans|Talking about the future
+Use ir + a + a verb: voy a, vas a, va a, vamos a, van a. It works just like "going to".
+> Voy a viajar a Japón.|I'm going to travel to Japan.
+? Mañana ___ a visitar a mis padres.|voy|soy,estoy|Tomorrow I'm going to visit my parents.
+? Nosotros vamos ___ comer.|a|de,en|We're going to eat.
+? Ella ___ a comprar un libro.|va|voy,van|She's going to buy a book.
+? ¿Qué ___ a hacer?|vas|voy,eres|What are you going to do?
+@past|past|Finished actions
+For things that are done, use the simple past. -ar verbs: hablé, hablaste, habló. -er and -ir verbs: comí, comiste, comió. Ir is irregular: fui, fuiste, fue.
+> Ayer fui al parque.|Yesterday I went to the park.
+> Comimos pizza.|We ate pizza.
+? Ayer ___ al parque.|fui|voy,soy|Yesterday I went to the park.
+? Ella ___ un regalo.|compró|compra,compré|She bought a gift.
+? Nosotros ___ pizza ayer.|comimos|comemos,comieron|We ate pizza yesterday.
+? El tren ___ tarde.|llegó|llega,llegué|The train arrived late.

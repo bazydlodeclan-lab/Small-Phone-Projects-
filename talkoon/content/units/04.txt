@@ -1,0 +1,34 @@
+#|food|🍎|food,everyday|1
+T|Food I like|La comida que me gusta|Ce que j'aime manger|Essen, das ich mag|Il cibo che mi piace|Comidas de que gosto|好き な 食べ物|좋아하는 음식|我 喜欢 的 食物|الطعام الذي أحبه|मेरा पसंदीदा खाना
+G|Say what you like to eat|Decir qué te gusta comer|Dire ce que tu aimes manger|Sagen, was du gern isst|Dire cosa ti piace mangiare|Dizer o que você gosta de comer|好き な 食べ物 を 言う|좋아하는 음식 말하기|说 你 喜欢 吃 什么|أن تقول ماذا تحب أن تأكل|बताना कि आपको क्या खाना पसंद है
+W|🍞|bread|el pan|le pain|das Brot|il pane|o pão|パン|빵|面包|خُبْز|रोटी
+W|🍎|apple|la manzana|la pomme|der Apfel|la mela|a maçã|りんご|사과|苹果|تُفّاحَة|सेब
+W|🍚|rice|el arroz|le riz|der Reis|il riso|o arroz|ご飯|밥|米饭|أَرُزّ|चावल
+W|🍗|chicken|el pollo|le poulet|das Hähnchen|il pollo|o frango|鶏肉|닭고기|鸡肉|دَجاج|चिकन
+W|🐟|fish|el pescado|le poisson|der Fisch|il pesce|o peixe|魚|생선|鱼|سَمَك|मछली
+W|🥚|egg|el huevo|l'œuf|das Ei|l'uovo|o ovo|卵|계란|鸡蛋|بَيْضَة|अंडा
+W|🧀|cheese|el queso|le fromage|der Käse|il formaggio|o queijo|チーズ|치즈|奶酪|جُبْن|पनीर
+W|🥕|vegetables|las verduras|les légumes|das Gemüse|la verdura|os legumes~as verduras|野菜|채소|蔬菜|خُضار|सब्ज़ी
+W|🍇|fruit|la fruta|les fruits|das Obst|la frutta|a fruta|果物|과일|水果|فاكِهَة|फल
+W|🥩|meat|la carne|la viande|das Fleisch|la carne|a carne|肉|고기|肉|لَحْم|मांस
+W|🍽️|to eat|comer|manger|essen|mangiare|comer|食べる|먹다|吃|أَكَلَ|खाना
+W|😋|delicious|delicioso~rico|délicieux|lecker|delizioso~buono|delicioso|おいしい|맛있다|好吃|لَذيذ|स्वादिष्ट
+W|❤️|to like|gustar|aimer|mögen|piacere|gostar|好き|좋아하다|喜欢|أَحَبَّ|पसंद
+S|I like apples.|Me gustan las manzanas.|J'aime les pommes.|Ich mag Äpfel.|Mi piacciono le mele.|Eu gosto de maçãs.~Gosto de maçãs.~Eu gosto de maçã.|りんご が 好き です。|사과를 좋아해요.|我 喜欢 苹果。|أُحِبُّ التُّفّاح.|मुझे सेब पसंद हैं।
+S|I don't like fish.|No me gusta el pescado.|Je n'aime pas le poisson.|Ich mag keinen Fisch.|Non mi piace il pesce.|Eu não gosto de peixe.~Não gosto de peixe.|魚 が 好き じゃ ありません。|생선을 안 좋아해요.|我 不 喜欢 鱼。|لا أُحِبُّ السَّمَك.|मुझे मछली पसंद नहीं है।
+S|What do you like to eat?|¿Qué te gusta comer?|Qu'est-ce que vous aimez manger ?~Qu'est-ce que tu aimes manger ?|Was isst du gern?|Cosa ti piace mangiare?|O que você gosta de comer?|何 を 食べる の が 好き です か。|뭐 먹는 거 좋아해요?|你 喜欢 吃 什么？|ماذا تُحِبُّ أَنْ تَأْكُل؟|आपको क्या खाना पसंद है?
+S|I eat bread with cheese.|Como pan con queso.|Je mange du pain avec du fromage.|Ich esse Brot mit Käse.|Mangio pane e formaggio.~Mangio pane con formaggio.|Eu como pão com queijo.~Como pão com queijo.|チーズ と パン を 食べます。|치즈와 빵을 먹어요.|我 吃 面包 和 奶酪。|آكُلُ الخُبْزَ مَعَ الجُبْن.|मैं रोटी और पनीर खाता हूँ।
+S|She doesn't eat meat.|Ella no come carne.~No come carne.|Elle ne mange pas de viande.|Sie isst kein Fleisch.|Lei non mangia carne.~Non mangia carne.|Ela não come carne.|彼女 は 肉 を 食べません。|그녀는 고기를 안 먹어요.|她 不 吃 肉。|هِيَ لا تَأْكُلُ اللَّحْم.|वह मांस नहीं खाती है।
+S|The bread is on the table.|El pan está en la mesa.~El pan está sobre la mesa.|Le pain est sur la table.|Das Brot ist auf dem Tisch.|Il pane è sul tavolo.|O pão está na mesa.~O pão está em cima da mesa.|パン は テーブル の 上 に あります。|빵은 식탁 위에 있어요.|面包 在 桌子 上。|الخُبْزُ عَلى الطّاوِلَة.|रोटी मेज़ पर है।
+S|We eat a lot of vegetables.|Comemos muchas verduras.|Nous mangeons beaucoup de légumes.~On mange beaucoup de légumes.|Wir essen viel Gemüse.|Mangiamo molta verdura.|Comemos muitos legumes.~Nós comemos muitos legumes.~Comemos muita verdura.|野菜 を たくさん 食べます。|우리는 채소를 많이 먹어요.|我们 吃 很 多 蔬菜。|نَأْكُلُ خُضارًا كَثيرَة.|हम बहुत सब्ज़ी खाते हैं।
+S|I'm hungry.|Tengo hambre.|J'ai faim.|Ich habe Hunger.~Ich bin hungrig.|Ho fame.|Estou com fome.~Eu estou com fome.|おなか が すきました。|배고파요.|我 饿 了。|أَنا جائِع.~أَنا جائِعَة.|मुझे भूख लगी है।
+S|Is it good?|¿Está bueno?~¿Está rico?|C'est bon ?|Schmeckt es?|È buono?|Está bom?~É bom?|おいしい です か。|맛있어요?|好吃 吗？|هَلْ هُوَ لَذيذ؟|क्या यह अच्छा है?
+D|I'm hungry!|¡Tengo hambre!|J'ai faim !|Ich habe Hunger!|Ho fame!|Estou com fome!|おなか が すいた！|배고파!|我 饿 了！|أنا جائع!|भूख लगी है!
+A|I'm hungry. Are you hungry too?|Tengo hambre. ¿Tú también tienes hambre?|J'ai faim. Tu as faim aussi ?|Ich habe Hunger. Hast du auch Hunger?|Ho fame. Hai fame anche tu?|Estou com fome. Você também está com fome?|おなか が すきました。 あなた も すきました か。|배고파요. 당신도 배고파요?|我 饿 了。 你 也 饿 了 吗？|أَنا جائِع. هَلْ أَنْتَ جائِع أَيْضًا؟|मुझे भूख लगी है। क्या आपको भी भूख लगी है?
+B|Yes! What do you like to eat?|¡Sí! ¿Qué te gusta comer?|Oui ! Qu'est-ce que tu aimes manger ?|Ja! Was isst du gern?|Sì! Cosa ti piace mangiare?|Sim! O que você gosta de comer?|はい！ 何 を 食べる の が 好き です か。|네! 뭐 먹는 거 좋아해요?|是 的！ 你 喜欢 吃 什么？|نَعَم! ماذا تُحِبُّ أَنْ تَأْكُل؟|हाँ! आपको क्या खाना पसंद है?
+A|I like chicken with rice.|Me gusta el pollo con arroz.|J'aime le poulet avec du riz.|Ich mag Hähnchen mit Reis.|Mi piace il pollo con il riso.|Eu gosto de frango com arroz.|鶏肉 と ご飯 が 好き です。|닭고기와 밥을 좋아해요.|我 喜欢 鸡肉 和 米饭。|أُحِبُّ الدَّجاجَ مَعَ الأَرُزّ.|मुझे चिकन और चावल पसंद है।
+B|I don't eat meat. Do you have vegetables?|No como carne. ¿Tienes verduras?|Je ne mange pas de viande. Tu as des légumes ?|Ich esse kein Fleisch. Hast du Gemüse?|Non mangio carne. Hai della verdura?|Eu não como carne. Você tem legumes?~Não como carne. Você tem legumes?|私 は 肉 を 食べません。 野菜 は あります か。|저는 고기를 안 먹어요. 채소 있어요?|我 不 吃 肉。 你 有 蔬菜 吗？|لا آكُلُ اللَّحْم. هَلْ عِنْدَكَ خُضار؟|मैं मांस नहीं खाता हूँ। क्या आपके पास सब्ज़ी है?
+A|Yes, and eggs and cheese too.|Sí, y también huevos y queso.|Oui, et aussi des œufs et du fromage.|Ja, und auch Eier und Käse.|Sì, e anche uova e formaggio.|Sim, e também ovos e queijo.|はい、 卵 と チーズ も あります。|네, 계란과 치즈도 있어요.|有， 还 有 鸡蛋 和 奶酪。|نَعَم، وَبَيْض وَجُبْن أَيْضًا.|हाँ, और अंडे और पनीर भी।
+B|Perfect. That's delicious!|Perfecto. ¡Qué rico!|Parfait. C'est délicieux !|Perfekt. Das ist lecker!|Perfetto. È delizioso!|Perfeito. É delicioso!|いい です ね。 おいしい です！|완벽해요. 맛있어요!|太 好 了。 很 好吃！|مُمْتاز. هَذا لَذيذ!|बढ़िया। यह बहुत स्वादिष्ट है!
++|One of them doesn't eat meat.|Uno de ellos no come carne.|L'un d'eux ne mange pas de viande.|Einer von beiden isst kein Fleisch.|Uno di loro non mangia carne.|Um deles não come carne.|一人 は 肉 を 食べません。|한 사람은 고기를 안 먹어요.|其中 一 个 人 不 吃 肉。|أحدهما لا يأكل اللحم.|उनमें से एक मांस नहीं खाता।
+-|There is only bread at home.|En casa solo hay pan.|Il n'y a que du pain à la maison.|Zu Hause gibt es nur Brot.|A casa c'è solo pane.|Em casa só tem pão.|家 に は パン しか ありません。|집에 빵만 있어요.|家 里 只 有 面包。|في البيت خبز فقط.|घर में सिर्फ़ रोटी है।
