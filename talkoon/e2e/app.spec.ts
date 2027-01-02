@@ -92,7 +92,7 @@ test('follow a conversation, then take part in it', async ({ page }) => {
   for (let i = 0; i < 20 && !(await page.locator('.nextstep').count()); i++) {
     if (await page.locator('.turn').count()) { const tap = page.getByRole('button', { name: 'Tap instead' }); if (await tap.count()) await tap.click(); await page.locator('.turn .opt').first().click(); await page.locator('.turn .btn.main').click() } else await page.locator('.foot .btn.main').click()
   }
-  const c = (await saved(page)).courses.es; expect(c.stories.cafe).toBeGreaterThan(0); expect(c.talks.cafe).toBeGreaterThan(0)
+  await expect.poll(async () => (await saved(page)).courses.es.talks.cafe).toBeGreaterThan(0); expect((await saved(page)).courses.es.stories.cafe).toBeGreaterThan(0)
 })
 test('learn letters, open a unit, and use the coach\'s suggestion', async ({ page }) => {
   await begin(page, 'en', 'ko'); await page.locator('.tip[data-kind="script"]').click(); await playSession(page, 'ko'); await page.locator('.summary > .btn').click()
